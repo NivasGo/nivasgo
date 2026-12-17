@@ -7,6 +7,7 @@ import {
   problemCode,
   problemCounts,
   revokeResidentInvite,
+  unlinkResident,
   revokeTeamInvite,
   type ResidentInvite,
   type TeamInvite,
@@ -44,6 +45,13 @@ export async function makeResidentInvite(stayId: string): Promise<InviteResult<M
 export async function stopResidentInvite(stayId: string): Promise<InviteResult<ResidentInvite>> {
   const client = await sessionClient(WEB_SESSION);
   const { data, error } = await revokeResidentInvite({ client, path: { stay_id: stayId } });
+  return data ? { ok: true, data } : fail(error);
+}
+
+/** The wrong account accepted the invite: drop the link so a new invite can go out (ADR 0036 §8). */
+export async function unlinkFromApp(stayId: string): Promise<InviteResult<ResidentInvite>> {
+  const client = await sessionClient(WEB_SESSION);
+  const { data, error } = await unlinkResident({ client, path: { stay_id: stayId } });
   return data ? { ok: true, data } : fail(error);
 }
 

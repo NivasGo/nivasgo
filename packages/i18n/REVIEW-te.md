@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3463 to review
+## UI strings (packages/i18n/src/te.ts): 3469 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3445,6 +3445,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `invite.newLinkHelp` | A new link stops the old one working. | కొత్త లింక్ చేస్తే పాత లింక్ పనిచేయదు. | |
 | `invite.done` | Done | పూర్తయింది | |
 | `invite.onApp` | On the app | యాప్‌లో ఉన్నారు | |
+| `invite.unlink` | Unlink from app | యాప్ నుండి వేరు చేయండి | |
+| `invite.unlinkHelp` | If the wrong person accepted the invite: they lose this stay on their account, and you can send a new link. | తప్పు వ్యక్తి ఆహ్వానాన్ని అంగీకరిస్తే: వారి ఖాతా నుండి ఈ నివాసం తొలగిపోతుంది, మీరు కొత్త లింక్ పంపవచ్చు. | |
+| `invite.unlinked` | Unlinked. You can send a new invite. | వేరు చేశాం. మీరు కొత్త ఆహ్వానం పంపవచ్చు. | |
 | `invite.invited` | Invited · link valid till {date} | ఆహ్వానించాం · లింక్ {date} వరకు చెల్లుతుంది | |
 | `invite.expired` | Invite expired. Make a new link. | ఆహ్వానం గడువు ముగిసింది. కొత్త లింక్ చేయండి. | |
 | `invite.share.resident` | Hi {name}, this is {property}. Join NivasGo to see your stay, rent and receipts: {link} (works once, valid till {date}) | నమస్తే {name}, ఇది {property}. మీ నివాసం, అద్దె, రసీదులు చూడటానికి NivasGoలో చేరండి: {link} (ఒక్కసారే పనిచేస్తుంది, {date} వరకు చెల్లుతుంది) | |
@@ -3471,6 +3474,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.invite_resident_taken` | Another account already holds this resident's details. Ask the owner for help. | ఈ నివాసి వివరాలు ఇప్పటికే మరో ఖాతాలో ఉన్నాయి. యజమాని సహాయం అడగండి. | |
 | `error.invite_already_on_team` | This account already works for this owner. | ఈ ఖాతా ఇప్పటికే ఈ యజమాని వద్ద పని చేస్తోంది. | |
 | `error.resident_on_app` | This resident already joined the app. | ఈ నివాసి ఇప్పటికే యాప్‌లో చేరారు. | |
+| `error.resident_not_linked` | No app account is linked to this resident. | ఈ నివాసికి ఏ యాప్ ఖాతా లింక్ అయి లేదు. | |
+| `error.invite_works_here` | This account works for this property's owner, so it can't take a resident's invite. Log in with the resident's own account. | ఈ ఖాతా ఈ ప్రాపర్టీ యజమాని వద్ద పని చేస్తోంది, కాబట్టి నివాసి ఆహ్వానాన్ని తీసుకోలేదు. నివాసి సొంత ఖాతాతో లాగిన్ అవ్వండి. | |
+| `error.invite_conflict` | Another invite was made at the same moment. Try again. | అదే సమయంలో మరో ఆహ్వానం చేశారు. మళ్లీ ప్రయత్నించండి. | |
 | `error.team_invite_required` | Add wardens and staff with an invite link. | వార్డెన్‌లు, సిబ్బందిని ఆహ్వాన లింక్‌తో జోడించండి. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 13 to review

@@ -112,3 +112,13 @@ def test_bot_reply_ignores_quiet_hours(db, client, world, girls_pg):
     db.execute("UPDATE users SET quiet_hours_enabled = true, quiet_hours_start = '00:00', quiet_hours_end = '23:59'")
     post(client, wa_payload("q1", world["owner"]["phone"], "help"))
     assert db.execute("SELECT not_before <= now() FROM notifications_outbox ORDER BY id DESC LIMIT 1").fetchone()[0]
+
+
+def test_an_unverified_typed_mobile_gets_nothing(db, client, world, girls_pg):
+    """ADR 0036: a mobile typed at sign-up proves nothing, so the bot answers only a verified number."""
+    from tests.conftest import make_user
+
+    copy = make_user(db, "+919000981234", "Copy", [("owner", world["operator_id"])], email=False,
+                     phone_verified=False)
+    post(client, wa_payload("u1", copy["phone"], "vacancy"))
+    assert "not registered" in outbox(db)[-1]

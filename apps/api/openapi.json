@@ -43255,6 +43255,134 @@
         }
       }
     },
+    "/v1/stays/{stay_id}/resident-invite/unlink": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Unlink Resident",
+        "description": "Unlink from app: the account that accepted the resident's invite (or booked the stay) no longer holds the\nrecord, e.g. the wrong person opened the link. A new invite can then be made. 409 resident_not_linked when no\naccount holds it that way.",
+        "operationId": "unlink_resident",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "stay_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Stay Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResidentInvite"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/team-invites": {
       "get": {
         "tags": [
@@ -63395,6 +63523,11 @@
             "title": "On App",
             "description": "An account holds this resident record (invite accepted, or a verified mobile from before invites)"
           },
+          "linked": {
+            "type": "boolean",
+            "title": "Linked",
+            "description": "An account holds it through an invite (or the booking it moved in from): Unlink from app can undo that"
+          },
           "invite": {
             "anyOf": [
               {
@@ -63409,6 +63542,7 @@
         "type": "object",
         "required": [
           "on_app",
+          "linked",
           "invite"
         ],
         "title": "ResidentInvite",

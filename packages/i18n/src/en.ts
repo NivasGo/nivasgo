@@ -3803,6 +3803,10 @@ export const en = {
   "invite.newLinkHelp": "A new link stops the old one working.",
   "invite.done": "Done",
   "invite.onApp": "On the app",
+  "invite.unlink": "Unlink from app",
+  "invite.unlinkHelp":
+    "If the wrong person accepted the invite: they lose this stay on their account, and you can send a new link.",
+  "invite.unlinked": "Unlinked. You can send a new invite.",
   "invite.invited": "Invited · link valid till {date}",
   "invite.expired": "Invite expired. Make a new link.",
   "invite.share.resident":
@@ -3837,6 +3841,10 @@ export const en = {
     "Another account already holds this resident's details. Ask the owner for help.",
   "error.invite_already_on_team": "This account already works for this owner.",
   "error.resident_on_app": "This resident already joined the app.",
+  "error.resident_not_linked": "No app account is linked to this resident.",
+  "error.invite_works_here":
+    "This account works for this property's owner, so it can't take a resident's invite. Log in with the resident's own account.",
+  "error.invite_conflict": "Another invite was made at the same moment. Try again.",
   "error.team_invite_required": "Add wardens and staff with an invite link.",
 } as const;
 

@@ -103,7 +103,7 @@ def test_resident_invite_link_preview_accept_single_use_and_audit(client, db, wo
     assert again.status_code == 404 and again.json()["code"] == "invite_not_found"
     assert client.get(f"/v1/invite-links/{token}").json() == {"status": "unavailable", "kind": None, "role": None,
                                                              "property_name": None, "expires_at": None}
-    assert client.get(f"/v1/stays/{stay['id']}/resident-invite", headers=h).json() == {"on_app": True,
+    assert client.get(f"/v1/stays/{stay['id']}/resident-invite", headers=h).json() == {"on_app": True, "linked": True,
                                                                                       "invite": None}
     # Joined: no new invite for this resident.
     assert client.post(f"/v1/stays/{stay['id']}/resident-invite", headers=h).json()["code"] == "resident_on_app"
@@ -267,3 +267,84 @@ def test_team_invites_count_against_the_plan(client, db, world):
                        json={"name": "Ravi", "phone": "+919000400033", "role": "staff"}).status_code == 201
     r = client.post("/v1/team-invites", headers=h, json={"name": "Anil", "phone": "+919000400035", "role": "staff"})
     assert r.status_code == 409 and r.json()["code"] == "plan_limit_team"
+
+
+# --- review fixes: a wrong accept can be undone; team members can't take a resident link ------------------------
+
+def test_a_team_member_of_the_operator_cannot_accept_a_resident_invite(client, db, world, stay):
+    token = token_of(invite_resident(client, world["owner"]["h"], stay["id"])["url"])
+    teammate = account(db, "+919000400041", 41)
+    db.execute("INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, 'warden', %s)",
+               (teammate["id"], world["operator_id"]))
+    r = client.post(f"/v1/invite-links/{token}/accept", headers=teammate["h"])
+    assert r.status_code == 409 and r.json()["code"] == "invite_works_here"
+    assert client.get(f"/v1/invite-links/{token}").json()["status"] == "active"  # still there for the resident
+    assert db.execute("SELECT user_id FROM residents WHERE id = %s", (stay["resident_id"],)).fetchone()[0] is None
+
+
+def test_unlink_undoes_a_wrong_accept_and_allows_a_new_invite(client, db, world, stay):
+    h, path = world["owner"]["h"], f"/v1/stays/{stay['id']}/resident-invite"
+    r = client.post(f"{path}/unlink", headers=h)
+    assert r.status_code == 409 and r.json()["code"] == "resident_not_linked"
+    wrong = account(db, "+919000400042", 42)
+    token = token_of(invite_resident(client, h, stay["id"])["url"])
+    assert client.post(f"/v1/invite-links/{token}/accept", headers=wrong["h"]).status_code == 200
+    state = client.get(path, headers=h).json()
+    assert state["on_app"] and state["linked"]
+    assert client.post(f"{path}/unlink", headers=world["staff"]["h"]).status_code == 403
+    r = client.post(f"{path}/unlink", headers=world["other_owner"]["h"])
+    assert r.status_code == 404 and r.json()["code"] == "stay_not_found"
+    r = client.post(f"{path}/unlink", headers=world["warden"]["h"])
+    assert r.status_code == 200, r.text
+    assert r.json()["linked"] is False and r.json()["on_app"] is False
+    assert not my_stay_seen(client, wrong["h"])
+    audit = db.execute("SELECT actor_id, detail FROM audit_log WHERE action = 'invite.unlink'").fetchall()
+    assert len(audit) == 1 and audit[0][0] == world["warden"]["id"]
+    assert audit[0][1]["user_id"] == str(wrong["id"])
+    # A new invite goes out and the right person takes it.
+    right = account(db, "+919000400043", 43)
+    token = token_of(invite_resident(client, h, stay["id"])["url"])
+    assert client.post(f"/v1/invite-links/{token}/accept", headers=right["h"]).status_code == 200
+    assert my_stay_seen(client, right["h"])
+
+
+def test_erasure_clears_the_resident_link(client, db, world, stay):
+    import psycopg
+    from psycopg.rows import dict_row
+
+    from app.privacy import erase_user
+    from tests.conftest import TEST_DSN
+
+    person = account(db, "+919000400044", 44)
+    token = token_of(invite_resident(client, world["owner"]["h"], stay["id"])["url"])
+    assert client.post(f"/v1/invite-links/{token}/accept", headers=person["h"]).status_code == 200
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        erase_user(c, person["id"], world["admin"]["id"], files=[])
+    assert db.execute("SELECT user_id FROM residents WHERE id = %s", (stay["resident_id"],)).fetchone()[0] is None
+
+
+def test_team_invite_revoke_follows_the_active_operator(client, db, world):
+    """Owner of A who is also warden of B, acting as A, can't revoke B's invite (review of PR #237)."""
+    other_op = db.execute("SELECT operator_id FROM role_grants WHERE user_id = %s",
+                          (world["other_owner"]["id"],)).fetchone()[0]
+    unlimited_plan(db, other_op)
+    db.execute("INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, 'warden', %s)",
+               (world["owner"]["id"], other_op))
+    b_invite = client.post("/v1/team-invites", headers=world["other_owner"]["h"],
+                           json={"name": "Anil", "phone": "+919000400045", "role": "staff"}).json()["invite"]
+    h = world["owner"]["h"] | {"X-Operator-Id": str(world["operator_id"])}
+    assert client.post(f"/v1/team-invites/{b_invite['id']}/revoke", headers=h).status_code == 404
+    assert db.execute("SELECT revoked_at FROM invites WHERE id = %s", (b_invite["id"],)).fetchone()[0] is None
+
+
+def test_two_invites_at_once_never_500(client, db, world, stay):
+    unlimited_plan(db, world["operator_id"])
+    h = world["owner"]["h"]
+    body = {"name": "Kiran", "phone": "+919000400046", "role": "staff"}
+    for make in (lambda _: client.post(f"/v1/stays/{stay['id']}/resident-invite", headers=h),
+                 lambda _: client.post("/v1/team-invites", headers=h, json=body)):
+        with ThreadPoolExecutor(4) as pool:
+            codes = list(pool.map(make, range(4)))
+        assert {r.status_code for r in codes} <= {201, 409} and 201 in [r.status_code for r in codes]
+        assert all(r.json()["code"] == "invite_conflict" for r in codes if r.status_code == 409)
+    assert db.execute("SELECT count(*) FROM invites WHERE used_at IS NULL AND revoked_at IS NULL").fetchone()[0] == 2

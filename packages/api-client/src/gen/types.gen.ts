@@ -10224,6 +10224,12 @@ export type ResidentInvite = {
      * An account holds this resident record (invite accepted, or a verified mobile from before invites)
      */
     on_app: boolean;
+    /**
+     * Linked
+     *
+     * An account holds it through an invite (or the booking it moved in from): Unlink from app can undo that
+     */
+    linked: boolean;
     invite: InviteState | null;
 };
 
@@ -34406,6 +34412,68 @@ export type RevokeResidentInviteResponses = {
 };
 
 export type RevokeResidentInviteResponse = RevokeResidentInviteResponses[keyof RevokeResidentInviteResponses];
+
+export type UnlinkResidentData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Stay Id
+         */
+        stay_id: string;
+    };
+    query?: never;
+    url: '/v1/stays/{stay_id}/resident-invite/unlink';
+};
+
+export type UnlinkResidentErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UnlinkResidentError = UnlinkResidentErrors[keyof UnlinkResidentErrors];
+
+export type UnlinkResidentResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResidentInvite;
+};
+
+export type UnlinkResidentResponse = UnlinkResidentResponses[keyof UnlinkResidentResponses];
 
 export type ListTeamInvitesData = {
     body?: never;

@@ -59,6 +59,8 @@ class ResidentInvite(BaseModel):
     """Whether the resident uses the app, and their live invite (no link: it is shown only when made)."""
     on_app: bool = Field(description="An account holds this resident record (invite accepted, or a verified "
                                      "mobile from before invites)")
+    linked: bool = Field(description="An account holds it through an invite (or the booking it moved in from): "
+                                     "Unlink from app can undo that")
     invite: InviteState | None
 
 
@@ -111,13 +113,22 @@ def _team_out(row: dict) -> dict:
             "status": _status(row), "created_at": row["created_at"], "expires_at": row["expires_at"]}
 
 
+def _serialize(conn: psycopg.Connection, key: str) -> None:
+    """Two "Invite to app" taps at once for the same person queue here (revoke the old link, then insert), so neither
+    deadlocks on the one-live index; the lock ends with the transaction."""
+    conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (key,))
+
+
 def _insert(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID, **cols) -> tuple[dict, str]:
     token, digest = _new_token()
     names = ["operator_id", "token_hash", "created_by", *cols]
-    row = conn.execute(  # the column names are ours (keyword arguments of this module), never input
-        f"""INSERT INTO invites ({', '.join(names)}, expires_at)
-            VALUES ({', '.join(['%s'] * len(names))}, now() + make_interval(days => %s)) RETURNING *""",
-        (operator_id, digest, user.id, *cols.values(), INVITE_DAYS)).fetchone()
+    try:
+        row = conn.execute(  # the column names are ours (keyword arguments of this module), never input
+            f"""INSERT INTO invites ({', '.join(names)}, expires_at)
+                VALUES ({', '.join(['%s'] * len(names))}, now() + make_interval(days => %s)) RETURNING *""",
+            (operator_id, digest, user.id, *cols.values(), INVITE_DAYS)).fetchone()
+    except psycopg.errors.UniqueViolation as e:  # two "Invite to app" at once: the one-live index keeps one
+        raise ApiError(409, "invite_conflict") from e
     return row, token
 
 
@@ -136,7 +147,7 @@ def _resident_of(conn: psycopg.Connection, stay: dict) -> dict:
 def _resident_state(conn: psycopg.Connection, res: dict) -> dict:
     live = conn.execute("""SELECT * FROM invites WHERE resident_id = %s AND kind = 'resident'
                            AND used_at IS NULL AND revoked_at IS NULL""", (res["id"],)).fetchone()
-    return {"on_app": res["on_app"],
+    return {"on_app": res["on_app"], "linked": res["user_id"] is not None,
             "invite": {"status": _status(live), "created_at": live["created_at"],
                        "expires_at": live["expires_at"]} if live else None}
 
@@ -157,6 +168,7 @@ def create_resident_invite(stay_id: UUID, user: CurrentUser = Depends(require("r
     res = _resident_of(conn, stay)
     if res["user_id"] is not None:
         raise ApiError(409, "resident_on_app")
+    _serialize(conn, f"invite:resident:{res['id']}")
     conn.execute("""UPDATE invites SET revoked_at = now() WHERE resident_id = %s AND kind = 'resident'
                     AND used_at IS NULL AND revoked_at IS NULL""", (res["id"],))
     row, token = _insert(conn, user, stay["operator_id"], kind="resident", resident_id=res["id"])
@@ -176,6 +188,22 @@ def revoke_resident_invite(stay_id: UUID, user: CurrentUser = Depends(require("r
         raise ApiError(404, "invite_not_found")
     audit(conn, user.id, "invite.revoke", "invite", str(row["id"]), {"kind": "resident"})
     return _resident_state(conn, res)
+
+
+@router.post("/stays/{stay_id}/resident-invite/unlink", response_model=ResidentInvite)
+def unlink_resident(stay_id: UUID, user: CurrentUser = Depends(require("residents.manage")),
+                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Unlink from app: the account that accepted the resident's invite (or booked the stay) no longer holds the
+    record, e.g. the wrong person opened the link. A new invite can then be made. 409 resident_not_linked when no
+    account holds it that way."""
+    stay = load_stay(conn, user, stay_id)
+    res = _resident_of(conn, stay)
+    if res["user_id"] is None:
+        raise ApiError(409, "resident_not_linked")
+    conn.execute("UPDATE residents SET user_id = NULL WHERE id = %s", (res["id"],))
+    audit(conn, user.id, "invite.unlink", "resident", str(res["id"]),
+          {"stay_id": str(stay_id), "user_id": str(res["user_id"])})
+    return _resident_state(conn, _resident_of(conn, stay))
 
 
 # --- team (wardens and staff) ---------------------------------------------------------------------------------------
@@ -204,6 +232,7 @@ def create_team_invite(body: TeamInviteIn, user: CurrentUser = Depends(require("
             "SELECT 1 FROM staff_members WHERE id = %s AND operator_id = %s",
             (body.staff_member_id, operator_id)).fetchone():
         raise ApiError(404, "staff_member_not_found")
+    _serialize(conn, f"invite:team:{operator_id}:{body.phone}")
     conn.execute("""UPDATE invites SET revoked_at = now() WHERE operator_id = %s AND phone = %s AND kind = 'team'
                     AND used_at IS NULL AND revoked_at IS NULL""", (operator_id, body.phone))
     waiting = conn.execute("""SELECT count(*) AS n FROM invites WHERE operator_id = %s AND kind = 'team'
@@ -222,8 +251,8 @@ def create_team_invite(body: TeamInviteIn, user: CurrentUser = Depends(require("
 def revoke_team_invite(invite_id: UUID, user: CurrentUser = Depends(require("team.manage")),
                        conn: psycopg.Connection = Depends(get_conn, scope="function")):
     row = conn.execute("""UPDATE invites SET revoked_at = now() WHERE id = %s AND kind = 'team'
-                          AND operator_id = ANY(%s) AND used_at IS NULL AND revoked_at IS NULL RETURNING *""",
-                       (invite_id, list(user.operator_ids))).fetchone()
+                          AND operator_id = %s AND used_at IS NULL AND revoked_at IS NULL RETURNING *""",
+                       (invite_id, active_operator(user))).fetchone()
     if row is None:
         raise ApiError(404, "invite_not_found")
     audit(conn, user.id, "invite.revoke", "invite", str(invite_id), {"kind": "team"})
@@ -292,6 +321,11 @@ def accept_invite(token: str, request: Request, user: CurrentUser = Depends(requ
         raise ApiError(404, "invite_not_found")
     detail: dict = {"kind": inv["kind"], "user_id": str(user.id)}
     if inv["kind"] == "resident":
+        # Someone who works for this owner can't take one of their residents' records (an owner or warden testing
+        # the link on their own phone, say): the record would show under the wrong account.
+        if conn.execute("SELECT 1 FROM role_grants WHERE user_id = %s AND operator_id = %s AND revoked_at IS NULL",
+                        (user.id, inv["operator_id"])).fetchone():
+            raise ApiError(409, "invite_works_here")
         res = conn.execute("SELECT user_id FROM residents WHERE id = %s FOR UPDATE",
                            (inv["resident_id"],)).fetchone()
         if res["user_id"] is not None and res["user_id"] != user.id:

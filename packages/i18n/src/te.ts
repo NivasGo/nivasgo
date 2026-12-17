@@ -3643,6 +3643,9 @@ export const te: Record<MessageKey, string> = {
   "invite.newLinkHelp": "కొత్త లింక్ చేస్తే పాత లింక్ పనిచేయదు.",
   "invite.done": "పూర్తయింది",
   "invite.onApp": "యాప్‌లో ఉన్నారు",
+  "invite.unlink": "యాప్ నుండి వేరు చేయండి",
+  "invite.unlinkHelp": "తప్పు వ్యక్తి ఆహ్వానాన్ని అంగీకరిస్తే: వారి ఖాతా నుండి ఈ నివాసం తొలగిపోతుంది, మీరు కొత్త లింక్ పంపవచ్చు.",
+  "invite.unlinked": "వేరు చేశాం. మీరు కొత్త ఆహ్వానం పంపవచ్చు.",
   "invite.invited": "ఆహ్వానించాం · లింక్ {date} వరకు చెల్లుతుంది",
   "invite.expired": "ఆహ్వానం గడువు ముగిసింది. కొత్త లింక్ చేయండి.",
   "invite.share.resident":
@@ -3674,6 +3677,10 @@ export const te: Record<MessageKey, string> = {
   "error.invite_resident_taken": "ఈ నివాసి వివరాలు ఇప్పటికే మరో ఖాతాలో ఉన్నాయి. యజమాని సహాయం అడగండి.",
   "error.invite_already_on_team": "ఈ ఖాతా ఇప్పటికే ఈ యజమాని వద్ద పని చేస్తోంది.",
   "error.resident_on_app": "ఈ నివాసి ఇప్పటికే యాప్‌లో చేరారు.",
+  "error.resident_not_linked": "ఈ నివాసికి ఏ యాప్ ఖాతా లింక్ అయి లేదు.",
+  "error.invite_works_here":
+    "ఈ ఖాతా ఈ ప్రాపర్టీ యజమాని వద్ద పని చేస్తోంది, కాబట్టి నివాసి ఆహ్వానాన్ని తీసుకోలేదు. నివాసి సొంత ఖాతాతో లాగిన్ అవ్వండి.",
+  "error.invite_conflict": "అదే సమయంలో మరో ఆహ్వానం చేశారు. మళ్లీ ప్రయత్నించండి.",
   "error.team_invite_required": "వార్డెన్‌లు, సిబ్బందిని ఆహ్వాన లింక్‌తో జోడించండి.",
 };
 

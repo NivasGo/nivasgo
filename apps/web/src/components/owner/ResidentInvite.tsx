@@ -7,6 +7,7 @@ import {
   makeResidentInvite,
   residentInviteState,
   stopResidentInvite,
+  unlinkFromApp,
 } from "@/app/owner/invite-actions";
 import { InviteSheet, type OpenInvite } from "@/components/owner/InviteSheet";
 import { btn } from "@/components/owner/ui";
@@ -28,6 +29,7 @@ export function ResidentInvite({
   const [open, setOpen] = useState<OpenInvite | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [unlinked, setUnlinked] = useState(false);
 
   const load = () =>
     residentInviteState(stayId).then((r) => {
@@ -53,15 +55,50 @@ export function ResidentInvite({
       </button>
     );
   if (!state) return null; // loading: the rest of the panel doesn't wait for it
+  const unlink = state.linked && (
+    <div className="flex flex-col gap-1">
+      <button
+        type="button"
+        disabled={pending}
+        className={btn.secondary}
+        data-testid="resident-unlink"
+        onClick={() =>
+          start(async () => {
+            setError(null);
+            const r = await unlinkFromApp(stayId);
+            if (!r.ok) return setError(errorMessage(locale, r.code));
+            setState(r.data);
+            setUnlinked(true);
+          })
+        }
+      >
+        {t(locale, "invite.unlink")}
+      </button>
+      <p className="text-small text-ink-muted">{t(locale, "invite.unlinkHelp")}</p>
+    </div>
+  );
   if (state.on_app)
     return (
-      <p data-testid="resident-on-app" className="font-medium text-available">
-        {t(locale, "invite.onApp")}
-      </p>
+      <div className="flex flex-col gap-2">
+        <p data-testid="resident-on-app" className="font-medium text-available">
+          {t(locale, "invite.onApp")}
+        </p>
+        {unlink}
+        {error && (
+          <p role="alert" className="text-danger">
+            {error}
+          </p>
+        )}
+      </div>
     );
   const invite = state.invite;
   return (
     <div className="flex flex-col gap-2" data-testid="resident-invite">
+      {unlinked && (
+        <p role="status" data-testid="resident-unlinked" className="text-ink-muted">
+          {t(locale, "invite.unlinked")}
+        </p>
+      )}
       {invite && (
         <p className={invite.status === "expired" ? "text-warn-text" : "text-ink-muted"}>
           {invite.status === "expired"

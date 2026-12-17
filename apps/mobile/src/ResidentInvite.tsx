@@ -3,6 +3,7 @@ import {
   getResidentInvite,
   problemCode,
   revokeResidentInvite,
+  unlinkResident,
   type InviteCreated,
   type ResidentInvite as InviteState,
 } from "@nivasgo/api-client";
@@ -85,6 +86,32 @@ export function ResidentInvite({
     void refresh();
   };
 
+  // The wrong account accepted the invite: drop the link so a new invite can go out (ADR 0036 §8).
+  const unlink = async () => {
+    setBusy(true);
+    setMsg(null);
+    const r = await withAuth((client) => unlinkResident({ client, path: { stay_id: stayId } }));
+    setBusy(false);
+    if (!r?.data) return fail(r);
+    setState(r.data);
+    setMsg(tr("invite.unlinked"));
+  };
+
+  const unlinkButton = state?.linked ? (
+    <>
+      <Button
+        label={tr("invite.unlink")}
+        onPress={() => void unlink()}
+        kind="secondary"
+        disabled={busy}
+        testID="resident-unlink"
+      />
+      <Txt size="small" tone="secondary">
+        {tr("invite.unlinkHelp")}
+      </Txt>
+    </>
+  ) : null;
+
   const close = () => {
     setLink(null);
     void refresh();
@@ -94,6 +121,8 @@ export function ResidentInvite({
     return state?.on_app ? (
       <View style={s.panel}>
         <Txt weight="semibold">{tr("invite.onApp")}</Txt>
+        {msg && <Note>{msg}</Note>}
+        {unlinkButton}
       </View>
     ) : null;
   }
