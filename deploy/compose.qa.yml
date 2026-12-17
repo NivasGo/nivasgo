@@ -56,6 +56,9 @@ services:
   admin:
     logging: *logs
     mem_limit: 128m
+  seed: # demo photos ship inside the deploy image (deploy/Dockerfile): a release has no docs/ folder
+    logging: *logs
+    volumes: ["./seed-photos:/photos:ro"]
   caddy:
     logging: *logs
     mem_limit: 64m

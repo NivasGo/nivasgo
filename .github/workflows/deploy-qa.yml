@@ -32,7 +32,12 @@ jobs:
           - { app: api, file: apps/api/Dockerfile, context: apps/api }
           - { app: web, file: apps/web/Dockerfile, context: . }
           - { app: admin, file: apps/admin/Dockerfile, context: . }
-          - { app: deploy, file: deploy/Dockerfile, context: deploy }
+          - {
+              app: deploy,
+              file: deploy/Dockerfile,
+              context: deploy,
+              contexts: photos=docs/design/photos,
+            }
     steps:
       - name: AWS configured?
         id: aws
@@ -75,6 +80,7 @@ jobs:
         uses: docker/build-push-action@v7.4.0
         with:
           context: ${{ matrix.context }}
+          build-contexts: ${{ matrix.contexts }}
           file: ${{ matrix.file }}
           platforms: linux/arm64
           push: true
