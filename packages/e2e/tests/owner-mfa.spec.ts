@@ -47,8 +47,8 @@ test("owner: add an authenticator, log in on a new device, verify, remove it", a
   // The owner has a verified email, so the notice is an email, not an SMS (ADR 0022, 2026-12-05).
   // Its subject is in the owner's language (this seed owner's is Telugu).
   const notice = await Promise.any([
-    messageFromMailpit("NivasGo: new device logged in", since),
-    messageFromMailpit("NivasGo: కొత్త పరికరం నుండి లాగిన్", since),
+    messageFromMailpit("new device logged in", since),
+    messageFromMailpit("కొత్త పరికరం నుండి లాగిన్", since),
   ]);
   expect(notice).toBeTruthy();
 
