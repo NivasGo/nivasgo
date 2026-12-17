@@ -205,10 +205,13 @@ def mark_not_received(conn: psycopg.Connection, order: dict, actor_id: UUID, *, 
                               JOIN residents res ON res.id = s.resident_id
                               WHERE s.id = %s""", (order["stay_id"],)).fetchone()
         lang = res["language"] or "en"
-        variables = {"property": prop["name"], "amount": rupees(order["amount_paise"]), "ref": order["ref"],
-                     "reason": not_received_text(order, lang), "link": link}
+
+        def variables(language: str) -> dict:
+            return {"property": prop["name"], "amount": rupees(order["amount_paise"]), "ref": order["ref"],
+                    "reason": not_received_text(order, language), "link": link}
+
         notify(conn, event_key="upi.not_received", channels=["sms_dlt", "whatsapp"], language=lang,
-               variables=variables, to_phone=res["phone"], dedupe_key=f"upi-not-received:{order['id']}")
+               variables=variables(lang), to_phone=res["phone"], dedupe_key=f"upi-not-received:{order['id']}")
         email_resident(conn, res["id"], "upi.not_received", variables, dedupe=f"upi-not-received:{order['id']}:email")
     return order
 

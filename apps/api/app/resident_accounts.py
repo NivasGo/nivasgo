@@ -8,6 +8,7 @@ Every tenant-side query that finds "my stay / my complaints / my payments" uses 
 resident's account" (to tell them something, or to name the payer) uses `account_of()`. Never compare
 `residents.phone` with `users.phone` anywhere else.
 """
+from collections.abc import Callable
 from uuid import UUID
 
 import psycopg
@@ -27,15 +28,18 @@ def account_of(conn: psycopg.Connection, resident_id: UUID) -> dict | None:
            ORDER BY ra.via = 'invite' DESC, u.created_at LIMIT 1""", (resident_id,)).fetchone()
 
 
-def email_resident(conn: psycopg.Connection, resident_id: UUID, event_key: str, variables: dict, *,
-                   dedupe: str) -> bool:
+def email_resident(conn: psycopg.Connection, resident_id: UUID, event_key: str,
+                   variables: dict | Callable[[str], dict], *, dedupe: str) -> bool:
     """The email copy of a message to a resident (rent due, receipt, refund): only to the resident's linked account,
-    and only to a verified email, in the account's language. Returns whether one was queued."""
+    and only to a verified email, in the account's language. `variables` may be a function of that language (for
+    texts like a reason that are themselves translated). Returns whether one was queued."""
     from app.notifications.service import notify  # notify imports widely; keep this module import-light
 
     acc = account_of(conn, resident_id)
     if acc is None or acc["email_verified_at"] is None or not acc["email"]:
         return False
-    notify(conn, event_key=event_key, channels=["email_ses"], language=acc["language"] or "en", variables=variables,
+    lang = acc["language"] or "en"
+    notify(conn, event_key=event_key, channels=["email_ses"], language=lang,
+           variables=variables(lang) if callable(variables) else variables,
            to_email=acc["email"], user_id=acc["id"], dedupe_key=dedupe)
     return True

@@ -151,7 +151,8 @@ services:
     restart: "no"
     environment:
       <<: [*owner-db, *api-env]
-    command: ["python", "-m", "app.migrate"]
+    # Migrations, then the notification template catalog (new templates must exist before code that sends them).
+    command: ["sh", "-c", "python -m app.migrate && python -m scripts.sync_templates"]
     depends_on:
       postgres: { condition: service_healthy }
 
