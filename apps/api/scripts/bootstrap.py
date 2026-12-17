@@ -5,6 +5,7 @@
 
 They sign in with email + password (docs/adr/0036): the email given here counts as verified (the operator vouches
 for it), and the person sets a password with "Forgot password?" (a link to that inbox). The mobile is a contact.
+An existing account gets the role only if it has already verified that email; otherwise nothing is written.
 On local and CI stacks only, --email may be left out (demo<number>@example.com, as the seed does) and the password
 is SEED_DEMO_PASSWORD when it is set (production refuses that variable at startup).
 
@@ -36,24 +37,44 @@ def main() -> None:
     demo_password = None if settings.is_production else os.environ.get("SEED_DEMO_PASSWORD") or None
 
     with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
-        op_id = None
-        if not a.admin:
-            op_id = conn.execute(
-                "INSERT INTO operators (name, phone, language) VALUES (%s, %s, %s) RETURNING id",
-                (a.operator or a.owner, a.phone, a.language)).fetchone()["id"]
-        user = conn.execute("SELECT id FROM users WHERE email = %s", (email,)).fetchone() or conn.execute(
-            """INSERT INTO users (phone, name, language, email, email_verified_at, password_hash, password_changed_at)
-               VALUES (%s, %s, %s, %s, now(), %s, CASE WHEN %s THEN now() END) RETURNING id""",
-            (a.phone, a.owner, a.language, email, passwords.hash_password(demo_password) if demo_password else None,
-             demo_password is not None)).fetchone()
-        role = "platform_admin" if a.admin else "owner"
-        grant = conn.execute("INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, %s, %s) RETURNING id",
-                             (user["id"], role, op_id)).fetchone()
-        audit(conn, None, "role_grant.create", "role_grant", str(grant["id"]),
-              {"user_id": str(user["id"]), "role": role, "via": "scripts.bootstrap"})
-    print(f"operator_id={op_id}\nuser_id={user['id']}\nrole={role}\nLog in with email + password as {email}"
+        try:
+            op_id, user_id, role = onboard(conn, email=email, phone=a.phone, name=a.owner, language=a.language,
+                                           admin=a.admin, operator=a.operator, demo_password=demo_password)
+        except UnverifiedAccount:
+            ap.error(f"{email} belongs to an account whose email is not verified: anyone can type an address at "
+                     "sign-up, so no role is granted to it. Use another email, or have the person verify it first.")
+    print(f"operator_id={op_id}\nuser_id={user_id}\nrole={role}\nLog in with email + password as {email}"
           + ("." if demo_password else " (set the password with \"Forgot password?\")."))
 
+
+class UnverifiedAccount(Exception):
+    """The email belongs to an account that never proved it (sign-up types it; only the link proves it)."""
+
+
+def onboard(conn: psycopg.Connection, *, email: str, phone: str, name: str, language: str, admin: bool,
+            operator: str | None, demo_password: str | None) -> tuple:
+    """Grant owner (with a new operator) or platform_admin to the account with `email`, creating it (email verified:
+    the operator vouches for it) when there is none. An existing account must have verified that email, or this
+    raises UnverifiedAccount before anything is written: a role must never go to whoever typed an address first."""
+    user = conn.execute("SELECT id, email_verified_at FROM users WHERE email = %s FOR UPDATE", (email,)).fetchone()
+    if user is not None and user["email_verified_at"] is None:
+        raise UnverifiedAccount()
+    op_id = None
+    if not admin:
+        op_id = conn.execute("INSERT INTO operators (name, phone, language) VALUES (%s, %s, %s) RETURNING id",
+                             (operator or name, phone, language)).fetchone()["id"]
+    if user is None:
+        user = conn.execute(
+            """INSERT INTO users (phone, name, language, email, email_verified_at, password_hash, password_changed_at)
+               VALUES (%s, %s, %s, %s, now(), %s, CASE WHEN %s THEN now() END) RETURNING id""",
+            (phone, name, language, email, passwords.hash_password(demo_password) if demo_password else None,
+             demo_password is not None)).fetchone()
+    role = "platform_admin" if admin else "owner"
+    grant = conn.execute("INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, %s, %s) RETURNING id",
+                         (user["id"], role, op_id)).fetchone()
+    audit(conn, None, "role_grant.create", "role_grant", str(grant["id"]),
+          {"user_id": str(user["id"]), "role": role, "via": "scripts.bootstrap"})
+    return op_id, user["id"], role
 
 if __name__ == "__main__":
     require_startup_settings("bootstrap")

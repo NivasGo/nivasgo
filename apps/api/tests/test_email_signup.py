@@ -333,3 +333,44 @@ def test_messages_go_by_email_first_unless_a_real_sms_provider_is_set(db, monkey
     assert first(no_email["id"], "t2")[0] == "sms_dlt"
     monkeypatch.setattr(settings, "sms_adapter", "msg91")
     assert first(user["id"], "t3") == ("sms_dlt", ["whatsapp", "email_ses"])
+
+
+def test_guest_link_takes_over_an_unverified_sign_up_with_that_email(client, db, pg):
+    """Pre-registration hijack: someone signs up with the victim's address (never verified, their own password).
+    When the real inbox confirms a guest request, the request must not land in an account the signer-up can use."""
+    attacker = signup(client, email="meena@example.com").json()["auth"]
+    assert client.get("/v1/me", headers=bearer(attacker)).status_code == 200
+    client.post("/v1/guest/bookings", json=booking_body(pg) | {"guest": GUEST})
+    r = client.post("/v1/guest/confirm", json={"token": link_token(db, "meena@example.com", "guest.booking_confirm")})
+    assert r.status_code == 200 and r.json()["has_password"] is False, r.text
+
+    # The signer-up is out: their session ended and their password no longer works.
+    assert client.get("/v1/me", headers=bearer(attacker)).status_code == 401
+    login = client.post("/v1/auth/password/login",
+                        json={"email": "meena@example.com", "password": PASSWORD, "client": "web"})
+    assert login.status_code == 401 and login.json()["code"] == "login_failed"
+    u = db.execute("""SELECT id, name, phone, phone_verified_at, email_verified_at, password_hash FROM users
+                      WHERE email = 'meena@example.com'""").fetchone()
+    assert u[1] == GUEST["name"] and u[2] == GUEST["phone"] and u[3] is None and u[4] is not None and u[5] is None
+    assert db.execute("SELECT tenant_user_id FROM bookings").fetchone()[0] == u[0]
+    detail = db.execute("SELECT detail FROM audit_log WHERE action = 'account.claimed_by_inbox' AND actor_id = %s",
+                        (u[0],)).fetchone()[0]
+    assert detail == {"via": "guest_link", "sessions_ended": 1}  # no personal data
+
+    # The inbox gets a set-password link, and it works.
+    token = link_token(db, "meena@example.com", "account.password_reset")
+    assert client.post("/v1/auth/password/reset", json={"token": token, "password": "a brand new password 9"}
+                       ).status_code == 200
+    assert client.post("/v1/auth/password/login", json={"email": "meena@example.com",
+                                                        "password": "a brand new password 9",
+                                                        "client": "web"}).status_code == 200
+
+
+def test_login_cool_down_notice_goes_only_to_a_verified_email(client, db):
+    signup(client)  # unverified
+    db.execute("DELETE FROM rate_limit_events")
+    for _ in range(5):
+        client.post("/v1/auth/password/login",
+                    json={"email": "kiran@example.com", "password": "not my password", "client": "web"})
+    assert outbox(db, "kiran@example.com", "account.login_cooldown") is None
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'auth.password_cooldown'").fetchone()[0] == 1

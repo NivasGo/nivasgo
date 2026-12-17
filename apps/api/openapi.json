@@ -12690,7 +12690,7 @@
           "requests"
         ],
         "summary": "Confirm Guest Request",
-        "description": "The link from the guest's email: one use, 24 hours (401 link_invalid otherwise). Verifies the email, finds\nor creates its account, and sends the request to the owner as that account (the same checks as a signed-in\nrequest: 409 request_already_open, 409 bed_not_available, 422 for a time no longer open...). Logs nobody in.",
+        "description": "The link from the guest's email: one use, 24 hours (401 link_invalid otherwise). Verifies the email, finds\nor creates its account (one that never verified this email is taken over by the inbox, as in a reset), and\nsends the request to the owner as that account (the same checks as a signed-in request: 409\nrequest_already_open, 409 bed_not_available, 422 for a time no longer open...). Logs nobody in.",
         "operationId": "confirm_guest_request",
         "requestBody": {
           "content": {

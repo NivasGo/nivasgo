@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, Request
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
+from app import accounts
 from app import requests as rq
 from app.auth import audit, client_ip
 from app.config import settings
@@ -140,8 +141,9 @@ class _Tenant:
 def confirm_guest_request(body: GuestConfirmIn, request: Request,
                           conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """The link from the guest's email: one use, 24 hours (401 link_invalid otherwise). Verifies the email, finds
-    or creates its account, and sends the request to the owner as that account (the same checks as a signed-in
-    request: 409 request_already_open, 409 bed_not_available, 422 for a time no longer open...). Logs nobody in."""
+    or creates its account (one that never verified this email is taken over by the inbox, as in a reset), and
+    sends the request to the owner as that account (the same checks as a signed-in request: 409
+    request_already_open, 409 bed_not_available, 422 for a time no longer open...). Logs nobody in."""
     ip = client_ip(request)
     ratelimit.hit(conn, "otp_verify_ip", ip, settings.otp_verify_per_ip)
     g = conn.execute("""SELECT * FROM guest_requests WHERE token_hash = %s AND confirmed_at IS NULL
@@ -168,9 +170,13 @@ def confirm_guest_request(body: GuestConfirmIn, request: Request,
     elif not user["active"]:
         raise ApiError(403, "forbidden", "Account disabled")
     elif user["email_verified_at"] is None:
-        conn.execute("UPDATE users SET email_verified_at = now() WHERE id = %s", (user["id"],))
-        audit(conn, user["id"], "account.email_verified", "user", str(user["id"]), {"via": "guest_link"})
-    # The request goes out under the name the guest typed on it; an existing account keeps its own name.
+        # Someone signed up with this address but never proved it; whoever opened this link did. The account may
+        # be an attacker's pre-registration, so the inbox takes it over as in a reset (password cleared, sessions
+        # ended, a set-password link emailed) and the request carries the guest's own name and mobile.
+        accounts.claim_by_inbox(conn, user["id"], g["email"], via="guest_link")
+        conn.execute("UPDATE users SET name = %s, phone = %s WHERE id = %s", (g["name"], g["phone"], user["id"]))
+        user = user | {"name": g["name"], "has_password": False}
+    # The request goes out under the name the guest typed on it; an existing verified account keeps its own name.
     tenant = _Tenant(user["id"], user["name"] or g["name"])
     if not user["name"]:
         conn.execute("UPDATE users SET name = %s WHERE id = %s", (g["name"], user["id"]))

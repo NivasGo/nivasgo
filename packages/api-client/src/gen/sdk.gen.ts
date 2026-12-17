@@ -1308,8 +1308,9 @@ export const requestBookingAsGuest = <ThrowOnError extends boolean = false>(opti
  * Confirm Guest Request
  *
  * The link from the guest's email: one use, 24 hours (401 link_invalid otherwise). Verifies the email, finds
- * or creates its account, and sends the request to the owner as that account (the same checks as a signed-in
- * request: 409 request_already_open, 409 bed_not_available, 422 for a time no longer open...). Logs nobody in.
+ * or creates its account (one that never verified this email is taken over by the inbox, as in a reset), and
+ * sends the request to the owner as that account (the same checks as a signed-in request: 409
+ * request_already_open, 409 bed_not_available, 422 for a time no longer open...). Logs nobody in.
  */
 export const confirmGuestRequest = <ThrowOnError extends boolean = false>(options: Options<ConfirmGuestRequestData, ThrowOnError>): RequestResult<ConfirmGuestRequestResponses, ConfirmGuestRequestErrors, ThrowOnError> => (options.client ?? client).post<ConfirmGuestRequestResponses, ConfirmGuestRequestErrors, ThrowOnError>({
     url: '/v1/guest/confirm',

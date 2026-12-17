@@ -277,7 +277,7 @@ def login_with_password(conn: psycopg.Connection, ident: Identifier, password: s
     """Mobile or email + password. A wrong number or email, a wrong password, no password set and the cool-down
     all give the same 401 "login_failed" after the same work (a dummy hash is checked when there is no account).
     Rate-limited per IP and per number/email; 5 failures for one start a 15-minute cool-down (no permanent
-    lockout). For an email the account's owner is told by email; every cool-down is audited."""
+    lockout). For a verified email the account's owner is told by email; every cool-down is audited."""
     ratelimit.hit(conn, "password_login_ip", ip, settings.password_login_per_ip)
     value = ident.value.strip().lower() if ident.kind == "email" else ident.value
     ident = Identifier(ident.kind, value)
@@ -297,7 +297,7 @@ def login_with_password(conn: psycopg.Connection, ident: Identifier, password: s
     if not ok:
         ratelimit.record(conn, bucket, value)
         if user and failures + 1 == settings.password_failures_before_cooldown:
-            if ident.kind == "email":
+            if ident.kind == "email" and user["email_verified_at"]:  # never to an address nobody proved
                 notify(conn, event_key="account.login_cooldown", channels=["email_ses"], language=user["language"],
                        variables={"link": f"{settings.web_base_url}/forgot-password"}, to_email=value,
                        user_id=user["id"])
@@ -322,15 +322,33 @@ def start_password_reset(conn: psycopg.Connection, email: str, ip: str) -> None:
     user = find_user(conn, Identifier("email", email))
     if not user or not user["active"]:
         return
+    send_reset_link(conn, user["id"], email, user["language"])
+    audit(conn, user["id"], "account.password_reset_requested", "user", str(user["id"]))
+
+
+def send_reset_link(conn: psycopg.Connection, user_id: UUID, email: str, language: str | None) -> None:
+    """A set/reset-password link (single use, 30 minutes) to `email`; any older link stops working."""
     token = secrets.token_urlsafe(32)
-    conn.execute("UPDATE password_resets SET used_at = now() WHERE user_id = %s AND used_at IS NULL", (user["id"],))
+    conn.execute("UPDATE password_resets SET used_at = now() WHERE user_id = %s AND used_at IS NULL", (user_id,))
     conn.execute("""INSERT INTO password_resets (user_id, token_hash, expires_at, email)
                     VALUES (%s, %s, now() + make_interval(secs => %s), %s)""",
-                 (user["id"], _token_hash(token), settings.password_reset_ttl_seconds, email))
-    notify(conn, event_key="account.password_reset", channels=["email_ses"], language=user["language"],
+                 (user_id, _token_hash(token), settings.password_reset_ttl_seconds, email))
+    notify(conn, event_key="account.password_reset", channels=["email_ses"], language=language,
            variables={"link": f"{settings.web_base_url}/reset-password?token={token}"}, to_email=email,
-           user_id=user["id"])
-    audit(conn, user["id"], "account.password_reset_requested", "user", str(user["id"]))
+           user_id=user_id)
+
+
+def claim_by_inbox(conn: psycopg.Connection, user_id: UUID, email: str, *, via: str) -> None:
+    """A link proved `email` for an account that never verified it. Whoever signed up with that address may not be
+    the inbox's owner (pre-registration hijack), so the inbox takes the account over as in a reset: the password
+    is cleared, every session ends, the typed mobile stops counting as proven, and a set-password link goes to the
+    inbox. The caller marks the email verified. Audited as account.claimed_by_inbox (no personal data)."""
+    conn.execute("""UPDATE users SET password_hash = NULL, password_changed_at = now(), phone_verified_at = NULL,
+                    email_verified_at = now() WHERE id = %s""", (user_id,))
+    ended = revoke_user_sessions(conn, user_id, "claimed_by_inbox")
+    lang = conn.execute("SELECT language FROM users WHERE id = %s", (user_id,)).fetchone()["language"]
+    send_reset_link(conn, user_id, email, lang)
+    audit(conn, user_id, "account.claimed_by_inbox", "user", str(user_id), {"via": via, "sessions_ended": ended})
 
 
 def use_password_reset(conn: psycopg.Connection, token: str, password: str, ip: str) -> None:
