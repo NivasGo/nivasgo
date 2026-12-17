@@ -207,6 +207,19 @@ CATALOG += [
     for ch, pid in (("sms_dlt", f"{PLACEHOLDER}-DLT-RENT-DUE-{lang.upper()}"), ("whatsapp", f"{PLACEHOLDER}_rent_due_v1"))
 ]
 
+# Email copies for a resident whose NivasGo account is linked (invite, docs/adr/0036 §8) and has a verified email:
+# until SMS (DLT) is approved, email is how they hear of rent and receipts.
+RENT_DUE_EMAIL_EN = ("Hi {name},\n\nYour rent of {amount} at {property} is due on {date}.\n\nPlease pay the owner by UPI "
+                     "or cash, or in the NivasGo app. If you have already paid, you can ignore this email.")
+RENT_DUE_EMAIL_TE = "నమస్తే {name},\n\n{property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}.\n\nదయచేసి యజమానికి UPI లేదా నగదుతో, లేదా NivasGo యాప్‌లో చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
+RENT_DUE_SUBJECT_TE = "NivasGo: అద్దె చెల్లించాల్సిన తేదీ {date}"
+CATALOG += [
+    TemplateDef("rent.due", "email_ses", lang, body, "payments", ("name", "property", "amount", "date"),
+                subject=subject)
+    for lang, body, subject in (("en", RENT_DUE_EMAIL_EN, "NivasGo: Rent due on {date}"),
+                                ("te", RENT_DUE_EMAIL_TE, RENT_DUE_SUBJECT_TE))
+]
+
 # --- payments (phase 6). To residents' phones (they may have no NivasGo account).
 RENT_LINK_EN = "NivasGo: Hi {name}, your pending rent at {property} is {amount}. Pay securely by UPI or card: {link}"
 RENT_LINK_TE = "NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link}"
@@ -224,6 +237,15 @@ CATALOG += [
     for lang, body in (("en", en), ("te", te))
     for ch, pid in (("sms_dlt", f"{PLACEHOLDER}-DLT-{event.replace('.', '-').upper()}-{lang.upper()}"),
                     ("whatsapp", f"{PLACEHOLDER}_{event.replace('.', '_')}_v1"))
+]
+RECEIPT_EMAIL_EN = "{amount} was received for {property}.\n\nReceipt number: {number}\n\nThank you for paying on NivasGo."
+RECEIPT_EMAIL_TE = "{property} కోసం {amount} అందింది.\n\nరసీదు సంఖ్య: {number}\n\nNivasGoలో చెల్లించినందుకు ధన్యవాదాలు."
+RECEIPT_SUBJECT_TE = "NivasGo: చెల్లింపు అందింది, రసీదు {number}"
+CATALOG += [
+    TemplateDef("payment.receipt", "email_ses", lang, body, "payments", ("amount", "property", "number"),
+                subject=subject)
+    for lang, body, subject in (("en", RECEIPT_EMAIL_EN, "NivasGo: Payment received, receipt {number}"),
+                                ("te", RECEIPT_EMAIL_TE, RECEIPT_SUBJECT_TE))
 ]
 
 # --- visits & bookings (phase 4). One text per event and language, sent by SMS (DLT), WhatsApp and
