@@ -526,7 +526,7 @@ def test_granting_authority_user_needs_a_verified_government_email_and_a_note(cl
     r = grant(client, admin, "+919000600010", org)
     assert r.status_code == 422 and r.json()["code"] == "authority_email_not_government"
     assert db.execute("SELECT count(*) FROM users WHERE phone = '+919000600010'").fetchone()[0] == 0
-    for i, (email, verified) in enumerate((("si.rao@gmail.com", True), ("si.rao@tspolice.gov.in", False),
+    for i, (email, verified) in enumerate((("si.rao@gmail.com", True), ("si.k.rao@tspolice.gov.in", False),
                                            ("si.rao@notgov.in", True), ("si.rao@gov.in.example.com", True))):
         phone = f"+91900060002{i}"
         person(db, phone, email, verified)
