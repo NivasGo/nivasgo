@@ -59,7 +59,13 @@ export default async function ListYourPgPage() {
       options.length === 0 ? (
         <p role="alert">{t(locale, "search.error")}</p>
       ) : (
-        <OnboardingForm locale={locale} cities={options} defaultName={user.name ?? ""} />
+        <OnboardingForm
+          locale={locale}
+          cities={options}
+          defaultName={user.name ?? ""}
+          defaultBusiness={user.signup_business_name ?? ""}
+          defaultEmail={user.email ?? ""}
+        />
       );
   }
 

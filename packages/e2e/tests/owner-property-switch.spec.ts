@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish } from "./helpers";
+import { en, logIn, openOwnerPage, useEnglish } from "./helpers";
 
 // Bug (2026-12-08): after switching property, the Listing page showed the new property's name over the previous
 // property's form values, and Save changes would have written them to the new one. Screens are now remounted
@@ -19,7 +19,7 @@ test("switching property shows that property's listing; a save lands on it only"
   await useEnglish(context);
   const page = await context.newPage();
   clearRateLimits();
-  await loginWithOtp(page, WEB_URL, SEED_OWNER_PHONE);
+  await logIn(page, WEB_URL, SEED_OWNER_PHONE);
 
   await openOwnerPage(page, "/owner/listing", A);
   await expect(name(page)).toHaveValue(A);

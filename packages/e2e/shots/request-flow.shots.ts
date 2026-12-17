@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { WEB_URL, otpFromMailpit, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Visual QA for the tenant request flow (group C, 2026-12-05): each screen at 390 and 1366 into
 // docs/qa/<QA_DIR>/c-<screen>-<w>x<h>.png. Not a test; someone looks at every screenshot.
@@ -97,7 +97,7 @@ test("guest: request to book, consent by the button, stays signed in, summary", 
 test("tenant: schedule visit, title follows the tab, summary", async ({ browser }) => {
   for (const [w, h] of SIZES) {
     const page = await person(browser, w, h);
-    await loginWithOtp(page, WEB_URL, randomPhone(), { name: "Ravi QA" });
+    await logIn(page, WEB_URL, randomPhone(), { name: "Ravi QA" });
     await page.waitForURL((u) => !u.pathname.endsWith("/login"));
     await openListing(page);
     await page

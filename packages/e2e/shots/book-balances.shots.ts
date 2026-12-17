@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Money book integrity (blocker, 2026-12-06): the book's rows with "Cash in hand after", Cash & bank (book says,
 // cash counts) and the warning on a cash expense that would take cash below ₹0, at 390 and 1366; the warning in
@@ -68,7 +68,7 @@ test("book rows, Cash & bank and the below-₹0 warning at 390 and 1366; Telugu 
   browser,
 }) => {
   const page = await person(browser, 1366);
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
     await page.goto(`${WEB_URL}/owner/book`);

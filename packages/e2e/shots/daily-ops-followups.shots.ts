@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { test, type Browser, type Page } from "@playwright/test";
 import { WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Daily-ops follow-ups (2026-12-08) at 390 and 1366, Telugu at 390, for the QA report: expense claims for this
 // property and all properties with the receipt thumbnail; a staff member's "Post salary as a bill each month" and the
@@ -89,7 +89,7 @@ test("owner: claims across properties with receipts, salary posting and its bill
   browser,
 }) => {
   const page = await person(browser, 1366);
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   await pickAshoka(page);
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
@@ -156,7 +156,7 @@ test("staff login: bed map, tasks and complaints at 390 (first names and rooms o
   browser,
 }) => {
   const page = await person(browser, 390);
-  await loginWithOtp(page, WEB_URL, STAFF);
+  await logIn(page, WEB_URL, STAFF);
   for (const [path, name] of [
     ["/owner", "staff-today"],
     ["/owner/beds", "staff-beds"],

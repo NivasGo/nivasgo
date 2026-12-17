@@ -154,7 +154,7 @@ function ConfirmItsYou({
                 disabled={busy}
               />
             ))}
-          {hasPassword && (
+          {hasPassword && session.mobileLogin && (
             <Pressable
               accessibilityRole="button"
               style={s.link}

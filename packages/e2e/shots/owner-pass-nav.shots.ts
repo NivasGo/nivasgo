@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { t } from "@nivasgo/i18n";
 import { test, type Page } from "@playwright/test";
 import { API_URL, WEB_URL, clearRateLimits, otpFromMailpit, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Owner experience pass, navigation and Residents (Srini, 2026-12-07): the screens AFTER the change, as the seed
 // owner of Ashoka Men's PG, against the running local stack (`pnpm local:up`). Real captures (docs/PLAYBOOK.md H1).
@@ -133,7 +133,7 @@ test("owner console after the pass: Residents, Money, Staff & logins, sidebar, M
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   await useEnglish(context);
   const page = await context.newPage();
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   await page.waitForURL(/\/owner/);
   await page.goto(`${WEB_URL}/owner`);
   const switcher = page.getByLabel(en("oc.switchProperty"));

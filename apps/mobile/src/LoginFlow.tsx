@@ -28,6 +28,7 @@ const isFailure = (r: Outcome): r is Failure => !!r && "code" in r;
  * SMS; "Use a code instead" sends a 6-digit code, and a number with no account goes on to "Finish
  * creating your account". Email: email + password. Anything wrong is "Mobile number (Email) or password
  * is incorrect"; "Forgot password?" opens the reset page on the web (a code to the mobile, or a link).
+ * With mobile login off (MOBILE_LOGIN_ENABLED, the default; docs/adr/0036 §2) it is email + password only.
  */
 export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
   const { locale, tr } = useLocale();
@@ -49,6 +50,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
   const error = shown && shown.locale === locale ? shown.message : null;
   const setError = (message: string | null) => setShown(message ? { message, locale } : null);
   const e164 = `+91${phone}`;
+  const via = session.mobileLogin ? channel : "email";
 
   async function run(fn: () => Promise<Outcome>, onOk?: (r: Outcome) => void) {
     setBusy(true);
@@ -58,7 +60,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
     if (isFailure(r)) {
       if (r.code === "terms_not_accepted") setAskTerms(true);
       setError(
-        channel === "phone" && r.code === "login_failed"
+        via === "phone" && r.code === "login_failed"
           ? tr("login.mobilePasswordIncorrect")
           : errorMessage(locale, r.code, r.retryAfter),
       );
@@ -76,7 +78,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
 
   return (
     <View style={{ gap: 12 }}>
-      {step === "id" && (
+      {session.mobileLogin && step === "id" && (
         <ChannelChoice
           value={channel}
           onChange={(c) => {
@@ -86,7 +88,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
           }}
         />
       )}
-      {channel === "email" ? (
+      {via === "email" ? (
         <>
           <EmailInput value={email} onChange={setEmail} />
           <PasswordInput value={password} onChange={setPassword} />

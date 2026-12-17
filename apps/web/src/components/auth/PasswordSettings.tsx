@@ -16,10 +16,13 @@ export function PasswordSettings({
   locale,
   phone,
   hasPassword,
+  mobileLogin = false,
 }: {
   locale: Locale;
   phone: string;
   hasPassword: boolean;
+  /** MOBILE_LOGIN_ENABLED: a code to the mobile may stand in for the current password. */
+  mobileLogin?: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -31,7 +34,7 @@ export function PasswordSettings({
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const reauth = useReauth({ locale, phone, hasPassword });
+  const reauth = useReauth({ locale, phone, hasPassword, mobileLogin });
   const title = hasPassword ? "password.change" : "password.set";
 
   const submit = () =>
@@ -117,7 +120,7 @@ export function PasswordSettings({
               )}
             </>
           )}
-          {hasPassword && (
+          {hasPassword && mobileLogin && (
             <button
               type="button"
               className={`${ui.link} self-start`}

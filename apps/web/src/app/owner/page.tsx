@@ -20,6 +20,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PasswordPrompt } from "@/components/auth/PasswordPrompt";
+import { VerifyEmailBanner } from "@/components/auth/VerifyEmailBanner";
 import { NeedsYouNow } from "@/components/owner/NeedsYouNow";
 import { TodayFilter } from "@/components/owner/TodayFilter";
 import { OwnerShell } from "@/components/owner/OwnerShell";
@@ -112,8 +113,12 @@ export default async function OwnerDashboard({
     <OwnerShell ctx={ctx} locale={locale} active="dashboard" badge={{ requests: d?.open_requests }}>
       {/* Phone: the three daily actions come first, as one row that doesn't wrap (Srini, 2026-12-06). */}
       {p && <DailyActions locale={locale} phone />}
-      {ctx.user.password_prompt && (
-        <PasswordPrompt locale={locale} href="/owner/account#password" variant="bar" />
+      {!ctx.user.email_verified && ctx.user.email ? (
+        <VerifyEmailBanner locale={locale} email={ctx.user.email} owner />
+      ) : (
+        ctx.user.password_prompt && (
+          <PasswordPrompt locale={locale} href="/owner/account#password" variant="bar" />
+        )
       )}
       <PageHeader
         title={greeting(locale, name)}

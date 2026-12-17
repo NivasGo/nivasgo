@@ -2,25 +2,11 @@
 
 import { t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
-import { CodeField, EmailField, MobileField, NameField, ui } from "@/components/auth/fields";
+import { EmailField, MobileField, NameField, ui } from "@/components/auth/fields";
 
-export type Guest = {
-  name: string;
-  phone: string;
-  email: string;
-  code: string;
-  terms: boolean;
-  codeSent: boolean;
-};
+export type Guest = { name: string; phone: string; email: string; terms: boolean };
 
-export const emptyGuest: Guest = {
-  name: "",
-  phone: "",
-  email: "",
-  code: "",
-  terms: false,
-  codeSent: false,
-};
+export const emptyGuest: Guest = { name: "", phone: "", email: "", terms: false };
 
 /** Before a visitor's Schedule visit / Request to book: "Log in" or "Continue as guest". */
 export function GuestChoice({
@@ -51,19 +37,18 @@ export function GuestChoice({
 }
 
 /**
- * Name, mobile and email (all required), then the 6-digit code on the same screen. No password. The Terms
- * box sits with the request's other consent, next to the button (RequestForm).
+ * Name, mobile and email (all required). No password and no SMS: the request waits until the guest opens the link
+ * emailed to them (docs/adr/0036 §6). The Terms box sits with the request's other consent, next to the button
+ * (RequestForm).
  */
 export function GuestDetails({
   locale,
   guest,
   onChange,
-  onChangeNumber,
 }: {
   locale: Locale;
   guest: Guest;
   onChange: (g: Guest) => void;
-  onChangeNumber: () => void;
 }) {
   const set = (patch: Partial<Guest>) => onChange({ ...guest, ...patch });
   return (
@@ -71,29 +56,26 @@ export function GuestDetails({
       <legend className="px-1 font-semibold">{t(locale, "guest.details")}</legend>
       <p className="text-small text-ink-muted">{t(locale, "guest.detailsHelp")}</p>
       <NameField locale={locale} value={guest.name} onChange={(name) => set({ name })} />
-      <MobileField
-        locale={locale}
-        value={guest.phone}
-        onChange={(phone) => set({ phone })}
-        disabled={guest.codeSent}
-      />
       <EmailField
         locale={locale}
         label="guest.emailRequired"
         value={guest.email}
         onChange={(email) => set({ email })}
       />
-      {guest.codeSent && (
-        <>
-          <p role="status" className="text-small text-ink-muted">
-            {t(locale, "login.codeSent", { phone: `+91 ${guest.phone}` })}
-          </p>
-          <CodeField locale={locale} value={guest.code} onChange={(code) => set({ code })} />
-          <button type="button" className={`${ui.link} self-start`} onClick={onChangeNumber}>
-            {t(locale, "login.changeNumber")}
-          </button>
-        </>
-      )}
+      <MobileField locale={locale} value={guest.phone} onChange={(phone) => set({ phone })} />
     </fieldset>
+  );
+}
+
+/** After a guest's request: "Check your email" (nothing reaches the owner until the link is opened). */
+export function GuestCheckEmail({ locale, email }: { locale: Locale; email: string }) {
+  return (
+    <section
+      role="status"
+      className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5"
+    >
+      <h2 className="font-body text-lead font-semibold">{t(locale, "signup.checkEmail")}</h2>
+      <p className="text-ink-muted">{t(locale, "guest.checkEmailText", { email })}</p>
+    </section>
   );
 }

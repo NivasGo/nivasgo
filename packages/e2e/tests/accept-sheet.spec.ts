@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, compose, randomPhone } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish } from "./helpers";
+import { en, logIn, openOwnerPage, useEnglish } from "./helpers";
 
 // Accept always opens the sheet first (Srini, 2026-12-08): on a 390 phone, Accept on Today shows the sheet and
 // nothing is accepted or held until "Accept & hold" is tapped; then the toast, and the request is accepted with
@@ -35,7 +35,7 @@ async function signedIn(browser: Browser, phone: string, name?: string) {
   await useEnglish(context);
   const page = await context.newPage();
   clearRateLimits();
-  await loginWithOtp(page, WEB_URL, phone, { name });
+  await logIn(page, WEB_URL, phone, { name });
   await expect(page).not.toHaveURL(/\/login/);
   return page;
 }

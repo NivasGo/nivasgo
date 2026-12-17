@@ -3,17 +3,20 @@
 import { apiLanguage } from "@nivasgo/i18n";
 
 import {
+  confirmGuestRequest,
   dismissPasswordPrompt,
   finishSignup,
   forgotPassword,
   passwordLogin,
   problemCode,
-  requestBooking,
+  requestBookingAsGuest,
   requestOtp,
-  requestVisit,
+  requestVisitAsGuest,
+  resendVerifyLink,
   resetPassword,
   resetPasswordWithCode,
   retryAfter,
+  signUp,
   verifyEmailLink,
   verifyOtp,
   type AuthResult,
@@ -32,10 +35,10 @@ import {
 import { redirect } from "next/navigation";
 
 /**
- * Log in (mobile code, or email + password), sign up, finish creating an account, forgot/reset password
- * and guest requests (docs/adr/0022). Tokens never reach browser JavaScript: they are stored as httpOnly
- * cookies here (guest requests too: the guest stays signed in after sending). Passwords are passed
- * straight to the API and never logged or kept.
+ * Log in (email + password; mobile + password or a mobile code only while mobile login is on), sign up by email,
+ * finish creating an account, the verify link and "Resend link", forgot/reset password and guest requests
+ * (docs/adr/0022, 0036). Tokens never reach browser JavaScript: they are stored as httpOnly cookies here.
+ * Passwords are passed straight to the API and never logged or kept.
  */
 
 export type Profile = { name: string; email?: string; password?: string };
@@ -144,6 +147,52 @@ export async function passwordLoginAction(
   return { ok: true, next: landing(data) };
 }
 
+/**
+ * Sign up by email (docs/adr/0036 §4): name, email, password, mobile (a contact), terms; owners also the property
+ * or legal name. A new account is signed in at once; an email that already has one gets "You already have an
+ * account" instead. The screen says "Check your email" either way, so it never tells them apart.
+ */
+export async function signUpAction(input: {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+  acceptTerms: boolean;
+  language: Locale;
+  businessName?: string;
+}): Promise<ActionResult> {
+  const phone = normalizePhone(input.phone);
+  const email = cleanEmail(input.email);
+  if (!phonePattern.test(phone)) return { ok: false, code: "validation_failed" };
+  if (!emailPattern.test(email)) return { ok: false, code: "validation_failed" };
+  const { data, error } = await signUp({
+    client: await api(),
+    headers: await device(),
+    body: {
+      name: input.name.trim(),
+      email,
+      phone,
+      password: input.password,
+      accept_terms: input.acceptTerms,
+      language: apiLanguage(input.language),
+      client: "web",
+      business_name: input.businessName?.trim() || null,
+    },
+  });
+  if (!data) return fail(error);
+  if (data.auth) {
+    await storeSession(WEB_SESSION, data.auth);
+    return { ok: true, next: landing(data.auth) };
+  }
+  return { ok: true };
+}
+
+/** "Resend link": a new verify link to the signed-in account's email (3 per 15 minutes). */
+export async function resendVerifyLinkAction(): Promise<ActionResult> {
+  const { error } = await resendVerifyLink({ client: await sessionClient(WEB_SESSION) });
+  return error ? fail(error) : { ok: true };
+}
+
 /** "Finish creating your account": a name; an email comes with a password. */
 export async function finishAccountAction(input: {
   token: string;
@@ -221,53 +270,55 @@ export async function resetPasswordAction(token: string, password: string): Prom
   return error ? fail(error) : { ok: true };
 }
 
-/** `signedIn`: the code was right and the guest is signed in, but the request itself was refused (they retry
- * signed in, without a new code). */
-export type GuestResult =
-  { ok: true; ref: string } | { ok: false; code: string; signedIn?: boolean };
-
 /**
- * A guest's Schedule visit / Request to book: the mobile is verified with its code, the account is
- * created (or the existing one for that number is used), the request is sent, and the guest stays
- * signed in on this browser (Srini, 2026-12-05: the confirmation must not ask them to log in). No
- * password on the form; the confirmation offers to set one.
+ * A guest's Schedule visit / Request to book (docs/adr/0036 §6): name, email and mobile go with the request, which
+ * waits until the guest opens the link emailed to them (24 hours). The same answer whether or not the email has an
+ * account; nobody is signed in.
  */
 export async function guestRequestAction(input: {
   phone: string;
-  code: string;
   name: string;
   email: string;
   acceptTerms: boolean;
   language: Locale;
   request: { visit: VisitIn } | { booking: BookingIn };
-}): Promise<GuestResult> {
+}): Promise<ActionResult> {
   const phone = normalizePhone(input.phone);
   const email = cleanEmail(input.email);
   if (!phonePattern.test(phone) || !emailPattern.test(email) || input.name.trim().length < 2) {
     return { ok: false, code: "validation_failed" };
   }
-  const verified = await verifyOtp({
-    client: await api(),
-    headers: await device(),
-    body: {
-      phone,
-      code: input.code,
-      client: "web",
-      accept_terms: input.acceptTerms,
-      language: apiLanguage(input.language),
-      profile: { name: input.name.trim(), email, purpose: "guest" },
-    },
-  });
-  const auth = verified.data?.auth;
-  if (!auth) return { ok: false, code: verified.data ? "generic" : problemCode(verified.error) };
-  await storeSession(WEB_SESSION, auth);
-  const client = await apiClient(auth.access_token);
+  const guest = {
+    name: input.name.trim(),
+    email,
+    phone,
+    accept_terms: input.acceptTerms,
+    language: apiLanguage(input.language),
+  };
+  const client = await api();
   const sent =
     "visit" in input.request
-      ? await requestVisit({ client, body: input.request.visit })
-      : await requestBooking({ client, body: input.request.booking });
-  if (!sent.data) return { ok: false, code: problemCode(sent.error), signedIn: true };
-  return { ok: true, ref: sent.data.ref };
+      ? await requestVisitAsGuest({ client, body: { ...input.request.visit, guest } })
+      : await requestBookingAsGuest({ client, body: { ...input.request.booking, guest } });
+  return sent.data ? { ok: true } : fail(sent.error);
+}
+
+export type GuestConfirmResult =
+  | { ok: true; kind: "visit" | "booking"; ref: string; property: string; hasPassword: boolean }
+  | { ok: false; code: string };
+
+/** The link in a guest's "Confirm your request" email: sends the request to the owner. */
+export async function confirmGuestAction(token: string): Promise<GuestConfirmResult> {
+  if (!/^[A-Za-z0-9_-]{20,100}$/.test(token)) return { ok: false, code: "link_invalid" };
+  const { data, error } = await confirmGuestRequest({ client: await api(), body: { token } });
+  if (!data) return { ok: false, code: problemCode(error) };
+  return {
+    ok: true,
+    kind: data.kind,
+    ref: data.ref,
+    property: data.property_name,
+    hasPassword: data.has_password,
+  };
 }
 
 /** The link in a "verify your email" message. */

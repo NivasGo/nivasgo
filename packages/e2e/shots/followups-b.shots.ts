@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Follow-ups 8, 3, 5, 7, 10 (2026-12-06) at 390 and 1366: deposits from the seed (Residents, Deposits), a staff
 // member linked to an app login (Staff), Undo Mark done (Tasks), the staff demo login (Ramu: Tasks, Complaints)
@@ -47,7 +47,7 @@ test.use({ actionTimeout: 30_000, navigationTimeout: 90_000 });
 
 test("owner: deposits, staff login link, Undo Mark done, account", async ({ browser }) => {
   const page = await person(browser);
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   // Undo Mark done: finish the first open task, then the Done view offers Undo.
   await page.goto(`${WEB_URL}/owner/tasks`);
   await page
@@ -87,7 +87,7 @@ test("owner: deposits, staff login link, Undo Mark done, account", async ({ brow
 
 test("staff demo login (Ramu): Today, Tasks, Complaints", async ({ browser }) => {
   const page = await person(browser);
-  await loginWithOtp(page, WEB_URL, STAFF);
+  await logIn(page, WEB_URL, STAFF);
   for (const width of WIDTHS) {
     await size(page, width);
     await page.goto(`${WEB_URL}/owner`);

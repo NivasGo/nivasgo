@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, codeFromMailpit, randomPhone } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish, screenshot } from "./helpers";
+import { en, logIn, openOwnerPage, useEnglish, screenshot } from "./helpers";
 
 // Phase 5: the owner console. Uses the seeded owner (+91 90000 10001) and their first PG.
 
@@ -22,7 +22,7 @@ async function personPage(
   const page = await context.newPage();
   // Every login: the suite sends more codes than the per-IP hourly limit allows (local and CI only).
   clearRateLimits();
-  await loginWithOtp(page, WEB_URL, phone);
+  await logIn(page, WEB_URL, phone);
   await expect(page).not.toHaveURL(/\/login/);
   return page;
 }

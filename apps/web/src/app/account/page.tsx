@@ -12,6 +12,7 @@ import { PasswordSettings } from "@/components/auth/PasswordSettings";
 import { PublicShell } from "@/components/PublicShell";
 import { getLocale } from "@/lib/locale";
 import { getCity } from "@/lib/site";
+import { mobileLoginEnabled } from "@/lib/auth-options";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -23,6 +24,7 @@ export default async function AccountPage() {
   const locale = await getLocale();
   const city = await getCity();
   const user = await currentUser(WEB_SESSION);
+  const mobileLogin = await mobileLoginEnabled();
   if (!user) redirect("/login?next=/account");
   const { data: requests } = await myDataRequests({ client: await sessionClient(WEB_SESSION) });
   const openErasure = requests?.find((r) => r.kind === "erasure" && r.status === "requested");
@@ -57,8 +59,14 @@ export default async function AccountPage() {
           email={user.email}
           emailVerified={user.email_verified}
           hasPassword={user.has_password}
+          mobileLogin={mobileLogin}
         />
-        <PasswordSettings locale={locale} phone={user.phone} hasPassword={user.has_password} />
+        <PasswordSettings
+          locale={locale}
+          phone={user.phone}
+          hasPassword={user.has_password}
+          mobileLogin={mobileLogin}
+        />
         {user.mfa.optional && <Authenticator locale={locale} enrolled={user.mfa.enrolled} />}
 
         <section className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5">

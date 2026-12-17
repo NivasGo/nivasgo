@@ -28,7 +28,8 @@ import {
 } from "@/components/auth/fields";
 
 /**
- * Log in: "Mobile | Email" (docs/adr/0022, amended 2026-12-05). Mobile: mobile + password, which sends
+ * Log in with email + password (docs/adr/0036). Only while mobile login is on (`mobileLogin`, from GET
+ * /v1/auth/options) is there "Mobile | Email" (docs/adr/0022, amended 2026-12-05). Mobile: mobile + password, which sends
  * no SMS; "Use a code instead" sends a 6-digit code ("We've sent a code", never whether an account
  * exists), and a number with no account goes on to "Finish creating your account". Email: email +
  * password. Anything wrong is "Mobile number (Email) or password is incorrect". Tokens become httpOnly
@@ -38,14 +39,17 @@ export function LoginForm({
   locale,
   next,
   audience = "tenant",
+  mobileLogin = false,
 }: {
   locale: Locale;
   next?: string;
   audience?: "tenant" | "owner";
+  /** MOBILE_LOGIN_ENABLED: offer the Mobile tab (mobile + password, or a code). */
+  mobileLogin?: boolean;
 }) {
   const router = useRouter();
   const tr = (k: MessageKey, p?: Record<string, string | number>) => t(locale, k, p);
-  const [channel, setChannel] = useState<"phone" | "email">("phone");
+  const [channel, setChannel] = useState<"phone" | "email">(mobileLogin ? "phone" : "email");
   // The Mobile tab: a password first; a code is the fallback (and the way in for a new number).
   const [withCode, setWithCode] = useState(false);
   const [step, setStep] = useState<"id" | "code">("id");
@@ -128,7 +132,7 @@ export function LoginForm({
         else verify();
       }}
     >
-      {step === "id" && (
+      {step === "id" && mobileLogin && (
         <ChannelChoice
           locale={locale}
           value={channel}

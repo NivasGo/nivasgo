@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { formatPaise, t } from "@nivasgo/i18n";
 import { WEB_URL, compose } from "../stack";
-import { en, expectNoRawIds, loginWithOtp, screenshot, useEnglish } from "./helpers";
+import { en, expectNoRawIds, logIn, screenshot, useEnglish } from "./helpers";
 import {
   UPI_ID,
   UPI_NAME,
@@ -33,7 +33,7 @@ test("the tenant pays a booking amount by UPI: waiting, not received, pay again,
   await useEnglish(context);
   const page = await context.newPage();
   try {
-    await loginWithOtp(page, WEB_URL, s.phone);
+    await logIn(page, WEB_URL, s.phone);
     await expect(page).not.toHaveURL(/\/login/);
 
     // Bookings & visits: Pay opens the choice (the owner takes both ways).
@@ -172,7 +172,7 @@ test("a ready Not received reason reaches a Telugu tenant in Telugu", async ({ b
   await useEnglish(context); // the login helper reads English labels
   const page = await context.newPage();
   try {
-    await loginWithOtp(page, WEB_URL, s.phone);
+    await logIn(page, WEB_URL, s.phone);
     await context.addCookies([{ name: "nivasgo-locale", value: "te", url: WEB_URL }]);
     await page.goto(`${WEB_URL}/bookings?ref=${s.bookingRef}`, { waitUntil: "networkidle" });
     const state = page.getByRole("region", { name: s.property }).first().getByTestId("upi-state");

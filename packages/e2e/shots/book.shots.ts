@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Income & expenses (the money book, docs/adr/0032 §1) at 390 and 1366 for the QA report: the book for one
 // property and all properties, Add expense / Add income, an entry and its reversal, Deposits held, Cash & bank
@@ -69,7 +69,7 @@ test.use({ actionTimeout: 30_000, navigationTimeout: 90_000 });
 // One owner login for every screen (a second code to the same number within a minute is refused).
 test("owner income & expenses at 390 and 1366, a reversal, Telugu at 390", async ({ browser }) => {
   const page = await person(browser, 1366);
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   await pickAshoka(page);
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
@@ -124,7 +124,7 @@ test("owner income & expenses at 390 and 1366, a reversal, Telugu at 390", async
 
 test("warden income & expenses at 390", async ({ browser }) => {
   const page = await person(browser, 390);
-  await loginWithOtp(page, WEB_URL, WARDEN);
+  await logIn(page, WEB_URL, WARDEN);
   await pickAshoka(page);
   await page.goto(`${WEB_URL}/owner/book`);
   await shot(page, "book-warden");

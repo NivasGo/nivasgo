@@ -1,0 +1,114 @@
+"use client";
+
+import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { useRouter } from "next/navigation";
+import { useId, useState, useTransition } from "react";
+import { passwordLoginAction } from "@/app/login/actions";
+
+/**
+ * Email + password: the admin console's only way in (docs/adr/0036 §3; no mobile login, no codes). Anything wrong is
+ * "Email or password is incorrect". Tokens are set as httpOnly cookies by the server action; the password goes
+ * straight to the API. TOTP follows for platform and authority roles where it is required.
+ */
+export function EmailLoginForm({
+  locale,
+  next,
+  forgotHref,
+}: {
+  locale: Locale;
+  next?: string;
+  /** "Forgot password?" on the public site (the reset link comes by email). */
+  forgotHref: string;
+}) {
+  const router = useRouter();
+  const tr = (k: MessageKey, p?: Record<string, string | number>) => t(locale, k, p);
+  const id = useId();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [shown, setShown] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  const input = "h-11 rounded-control border border-line-input px-3 text-body text-ink";
+  const primary =
+    "h-11 rounded-chip bg-ink px-4 text-body font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover";
+  const label = "flex flex-col gap-1 text-small font-medium text-ink-muted";
+
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        start(async () => {
+          setError(null);
+          const r = await passwordLoginAction(email, password);
+          if (r.ok) {
+            router.push(r.next ?? next ?? "/dashboard");
+            router.refresh();
+          } else setError(errorMessage(locale, r.code, r.retryAfter));
+        });
+      }}
+    >
+      <label className={label}>
+        {tr("auth.emailLabel")}
+        <input
+          className={input}
+          type="email"
+          inputMode="email"
+          autoComplete="username"
+          maxLength={254}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+      </label>
+      <div className="flex flex-col gap-1">
+        <label htmlFor={id} className="text-small font-medium text-ink-muted">
+          {tr("password")}
+        </label>
+        <span className="flex items-center gap-2">
+          <input
+            id={id}
+            className={`${input} min-w-0 flex-1`}
+            type={shown ? "text" : "password"}
+            autoComplete="current-password"
+            maxLength={128}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+          <button
+            type="button"
+            className="min-h-11 px-2 text-small text-ink"
+            aria-pressed={shown}
+            onClick={() => setShown(!shown)}
+          >
+            {tr(shown ? "password.hide" : "password.show")}
+          </button>
+        </span>
+        <a
+          href={forgotHref}
+          className="flex min-h-11 items-center self-end text-small font-semibold"
+        >
+          {tr("password.forgot")}
+        </a>
+      </div>
+      <button
+        type="submit"
+        className={primary}
+        disabled={pending || !email.includes("@") || !password}
+      >
+        {!email.includes("@")
+          ? tr("auth.need.email")
+          : !password
+            ? tr("auth.need.password")
+            : tr("login")}
+      </button>
+      {error && (
+        <p role="alert" className="rounded-control bg-danger-bg px-3 py-2 text-small text-danger">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}

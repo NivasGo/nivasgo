@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { ADMIN_URL, WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Plan limits (docs/adr/0031 §11) at 390 and 1366 for the QA report: the over-limit banner on Today and Plan &
 // billing (a notice running: Sri Sai Hostels; Telugu at 390), a refused "add room" and "add warden" with See
@@ -73,7 +73,7 @@ test("owner with a notice running: banner on Today and Plan & billing, Telugu at
   browser,
 }) => {
   const page = await person(browser);
-  await loginWithOtp(page, WEB_URL, OWNER_NOTICE);
+  await logIn(page, WEB_URL, OWNER_NOTICE);
   for (const w of [360, ...WIDTHS]) {
     await width(page, w);
     await page.goto(`${WEB_URL}/owner`);
@@ -102,7 +102,7 @@ test("owner past the notice: add room and add warden are refused with See plans"
   browser,
 }) => {
   const page = await person(browser);
-  await loginWithOtp(page, WEB_URL, OWNER_BLOCKED);
+  await logIn(page, WEB_URL, OWNER_BLOCKED);
   for (const w of WIDTHS) {
     await width(page, w);
     await page.goto(`${WEB_URL}/owner`);
@@ -123,7 +123,7 @@ test("owner past the notice: add room and add warden are refused with See plans"
 
 test("warden past the notice: add bed is refused, ask the owner", async ({ browser }) => {
   const page = await person(browser);
-  await loginWithOtp(page, WEB_URL, WARDEN_BLOCKED);
+  await logIn(page, WEB_URL, WARDEN_BLOCKED);
   for (const w of WIDTHS) {
     await width(page, w);
     await page.goto(`${WEB_URL}/owner/rooms`);
@@ -139,7 +139,7 @@ test("warden past the notice: add bed is refused, ask the owner", async ({ brows
 
 test("admin Size categories: over a plan limit since", async ({ browser }) => {
   const page = await person(browser);
-  await loginWithOtp(page, ADMIN_URL, ADMIN);
+  await logIn(page, ADMIN_URL, ADMIN);
   await page.waitForURL(/\/dashboard/);
   for (const w of WIDTHS) {
     await width(page, w);

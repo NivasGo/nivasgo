@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { ADMIN_URL, WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Owner pricing screens (docs/adr/0031) at 390 and 1366 for the QA report: admin Plans, Size categories,
 // Rules, a rule with What changes, a new rule, Price check, the finance view; owner Plan & billing before
@@ -56,7 +56,7 @@ test.describe.configure({ mode: "serial" });
 for (const width of process.env.SKIP_BASIC ? [] : WIDTHS) {
   test(`admin pricing at ${width}`, async ({ browser }) => {
     const page = await person(browser, width);
-    await loginWithOtp(page, ADMIN_URL, ADMIN);
+    await logIn(page, ADMIN_URL, ADMIN);
     await page.waitForURL(/\/dashboard/);
     await page.goto(`${ADMIN_URL}/pricing`);
     await shot(page, "pricing-plans");
@@ -80,7 +80,7 @@ for (const width of process.env.SKIP_BASIC ? [] : WIDTHS) {
 
 test("admin pricing: a draft rule, its What changes, then activate", async ({ browser }) => {
   const page = await person(browser, 1366);
-  await loginWithOtp(page, ADMIN_URL, ADMIN2);
+  await logIn(page, ADMIN_URL, ADMIN2);
   await page.waitForURL(/\/dashboard/);
   await page.goto(`${ADMIN_URL}/pricing/rules/new`);
   await page
@@ -109,7 +109,7 @@ test("admin pricing: a draft rule, its What changes, then activate", async ({ br
 
 test("finance sees pricing read-only", async ({ browser }) => {
   const page = await person(browser, 1366);
-  await loginWithOtp(page, ADMIN_URL, FINANCE);
+  await logIn(page, ADMIN_URL, FINANCE);
   await page.waitForURL(/\/dashboard/);
   await page.goto(`${ADMIN_URL}/pricing`);
   await shot(page, "pricing-finance-view");
@@ -117,7 +117,7 @@ test("finance sees pricing read-only", async ({ browser }) => {
 
 test("owner Plan & billing", async ({ browser }) => {
   const page = await person(browser, 1366);
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   await page.goto(`${WEB_URL}/owner/billing`);
   await shot(page, "billing-before");
   await page.setViewportSize({ width: 390, height: 844 });
@@ -143,7 +143,7 @@ test("owner Plan & billing", async ({ browser }) => {
 test("owner Plan & billing in Telugu at 390", async ({ browser }) => {
   const page = await person(browser, 390, "te");
   await page.context().addCookies([{ name: "nivasgo-locale", value: "en", url: WEB_URL }]);
-  await loginWithOtp(page, WEB_URL, OWNER_TE);
+  await logIn(page, WEB_URL, OWNER_TE);
   await page.context().addCookies([{ name: "nivasgo-locale", value: "te", url: WEB_URL }]);
   await page.goto(`${WEB_URL}/owner/billing`);
   await shot(page, "billing-te");
@@ -157,7 +157,7 @@ for (const width of WIDTHS) {
   }) => {
     const page = await person(browser, width);
     // The second admin: the first one's OTP sends are rate-limited after the screens above.
-    await loginWithOtp(page, ADMIN_URL, ADMIN2);
+    await logIn(page, ADMIN_URL, ADMIN2);
     await page.waitForURL(/\/dashboard/);
     // Krishna Residency Group has places in Vijayawada and Hyderabad.
     await page.goto(`${ADMIN_URL}/pricing/check?q=Krishna`);

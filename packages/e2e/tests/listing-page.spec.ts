@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WEB_URL, compose, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish } from "./helpers";
+import { en, logIn, useEnglish } from "./helpers";
 
 // Listing page part C: choosing a room updates the booking panel, the cost box adds up from the room's real
 // rent and deposit, the request link carries the room and date, and the freshness labels.
@@ -112,7 +112,7 @@ test("Notify me on a full room: log in, come back, and it is on", async ({ page 
 
   // Visitors log in first and come back to the rooms.
   await expect(page).toHaveURL(/\/login\?next=/);
-  await loginWithOtp(page, WEB_URL, randomPhone(), { keepUrl: true });
+  await logIn(page, WEB_URL, randomPhone(), { keepUrl: true });
   await expect(page).toHaveURL(new RegExp(`/listing/${slug}`));
   const again = page
     .locator("#rooms li")
@@ -152,7 +152,7 @@ test("Notify me works on a full room next to the same room at another rent (Orch
   expect(rent, "the seed has the Orchid House case").not.toBe("");
   const rentText = new Intl.NumberFormat("en-IN").format(Number(rent) / 100);
 
-  await loginWithOtp(page, WEB_URL, randomPhone());
+  await logIn(page, WEB_URL, randomPhone());
   await openListing(page, "Orchid House");
   const fullCard = page
     .locator("#rooms li")

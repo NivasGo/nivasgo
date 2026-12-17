@@ -2036,7 +2036,7 @@ export const en = {
   "guest.choose": "To send this request, log in or continue as a guest.",
   "guest.continue": "Continue as guest",
   "guest.details": "Your details",
-  "guest.detailsHelp": "We'll send a code to your mobile to confirm it's you. No password needed.",
+  "guest.detailsHelp": "We'll email you a link to confirm your request. No password needed.",
   "guest.sentTitle": "Request sent",
   "email.verifyTitle": "Verify your email",
   "email.verifyExplain": "Press Verify to confirm this email for your NivasGo account.",
@@ -2058,6 +2058,10 @@ export const en = {
   "error.signup_expired": "This took too long. Ask for a new code and start again.",
   "error.email_in_use": "Another account already uses this email.",
   "error.phone_in_use": "Another account already uses this mobile number.",
+  "error.mobile_login_off":
+    "Log in with your email and password. Mobile login and SMS codes are not available yet.",
+  "error.email_not_verified":
+    "Verify your email first: open the link we sent you, or ask for a new one.",
   "error.data_request_closed": "This data request is already closed.",
   password: "Password",
   "password.forgot": "Forgot password?",
@@ -2132,6 +2136,31 @@ export const en = {
   "signup.checkEmail": "Check your email",
   "signup.checkEmailText": "We've sent a message to {email}. Open it to verify your email.",
   "signup.continue": "Continue",
+  "password.remembered": "Remembered your password?",
+  "signup.mobileHelp": "So owners can call you about a visit or booking. It isn't used to log in.",
+  "signup.businessName": "Property name or legal name",
+  "signup.businessNameHelp": "Used as your business name when you list your first property.",
+  "signup.passwordHelpEmail":
+    "At least 8 characters. You'll log in with your email and this password.",
+  "signup.create": "Create account",
+  "auth.need.businessName": "Enter your property name or legal name",
+  "verify.title": "Verify your email",
+  "verify.text":
+    "Open the link we sent to {email}. Until then you can look around, but you can't schedule a visit or request to book.",
+  "verify.textOwner": "Open the link we sent to {email}. Until then your listing can't go live.",
+  "verify.bar": "Verify your email to make your listing live",
+  "verify.resend": "Resend link",
+  "verify.resent": "Sent. Check your email.",
+  "guest.checkEmailText":
+    "We've sent a link to {email}. Open it within 24 hours to send your request to the owner. Nothing is sent until you do.",
+  "guest.confirmTitle": "Confirm your request",
+  "guest.confirmExplain": "Press Confirm to send your request to the owner.",
+  "guest.confirm": "Confirm request",
+  "guest.confirmedVisit":
+    "Your visit request for {property} is sent ({ref}). The owner will reply soon.",
+  "guest.confirmedBooking":
+    "Your request to book at {property} is sent ({ref}). The owner will reply soon.",
+  "guest.confirmedPassword": "To follow it in Bookings & visits, set a password for your account.",
   "error.login_failed": "Email or password is incorrect",
   "error.password_required": "Choose a password to go with your email.",
   "error.password_too_short": "Use at least 8 characters.",

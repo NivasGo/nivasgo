@@ -5,7 +5,7 @@ import { t } from "@nivasgo/i18n";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import { SEED_OWNER_PHONE, WEB_URL } from "../stack";
-import { loginWithOtp, useEnglish } from "../tests/helpers";
+import { logIn, useEnglish } from "../tests/helpers";
 import { useRateLimitReset } from "../tests/upi-helpers";
 
 // Design 8 (Online payment controls) and screen 9's "Online payment for this owner" card (PR 209) as built, on the
@@ -63,7 +63,7 @@ async function adminPage(browser: Browser): Promise<{ ctx: BrowserContext; page:
   await ctx.addCookies([{ name: "nivasgo-admin-locale", value: "en", url: ADMIN }]);
   const page = await ctx.newPage();
   sql("DELETE FROM rate_limit_events");
-  await loginWithOtp(page, ADMIN, ADMIN_PHONE);
+  await logIn(page, ADMIN, ADMIN_PHONE);
   await page.waitForURL((u) => !u.pathname.endsWith("/login"), { timeout: 30_000 });
   if (page.url().includes("/mfa/enroll")) {
     await page.getByRole("button", { name: t("en", "mfa.start") }).click();
@@ -182,7 +182,7 @@ test("online payment controls: rules, what applies, the owner's card and reasons
         const p = await c.newPage();
         try {
           sql("DELETE FROM rate_limit_events");
-          await loginWithOtp(p, WEB_URL, SEED_OWNER_PHONE);
+          await logIn(p, WEB_URL, SEED_OWNER_PHONE);
           await c.addCookies([{ name: "nivasgo-locale", value: lang, url: WEB_URL }]);
           await p.goto(`${WEB_URL}/owner/payments/settings`, { waitUntil: "networkidle" });
           await expect(p.locator("#online-account")).not.toContainText("simulated");

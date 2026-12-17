@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { ADMIN_URL, MAILPIT_URL, WEB_URL, otpFromMailpit, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Visual QA for password login on mobile (2026-12-05): each screen at 390 and 1366 into
 // docs/qa/<QA_DIR>/pw-<screen>-<w>x<h>.png, plus proof in the Mailpit dev-inbox that a password login
@@ -135,12 +135,12 @@ test("set-a-password prompt after a code login (tenant and owner)", async ({ bro
   // A tenant with no password, logging in with a code.
   const phone = randomPhone();
   const first = await person(browser, 390, 844);
-  await loginWithOtp(first, WEB_URL, phone, { name: "Ravi QA" });
+  await logIn(first, WEB_URL, phone, { name: "Ravi QA" });
   await first.waitForURL((u) => !u.pathname.endsWith("/login"));
   await first.context().close();
   for (const [w, h] of SIZES) {
     const page = await person(browser, w, h);
-    await loginWithOtp(page, WEB_URL, phone);
+    await logIn(page, WEB_URL, phone);
     await page.waitForURL((u) => !u.pathname.endsWith("/login"));
     await page.getByRole("heading", { name: en("prompt.password.title") }).waitFor();
     await shot(page, "prompt-tenant");
@@ -149,7 +149,7 @@ test("set-a-password prompt after a code login (tenant and owner)", async ({ bro
   // The seeded owner (no password set) sees it on the console.
   for (const [w, h] of SIZES) {
     const page = await person(browser, w, h);
-    await loginWithOtp(page, WEB_URL, "+919000010001");
+    await logIn(page, WEB_URL, "+919000010001");
     await page.waitForURL((u) => !u.pathname.endsWith("/login"));
     await page.goto(`${WEB_URL}/owner`);
     await page.waitForLoadState("networkidle");
@@ -196,7 +196,7 @@ test("guest: set a password to track this request", async ({ browser }) => {
 test("admin: SMS sent per day", async ({ browser }) => {
   for (const [w, h] of SIZES) {
     const page = await person(browser, w, h);
-    await loginWithOtp(page, ADMIN_URL, "+919000019999");
+    await logIn(page, ADMIN_URL, "+919000019999");
     await page.waitForURL((u) => !u.pathname.endsWith("/login"));
     await page.goto(`${ADMIN_URL}/sms-usage`);
     await page

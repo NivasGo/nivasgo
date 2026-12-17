@@ -1,4 +1,4 @@
-import { API_URL, compose, randomPhone } from "./stack";
+import { bootstrapAccount, API_URL, compose, randomPhone } from "./stack";
 
 /**
  * 1. The API must be up (`pnpm dev` locally; docker compose in CI).
@@ -21,18 +21,6 @@ export default async function globalSetup(): Promise<void> {
   compose("db", "psql", "-U", "postgres", "-d", "nivasgo", "-qc", "DELETE FROM rate_limit_events");
 
   const adminPhone = randomPhone();
-  compose(
-    "api",
-    "python",
-    "-m",
-    "scripts.bootstrap",
-    "--admin",
-    "--owner",
-    "E2E Admin",
-    "--phone",
-    adminPhone,
-    "--language",
-    "en",
-  );
+  bootstrapAccount("--admin", "--owner", "E2E Admin", "--phone", adminPhone, "--language", "en");
   process.env.E2E_ADMIN_PHONE = adminPhone;
 }

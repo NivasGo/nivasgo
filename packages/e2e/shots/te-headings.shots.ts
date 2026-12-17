@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test, type BrowserContext, type Page } from "@playwright/test";
-import { loginWithOtp } from "../tests/helpers";
+import { logIn } from "../tests/helpers";
 
 // Telugu headings on every tenant and owner page of the web at 360 (evidence for the virama fix, #182).
 // Evidence only, CI never runs it. Against the local stack (`pnpm local:up`):
@@ -88,7 +88,7 @@ test("tenant pages in Telugu at 360", async ({ browser }) => {
   const page = await context.newPage();
   for (const p of TENANT_PUBLIC) await shoot(page, "tenant", p);
   await context.clearCookies();
-  await loginWithOtp(page, WEB, TENANT);
+  await logIn(page, WEB, TENANT);
   await telugu(context);
   for (const p of TENANT_LOGGED_IN) await shoot(page, "tenant-in", p);
   await context.close();
@@ -97,7 +97,7 @@ test("tenant pages in Telugu at 360", async ({ browser }) => {
 test("owner pages in Telugu at 360", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 360, height: 800 } });
   const page = await context.newPage();
-  await loginWithOtp(page, WEB, OWNER);
+  await logIn(page, WEB, OWNER);
   await telugu(context);
   for (const p of OWNER_PAGES) await shoot(page, "owner", p);
   await context.close();

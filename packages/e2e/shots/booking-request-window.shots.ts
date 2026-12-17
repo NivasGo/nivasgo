@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { bookingRequestError, t } from "@nivasgo/i18n";
 import { expect, test } from "@playwright/test";
 import { WEB_URL, randomPhone } from "../stack";
-import { loginWithOtp, useEnglish } from "../tests/helpers";
+import { logIn, useEnglish } from "../tests/helpers";
 
 // ADR 0034 D7: where a booking amount can only be paid online, Request to book for a move-in more than 30 days away
 // is refused with the date from which the bed can be requested. The seed owner's (Sri Sai first, else another of their properties with an available bed) booking amounts are switched to
@@ -70,7 +70,7 @@ for (const { width, lang } of COMBOS) {
       await useEnglish(context);
       const page = await context.newPage();
       sql("DELETE FROM rate_limit_events");
-      await loginWithOtp(page, WEB_URL, randomPhone(), {
+      await logIn(page, WEB_URL, randomPhone(), {
         name: `Lakshmi${Date.now() % 100000} E2E`,
       });
       const slug = sql(

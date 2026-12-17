@@ -19,6 +19,7 @@ import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import { AuthenticatorSettings } from "@/Authenticator";
 import { PasswordSettings } from "@/PasswordSettings";
+import { VerifyEmailBanner } from "@/VerifyBanner";
 import { Row } from "@/screen";
 import { useSession } from "@/session";
 import { color, font, tokens, TEXT_SCALING } from "@/theme";
@@ -85,6 +86,7 @@ export default function LoginScreen() {
             >
               {tr("login.loggedInAs", { name: user.name ?? user.phone })}
             </Text>
+            <VerifyEmailBanner owner={isOperator} />
             <Text {...TEXT_SCALING} style={[font(locale, "medium", "small"), styles.muted]}>
               {tr("login.yourRoles")}
             </Text>

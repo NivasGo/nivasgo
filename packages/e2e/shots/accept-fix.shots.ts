@@ -3,7 +3,7 @@ import { mkdirSync, readdirSync, renameSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { ADMIN_URL, WEB_URL, otpFromMailpit, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Srini's report (2026-12-08): on the running local stack a guest's request to book at Ashoka Men's PG (4 sharing,
 // "Sai · Student") was accepted straight from Today with no sheet. Against the rebuilt local stack
@@ -72,7 +72,7 @@ async function ownerPage(browser: Browser, video = false): Promise<Page> {
   });
   await useEnglish(context);
   const page = await context.newPage();
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   await page.waitForURL(/\/owner/);
   await page.goto(`${WEB_URL}/owner`);
   const switcher = page.getByLabel(en("oc.switchProperty"));

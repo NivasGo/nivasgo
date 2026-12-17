@@ -1,17 +1,10 @@
-import { errorMessage } from "@nivasgo/i18n";
+import { errorMessage, type MessageKey } from "@nivasgo/i18n";
 import * as Linking from "expo-linking";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import {
-  CodeInput,
-  EmailInput,
-  Field,
-  MobileInput,
-  PasswordInput,
-  TermsSwitch,
-} from "@/auth-fields";
+import { EmailInput, Field, MobileInput, PasswordInput, TermsSwitch } from "@/auth-fields";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
 import { color } from "@/theme";
@@ -20,9 +13,9 @@ import { Button, Txt } from "@/ui";
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "http://localhost:3100";
 
 /**
- * Sign up: name, mobile (verified with a code on this screen), email. A number that already has an
- * account just logs in. Owners need an email (a listing goes live once mobile and email are verified)
- * and continue to adding their PG.
+ * Sign up by email (docs/adr/0036 §4): name, email, mobile (a contact number, not verified and not used to log
+ * in), password; owners add "Property name or legal name". A new account is signed in at once and gets a
+ * verify link; an email that already has an account is told so by email. "Check your email" either way.
  */
 export default function SignupScreen() {
   const { mode: rawMode } = useLocalSearchParams<{ mode?: string }>();
@@ -33,51 +26,47 @@ export default function SignupScreen() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [business, setBusiness] = useState("");
   const [checkEmail, setCheckEmail] = useState(false);
   const [terms, setTerms] = useState(false);
-  const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const valid =
-    name.trim().length >= 2 &&
-    phone.length === 10 &&
-    terms &&
-    (mode === "tenant" || !!email.trim()) &&
-    ((mode === "tenant" && !email.trim()) || !!password);
+  // What is still missing, in order: shown on the disabled button.
+  const missing: MessageKey | null =
+    name.trim().length < 2
+      ? "auth.need.name"
+      : !email.includes("@")
+        ? "auth.need.email"
+        : phone.length !== 10
+          ? "auth.need.phone"
+          : password.length < 8
+            ? "auth.need.password"
+            : mode === "owner" && business.trim().length < 3
+              ? "auth.need.businessName"
+              : !terms
+                ? "auth.need.terms"
+                : null;
 
-  async function send() {
+  async function create() {
     setBusy(true);
     setError(null);
-    const r = await session.requestCode(`+91${phone}`, locale);
-    setBusy(false);
-    if (r) setError(errorMessage(locale, r.code, r.retryAfter));
-    else setSent(true);
-  }
-
-  async function verify() {
-    setBusy(true);
-    setError(null);
-    const r = await session.verifyCode({
+    const r = await session.signUp({
+      name: name.trim(),
+      email: email.trim(),
       phone: `+91${phone}`,
-      code,
+      password,
       acceptTerms: terms,
       language: locale,
-      profile: {
-        name: name.trim(),
-        email: email.trim() || undefined,
-        password: password || undefined,
-      },
+      businessName: mode === "owner" ? business.trim() : undefined,
     });
     setBusy(false);
-    if (r && "code" in r) return setError(errorMessage(locale, r.code, r.retryAfter));
-    if (email.trim()) return setCheckEmail(true); // never says whether the address had an account
-    done();
+    if (r) return setError(errorMessage(locale, r.code, r.retryAfter));
+    setCheckEmail(true); // never says whether the address had an account
   }
 
   function done() {
-    if (mode === "owner") void Linking.openURL(`${WEB_URL}/list-your-pg`);
-    router.replace(mode === "owner" ? "/login" : "/");
+    if (mode === "owner" && session.user) void Linking.openURL(`${WEB_URL}/list-your-pg`);
+    router.replace(mode === "owner" || !session.user ? "/login" : "/");
   }
 
   if (checkEmail) {
@@ -107,48 +96,40 @@ export default function SignupScreen() {
           maxLength={80}
           autoComplete="name"
         />
-        <MobileInput value={phone} onChange={setPhone} editable={!sent} />
-        <EmailInput
-          value={email}
-          onChange={setEmail}
-          label={mode === "owner" ? "auth.emailLabel" : "signup.emailOptional"}
-          editable={!sent}
-        />
-        {/* One code proves the mobile; the password is how they log in from then on. */}
-        <PasswordInput
-          value={password}
-          onChange={setPassword}
-          isNew
-          label={mode === "owner" || email.trim() ? "password" : "signup.passwordOptional"}
-        />
-        {mode === "owner" && (
+        <EmailInput value={email} onChange={setEmail} />
+        <View style={{ gap: 4 }}>
+          <MobileInput value={phone} onChange={setPhone} />
           <Txt size="small" tone="muted">
-            {tr("signup.ownerEmailHelp")}
+            {tr("signup.mobileHelp")}
           </Txt>
+        </View>
+        <PasswordInput value={password} onChange={setPassword} isNew />
+        {mode === "owner" && (
+          <View style={{ gap: 4 }}>
+            <Field
+              label="signup.businessName"
+              value={business}
+              onChangeText={setBusiness}
+              maxLength={80}
+              autoComplete="organization"
+            />
+            <Txt size="small" tone="muted">
+              {tr("signup.businessNameHelp")}
+            </Txt>
+          </View>
         )}
         <TermsSwitch value={terms} onChange={setTerms} />
-        {sent && (
-          <>
-            <Txt size="small" tone="muted">
-              {tr("login.codeSent", { phone: `+91 ${phone}` })}
-            </Txt>
-            <CodeInput value={code} onChange={setCode} />
-          </>
-        )}
         {error && (
           <Txt tone="danger" accessibilityRole="alert">
             {error}
           </Txt>
         )}
-        {sent ? (
-          <Button
-            label={tr("login.verify")}
-            disabled={busy || code.length !== 6}
-            onPress={verify}
-          />
-        ) : (
-          <Button label={tr("login.sendOtp")} disabled={busy || !valid} onPress={send} />
-        )}
+        <Button
+          label={missing ? tr(missing) : tr("signup.create")}
+          disabled={busy || missing !== null}
+          onPress={create}
+          testID="signup-create"
+        />
         <View style={st.row}>
           <Txt tone="muted">{tr("signup.haveAccount")}</Txt>
           <Pressable

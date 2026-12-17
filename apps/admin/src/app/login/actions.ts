@@ -1,18 +1,14 @@
 "use server";
 
-import { apiLanguage } from "@nivasgo/i18n";
-
 import {
+  passwordLogin,
   problemCode,
-  requestOtp,
   retryAfter,
   totpConfirm,
   totpEnroll,
   totpVerify,
-  verifyOtp,
   type MfaState,
 } from "@nivasgo/api-client";
-import type { Locale } from "@nivasgo/i18n";
 import {
   ADMIN_SESSION,
   deviceId,
@@ -27,10 +23,6 @@ import QRCode from "qrcode";
 export type ActionResult =
   { ok: true; next?: string } | { ok: false; code: string; retryAfter?: number };
 
-function normalize(phone: string): string {
-  return `+91${phone.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "")}`;
-}
-
 /** Where a privileged user goes next: enrol TOTP, verify TOTP, or the dashboard. */
 function nextFor(mfa: MfaState): string {
   if (mfa.qa_off) return "/dashboard";
@@ -38,46 +30,23 @@ function nextFor(mfa: MfaState): string {
   return mfa.satisfied ? "/dashboard" : "/mfa/verify";
 }
 
-export async function requestOtpAction(phone: string, language: Locale): Promise<ActionResult> {
-  const e164 = normalize(phone);
-  if (!/^\+91[6-9]\d{9}$/.test(e164)) return { ok: false, code: "validation_failed" };
-  const { error } = await requestOtp({
-    client: await apiClient(),
-    body: { phone: e164, language: apiLanguage(language) },
-  });
-  return error
-    ? { ok: false, code: problemCode(error), retryAfter: retryAfter(error) }
-    : { ok: true };
-}
-
-export async function verifyOtpAction(
-  phone: string,
-  code: string,
-  acceptTerms: boolean,
-  language: Locale,
-): Promise<ActionResult> {
-  // client "admin": the API refuses accounts without a platform/authority role.
-  const { data, error } = await verifyOtp({
+/**
+ * Email + password, the admin console's only way in (docs/adr/0036 §3). The API answers the same 401 login_failed
+ * for any wrong part, and 403 forbidden for an account without a platform or authority role. Never logged.
+ */
+export async function passwordLoginAction(email: string, password: string): Promise<ActionResult> {
+  const e = email.trim().toLowerCase();
+  if (!/^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$/.test(e) || !password) {
+    return { ok: false, code: "login_failed" };
+  }
+  const { data, error } = await passwordLogin({
     client: await apiClient(),
     headers: { "x-device-id": await deviceId(ADMIN_SESSION) },
-    body: {
-      phone: normalize(phone),
-      code,
-      client: "admin",
-      accept_terms: acceptTerms,
-      language: apiLanguage(language),
-    },
+    body: { email: e, password, client: "admin" },
   });
-  // The admin console never creates accounts: an unknown number is refused like any non-admin one.
-  if (!data?.auth) {
-    return {
-      ok: false,
-      code: data ? "forbidden" : problemCode(error),
-      retryAfter: retryAfter(error),
-    };
-  }
-  await storeSession(ADMIN_SESSION, data.auth);
-  return { ok: true, next: nextFor(data.auth.me.mfa) };
+  if (!data) return { ok: false, code: problemCode(error), retryAfter: retryAfter(error) };
+  await storeSession(ADMIN_SESSION, data);
+  return { ok: true, next: nextFor(data.me.mfa) };
 }
 
 export type Enrolment = { ok: true; qr: string; secret: string } | { ok: false; code: string };

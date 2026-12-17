@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, compose } from "../stack";
-import { en, loginWithOtp, screenshot, useEnglish } from "./helpers";
+import { en, logIn, screenshot, useEnglish } from "./helpers";
 import { t } from "@nivasgo/i18n";
 
 // The owner's photo editor (web) and Check crops: docs/design/proposals/2026-12-09-photo-editor.
@@ -19,7 +19,7 @@ async function ownerPage(
   await useEnglish(context);
   const page = await context.newPage();
   clearRateLimits();
-  await loginWithOtp(page, WEB_URL, SEED_OWNER_PHONE);
+  await logIn(page, WEB_URL, SEED_OWNER_PHONE);
   await expect(page).not.toHaveURL(/\/login/);
   return { page, context };
 }

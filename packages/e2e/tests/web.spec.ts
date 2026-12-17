@@ -1,17 +1,17 @@
 import { expect, test } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, randomPhone } from "../stack";
-import { cookieNamed, en, expectSessionCookie, loginWithOtp, useEnglish } from "./helpers";
+import { cookieNamed, en, expectSessionCookie, logIn, useEnglish } from "./helpers";
 
 test.beforeEach(async ({ context }) => {
   await useEnglish(context);
 });
 
-test("tenant: a new number finishes creating its account, Lax session cookies, logout clears them", async ({
+test("tenant: signs up by email, Lax session cookies, logout clears them", async ({
   page,
   context,
 }) => {
-  const phone = randomPhone(); // new number -> "Finish creating your account" (name + terms)
-  await loginWithOtp(page, WEB_URL, phone, { name: "Lakshmi E2E" });
+  const phone = randomPhone(); // new number -> signs up by email (name, email, mobile, password, terms)
+  await logIn(page, WEB_URL, phone, { name: "Lakshmi E2E" });
 
   await expect(page).toHaveURL(`${WEB_URL}/`);
   await expect(page.getByTestId("logged-in-as")).toContainText("Lakshmi E2E");
@@ -29,12 +29,12 @@ test("tenant: a new number finishes creating its account, Lax session cookies, l
   expect(after).not.toContain("ng_rt");
 });
 
-test("owner: OTP login opens the owner console, switching PG keeps the session, then logout", async ({
+test("owner: email login opens the owner console, switching PG keeps the session, then logout", async ({
   page,
   context,
 }) => {
   clearRateLimits();
-  await loginWithOtp(page, WEB_URL, SEED_OWNER_PHONE);
+  await logIn(page, WEB_URL, SEED_OWNER_PHONE);
 
   await expect(page).toHaveURL(/\/owner(\?|$)/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(

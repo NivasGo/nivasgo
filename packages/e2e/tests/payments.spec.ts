@@ -9,7 +9,7 @@ import {
 import {
   en,
   expectNoRawIds,
-  loginWithOtp,
+  logIn,
   openOwnerPage,
   useEnglish,
   screenshot,
@@ -42,7 +42,7 @@ async function personPage(
 ) {
   const page = await newPage(browser, viewport);
   if (phone === SEED_OWNER_PHONE) clearRateLimits();
-  await loginWithOtp(page, WEB_URL, phone, { name });
+  await logIn(page, WEB_URL, phone, { name });
   await expect(page).not.toHaveURL(/\/login/);
   return page;
 }

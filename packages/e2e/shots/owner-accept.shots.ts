@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_URL, WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Accept sheet and Undo (Srini, owner walk fixes 2026-12-07, items 1 and 2), against the running local stack
 // (`pnpm local:up`, freshly seeded: the demo tenant's request to book waits at Sri Sai Ladies Hostel). Real captures
@@ -79,7 +79,7 @@ test(`owner accept sheet (${PHASE})`, async ({ browser }) => {
   const context = await browser.newContext({ viewport: LAPTOP });
   await useEnglish(context);
   const page = await context.newPage();
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   await page.waitForURL(/\/owner/);
   await page.goto(`${WEB_URL}/owner`);
   const switcher = page.getByLabel(en("oc.switchProperty"));

@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3418 to review
+## UI strings (packages/i18n/src/te.ts): 3440 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1851,7 +1851,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `guest.choose` | To send this request, log in or continue as a guest. | ఈ అభ్యర్థన పంపడానికి లాగిన్ అవ్వండి లేదా అతిథిగా కొనసాగండి. | |
 | `guest.continue` | Continue as guest | అతిథిగా కొనసాగండి | |
 | `guest.details` | Your details | మీ వివరాలు | |
-| `guest.detailsHelp` | We'll send a code to your mobile to confirm it's you. No password needed. | మీరేనని నిర్ధారించడానికి మీ మొబైల్‌కు కోడ్ పంపుతాము. పాస్‌వర్డ్ అవసరం లేదు. | |
+| `guest.detailsHelp` | We'll email you a link to confirm your request. No password needed. | మీ అభ్యర్థనను నిర్ధారించడానికి మీ ఇమెయిల్‌కు లింక్ పంపుతాము. పాస్‌వర్డ్ అవసరం లేదు. | |
 | `guest.sentTitle` | Request sent | అభ్యర్థన పంపబడింది | |
 | `email.verifyTitle` | Verify your email | మీ ఇమెయిల్‌ను ధృవీకరించండి | |
 | `email.verifyExplain` | Press Verify to confirm this email for your NivasGo account. | మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను నిర్ధారించడానికి ధృవీకరించండి నొక్కండి. | |
@@ -1872,6 +1872,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.signup_expired` | This took too long. Ask for a new code and start again. | దీనికి చాలా సమయం పట్టింది. కొత్త కోడ్ అడిగి మళ్లీ ప్రారంభించండి. | |
 | `error.email_in_use` | Another account already uses this email. | ఈ ఇమెయిల్‌ను మరో ఖాతా ఇప్పటికే వాడుతోంది. | |
 | `error.phone_in_use` | Another account already uses this mobile number. | ఈ మొబైల్ నంబర్‌ను మరో ఖాతా ఇప్పటికే వాడుతోంది. | |
+| `error.mobile_login_off` | Log in with your email and password. Mobile login and SMS codes are not available yet. | మీ ఇమెయిల్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. మొబైల్ లాగిన్, SMS కోడ్‌లు ఇంకా అందుబాటులో లేవు. | |
+| `error.email_not_verified` | Verify your email first: open the link we sent you, or ask for a new one. | ముందుగా మీ ఇమెయిల్‌ను ధృవీకరించండి: మేము పంపిన లింక్‌ను తెరవండి, లేదా కొత్తది అడగండి. | |
 | `error.data_request_closed` | This data request is already closed. | ఈ డేటా అభ్యర్థన ఇప్పటికే ముగిసింది. | |
 | `password` | Password | పాస్‌వర్డ్ | |
 | `password.forgot` | Forgot password? | పాస్‌వర్డ్ మర్చిపోయారా? | |
@@ -1936,6 +1938,26 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `signup.checkEmail` | Check your email | మీ ఇమెయిల్ చూడండి | |
 | `signup.checkEmailText` | We've sent a message to {email}. Open it to verify your email. | {email}కి సందేశం పంపాము. మీ ఇమెయిల్‌ను ధృవీకరించడానికి దాన్ని తెరవండి. | |
 | `signup.continue` | Continue | కొనసాగండి | |
+| `password.remembered` | Remembered your password? | పాస్‌వర్డ్ గుర్తొచ్చిందా? | |
+| `signup.mobileHelp` | So owners can call you about a visit or booking. It isn't used to log in. | సందర్శన లేదా బుకింగ్ గురించి యజమానులు మీకు ఫోన్ చేయడానికి. లాగిన్‌కు వాడము. | |
+| `signup.businessName` | Property name or legal name | ప్రాపర్టీ పేరు లేదా చట్టపరమైన పేరు | |
+| `signup.businessNameHelp` | Used as your business name when you list your first property. | మీ మొదటి ప్రాపర్టీని జోడించినప్పుడు ఇది మీ వ్యాపారం పేరుగా వాడబడుతుంది. | |
+| `signup.passwordHelpEmail` | At least 8 characters. You'll log in with your email and this password. | కనీసం 8 అక్షరాలు. మీ ఇమెయిల్, ఈ పాస్‌వర్డ్‌తో లాగిన్ అవుతారు. | |
+| `signup.create` | Create account | ఖాతా సృష్టించండి | |
+| `auth.need.businessName` | Enter your property name or legal name | మీ ప్రాపర్టీ పేరు లేదా చట్టపరమైన పేరు నమోదు చేయండి | |
+| `verify.title` | Verify your email | మీ ఇమెయిల్‌ను ధృవీకరించండి | |
+| `verify.text` | Open the link we sent to {email}. Until then you can look around, but you can't schedule a visit or request to book. | {email}కి మేము పంపిన లింక్‌ను తెరవండి. అప్పటివరకు చూడవచ్చు, కానీ సందర్శన షెడ్యూల్ చేయలేరు, బుక్ చేయడానికి అభ్యర్థించలేరు. | |
+| `verify.textOwner` | Open the link we sent to {email}. Until then your listing can't go live. | {email}కి మేము పంపిన లింక్‌ను తెరవండి. అప్పటివరకు మీ లిస్టింగ్ ప్రచురించబడదు. | |
+| `verify.bar` | Verify your email to make your listing live | మీ లిస్టింగ్ ప్రచురించడానికి మీ ఇమెయిల్‌ను ధృవీకరించండి | |
+| `verify.resend` | Resend link | లింక్ మళ్లీ పంపండి | |
+| `verify.resent` | Sent. Check your email. | పంపాము. మీ ఇమెయిల్ చూడండి. | |
+| `guest.checkEmailText` | We've sent a link to {email}. Open it within 24 hours to send your request to the owner. Nothing is sent until you do. | {email}కి లింక్ పంపాము. మీ అభ్యర్థన యజమానికి చేరాలంటే 24 గంటల్లో దాన్ని తెరవండి. అప్పటివరకు ఏదీ పంపబడదు. | |
+| `guest.confirmTitle` | Confirm your request | మీ అభ్యర్థనను నిర్ధారించండి | |
+| `guest.confirmExplain` | Press Confirm to send your request to the owner. | మీ అభ్యర్థనను యజమానికి పంపడానికి నిర్ధారించండి నొక్కండి. | |
+| `guest.confirm` | Confirm request | అభ్యర్థనను నిర్ధారించండి | |
+| `guest.confirmedVisit` | Your visit request for {property} is sent ({ref}). The owner will reply soon. | {property} సందర్శన కోసం మీ అభ్యర్థన పంపబడింది ({ref}). యజమాని త్వరలో స్పందిస్తారు. | |
+| `guest.confirmedBooking` | Your request to book at {property} is sent ({ref}). The owner will reply soon. | {property}లో బుక్ చేయడానికి మీ అభ్యర్థన పంపబడింది ({ref}). యజమాని త్వరలో స్పందిస్తారు. | |
+| `guest.confirmedPassword` | To follow it in Bookings & visits, set a password for your account. | బుకింగ్‌లు & సందర్శనలులో దాన్ని చూడటానికి మీ ఖాతాకు పాస్‌వర్డ్ సెట్ చేయండి. | |
 | `error.login_failed` | Email or password is incorrect | ఇమెయిల్ లేదా పాస్‌వర్డ్ తప్పు | |
 | `error.password_required` | Choose a password to go with your email. | మీ ఇమెయిల్‌తో పాటు పాస్‌వర్డ్ ఎంచుకోండి. | |
 | `error.password_too_short` | Use at least 8 characters. | కనీసం 8 అక్షరాలు వాడండి. | |
@@ -3446,7 +3468,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_open_decline` | కారణం ఎంచుకుని తిరస్కరించడానికి NivasGoలో తెరవండి: {link} | |
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 139 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 141 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -3457,10 +3479,12 @@ template approved by Meta. Settle the wording here before registering them.
 | `ACCOUNT_EXISTS_TE` | ఈ ఇమెయిల్‌తో ఎవరో NivasGoలో సైన్ అప్ చేయడానికి ప్రయత్నించారు. మీకు ఇప్పటికే ఖాతా ఉంది. లాగిన్ అవ్వండి లేదా మీ పాస్‌వర్డ్ రీసెట్ చేయండి: {link}. అది మీరు కాకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
 | `PASSWORD_RESET_TE` | మీ NivasGo పాస్‌వర్డ్ రీసెట్ చేయండి: {link} (30 నిమిషాలు, ఒక్కసారి చెల్లుతుంది). మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు; మీ పాస్‌వర్డ్ మారదు. | |
 | `PASSWORD_CHANGED_TE` | NivasGo: మీ ఖాతా పాస్‌వర్డ్ మార్చబడింది, ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. మీరు చేయకపోతే వెంటనే రీసెట్ చేయండి లేదా NivasGo సహాయాన్ని సంప్రదించండి. | |
-| `LOGIN_COOLDOWN_TE` | మీ NivasGo ఖాతాకు 5 సార్లు తప్పు పాస్‌వర్డ్ వచ్చింది, కాబట్టి ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది. మీ మొబైల్‌కు కోడ్‌తో ఇప్పటికీ లాగిన్ అవ్వవచ్చు. అది మీరు కాకపోతే పాస్‌వర్డ్ రీసెట్ చేయండి: {link} | |
+| `LOGIN_COOLDOWN_TE` | మీ NivasGo ఖాతాకు 5 సార్లు తప్పు పాస్‌వర్డ్ వచ్చింది, కాబట్టి ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది. అది మీరు కాకపోతే పాస్‌వర్డ్ రీసెట్ చేయండి: {link} | |
 | `VERIFY_EMAIL_TE` | మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను ధృవీకరించండి: {code} నమోదు చేయండి (10 నిమిషాలు చెల్లుతుంది) లేదా {link} తెరవండి (24 గంటలు చెల్లుతుంది). మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
 | `EMAIL_CHANGED_TE` | మీ NivasGo ఖాతాలోని ఇమెయిల్ మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
 | `PHONE_CHANGED_TE` | NivasGo: మీ ఖాతాలోని మొబైల్ నంబర్ {last4}తో ముగిసే నంబర్‌కు మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
+| `GUEST_VISIT_TE` | NivasGoలో {property} చూడటానికి మీ అభ్యర్థనను నిర్ధారించండి: {link} (24 గంటలు, ఒక్కసారి చెల్లుతుంది). మీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
+| `GUEST_BOOKING_TE` | NivasGoలో {property}లో బుక్ చేయడానికి మీ అభ్యర్థనను నిర్ధారించండి: {link} (24 గంటలు, ఒక్కసారి చెల్లుతుంది). మీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
 | `WA_OTP_TE` | {code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు. | |
 | `AVAILABILITY_OUT_OF_DATE_TE` | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే వెతుకుతున్నవారికి 'ఖాళీల సమాచారం పాతదై ఉండవచ్చు' అని కనిపిస్తోంది, త్వరలో లిస్టింగ్ సెర్చ్ నుండి తొలగిపోతుంది. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి. | |
 | `AVAILABILITY_HIDDEN_TE` | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్ ఫలితాల్లో కనిపించడం లేదు. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే, మళ్లీ కనిపించేలా 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి. | |

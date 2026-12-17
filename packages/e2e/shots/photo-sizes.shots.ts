@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL } from "../stack";
-import { loginWithOtp, openOwnerPage, useEnglish } from "../tests/helpers";
+import { logIn, openOwnerPage, useEnglish } from "../tests/helpers";
 
 // Photo sizes behind Caddy (deploy/README.md "Run it locally"): a tenant browsing search at 390 and 1440 loads thumb
 // or card files, never the full photo, and no image fails. Records every image request with its status, and
@@ -150,7 +150,7 @@ test("tenant search loads thumb and card photos only; screenshots at 390, 768, 1
     await useEnglish(ctx);
     const page = await ctx.newPage();
     clearRateLimits();
-    await loginWithOtp(page, WEB_URL, SEED_OWNER_PHONE);
+    await logIn(page, WEB_URL, SEED_OWNER_PHONE);
     const seen = recordImages(page);
     await openOwnerPage(page, "/owner/listing", "Sri Sai Ladies Hostel");
     await scrollAll(page);

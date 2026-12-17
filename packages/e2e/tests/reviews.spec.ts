@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import {
+  bootstrapAccount,
   ADMIN_URL,
   API_URL,
   SEED_OWNER_PHONE,
@@ -9,7 +10,7 @@ import {
   compose,
   randomPhone,
 } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish, screenshot } from "./helpers";
+import { en, logIn, openOwnerPage, useEnglish, screenshot } from "./helpers";
 
 // Phase 7: a resident who stayed 30+ days writes a review, a moderator publishes it, the owner
 // replies, and the listing shows it. Uses the seeded "Sri Sai Ladies Hostel".
@@ -47,21 +48,9 @@ function residentWithStay(phone: string): void {
 
 async function moderator(browser: Browser): Promise<Page> {
   const phone = randomPhone();
-  compose(
-    "api",
-    "python",
-    "-m",
-    "scripts.bootstrap",
-    "--admin",
-    "--owner",
-    "E2E Moderator",
-    "--phone",
-    phone,
-    "--language",
-    "en",
-  );
+  bootstrapAccount("--admin", "--owner", "E2E Moderator", "--phone", phone, "--language", "en");
   const page = await newPage(browser);
-  await loginWithOtp(page, ADMIN_URL, phone);
+  await logIn(page, ADMIN_URL, phone);
   await page.getByRole("button", { name: en("mfa.start") }).click();
   const secret = (await page.locator("code").first().innerText()).replace(/\s/g, "");
   await page.getByLabel(en("login.code")).fill(await generate({ secret }));
@@ -78,7 +67,7 @@ test("a resident reviews the stay, a moderator publishes it, the owner replies",
 
   // The resident (a NivasGo account with the same phone) writes the review on a phone.
   const tenant = await newPage(browser, { width: 390, height: 844 });
-  await loginWithOtp(tenant, WEB_URL, phone, { name: "Harika E2E" }); // as on the resident record
+  await logIn(tenant, WEB_URL, phone, { name: "Harika E2E" }); // as on the resident record
   await expect(tenant).not.toHaveURL(/\/login/);
   await tenant.goto(`${WEB_URL}/reviews`);
   await expect(tenant.getByText(PG)).toBeVisible();
@@ -133,7 +122,7 @@ test("a resident reviews the stay, a moderator publishes it, the owner replies",
   // Owner replies in the console; the resident sees the reply.
   clearRateLimits();
   const owner = await newPage(browser);
-  await loginWithOtp(owner, WEB_URL, SEED_OWNER_PHONE);
+  await logIn(owner, WEB_URL, SEED_OWNER_PHONE);
   await expect(owner).not.toHaveURL(/\/login/);
   await openOwnerPage(owner, "/owner/reviews", PG);
   const card = owner.locator("li", { hasText: body });

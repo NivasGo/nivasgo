@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Today, the owner dashboard (docs/adr/0032 §5) for the QA report: the owner at 390 and 1366, Telugu at 390,
 // and the warden at 390 and 1366 (no expense claims). Not a test: someone looks at every screenshot.
@@ -54,7 +54,7 @@ test.use({ actionTimeout: 30_000, navigationTimeout: 90_000 });
 // One login per person (a second code to the same number within a minute is refused).
 test("owner Today at 390 and 1366, Telugu at 390", async ({ browser }) => {
   const page = await person(browser);
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   await pickAshoka(page);
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
@@ -78,7 +78,7 @@ test("owner Today at 390 and 1366, Telugu at 390", async ({ browser }) => {
 
 test("warden Today at 390 and 1366", async ({ browser }) => {
   const page = await person(browser);
-  await loginWithOtp(page, WEB_URL, WARDEN);
+  await logIn(page, WEB_URL, WARDEN);
   await pickAshoka(page);
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });

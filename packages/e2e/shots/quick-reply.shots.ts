@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test, type Browser, type Page } from "@playwright/test";
 import { MAILPIT_URL, WEB_URL, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Accept / Decline in the owner's message open the console (ADR 0017, 2026-12-08), for the QA report: the owner's
 // email in Mailpit with its two buttons, the WhatsApp reply to a tap, Accept logged out → owner login → the request
@@ -112,7 +112,7 @@ test("a tenant sends a request to book; the owner's email and WhatsApp reply", a
   browser,
 }) => {
   const tenant = await person(browser, 390);
-  await loginWithOtp(tenant, WEB_URL, randomPhone(), { name: "Lakshmi Prasanna" });
+  await logIn(tenant, WEB_URL, randomPhone(), { name: "Lakshmi Prasanna" });
   await tenant.goto(`${WEB_URL}/search?city=hyderabad&q=sri%20sai%20ladies`);
   await tenant.locator("main article h2 a", { hasText: PG }).first().click();
   await tenant.waitForLoadState("networkidle");
@@ -155,7 +155,7 @@ for (const width of WIDTHS) {
     await page.goto(`${WEB_URL}/owner/requests?booking=${bookingId}&reply=accept`);
     await page.waitForURL(/\/owner\/login\?next=/);
     await shot(page, "accept-login");
-    await loginWithOtp(page, WEB_URL, OWNER, { keepUrl: true });
+    await logIn(page, WEB_URL, OWNER, { keepUrl: true });
     await page.waitForURL(/\/owner\/requests\?booking=/);
     await page.getByTestId("accept-confirm").waitFor();
     await page.waitForTimeout(800); // beds loaded

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WEB_URL, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish, screenshot } from "./helpers";
+import { en, logIn, useEnglish, screenshot } from "./helpers";
 
 // Phase 3: search and listings on the tenant site, against the seeded stack.
 // Screenshots of key screens go to screenshots/ (helpers.ts: screenshot; CI uploads them as ci-screenshots).
@@ -112,7 +112,7 @@ test("shortlist: kept on the device without login, merged into the account at lo
     .locator("main")
     .getByRole("link", { name: en("login"), exact: true })
     .click();
-  await loginWithOtp(page, WEB_URL, randomPhone(), { keepUrl: true });
+  await logIn(page, WEB_URL, randomPhone(), { keepUrl: true });
   await expect(page).toHaveURL(`${WEB_URL}/shortlist`);
   await expect(page.getByText(en("shortlist.deviceNote"))).toHaveCount(0);
   await page.reload();

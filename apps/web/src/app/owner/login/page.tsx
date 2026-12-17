@@ -2,6 +2,7 @@ import { t } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import { AuthShell, safeNext, withNext } from "@/components/auth/AuthShell";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { mobileLoginEnabled } from "@/lib/auth-options";
 import { getLocale } from "@/lib/locale";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,6 +17,7 @@ export default async function OwnerLoginPage({
   searchParams: Promise<{ next?: string; as?: string }>;
 }) {
   const locale = await getLocale();
+  const mobileLogin = await mobileLoginEnabled();
   const params = await searchParams;
   const next = safeNext(params.next);
   // Opened a request link while signed in as someone else (lib/owner.ts): say who should log in.
@@ -32,7 +34,7 @@ export default async function OwnerLoginPage({
           {t(locale, "login.asOwnerForRequest")}
         </p>
       )}
-      <LoginForm locale={locale} next={next} audience="owner" />
+      <LoginForm locale={locale} next={next} audience="owner" mobileLogin={mobileLogin} />
     </AuthShell>
   );
 }

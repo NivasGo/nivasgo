@@ -1,14 +1,14 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import {
+  bootstrapAccount,
   ADMIN_URL,
   SEED_OWNER_PHONE,
   WEB_URL,
   clearRateLimits,
-  compose,
   randomPhone,
 } from "../stack";
-import { en, loginWithOtp, useEnglish } from "./helpers";
+import { en, logIn, useEnglish } from "./helpers";
 
 // The UI fits the screen it is opened on (docs/design/README.md, "Responsive sizing"): every main screen at
 // ten real screen sizes, phones to a 1080p monitor, including laptops at Windows 125-150% scaling
@@ -218,7 +218,7 @@ const publicPages: { name: string; open: (page: Page) => Promise<void> }[] = [
     name: "log in",
     open: async (p) => {
       await p.goto(`${WEB_URL}/login`);
-      await expect(p.getByLabel(en("login.phone"))).toBeVisible();
+      await expect(p.getByLabel(en("auth.emailLabel"))).toBeVisible();
     },
   },
   {
@@ -332,7 +332,7 @@ test("home: at 1366x768 the search card and the trust strip are above the fold",
 test("owner dashboard fits every screen size", async ({ browser }) => {
   clearRateLimits();
   const page = await newPage(browser, SIZES[6]!);
-  await loginWithOtp(page, WEB_URL, SEED_OWNER_PHONE);
+  await logIn(page, WEB_URL, SEED_OWNER_PHONE);
   await page.waitForURL((u) => !u.pathname.endsWith("/login"));
   await checkAll(
     async (p) => {
@@ -345,21 +345,9 @@ test("owner dashboard fits every screen size", async ({ browser }) => {
 
 test("admin console fits every screen size", async ({ browser }) => {
   const phone = randomPhone();
-  compose(
-    "api",
-    "python",
-    "-m",
-    "scripts.bootstrap",
-    "--admin",
-    "--owner",
-    "Layout Admin",
-    "--phone",
-    phone,
-    "--language",
-    "en",
-  );
+  bootstrapAccount("--admin", "--owner", "Layout Admin", "--phone", phone, "--language", "en");
   const page = await newPage(browser, SIZES[6]!);
-  await loginWithOtp(page, ADMIN_URL, phone);
+  await logIn(page, ADMIN_URL, phone);
   await page.getByRole("button", { name: en("mfa.start") }).click();
   const secret = (await page.locator("code").first().innerText()).replace(/\s/g, "");
   await page.getByLabel(en("login.code")).fill(await generate({ secret }));

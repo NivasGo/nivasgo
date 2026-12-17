@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { t } from "@nivasgo/i18n";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL } from "../stack";
-import { loginWithOtp, useEnglish } from "../tests/helpers";
+import { logIn, useEnglish } from "../tests/helpers";
 import {
   acceptedBooking,
   api,
@@ -81,7 +81,7 @@ async function personPage(browser: Browser, phone: string, width: number, lang: 
   await useEnglish(context); // log in in English; the language is switched afterwards
   const page = await context.newPage();
   sql("DELETE FROM rate_limit_events");
-  await loginWithOtp(page, WEB_URL, phone);
+  await logIn(page, WEB_URL, phone);
   await expect(page).not.toHaveURL(/\/login/);
   await context.addCookies([{ name: "nivasgo-locale", value: lang, url: WEB_URL }]);
   return { page, context };

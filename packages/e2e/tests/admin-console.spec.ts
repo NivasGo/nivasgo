@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { generate } from "otplib";
-import { ADMIN_URL, WEB_URL, compose, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish, screenshot } from "./helpers";
+import { bootstrapAccount, ADMIN_URL, WEB_URL, compose, randomPhone } from "../stack";
+import { en, logIn, useEnglish, screenshot } from "./helpers";
 
 // Phase 8: the admin console. A platform admin works through the sections; a tenant downloads their
 // data and asks for erasure, which the admin carries out.
@@ -25,21 +25,9 @@ const sql = (q: string) =>
 
 async function platformAdmin(browser: Browser, viewport?: { width: number; height: number }) {
   const phone = randomPhone();
-  compose(
-    "api",
-    "python",
-    "-m",
-    "scripts.bootstrap",
-    "--admin",
-    "--owner",
-    "E2E Admin",
-    "--phone",
-    phone,
-    "--language",
-    "en",
-  );
+  bootstrapAccount("--admin", "--owner", "E2E Admin", "--phone", phone, "--language", "en");
   const page = await newPage(browser, viewport);
-  await loginWithOtp(page, ADMIN_URL, phone);
+  await logIn(page, ADMIN_URL, phone);
   await page.getByRole("button", { name: en("mfa.start") }).click();
   const secret = (await page.locator("code").first().innerText()).replace(/\s/g, "");
   await page.getByLabel(en("login.code")).fill(await generate({ secret }));
@@ -129,7 +117,7 @@ test("a tenant downloads their data and asks for erasure; the admin erases the a
 }) => {
   const phone = randomPhone();
   const tenant = await newPage(browser, { width: 390, height: 844 });
-  await loginWithOtp(tenant, WEB_URL, phone);
+  await logIn(tenant, WEB_URL, phone);
   await expect(tenant).not.toHaveURL(/\/login/);
   await tenant.goto(`${WEB_URL}/account`);
   await expect(tenant.getByRole("heading", { level: 1, name: en("account.title") })).toBeVisible();

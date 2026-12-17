@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import { ADMIN_URL, WEB_URL, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Evidence screenshots for PR descriptions (docs/PLAYBOOK.md H1): each screen at 1440 px and 390 px.
 // SHOT_PREFIX names the set (local-fresh-before / local-fresh-after); SHOT_SCREENS limits it to a
@@ -176,7 +176,7 @@ test("owner console", async ({ browser }) => {
   test.skip(screens.length === 0);
   for (const width of WIDTHS) {
     const page = await newPage(browser, width);
-    await loginWithOtp(page, WEB_URL, "+919000010001");
+    await logIn(page, WEB_URL, "+919000010001");
     await page.waitForURL((u) => !u.pathname.endsWith("/login"));
     for (const screen of screens) {
       await screen.open(page);
@@ -217,7 +217,7 @@ test("admin console", async ({ browser }) => {
   );
   // One login (a TOTP code works once), then each width by resizing the same page.
   const page = await newPage(browser, WIDTHS[0]);
-  await loginWithOtp(page, ADMIN_URL, phone);
+  await logIn(page, ADMIN_URL, phone);
   await page.waitForURL((u) => /\/(mfa\/enroll|dashboard)$/.test(u.pathname));
   if (page.url().endsWith("/mfa/enroll")) {
     const code = page.getByLabel(en("login.code"));

@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test, type Page } from "@playwright/test";
 import { ADMIN_URL, WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Owner experience pass (Srini, 2026-12-07): the owner console as it is BEFORE the pass, as the seed owner of
 // Ashoka Men's PG, against the running local stack (`pnpm local:up`). Real captures (docs/PLAYBOOK.md H1).
@@ -51,7 +51,7 @@ test(`owner console ${PHASE} the owner pass`, async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   await useEnglish(context);
   const page = await context.newPage();
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   await page.waitForURL(/\/owner/);
   // Ashoka Men's PG in the header's property switcher.
   await page.goto(`${WEB_URL}/owner`);

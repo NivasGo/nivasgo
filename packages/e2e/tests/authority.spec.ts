@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { generate } from "otplib";
-import { ADMIN_URL, WEB_URL, compose, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish, screenshot } from "./helpers";
+import { bootstrapAccount, ADMIN_URL, WEB_URL, compose, randomPhone } from "../stack";
+import { en, logIn, useEnglish, screenshot } from "./helpers";
 
 // Phase 9 (docs/adr/0023): a platform admin sets up a police organisation and an officer; the officer
 // sees compliance for their zone (no resident data), asks for one hostel's register with a legal
@@ -33,7 +33,7 @@ async function consoleLogin(
   viewport?: { width: number; height: number },
 ) {
   const page = await newPage(browser, viewport);
-  await loginWithOtp(page, ADMIN_URL, phone);
+  await logIn(page, ADMIN_URL, phone);
   await page.getByRole("button", { name: en("mfa.start") }).click();
   const secret = (await page.locator("code").first().innerText()).replace(/\s/g, "");
   await page.getByLabel(en("login.code")).fill(await generate({ secret }));
@@ -43,19 +43,7 @@ async function consoleLogin(
 
 async function platformAdmin(browser: Browser, name: string) {
   const phone = randomPhone();
-  compose(
-    "api",
-    "python",
-    "-m",
-    "scripts.bootstrap",
-    "--admin",
-    "--owner",
-    name,
-    "--phone",
-    phone,
-    "--language",
-    "en",
-  );
+  bootstrapAccount("--admin", "--owner", name, "--phone", phone, "--language", "en");
   const page = await consoleLogin(browser, phone);
   await expect(page).toHaveURL(`${ADMIN_URL}/dashboard`);
   return page;

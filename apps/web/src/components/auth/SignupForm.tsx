@@ -3,16 +3,14 @@
 import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { sendCodeAction, verifyCodeAction } from "@/app/login/actions";
+import { signUpAction } from "@/app/login/actions";
 import {
-  CodeField,
   EmailField,
   ErrorNote,
   FieldError,
   MobileField,
   NameField,
   PasswordField,
-  ResendCode,
   TermsField,
   fieldFor,
   ui,
@@ -38,13 +36,12 @@ const CHOICES: { value: Audience; title: MessageKey; text: MessageKey; icon: str
 ];
 
 /**
- * Sign up. First a choice of two cards ("I'm looking for a place" / "I own a property") unless the page
- * fixes it (/owner/signup). Then name and mobile (verified with ONE code here: six boxes, paste works, a
- * new code after 30 seconds) and a password to log in with from then on (owners must; tenants may skip
- * it and log in with codes); an email comes with a password (optional for tenants; owners give both);
- * one consent line. A number that already has an account just logs in. When an email is given the next
- * screen says "Check your email" whatever happened, so nothing is revealed here. Errors show under their
- * field; a disabled button says what is missing.
+ * Sign up (docs/adr/0036 §4). First a choice of two cards ("I'm looking for a place" / "I own a property") unless
+ * the page fixes it (/owner/signup). Then name, email (the login), mobile (a contact for owners, not for logging
+ * in), a password, and for owners "Property name or legal name"; one consent line. No SMS. The next screen says
+ * "Check your email" whatever happened (a new account is signed in; an email that already has one is told by
+ * email instead), so nothing is revealed here. Errors show under their field; a disabled button says what is
+ * missing.
  */
 export function SignupForm({
   locale,
@@ -63,10 +60,8 @@ export function SignupForm({
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [business, setBusiness] = useState("");
   const [terms, setTerms] = useState(false);
-  const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
-  const [sentAt, setSentAt] = useState(0);
   const [checkEmail, setCheckEmail] = useState<string | null>(null);
   const [error, setError] = useState<{ field: FieldName; message: string } | null>(null);
   const [pending, start] = useTransition();
@@ -75,35 +70,23 @@ export function SignupForm({
   const fail = (code: string, retryAfter?: number) =>
     setError({ field: fieldFor(code), message: errorMessage(locale, code, retryAfter) });
 
-  const send = () =>
+  const submit = () =>
     start(async () => {
       setError(null);
       if (!terms) return fail("terms_not_accepted");
-      if ((owner || email) && !password) return fail("password_required");
-      const r = await sendCodeAction(phone, locale);
-      if (r.ok) {
-        setSent(true);
-        setSentAt(Date.now());
-      } else fail(r.code, r.retryAfter);
-    });
-
-  const destination = (to?: string) =>
-    next ?? (owner && to !== "/owner" ? "/list-your-pg" : (to ?? "/"));
-
-  const verify = () =>
-    start(async () => {
-      setError(null);
-      const r = await verifyCodeAction({
+      const r = await signUpAction({
+        name,
+        email,
         phone,
-        code,
+        password,
         acceptTerms: terms,
         language: locale,
-        profile: { name, email: email || undefined, password: password || undefined },
+        businessName: owner ? business : undefined,
       });
       if (!r.ok) return fail(r.code, r.retryAfter);
-      const to = destination("next" in r ? r.next : undefined);
-      if (email) return setCheckEmail(to);
-      router.push(to);
+      // Signed in (a new account) or not (the email already has one): the same screen either way.
+      const to = "next" in r && r.next ? r.next : undefined;
+      setCheckEmail(next ?? (owner && to !== "/owner" ? "/list-your-pg" : (to ?? "/")));
       router.refresh();
     });
 
@@ -111,7 +94,7 @@ export function SignupForm({
     return (
       <div role="status" className="flex flex-col gap-3">
         <h2 className="font-body text-lead font-semibold">{tr("signup.checkEmail")}</h2>
-        <p className="text-ink-muted">{tr("signup.checkEmailText", { email })}</p>
+        <p className="text-ink-muted">{tr("signup.checkEmailText", { email: email.trim() })}</p>
         <button
           type="button"
           className={ui.primary}
@@ -165,98 +148,69 @@ export function SignupForm({
   const missing: MessageKey | null =
     name.trim().length < 2
       ? "auth.need.name"
-      : !validMobile(phone)
-        ? "auth.need.phone"
-        : owner && !email.includes("@")
-          ? "auth.need.email"
-          : (owner || email) && !password
+      : !email.includes("@")
+        ? "auth.need.email"
+        : !validMobile(phone)
+          ? "auth.need.phone"
+          : !password
             ? "auth.need.password"
-            : !terms
-              ? "auth.need.terms"
-              : null;
+            : owner && business.trim().length < 3
+              ? "auth.need.businessName"
+              : !terms
+                ? "auth.need.terms"
+                : null;
 
   return (
     <form
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        if (sent) verify();
-        else send();
+        submit();
       }}
     >
       {!audience && (
         <p className="flex flex-wrap items-center gap-2 text-small text-ink-muted">
           {tr(owner ? "auth.choose.owner" : "auth.choose.tenant")}
-          <button
-            type="button"
-            className={`${ui.link} text-small`}
-            disabled={sent}
-            onClick={() => setChosen(null)}
-          >
+          <button type="button" className={`${ui.link} text-small`} onClick={() => setChosen(null)}>
             {tr("auth.choose.change")}
           </button>
         </p>
       )}
       <NameField locale={locale} value={name} onChange={setName} />
-      <MobileField
-        locale={locale}
-        value={phone}
-        onChange={setPhone}
-        disabled={sent}
-        error={errorFor("phone")}
-      />
-      <EmailField
-        locale={locale}
-        value={email}
-        onChange={setEmail}
-        required={owner}
-        label={owner ? "auth.emailLabel" : "signup.emailOptional"}
-        disabled={sent}
-        error={errorFor("email")}
-      />
-      {/* One code proves the mobile; the password is how they log in from then on (no more SMS). */}
+      <EmailField locale={locale} value={email} onChange={setEmail} error={errorFor("email")} />
+      <div className="flex flex-col gap-1">
+        <MobileField locale={locale} value={phone} onChange={setPhone} error={errorFor("phone")} />
+        <p className="text-small text-ink-muted">{tr("signup.mobileHelp")}</p>
+      </div>
       <div className="flex flex-col gap-1">
         <PasswordField
           locale={locale}
           value={password}
           onChange={setPassword}
           isNew
-          required={owner || !!email}
-          label={owner || email ? "password" : "signup.passwordOptional"}
-          help={owner ? "signup.passwordHelpOwner" : "signup.passwordHelpTenant"}
+          help="signup.passwordHelpEmail"
         />
         <FieldError message={errorFor("password")} />
       </div>
-      {owner && <p className="text-small text-ink-muted">{tr("signup.ownerEmailHelp")}</p>}
-      <TermsField locale={locale} checked={terms} onChange={setTerms} error={errorFor("terms")} />
-      {sent ? (
-        <>
-          <p role="status" className="text-small text-ink-muted">
-            {tr("login.codeSent", { phone: `+91 ${phone}` })}
-          </p>
-          <CodeField locale={locale} value={code} onChange={setCode} error={errorFor("code")} />
-          <button type="submit" className={ui.primary} disabled={pending || code.length !== 6}>
-            {code.length === 6 ? tr("login.verify") : tr("auth.need.code")}
-          </button>
-          <div className="flex items-center justify-between text-small">
-            <button
-              type="button"
-              className={ui.link}
-              onClick={() => {
-                setSent(false);
-                setCode("");
-              }}
-            >
-              {tr("login.changeNumber")}
-            </button>
-            <ResendCode locale={locale} sentAt={sentAt} onResend={send} disabled={pending} />
-          </div>
-        </>
-      ) : (
-        <button type="submit" className={ui.primary} disabled={pending || missing !== null}>
-          {missing ? tr(missing) : tr("login.sendOtp")}
-        </button>
+      {owner && (
+        <label className={ui.label}>
+          {tr("signup.businessName")}
+          <span className="text-small text-ink-muted">{tr("signup.businessNameHelp")}</span>
+          <input
+            className={ui.input}
+            autoComplete="organization"
+            minLength={3}
+            maxLength={80}
+            value={business}
+            onChange={(e) => setBusiness(e.target.value)}
+            required
+          />
+        </label>
       )}
+      <TermsField locale={locale} checked={terms} onChange={setTerms} error={errorFor("terms")} />
+      <button type="submit" className={ui.primary} disabled={pending || missing !== null}>
+        {missing ? tr(missing) : tr("signup.create")}
+      </button>
       <ErrorNote message={errorFor("form")} />
     </form>
   );

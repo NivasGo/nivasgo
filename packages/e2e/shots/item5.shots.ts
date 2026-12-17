@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, randomPhone } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish } from "../tests/helpers";
+import { en, logIn, openOwnerPage, useEnglish } from "../tests/helpers";
 
 // Phone walk items D, E, G (2026-12-14), against the local stack built from this branch (`pnpm local:up`; its
 // ports go in E2E_WEB_URL, E2E_API_URL, E2E_MAILPIT_URL): search by a full property's name, a full listing, and
@@ -77,7 +77,7 @@ test("Did the visit happen? on Today and Requests, then the tenant sees Complete
     const tctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     await useEnglish(tctx);
     const tenant = await tctx.newPage();
-    await loginWithOtp(tenant, WEB_URL, randomPhone(), { name: "Anil Kumar" });
+    await logIn(tenant, WEB_URL, randomPhone(), { name: "Anil Kumar" });
     await expect(tenant).not.toHaveURL(/\/login/);
     await tenant.goto(`${WEB_URL}/search?city=hyderabad&q=sri%20sai%20ladies`);
     await tenant.locator("main article h2 a", { hasText: PG }).first().click();
@@ -98,7 +98,7 @@ test("Did the visit happen? on Today and Requests, then the tenant sees Complete
     await useEnglish(octx);
     const owner = await octx.newPage();
     clearRateLimits();
-    await loginWithOtp(owner, WEB_URL, SEED_OWNER_PHONE);
+    await logIn(owner, WEB_URL, SEED_OWNER_PHONE);
     await openOwnerPage(owner, "/owner/requests", PG);
     const card = owner.locator("article", { hasText: "Anil" }).first();
     await card.getByRole("button", { name: en("owner.confirmVisit") }).click();

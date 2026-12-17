@@ -887,6 +887,18 @@ export type AuditPage = {
 };
 
 /**
+ * AuthOptions
+ */
+export type AuthOptions = {
+    /**
+     * Mobile Login
+     *
+     * Mobile login, mobile sign-up, SMS codes and the phone password reset are available (MOBILE_LOGIN_ENABLED). Off: show email + password only
+     */
+    mobile_login: boolean;
+};
+
+/**
  * AuthResult
  */
 export type AuthResult = {
@@ -3990,6 +4002,170 @@ export type GrantOut = {
 };
 
 /**
+ * GuestBookingIn
+ */
+export type GuestBookingIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Sharing
+     */
+    sharing: number;
+    /**
+     * Ac
+     */
+    ac: boolean;
+    /**
+     * Attached Bath
+     */
+    attached_bath: boolean;
+    /**
+     * Rent Paise
+     *
+     * Monthly rent of the room type the tenant chose, as shown on the listing. Rooms of the same type can differ in rent; without it the lowest rent of the type is used
+     */
+    rent_paise?: number | null;
+    /**
+     * Move In Date
+     */
+    move_in_date: string;
+    /**
+     * Stay Months
+     */
+    stay_months: 1 | 3 | 6 | 12;
+    /**
+     * Note
+     */
+    note?: string | null;
+    /**
+     * Occupation
+     */
+    occupation?: string | null;
+    /**
+     * Employer Or Institute
+     */
+    employer_or_institute?: string | null;
+    /**
+     * Share Consent
+     *
+     * Tenant agrees to share name, phone and occupation with this owner
+     */
+    share_consent: boolean;
+    guest: GuestDetails;
+};
+
+/**
+ * GuestConfirmIn
+ */
+export type GuestConfirmIn = {
+    /**
+     * Token
+     */
+    token: string;
+};
+
+/**
+ * GuestConfirmed
+ */
+export type GuestConfirmed = {
+    /**
+     * Kind
+     */
+    kind: 'visit' | 'booking';
+    /**
+     * Ref
+     *
+     * Readable reference of the request (VS- or BK-), never used to open anything
+     */
+    ref: string;
+    /**
+     * Property Name
+     */
+    property_name: string;
+    /**
+     * Has Password
+     *
+     * False: the account was just made from this request; "Forgot password?" sets a password to follow it in Bookings & visits
+     */
+    has_password: boolean;
+};
+
+/**
+ * GuestDetails
+ */
+export type GuestDetails = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Email
+     *
+     * The confirm link goes here
+     */
+    email: string;
+    /**
+     * Phone
+     *
+     * Indian mobile number in E.164, e.g. +919000443210
+     */
+    phone: string;
+    /**
+     * Accept Terms
+     *
+     * Must be true: accepts the current terms of use and privacy notice
+     */
+    accept_terms: boolean;
+    /**
+     * Language
+     */
+    language?: 'en' | 'te';
+};
+
+/**
+ * GuestRequestHeld
+ *
+ * Same answer whether or not the email has an account.
+ */
+export type GuestRequestHeld = {
+    /**
+     * Status
+     */
+    status: 'check_email';
+    /**
+     * Expires At
+     *
+     * The emailed link works until then (24 hours)
+     */
+    expires_at: string;
+};
+
+/**
+ * GuestVisitIn
+ */
+export type GuestVisitIn = {
+    /**
+     * Property Id
+     */
+    property_id: string;
+    /**
+     * Slot At
+     */
+    slot_at: string;
+    /**
+     * Mode
+     */
+    mode?: 'in_person' | 'video';
+    /**
+     * Note
+     */
+    note?: string | null;
+    guest: GuestDetails;
+};
+
+/**
  * Health
  */
 export type Health = {
@@ -5119,7 +5295,7 @@ export type Me = {
     /**
      * Has Password
      *
-     * Mobile + password login works (email + password too once verified)
+     * Email + password login works (mobile + password too while mobile login is on)
      */
     has_password: boolean;
     /**
@@ -5132,6 +5308,12 @@ export type Me = {
      * Language
      */
     language: 'en' | 'te';
+    /**
+     * Signup Business Name
+     *
+     * "Property name or legal name" from the owner sign-up form: "List your property" starts with it
+     */
+    signup_business_name?: string | null;
     /**
      * Grants
      */
@@ -6033,8 +6215,10 @@ export type NotificationSettings = {
 export type OnboardingIn = {
     /**
      * Business Name
+     *
+     * Defaults to the "Property name or legal name" given at sign-up
      */
-    business_name: string;
+    business_name?: string | null;
     /**
      * Your Name
      */
@@ -6348,6 +6532,8 @@ export type OtpVerifyIn = {
     code: string;
     /**
      * Client
+     *
+     * "admin" is always refused (403 mobile_login_off)
      */
     client: 'web' | 'admin' | 'mobile';
     /**
@@ -11109,6 +11295,56 @@ export type ShortlistPage = {
 };
 
 /**
+ * SignupIn
+ *
+ * The sign-up form (docs/adr/0036 §4). The mobile is saved as a contact: not verified, not for logging in.
+ */
+export type SignupIn = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Email
+     *
+     * Your login; a verify link is sent to it
+     */
+    email: string;
+    /**
+     * Password
+     *
+     * Never logged, returned or audited
+     */
+    password: string;
+    /**
+     * Phone
+     *
+     * Indian mobile number in E.164, e.g. +919000443210
+     */
+    phone: string;
+    /**
+     * Accept Terms
+     *
+     * Must be true: accepts the current terms of use and privacy notice
+     */
+    accept_terms: boolean;
+    /**
+     * Language
+     */
+    language?: 'en' | 'te';
+    /**
+     * Client
+     */
+    client: 'web' | 'mobile';
+    /**
+     * Business Name
+     *
+     * Owners: "Property name or legal name", used as the business name when they list their first property
+     */
+    business_name?: string | null;
+};
+
+/**
  * SignupPending
  */
 export type SignupPending = {
@@ -11128,6 +11364,25 @@ export type SignupPending = {
      * What /auth/signup/finish still needs
      */
     needs: Array<'name'>;
+};
+
+/**
+ * SignupResult
+ *
+ * Same shape for a new account and for an email that already has one (that inbox is told instead). Screens
+ * say "Check your email" in both cases.
+ */
+export type SignupResult = {
+    /**
+     * Status
+     *
+     * signed_in: a new account, logged in (auth set); check_email: nothing more to show here
+     */
+    status: 'signed_in' | 'check_email';
+    /**
+     * Only for signed_in
+     */
+    auth?: AuthResult | null;
 };
 
 /**
@@ -14423,6 +14678,161 @@ export type FinishSignupResponses = {
 };
 
 export type FinishSignupResponse = FinishSignupResponses[keyof FinishSignupResponses];
+
+export type AuthOptionsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/options';
+};
+
+export type AuthOptionsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AuthOptionsError = AuthOptionsErrors[keyof AuthOptionsErrors];
+
+export type AuthOptionsResponses = {
+    /**
+     * Successful Response
+     */
+    200: AuthOptions;
+};
+
+export type AuthOptionsResponse = AuthOptionsResponses[keyof AuthOptionsResponses];
+
+export type SignUpData = {
+    body: SignupIn;
+    headers?: {
+        /**
+         * X-Device-Id
+         *
+         * The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for "New device logged in" notices.
+         */
+        'x-device-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/signup';
+};
+
+export type SignUpErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type SignUpError = SignUpErrors[keyof SignUpErrors];
+
+export type SignUpResponses = {
+    /**
+     * Successful Response
+     */
+    200: SignupResult;
+};
+
+export type SignUpResponse = SignUpResponses[keyof SignUpResponses];
+
+export type ResendVerifyLinkData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/email/resend';
+};
+
+export type ResendVerifyLinkErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ResendVerifyLinkError = ResendVerifyLinkErrors[keyof ResendVerifyLinkErrors];
+
+export type ResendVerifyLinkResponses = {
+    /**
+     * Successful Response
+     */
+    202: Done;
+};
+
+export type ResendVerifyLinkResponse = ResendVerifyLinkResponses[keyof ResendVerifyLinkResponses];
 
 export type VerifyEmailLinkData = {
     body: LinkIn;
@@ -19910,6 +20320,153 @@ export type OwnerCancelBookingResponses = {
 };
 
 export type OwnerCancelBookingResponse = OwnerCancelBookingResponses[keyof OwnerCancelBookingResponses];
+
+export type RequestVisitAsGuestData = {
+    body: GuestVisitIn;
+    path?: never;
+    query?: never;
+    url: '/v1/guest/visits';
+};
+
+export type RequestVisitAsGuestErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RequestVisitAsGuestError = RequestVisitAsGuestErrors[keyof RequestVisitAsGuestErrors];
+
+export type RequestVisitAsGuestResponses = {
+    /**
+     * Successful Response
+     */
+    202: GuestRequestHeld;
+};
+
+export type RequestVisitAsGuestResponse = RequestVisitAsGuestResponses[keyof RequestVisitAsGuestResponses];
+
+export type RequestBookingAsGuestData = {
+    body: GuestBookingIn;
+    path?: never;
+    query?: never;
+    url: '/v1/guest/bookings';
+};
+
+export type RequestBookingAsGuestErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RequestBookingAsGuestError = RequestBookingAsGuestErrors[keyof RequestBookingAsGuestErrors];
+
+export type RequestBookingAsGuestResponses = {
+    /**
+     * Successful Response
+     */
+    202: GuestRequestHeld;
+};
+
+export type RequestBookingAsGuestResponse = RequestBookingAsGuestResponses[keyof RequestBookingAsGuestResponses];
+
+export type ConfirmGuestRequestData = {
+    body: GuestConfirmIn;
+    path?: never;
+    query?: never;
+    url: '/v1/guest/confirm';
+};
+
+export type ConfirmGuestRequestErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ConfirmGuestRequestError = ConfirmGuestRequestErrors[keyof ConfirmGuestRequestErrors];
+
+export type ConfirmGuestRequestResponses = {
+    /**
+     * Successful Response
+     */
+    200: GuestConfirmed;
+};
+
+export type ConfirmGuestRequestResponse = ConfirmGuestRequestResponses[keyof ConfirmGuestRequestResponses];
 
 export type StartMoveInConsentData = {
     body: ConsentStart;

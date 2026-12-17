@@ -18,16 +18,22 @@ export function OnboardingForm({
   locale,
   cities,
   defaultName,
+  defaultBusiness = "",
+  defaultEmail = "",
 }: {
   locale: Locale;
   cities: CityOption[];
   defaultName: string;
+  /** "Property name or legal name" from the owner sign-up form (docs/adr/0036 §4). */
+  defaultBusiness?: string;
+  /** The account's email (its login): the business's email starts as the same. */
+  defaultEmail?: string;
 }) {
   const tr = (k: MessageKey) => t(locale, k);
   const [f, setF] = useState({
-    business_name: "",
+    business_name: defaultBusiness,
     your_name: defaultName,
-    email: "",
+    email: defaultEmail,
     terms: false,
   });
   const [prop, setProp] = useState<PropertyValues>(() => emptyProperty(cities));

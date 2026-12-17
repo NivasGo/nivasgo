@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits } from "../stack";
-import { loginWithOtp, openOwnerPage, screenshot, useEnglish } from "./helpers";
+import { logIn, openOwnerPage, screenshot, useEnglish } from "./helpers";
 
 // The owner-console pictures on /owners (apps/web/public/site/ci-owner-*.webp) are real screenshots of the
 // console with the seeded demo data, taken here in CI (PLAYBOOK H1: `ci-` prefix). To refresh them, download
@@ -22,7 +22,7 @@ test("site artwork: the owner console with demo data", async ({ browser }) => {
   await useEnglish(context);
   const page = await context.newPage();
   clearRateLimits();
-  await loginWithOtp(page, WEB_URL, SEED_OWNER_PHONE);
+  await logIn(page, WEB_URL, SEED_OWNER_PHONE);
   await expect(page).not.toHaveURL(/\/login/);
   for (const shot of SHOTS) {
     if (shot.path === "/owner")

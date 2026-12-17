@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { MAILPIT_URL, WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Demo cleanup (Srini, 2026-12-07) at 360/390/1366: an email subject that used to keep "{number}" (Mailpit),
 // the Telugu password bar on Today, and owner Add property (form; plan-limit prompt; Telugu).
@@ -70,7 +70,7 @@ test("email subject (Mailpit)", async ({ browser }) => {
 test("Telugu password bar on Today (360, 390) and English at 1366", async ({ browser }) => {
   test.skip(PART !== "after");
   const page = await person(browser);
-  await loginWithOtp(page, WEB_URL, OWNER_NOTICE);
+  await logIn(page, WEB_URL, OWNER_NOTICE);
   await width(page, 1366);
   await page.goto(`${WEB_URL}/owner`);
   await shot(page, "password-bar");
@@ -87,7 +87,7 @@ test("Add property: form for an owner with room on the plan, then Rooms & rent",
 }) => {
   test.skip(PART !== "after");
   const page = await person(browser);
-  await loginWithOtp(page, WEB_URL, OWNER_PAID);
+  await logIn(page, WEB_URL, OWNER_PAID);
   for (const w of WIDTHS) {
     await width(page, w);
     await page.goto(`${WEB_URL}/owner`);
@@ -112,7 +112,7 @@ test("Add property: form for an owner with room on the plan, then Rooms & rent",
 test("Add property: plan-limit prompt for an owner on Free at its limit", async ({ browser }) => {
   test.skip(PART !== "after");
   const page = await person(browser);
-  await loginWithOtp(page, WEB_URL, OWNER_BLOCKED);
+  await logIn(page, WEB_URL, OWNER_BLOCKED);
   for (const w of WIDTHS) {
     await width(page, w);
     await page.goto(`${WEB_URL}/owner/properties/new`);

@@ -8,6 +8,7 @@ import { OwnerShell } from "@/components/owner/OwnerShell";
 import { PageHeader } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
+import { mobileLoginEnabled } from "@/lib/auth-options";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -23,6 +24,7 @@ export default async function OwnerAccountPage() {
   const locale = await getLocale();
   const ctx = await ownerContext("/owner/account");
   const user = ctx.user;
+  const mobileLogin = await mobileLoginEnabled();
   return (
     <OwnerShell ctx={ctx} locale={locale} active="account">
       <PageHeader
@@ -36,8 +38,14 @@ export default async function OwnerAccountPage() {
           email={user.email}
           emailVerified={user.email_verified}
           hasPassword={user.has_password}
+          mobileLogin={mobileLogin}
         />
-        <PasswordSettings locale={locale} phone={user.phone} hasPassword={user.has_password} />
+        <PasswordSettings
+          locale={locale}
+          phone={user.phone}
+          hasPassword={user.has_password}
+          mobileLogin={mobileLogin}
+        />
         {user.mfa.optional && <Authenticator locale={locale} enrolled={user.mfa.enrolled} />}
         {/* Phones: the sidebar's Log out is hidden, and staff have no More screen (Srini, 2026-12-07). */}
         <form action={logoutAction} className="md:hidden">

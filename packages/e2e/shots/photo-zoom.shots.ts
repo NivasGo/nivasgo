@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-import { loginWithOtp } from "../tests/helpers";
+import { logIn } from "../tests/helpers";
 
 // Photo editor zoom warning (follow-ups 2026-12-10, item D): the "small photo" note appears at the zoom slider as
 // the crop drops below 1200 px. Evidence only; CI never runs it. Against the local stack:
@@ -21,7 +21,7 @@ for (const w of [360, 390] as const) {
     const context = await browser.newContext({ viewport: { width: w, height: 844 } });
     await context.addCookies([{ name: "nivasgo-locale", value: "en", url: WEB }]);
     const page = await context.newPage();
-    await loginWithOtp(page, WEB, OWNER);
+    await logIn(page, WEB, OWNER);
     // A 3600x2400 photo: the editor works on 2400x1600, so the crop stays 1200 px or wider up to a zoom of about 1.78.
     const big = fileURLToPath(
       new URL("../../../apps/mobile/.maestro/fixtures/big-landscape.jpg", import.meta.url),

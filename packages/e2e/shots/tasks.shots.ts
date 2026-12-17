@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Tasks screens (docs/adr/0032 §3) at 390 and 1366 for the QA report: the owner's Today, Upcoming and Done at
 // Ashoka Men's PG, adding a task, the Telugu Today at 390, and the warden's view. Not a test: someone looks at
@@ -59,7 +59,7 @@ test.describe.configure({ mode: "serial" });
 for (const width of WIDTHS) {
   test(`owner tasks at ${width}`, async ({ browser }) => {
     const page = await person(browser, width);
-    await loginWithOtp(page, WEB_URL, OWNER);
+    await logIn(page, WEB_URL, OWNER);
     await ashoka(page);
     await shot(page, "tasks-today");
     await page.goto(`${WEB_URL}/owner/tasks?view=upcoming`);
@@ -82,7 +82,7 @@ for (const width of WIDTHS) {
 
 test("owner adds a task, changes it and marks one done", async ({ browser }) => {
   const page = await person(browser, 1366);
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   await ashoka(page);
   await page.getByLabel(en("tasks.field.title")).fill("Replace the tube light in room 104");
   await page
@@ -106,7 +106,7 @@ test("owner adds a task, changes it and marks one done", async ({ browser }) => 
 for (const width of WIDTHS) {
   test(`warden tasks at ${width}`, async ({ browser }) => {
     const page = await person(browser, width);
-    await loginWithOtp(page, WEB_URL, WARDEN);
+    await logIn(page, WEB_URL, WARDEN);
     await ashoka(page);
     await shot(page, "tasks-warden");
   });

@@ -21,6 +21,19 @@ export function compose(...args: string[]): string {
   });
 }
 
+/** Phones whose account exists already (bootstrapped or signed up in this run): logIn logs them in by email. */
+export const existingAccounts = new Set<string>();
+
+/**
+ * scripts/bootstrap on the local stack (an owner, admin or other platform role). The account's login is its demo
+ * email (demo<number>@example.com) with SEED_DEMO_PASSWORD, which is passed through, never printed.
+ */
+export function bootstrapAccount(...args: string[]): string {
+  const phone = args[args.indexOf("--phone") + 1];
+  if (phone) existingAccounts.add(phone);
+  return compose("-e", "SEED_DEMO_PASSWORD", "api", "python", "-m", "scripts.bootstrap", ...args);
+}
+
 /** Clears OTP rate-limit counters in the LOCAL database (tests that log the same owner in often). */
 export function clearRateLimits(): void {
   compose("db", "psql", "-U", "postgres", "-d", "nivasgo", "-qc", "DELETE FROM rate_limit_events");
@@ -75,7 +88,7 @@ export async function emailFromMailpit(
       };
       const code = /\b(\d{6})\b/.exec(msg.Text)?.[1] ?? null;
       const link =
-        /(https?:\/\/[^\s)]+\/(?:verify-email|reset-password|login|forgot-password)[^\s)]*)/
+        /(https?:\/\/[^\s)]+\/(?:verify-email|reset-password|login|forgot-password|guest\/confirm)[^\s)]*)/
           .exec(msg.Text)?.[1]
           ?.replace(/[.,]$/, "") ?? null;
       return { text: msg.Text, code, link };

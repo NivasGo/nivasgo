@@ -1,17 +1,11 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import {
-  MAILPIT_URL,
-  WEB_URL,
-  compose,
-  emailFromMailpit,
-  otpFromMailpit,
-  randomPhone,
-} from "../stack";
+import { MAILPIT_URL, WEB_URL, emailFromMailpit, randomPhone } from "../stack";
 import { en, useEnglish, screenshot } from "./helpers";
 
-// Accounts (docs/adr/0022): guest requests (mobile code), sign-up, email + password login, forgot/reset,
-// cool-down, sign-up with an email that has an account, password change ending other sessions, and
-// "Confirm it's you" before changing the mobile when the login is more than 10 minutes old.
+// Accounts (docs/adr/0022, 0036): sign-up by email (signed in at once, verify link), guest requests held until the
+// emailed link, email + password login, forgot/reset by link, cool-down, sign-up with an email that has an
+// account, and a password change ending other sessions. Mobile login and SMS codes are off
+// (MOBILE_LOGIN_ENABLED=false, the default).
 
 const PG = "Sri Sai Ladies Hostel";
 const PASSWORD = "monsoon kite garden 42";
@@ -30,36 +24,40 @@ async function newPage(browser: Browser, viewport = { width: 1280, height: 900 }
   return context.newPage();
 }
 
-const sql = (q: string) =>
-  compose("db", "psql", "-U", "postgres", "-d", "nivasgo", "-qtAc", q).trim();
-
 const randomEmail = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
 
-/** /signup with name, mobile (code from Mailpit), email + password; returns once the code is verified. */
+/** /signup with name, email, mobile (a contact) and password: "Check your email" either way. */
 async function signUp(page: Page, phone: string, email: string, name = "Sravya E2E") {
   await page.goto(`${WEB_URL}/signup`);
   await page.getByRole("button", { name: en("auth.choose.tenant") }).click();
   await page.getByLabel(en("signup.name")).fill(name);
+  await page.getByLabel(en("auth.emailLabel")).fill(email);
   await page.getByLabel(en("login.phone")).fill(phone.slice(3));
-  await page.getByLabel(en("signup.emailOptional")).fill(email);
   await page.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
   await page.getByLabel(en("login.acceptTerms")).check();
   const since = new Date();
-  await page.getByRole("button", { name: en("login.sendOtp") }).click();
-  await page.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, since));
+  await page.getByRole("button", { name: en("signup.create") }).click();
   await expect(page.getByRole("heading", { name: en("signup.checkEmail") })).toBeVisible();
   return since;
 }
 
 async function emailLogin(page: Page, email: string, password: string) {
   await page.goto(`${WEB_URL}/login`, { waitUntil: "networkidle" });
-  await page.getByRole("tab", { name: en("auth.email"), exact: true }).click();
   await page.getByLabel(en("auth.emailLabel")).fill(email);
   await page.getByLabel(en("password"), { exact: true }).fill(password);
   await page
     .locator("main form")
     .getByRole("button", { name: en("login"), exact: true })
     .click();
+}
+
+/** SMS mirrored to the Mailpit dev-inbox for a number (development only). */
+async function smsTo(phone: string): Promise<number> {
+  const r = await fetch(
+    `${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`subject:"to ${phone}"`)}`,
+  );
+  const body = (await r.json()) as { messages: { Subject: string }[] };
+  return body.messages.filter((m) => m.Subject.includes("[DEV sms_dlt]")).length;
 }
 
 /** A tenant with a verified email and a password. */
@@ -69,6 +67,7 @@ async function verifiedAccount(browser: Browser) {
   const email = randomEmail();
   const since = await signUp(page, phone, email);
   const { link } = await emailFromMailpit(email, since, "Verify your email");
+  expect(await smsTo(phone)).toBe(0); // sign-up sends no SMS
   await page.goto(link!, { waitUntil: "networkidle" });
   await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
   await expect(page.getByRole("status")).toHaveText(en("email.verified"));
@@ -76,11 +75,12 @@ async function verifiedAccount(browser: Browser) {
   return { page, phone, email };
 }
 
-test("guest: schedule a visit without an account, stay signed in, set a password, log in with it", async ({
+test("guest: schedule a visit without an account; nothing is sent until the emailed link is opened", async ({
   browser,
 }) => {
   const page = await newPage(browser, { width: 390, height: 844 });
   const phone = randomPhone();
+  const email = randomEmail();
   await page.goto(`${WEB_URL}/search?city=hyderabad&q=sri%20sai%20ladies`);
   await page.locator("main article h2 a", { hasText: PG }).first().click();
   await page
@@ -96,126 +96,51 @@ test("guest: schedule a visit without an account, stay signed in, set a password
     .first()
     .click();
   await page.getByLabel(en("signup.name")).fill("Guest Anjali");
+  await page.getByLabel(en("guest.emailRequired")).fill(email);
   await page.getByLabel(en("login.phone")).fill(phone.slice(3));
-  await page.getByLabel(en("guest.emailRequired")).fill(randomEmail());
   await expect(page.getByLabel(en("password"), { exact: true })).toHaveCount(0); // guests: no password
+  await expect(page.getByLabel(en("login.code"))).toHaveCount(0); // and no code
   await page.getByLabel(en("login.acceptTerms")).check();
   const since = new Date();
-  await page
-    .locator("main form")
-    .getByRole("button", { name: en("login.sendOtp") })
-    .click();
-  const code = await otpFromMailpit(phone, since);
+  await page.locator("main form button[type=submit]").click();
+  await expect(page.getByRole("heading", { name: en("signup.checkEmail") })).toBeVisible();
+  await expect(page.getByText(en("guest.checkEmailText", { email }))).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  await shot(page, "guest-visit-code");
-  // The sixth digit sends the request: no button press.
-  await page.getByLabel(en("login.code")).fill(code);
-  await expect(page).toHaveURL(/\/bookings\?sent=1&ref=VS-/);
-  // Signed in: the summary, not "log in to track it".
-  const sent = page.getByRole("status").filter({ hasText: en("guest.sentTitle") });
-  await expect(sent.getByRole("heading", { name: en("guest.sentTitle") })).toBeVisible();
-  await expect(sent).toContainText(PG);
-  await expect(sent.getByText(en("sent.next"))).toBeVisible();
-  await expect(sent.getByText(/The owner usually replies within \d+ hours/)).toBeVisible();
-  await expect(page.getByRole("link", { name: en("login"), exact: true })).toHaveCount(0);
-  await shot(page, "guest-visit-sent");
+  await shot(page, "guest-visit-check-email");
+  expect(await smsTo(phone)).toBe(0);
 
-  // "Set a password to track this request", with the session the guest is in.
-  await expect(sent.getByRole("heading", { name: en("guest.setPasswordTitle") })).toBeVisible();
-  await page.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
-  await page.getByRole("button", { name: en("password.set") }).click();
-  await expect(page.getByText(en("sent.setPasswordSaved"))).toBeVisible();
-  await shot(page, "guest-password-set");
+  // The link: one press sends the request to the owner. Nobody is signed in by it.
+  const { link } = await emailFromMailpit(email, since);
+  expect(link).toContain("/guest/confirm");
+  const confirmPage = await page.goto(link!, { waitUntil: "networkidle" });
+  expect(confirmPage?.headers()["referrer-policy"]).toBe("no-referrer");
+  await page.getByRole("button", { name: en("guest.confirm") }).click();
+  const done = page.getByTestId("guest-confirmed");
+  await expect(done).toContainText(PG);
+  await expect(done).toContainText(/VS-/);
+  await shot(page, "guest-visit-confirmed");
+  // No password yet: "Set a password" goes to the emailed reset link.
+  await expect(page.getByRole("link", { name: en("password.set") })).toBeVisible();
 
-  // On another browser: the number and that password (no code) show the request.
-  const other = await newPage(browser, { width: 390, height: 844 });
-  await other.goto(`${WEB_URL}/bookings`);
-  await expect(other).toHaveURL(/\/login/);
-  await other.waitForLoadState("networkidle");
-  await other.getByLabel(en("login.phone")).fill(phone.slice(3));
-  await other.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
-  await other
-    .locator("main form")
-    .getByRole("button", { name: en("login"), exact: true })
-    .click();
-  await expect(other).toHaveURL(/\/bookings/);
-  await expect(other.locator("main")).toContainText(PG);
+  // The same link a second time does nothing.
+  await page.goto(link!, { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: en("guest.confirm") }).click();
+  await expect(page.getByText(en("error.link_invalid"))).toBeVisible();
 });
 
-/** SMS mirrored to the Mailpit dev-inbox for a number (development only). */
-async function smsTo(phone: string): Promise<number> {
-  const r = await fetch(
-    `${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`subject:"to ${phone}"`)}`,
-  );
-  const body = (await r.json()) as { messages: { Subject: string }[] };
-  return body.messages.filter((m) => m.Subject.includes("[DEV sms_dlt]")).length;
-}
-
-test("mobile + password: one code at sign-up, then logging in sends no SMS; forgot password by code", async ({
-  browser,
-}) => {
+test("mobile login is off: the login page asks for email + password only", async ({ browser }) => {
   const page = await newPage(browser, { width: 390, height: 844 });
-  const phone = randomPhone();
-  // Sign up as a tenant with a password and no email: ONE code proves the number.
-  await page.goto(`${WEB_URL}/signup`);
-  await page.getByRole("button", { name: en("auth.choose.tenant") }).click();
-  await page.getByLabel(en("signup.name")).fill("Mobile Password E2E");
-  await page.getByLabel(en("login.phone")).fill(phone.slice(3));
-  await page.getByLabel(en("signup.passwordOptional")).fill(PASSWORD);
-  await page.getByLabel(en("login.acceptTerms")).check();
-  const since = new Date();
-  await page.getByRole("button", { name: en("login.sendOtp") }).click();
-  await page.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, since));
-  await page.waitForURL((u) => !u.pathname.endsWith("/signup"));
-  await expect(page.getByRole("heading", { name: en("prompt.password.title") })).toHaveCount(0);
-  const afterSignup = await smsTo(phone);
-  expect(afterSignup).toBe(1);
-  await page.context().clearCookies();
-
-  // Wrong password: the same message whatever was wrong.
   await page.goto(`${WEB_URL}/login`, { waitUntil: "networkidle" });
-  await page.getByLabel(en("login.phone")).fill(phone.slice(3));
-  await page.getByLabel(en("password"), { exact: true }).fill("not my password at all");
-  await page
-    .locator("main form")
-    .getByRole("button", { name: en("login"), exact: true })
-    .click();
-  await expect(page.getByText(en("login.mobilePasswordIncorrect"))).toBeVisible();
-  await shot(page, "login-mobile-password-wrong");
-
-  // The right one logs in, with no SMS.
-  await page.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
-  await page
-    .locator("main form")
-    .getByRole("button", { name: en("login"), exact: true })
-    .click();
-  await page.waitForURL((u) => !u.pathname.endsWith("/login"));
-  await page.waitForTimeout(1500); // anything queued would reach Mailpit within this
-  expect(await smsTo(phone)).toBe(afterSignup);
-  await page.context().clearCookies();
-
-  // Forgot password on the Mobile tab: a reset code, a new password, logged in.
-  await page.goto(`${WEB_URL}/login`, { waitUntil: "networkidle" });
-  await page.getByRole("link", { name: en("password.forgot") }).click();
-  await expect(page).toHaveURL(/\/forgot-password\?via=mobile/);
-  await page.waitForLoadState("networkidle");
-  await page.getByLabel(en("login.phone")).fill(phone.slice(3));
-  const resetSince = new Date();
-  await page.getByRole("button", { name: en("login.sendOtp") }).click();
-  await page.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, resetSince));
-  await page.getByLabel(en("password.new")).fill("a brand new phrase");
-  await shot(page, "forgot-password-mobile-code");
-  await page.getByRole("button", { name: en("password.reset") }).click();
-  await page.waitForURL((u) => !u.pathname.startsWith("/forgot-password"));
-  await page.context().clearCookies();
-
-  // "Use a code instead" still works as a fallback.
-  await page.goto(`${WEB_URL}/login`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: en("login.useCode") }).click();
-  await expect(page.getByRole("button", { name: en("auth.need.phone") })).toBeVisible();
+  await expect(page.getByLabel(en("auth.emailLabel"))).toBeVisible();
+  await expect(page.getByLabel(en("login.phone"))).toHaveCount(0);
+  await expect(page.getByRole("button", { name: en("login.useCode") })).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: en("auth.email"), exact: true })).toHaveCount(0);
+  await page.goto(`${WEB_URL}/forgot-password`, { waitUntil: "networkidle" });
+  await expect(page.getByLabel(en("auth.emailLabel"))).toBeVisible();
+  await expect(page.getByLabel(en("login.phone"))).toHaveCount(0);
 });
 
-test("sign up with mobile, email and password; verify the email; log in with email + password", async ({
+test("sign up with email and password; verify the email; log in with email + password", async ({
   browser,
 }) => {
   const { page, email } = await verifiedAccount(browser);
@@ -247,8 +172,7 @@ test("forgot password: link by email, reset, old password stops working", async 
     .first()
     .click();
 
-  await page.goto(`${WEB_URL}/login`);
-  await page.getByRole("tab", { name: en("auth.email"), exact: true }).click();
+  await page.goto(`${WEB_URL}/login`, { waitUntil: "networkidle" });
   await page.getByRole("link", { name: en("password.forgot") }).click();
   await expect(page).toHaveURL(/\/forgot-password/);
   await page.waitForLoadState("networkidle"); // hydrated: the form submits through its action
@@ -327,54 +251,12 @@ test("changing the password ends the other sessions", async ({ browser }) => {
   await expect(page).toHaveURL(/\/account/); // this one stays
 });
 
-test("an old login must 'Confirm it's you' before changing the mobile; other sessions end", async ({
-  browser,
-}) => {
-  const { page, email } = await verifiedAccount(browser);
-  const other = await newPage(browser);
-  await emailLogin(other, email, PASSWORD);
-  await expect(other).not.toHaveURL(/\/login/);
-  // Both logins are now more than 10 minutes old (e.g. a session copied from this browser).
-  sql(`UPDATE auth_sessions SET reauth_at = now() - interval '11 minutes'
-       WHERE user_id = (SELECT id FROM users WHERE email = '${email}')`);
-
-  await page.goto(`${WEB_URL}/account`, { waitUntil: "networkidle" });
-  await page
-    .getByRole("button", { name: en("account.change") })
-    .first()
-    .click();
-  const newPhone = randomPhone();
-  await page.getByLabel(en("account.newMobile")).fill(newPhone.slice(3));
-  await page
-    .locator("main form")
-    .getByRole("button", { name: en("login.sendOtp") })
-    .click();
-
-  const dialog = page.getByRole("dialog", { name: en("reauth.title") });
-  await expect(dialog).toBeVisible();
-  await dialog.getByLabel(en("password"), { exact: true }).fill("not my password");
-  await dialog.getByRole("button", { name: en("reauth.confirm") }).click();
-  await expect(dialog.getByRole("alert")).toHaveText(en("error.password_incorrect"));
-  await shot(page, "confirm-its-you");
-  await dialog.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
-  const since = new Date();
-  await dialog.getByRole("button", { name: en("reauth.confirm") }).click();
-  await expect(dialog).toHaveCount(0);
-
-  // The action was retried: the code went to the new number.
-  await page.getByLabel(en("login.code")).fill(await otpFromMailpit(newPhone, since));
-  await expect(page.getByRole("status")).toContainText(en("account.contactSaved"));
-  await expect(page.locator("main")).toContainText(newPhone);
-
-  await other.goto(`${WEB_URL}/account`);
-  await expect(other).toHaveURL(/\/login/); // the other session ended
-});
-
-test("owner sign-up from 'List your PG' needs email + password and continues to adding the PG", async ({
+test("owner sign-up: email, password and property name; continues to adding the property", async ({
   browser,
 }) => {
   const page = await newPage(browser, { width: 360, height: 780 });
   const phone = randomPhone();
+  const email = randomEmail();
   await page.goto(`${WEB_URL}/list-your-pg`);
   await page
     .getByRole("link", { name: en("signup") })
@@ -382,16 +264,15 @@ test("owner sign-up from 'List your PG' needs email + password and continues to 
     .click();
   await expect(page).toHaveURL(/\/owner\/signup/);
   await page.getByLabel(en("signup.name")).fill("Owner E2E");
+  await page.getByLabel(en("auth.emailLabel")).fill(email);
   await page.getByLabel(en("login.phone")).fill(phone.slice(3));
-  await page.getByLabel(en("auth.emailLabel")).fill(randomEmail());
   await page.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
+  await page.getByLabel(en("signup.businessName")).fill("Owner E2E Residency");
   await page.getByLabel(en("login.acceptTerms")).check();
-  const since = new Date();
-  await page.getByRole("button", { name: en("login.sendOtp") }).click();
-  const code = await otpFromMailpit(phone, since);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await shot(page, "owner-signup-360");
-  await page.getByLabel(en("login.code")).fill(code); // the sixth digit sends the form
+  await page.getByRole("button", { name: en("signup.create") }).click();
+  await expect(page.getByRole("heading", { name: en("signup.checkEmail") })).toBeVisible();
   await page.getByRole("button", { name: en("signup.continue") }).click();
   await expect(page).toHaveURL(/\/list-your-pg/);
   await expect(page.getByText(en("ob.loginFirst"))).toHaveCount(0);

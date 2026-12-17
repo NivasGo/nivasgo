@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { t } from "@nivasgo/i18n";
 import { expect, test } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, codeFromMailpit, randomPhone } from "../stack";
-import { loginWithOtp, useEnglish } from "../tests/helpers";
+import { logIn, useEnglish } from "../tests/helpers";
 import { api, apiLogin, useRateLimitReset } from "../tests/upi-helpers";
 
 // Move-out: a deposit paid online goes back online (all or part of it). A resident moves in with a ₹6,000 deposit,
@@ -101,7 +101,7 @@ for (const { width, lang } of COMBOS) {
       await useEnglish(context);
       const page = await context.newPage();
       sql("DELETE FROM rate_limit_events");
-      await loginWithOtp(page, WEB_URL, SEED_OWNER_PHONE);
+      await logIn(page, WEB_URL, SEED_OWNER_PHONE);
       await context.addCookies([{ name: "nivasgo-locale", value: lang, url: WEB_URL }]);
       await page.goto(`${WEB_URL}/owner/move-out/${stayId}`, { waitUntil: "networkidle" });
       await page.getByRole("button", { name: t(lang, "oc.mo.addDeduction") }).click();

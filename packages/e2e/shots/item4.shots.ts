@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { MAILPIT_URL, WEB_URL } from "../stack";
-import { loginWithOtp, useEnglish } from "../tests/helpers";
+import { logIn, useEnglish } from "../tests/helpers";
 
 // Srini's report item 4 (2026-12-08), against the local stack built from this branch (`pnpm local:up`):
 // Remind opens WhatsApp in a new tab on a desktop and in the same tab on a phone; a pay link replaced by a newer
@@ -43,7 +43,7 @@ test("Remind: new tab on desktop, same tab on a phone; the replaced link's page"
     }),
   );
   const page = await context.newPage();
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   await page.waitForURL(/\/owner/);
   await page.goto(`${WEB_URL}/owner`);
   const remind = page.locator("section[aria-labelledby=needs-you-now]").getByTestId("remind");

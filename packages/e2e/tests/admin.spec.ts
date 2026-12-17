@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { generate } from "otplib";
 import { ADMIN_URL, WEB_URL } from "../stack";
-import { cookieNamed, en, expectSessionCookie, loginWithOtp, useEnglish } from "./helpers";
+import { cookieNamed, en, expectSessionCookie, logIn, useEnglish } from "./helpers";
 
-test("admin: OTP + TOTP enrolment -> dashboard; Strict cookies never reach the web app", async ({
+test("admin: email + password + TOTP enrolment -> dashboard; Strict cookies never reach the web app", async ({
   page,
   context,
 }) => {
@@ -11,7 +11,7 @@ test("admin: OTP + TOTP enrolment -> dashboard; Strict cookies never reach the w
   expect(phone, "global-setup creates the admin").toBeTruthy();
   await useEnglish(context);
 
-  await loginWithOtp(page, ADMIN_URL, phone!);
+  await logIn(page, ADMIN_URL, phone!);
 
   // A platform admin without TOTP is sent to enrolment; the dashboard is not reachable yet.
   await expect(page).toHaveURL(`${ADMIN_URL}/mfa/enroll`);

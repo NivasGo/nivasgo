@@ -6,7 +6,7 @@ import {
   type Locator,
   type Page,
 } from "@playwright/test";
-import { ADMIN_URL, WEB_URL, otpFromMailpit } from "../stack";
+import { ADMIN_URL, API_URL, WEB_URL, emailFromMailpit, existingAccounts } from "../stack";
 
 /** UI copy comes from @nivasgo/i18n, so wording changes do not break the tests. */
 export const en = (key: MessageKey, params?: Record<string, string | number>) =>
@@ -20,63 +20,101 @@ export async function useEnglish(context: BrowserContext): Promise<void> {
   ]);
 }
 
+/** demo<number>@example.com: the login the seed and scripts/bootstrap give a demo account (docs/adr/0036). */
+export const emailFor = (phone: string) => `demo${phone.replace(/^\+91/, "")}@example.com`;
+
 /**
- * Phone -> code from Mailpit -> logged in. `baseUrl` is the web or admin app. With `keepUrl` the
- * current page (already the login page, e.g. with ?next=) is used instead of opening /login. On the
- * web a number with no account goes through "Finish creating your account" (name + terms).
+ * The demo accounts' password: SEED_DEMO_PASSWORD (CI makes one per run; locally scripts/demo-password.mjs keeps
+ * it in the main checkout's git-ignored .local/). New test accounts use it too. Never printed.
  */
-export async function loginWithOtp(
+export function demoPassword(): string {
+  const p = process.env.SEED_DEMO_PASSWORD;
+  if (!p)
+    throw new Error(
+      "SEED_DEMO_PASSWORD is not set: run e2e through scripts/local-test.mjs (or CI)",
+    );
+  return p;
+}
+
+/**
+ * Logged in with email + password (docs/adr/0036). `baseUrl` is the web or admin app. A seeded or bootstrapped
+ * account logs in with its demo email; a fresh test number (+91 90005 …, randomPhone) that has no account yet
+ * signs up by email first (name, email, mobile, password, terms) and opens its verify link, as a new tenant
+ * would. With `keepUrl` the current page (already the login page, e.g. with ?next=) is used.
+ */
+export async function logIn(
   page: Page,
   baseUrl: string,
   phone: string,
   options: { keepUrl?: boolean; name?: string } = {},
 ): Promise<void> {
-  if (!options.keepUrl) await page.goto(`${baseUrl}/login`);
-  await page.getByLabel(en("login.phone")).waitFor();
-  // The web's Mobile tab opens on mobile + password; a code is "Use a code instead" (ADR 0022).
-  const useCode = page.getByRole("button", { name: en("login.useCode") });
-  if (baseUrl !== ADMIN_URL && (await useCode.isVisible())) await useCode.click();
-  const since = new Date();
-  await page.getByLabel(en("login.phone")).fill(phone.replace(/^\+91/, ""));
-  await page.getByRole("button", { name: en("login.sendOtp") }).click();
-  const code = await otpFromMailpit(phone, since);
-  if (baseUrl === ADMIN_URL) {
-    // The admin form sends itself on the sixth digit only once its terms box is ticked.
-    await page.getByLabel(en("login.code")).fill(code);
-    await page.getByLabel(en("login.acceptTerms")).check();
-    await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
-    return;
+  const fresh =
+    phone.startsWith("+9190005") &&
+    !existingAccounts.has(phone) &&
+    phone !== process.env.E2E_ADMIN_PHONE &&
+    baseUrl !== ADMIN_URL;
+  if (fresh) {
+    const next = options.keepUrl ? new URL(page.url()).searchParams.get("next") : null;
+    return signUp(page, phone, { name: options.name, next });
   }
-  await page.getByLabel(en("login.code")).fill(code); // the sixth digit sends the form
-  const finish = page.getByRole("heading", { name: en("finish.title") });
-  const terms = page.getByLabel(en("login.acceptTerms"));
-  // The terms box of the *code* form (an existing account that has not accepted the current terms). The
-  // "Finish creating your account" form has a terms box too, rendered together with its title: matching
-  // any terms box let the race below pick "terms" for a new number now and then (whichever locator polled
-  // first), and the test then waited for a Verify button that form does not have until it timed out.
-  const loginTerms = page
-    .locator("form", { has: page.getByRole("button", { name: en("login.verify"), exact: true }) })
-    .getByLabel(en("login.acceptTerms"));
+  if (!options.keepUrl) await page.goto(`${baseUrl}/login`);
+  await page.getByLabel(en("auth.emailLabel")).fill(emailFor(phone));
+  await page.getByLabel(en("password"), { exact: true }).fill(demoPassword());
+  await page
+    .locator("form")
+    .getByRole("button", { name: en("login"), exact: true })
+    .click();
   const outcome = await Promise.race([
-    finish.waitFor().then(() => "finish" as const),
-    loginTerms.waitFor().then(() => "terms" as const),
     page.waitForURL((u) => !u.pathname.endsWith("/login")).then(() => "done" as const),
     page
       .locator("form [role=alert]")
       .waitFor()
       .then(() => "error" as const),
   ]).catch(() => "done" as const);
-  if (outcome === "error" && !(await terms.isVisible())) {
+  if (outcome === "error") {
     throw new Error(`Login failed: ${await page.locator("form [role=alert]").innerText()}`);
   }
-  if (outcome === "finish") {
-    await page.getByLabel(en("signup.name")).fill(options.name ?? "E2E Tenant");
-    await terms.check();
-    await page.getByRole("button", { name: en("finish.submit") }).click();
-  } else if (outcome === "terms" || outcome === "error") {
-    await terms.check();
-    await page.getByRole("button", { name: en("login.verify"), exact: true }).click();
-  }
+}
+
+/**
+ * A new tenant signs up by email on the web (name, email, mobile, password, terms), is signed in at once, and
+ * opens the verify link from Mailpit (so they may schedule a visit or request to book). Ends on `next` (or /).
+ */
+export async function signUp(
+  page: Page,
+  phone: string,
+  options: { name?: string; next?: string | null } = {},
+): Promise<void> {
+  const email = emailFor(phone);
+  const since = new Date();
+  await page.goto(
+    `${WEB_URL}/signup${options.next ? `?next=${encodeURIComponent(options.next)}` : ""}`,
+  );
+  await page.getByRole("button", { name: en("auth.choose.tenant") }).click();
+  await page.getByLabel(en("signup.name")).fill(options.name ?? "E2E Tenant");
+  await page.getByLabel(en("auth.emailLabel")).fill(email);
+  await page.getByLabel(en("login.phone")).fill(phone.replace(/^\+91/, ""));
+  await page.getByLabel(en("password"), { exact: true }).fill(demoPassword());
+  await page.getByLabel(en("login.acceptTerms")).check();
+  await page.getByRole("button", { name: en("signup.create") }).click();
+  await page.getByRole("heading", { name: en("signup.checkEmail") }).waitFor();
+  existingAccounts.add(phone);
+  await verifyEmail(email, since);
+  await page.getByRole("button", { name: en("signup.continue") }).click();
+  await page.waitForURL((u) => u.pathname !== "/signup");
+}
+
+/** Opens the verify link emailed to `email` after `since` (through the API, as the verify-email page does). */
+export async function verifyEmail(email: string, since: Date): Promise<void> {
+  const { link } = await emailFromMailpit(email, since);
+  const token = link ? new URL(link).searchParams.get("token") : null;
+  if (!token) throw new Error(`No verify link in the email to ${email}`);
+  const r = await fetch(`${API_URL}/v1/auth/email/verify-link`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ token }),
+  });
+  if (!r.ok) throw new Error(`Verify link refused: ${r.status}`);
 }
 
 export function cookieNamed(cookies: Cookie[], name: string): Cookie {
@@ -150,22 +188,6 @@ export function screenshot(
         quality: 70,
         ...rest,
       });
-}
-
-/** Mobile + password on the web's Mobile tab (no code, no SMS). */
-export async function loginWithPassword(
-  page: Page,
-  baseUrl: string,
-  phone: string,
-  password: string,
-): Promise<void> {
-  await page.goto(`${baseUrl}/login`, { waitUntil: "networkidle" });
-  await page.getByLabel(en("login.phone")).fill(phone.replace(/^\+91/, ""));
-  await page.getByLabel(en("password"), { exact: true }).fill(password);
-  await page
-    .locator("main form")
-    .getByRole("button", { name: en("login"), exact: true })
-    .click();
 }
 
 /**

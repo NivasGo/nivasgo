@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_URL, WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Owner Today shows all properties, with a property filter (Srini, request 2026-12-13; phone walk finding C),
 // against the running local stack (`pnpm local:up`, freshly seeded: the demo tenant's request to book waits at Sri
@@ -42,7 +42,7 @@ test("Today shows all properties, filters to one, and leaves the header switcher
   const context = await browser.newContext({ viewport: SIZES[0] });
   await useEnglish(context);
   const page = await context.newPage();
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   await page.waitForURL(/\/owner/);
   // Header switcher on Ashoka Men's PG.
   const switcher = page.getByLabel(en("oc.switchProperty"));

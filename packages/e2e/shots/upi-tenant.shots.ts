@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { t } from "@nivasgo/i18n";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { WEB_URL } from "../stack";
-import { loginWithOtp, useEnglish } from "../tests/helpers";
+import { logIn, useEnglish } from "../tests/helpers";
 import {
   acceptedBooking,
   api,
@@ -109,7 +109,7 @@ async function tenantPage(browser: Browser, s: Setup, width: number, lang: "en" 
   await useEnglish(context); // log in in English; the language is switched afterwards
   const page = await context.newPage();
   sql("DELETE FROM rate_limit_events");
-  await loginWithOtp(page, WEB_URL, s.phone);
+  await logIn(page, WEB_URL, s.phone);
   await expect(page).not.toHaveURL(/\/login/);
   await context.addCookies([{ name: "nivasgo-locale", value: lang, url: WEB_URL }]);
   return { page, context };
@@ -278,7 +278,7 @@ for (const { width, lang } of COMBOS) {
       await context.addCookies([{ name: "nivasgo-locale", value: "en", url: WEB_URL }]);
       await page.reload({ waitUntil: "networkidle" });
       sql("DELETE FROM rate_limit_events");
-      await loginWithOtp(page, WEB_URL, phone, { keepUrl: true, name: "Resident Demo" });
+      await logIn(page, WEB_URL, phone, { keepUrl: true, name: "Resident Demo" });
       await context.addCookies([{ name: "nivasgo-locale", value: lang, url: WEB_URL }]);
       await expect(page).toHaveURL(/\/payment\/upi\/PY-/);
       await capture(page, "11-rent-pay-by-upi", lang);
