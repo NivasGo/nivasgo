@@ -12,6 +12,7 @@ name: Infra (AWS)
 #   qa-secrets     fill every NivasGo-internal /nivasgo/qa/* secret still at CHANGE_ME with a random value
 #   ses-request    ask for SES production access (transactional, under 1,000 a day)
 #   status         name servers, deploy role, SES identity and access, pending e-mail confirmations (counts only)
+#   qa-seed        load the demo data on the QA box (a no-op once it exists; never PROD), prints the seed summary
 
 on:
   workflow_dispatch:
@@ -21,7 +22,17 @@ on:
         required: true
         type: choice
         options:
-          [check, plan-shared, apply-shared, plan-qa, apply-qa, qa-secrets, ses-request, status]
+          [
+            check,
+            plan-shared,
+            apply-shared,
+            plan-qa,
+            apply-qa,
+            qa-secrets,
+            ses-request,
+            status,
+            qa-seed,
+          ]
 
 concurrency:
   group: infra
@@ -53,12 +64,12 @@ jobs:
           role-session-name: infra-${{ github.run_id }}
 
       - uses: hashicorp/setup-terraform@v3
-        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request'
+        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed'
         with:
           terraform_version: "~1.14.0"
           terraform_wrapper: false
       - name: Terraform init
-        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request'
+        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed'
         run: |
           account=$(aws sts get-caller-identity --query Account --output text)
           for stack in shared qa; do
@@ -157,9 +168,39 @@ jobs:
           terraform -chdir=infra/terraform/envs/qa output -no-color deploy_role_arn || true
           terraform -chdir=infra/terraform/envs/qa output -no-color public_ip || true
           echo "== SES"
-          aws sesv2 get-email-identity --region ap-south-2 --email-identity nivasgo.com \
+          aws sesv2 get-email-identity --region ap-south-2 --email-identity qa.nivasgo.com \
             --query "{sending:VerifiedForSendingStatus,dkim:DkimAttributes.Status}" --output table || true
           aws sesv2 get-account --region ap-south-2 \
             --query "{production:ProductionAccessEnabled,review:Details.ReviewDetails.Status}" --output table || true
           echo "== E-mail confirmations still to click (SNS; endpoints not shown)"
           aws sns list-subscriptions --query "length(Subscriptions[?SubscriptionArn=='PendingConfirmation'])" --output text
+
+      - name: QA demo data (the seed service of the running release, on the QA box through SSM)
+        if: inputs.task == 'qa-seed'
+        run: |
+          ids=$(aws ec2 describe-instances --filters "Name=tag:nivasgo:env,Values=qa" "Name=tag:nivasgo:role,Values=app" \
+            "Name=instance-state-name,Values=running" --query 'Reservations[].Instances[].InstanceId' --output text)
+          read -r -a instances <<<"$ids"
+          [ "${#instances[@]}" -eq 1 ] || { echo "::error::expected one running QA instance, found ${#instances[@]}"; exit 1; }
+          cat > "$RUNNER_TEMP/seed.json" <<'JSON'
+          {"commands": [
+            "set -uo pipefail",
+            "set -a; . /etc/nivasgo/instance.env; set +a",
+            "[ \"$NIVASGO_ENV\" = qa ] || { echo not a QA box; exit 1; }",
+            "cd /opt/nivasgo/current",
+            "IMAGE_TAG=$(basename \"$(readlink -f .)\") REGISTRY_PREFIX=\"$NIVASGO_ECR_REGISTRY/\" NIVASGO_ENV_FILE=/opt/nivasgo/.env docker compose -p nivasgo -f docker-compose.yml -f compose.qa.yml --env-file /opt/nivasgo/.env --profile tools run --rm seed > /tmp/nivasgo-seed.log 2>&1; rc=$?; grep -E '^seed:' /tmp/nivasgo-seed.log; rm -f /tmp/nivasgo-seed.log; exit $rc"
+          ], "executionTimeout": ["1200"]}
+          JSON
+          cid=$(aws ssm send-command --instance-ids "${instances[0]}" --document-name AWS-RunShellScript \
+            --comment "qa-seed (infra run ${GITHUB_RUN_ID})" --parameters "file://$RUNNER_TEMP/seed.json" \
+            --query Command.CommandId --output text)
+          status=Pending
+          for _ in $(seq 1 80); do
+            sleep 15
+            status=$(aws ssm get-command-invocation --command-id "$cid" --instance-id "${instances[0]}" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in Pending | InProgress | Delayed) continue ;; *) break ;; esac
+          done
+          aws ssm get-command-invocation --command-id "$cid" --instance-id "${instances[0]}" \
+            --query StandardOutputContent --output text | grep -E '^seed:' || true
+          [ "$status" = Success ] || { echo "::error::seed ended with status $status"; exit 1; }
