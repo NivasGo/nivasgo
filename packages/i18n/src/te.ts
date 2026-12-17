@@ -3622,6 +3622,59 @@ export const te: Record<MessageKey, string> = {
   "upay.loginUpi.note": "ఫీజు లేదు. లాగిన్ అయిన తర్వాత UPI ID కనిపిస్తుంది.",
   "upay.or": "లేదా",
   "upay.starting": "ఒక్క క్షణం…",
+  // ఆహ్వాన లింక్‌లు (docs/adr/0036 §7)
+  "invite.action": "యాప్‌కు ఆహ్వానించండి",
+  "invite.title": "{name}‌ను యాప్‌కు ఆహ్వానించండి",
+  "invite.help.resident":
+    "{name} ఈ లింక్‌ను తెరిచి లేదా QR కోడ్‌ను స్కాన్ చేసి, ఈమెయిల్, పాస్‌వర్డ్‌తో సైన్ అప్ చేయాలి. యాప్‌లో వారి నివాసం, అద్దె, రసీదులు కనిపిస్తాయి.",
+  "invite.help.team":
+    "{name} ఈ లింక్‌ను తెరిచి లేదా QR కోడ్‌ను స్కాన్ చేసి, ఈమెయిల్, పాస్‌వర్డ్‌తో సైన్ అప్ చేయాలి. వారికి మీ ప్రాపర్టీలో {role} అనుమతి వస్తుంది.",
+  "invite.once": "ఒక్కసారే పనిచేస్తుంది. ఇప్పుడే కాపీ చేయండి లేదా పంపండి: ఈ లింక్ ఒక్కసారే కనిపిస్తుంది.",
+  "invite.validTill": "{date} వరకు చెల్లుతుంది",
+  "invite.qrAlt": "ఆహ్వాన లింక్ QR కోడ్",
+  "invite.copy": "లింక్ కాపీ చేయండి",
+  "invite.copied": "లింక్ కాపీ అయింది",
+  "invite.whatsapp": "WhatsAppలో పంపండి",
+  "invite.messageLanguage": "సందేశం భాష",
+  "invite.whatsappHelp": "మీ సొంత WhatsApp సందేశం సిద్ధంగా తెరుచుకుంటుంది. NivasGo ఏమీ పంపదు.",
+  "invite.revoke": "లింక్ రద్దు చేయండి",
+  "invite.revoked": "లింక్ రద్దు అయింది. ఇక పనిచేయదు.",
+  "invite.newLink": "కొత్త లింక్ చేయండి",
+  "invite.newLinkHelp": "కొత్త లింక్ చేస్తే పాత లింక్ పనిచేయదు.",
+  "invite.done": "పూర్తయింది",
+  "invite.onApp": "యాప్‌లో ఉన్నారు",
+  "invite.invited": "ఆహ్వానించాం · లింక్ {date} వరకు చెల్లుతుంది",
+  "invite.expired": "ఆహ్వానం గడువు ముగిసింది. కొత్త లింక్ చేయండి.",
+  "invite.share.resident":
+    "నమస్తే {name}, ఇది {property}. మీ నివాసం, అద్దె, రసీదులు చూడటానికి NivasGoలో చేరండి: {link} (ఒక్కసారే పనిచేస్తుంది, {date} వరకు చెల్లుతుంది)",
+  "invite.share.team":
+    "నమస్తే {name}, ఇది {property}. {role}గా NivasGoలో చేరండి: {link} (ఒక్కసారే పనిచేస్తుంది, {date} వరకు చెల్లుతుంది)",
+  "invite.team.name": "పేరు",
+  "invite.team.waiting": "చేరడానికి వేచి ఉన్నారు",
+  "invite.team.help":
+    "వార్డెన్ లేదా సిబ్బందిని పేరు, మొబైల్‌తో జోడించండి. మీ WhatsAppలో పంపడానికి ఒక్కసారి పనిచేసే లింక్ వస్తుంది; దానితో వారు తమ సొంత ఈమెయిల్, పాస్‌వర్డ్ పెట్టుకుంటారు.",
+  "invite.page.title": "మిమ్మల్ని NivasGoకు ఆహ్వానించారు",
+  "invite.page.resident": "{property} మీ నివాసాన్ని NivasGoలో చూడటానికి ఆహ్వానించింది: అద్దె, రసీదులు, ఫిర్యాదులు.",
+  "invite.page.team": "{property} మిమ్మల్ని NivasGoలో {role}గా తమ బృందంలో చేరమని ఆహ్వానించింది.",
+  "invite.page.propertyFallback": "మీ ప్రాపర్టీ",
+  "invite.page.how": "మీ ఈమెయిల్, పాస్‌వర్డ్‌తో సైన్ అప్ లేదా లాగిన్ అయి, ఆహ్వానాన్ని అంగీకరించండి.",
+  "invite.page.accept": "ఆహ్వానాన్ని అంగీకరించండి",
+  "invite.page.signedInAs": "మీరు {name}గా లాగిన్ అయ్యారు.",
+  "invite.page.goneTitle": "ఈ ఆహ్వాన లింక్ పనిచేయడం లేదు",
+  "invite.page.goneBody":
+    "ఇది ఇప్పటికే వాడి ఉండవచ్చు, కొత్త లింక్ వచ్చి ఉండవచ్చు లేదా గడువు ముగిసి ఉండవచ్చు. ప్రాపర్టీ యజమానిని కొత్త లింక్ అడగండి.",
+  "invite.page.doneTitle": "మీరు చేరారు",
+  "invite.page.doneResident": "{property}లో మీ నివాసం ఇప్పుడు మీ NivasGo ఖాతాలో ఉంది.",
+  "invite.page.doneTeam": "మీరు ఇప్పుడు {property} కన్సోల్‌లో {role}గా పని చేయవచ్చు.",
+  "invite.page.openStay": "నా నివాసం చూడండి",
+  "invite.page.openConsole": "కన్సోల్ తెరవండి",
+  "error.invite_not_found":
+    "ఈ ఆహ్వాన లింక్ పనిచేయదు: ఇప్పటికే వాడారు, కొత్తది వచ్చింది లేదా గడువు ముగిసింది. యజమానిని కొత్తది అడగండి.",
+  "error.invite_needs_email_account": "ముందు మీ ఖాతాకు ఈమెయిల్, పాస్‌వర్డ్ జోడించి, తర్వాత ఆహ్వానాన్ని అంగీకరించండి.",
+  "error.invite_resident_taken": "ఈ నివాసి వివరాలు ఇప్పటికే మరో ఖాతాలో ఉన్నాయి. యజమాని సహాయం అడగండి.",
+  "error.invite_already_on_team": "ఈ ఖాతా ఇప్పటికే ఈ యజమాని వద్ద పని చేస్తోంది.",
+  "error.resident_on_app": "ఈ నివాసి ఇప్పటికే యాప్‌లో చేరారు.",
+  "error.team_invite_required": "వార్డెన్‌లు, సిబ్బందిని ఆహ్వాన లింక్‌తో జోడించండి.",
 };
 
 /** Telugu strings taken verbatim from a reviewed source (docs/design/README.md wording table). */
