@@ -397,4 +397,4 @@ def my_upi_payees(user: CurrentUser = Depends(require_authenticated),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Where you pay by UPI: one item per booking of yours that was accepted (or confirmed) and per current stay at a
     property as its resident. Only then do you see the owner's UPI ID and UPI name; never for any other property."""
-    return {"items": upi_ids.payees_for_tenant(conn, user.id, user.phone)}
+    return {"items": upi_ids.payees_for_tenant(conn, user.id)}

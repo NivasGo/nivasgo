@@ -134,10 +134,12 @@ def client(db):
         yield c
 
 
-def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False, email=None, password=None):
+def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False, email=None, password=None,
+              phone_verified=True):
     """A user with role grants and a live session. grants: [(role, operator_id | None), ...]. Everyone gets a
     verified email unless one is given (email=False: none): it is how people sign in, requests to owners and
-    publishing a listing need it verified (docs/adr/0036). The mobile counts as verified (proven by a code)."""
+    publishing a listing need it verified (docs/adr/0036). The mobile counts as proven by a code (an account from
+    before ADR 0036) unless phone_verified=False."""
     if email is None and any(r == "owner" for r, _ in grants):
         email = f"owner{phone[-6:]}@example.com"
     if email is None and any(r == "authority_user" for r, _ in grants):  # officers need a government email
@@ -145,10 +147,11 @@ def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False, email
     if email is None:  # email is how everyone signs in, and requests need it verified (docs/adr/0036)
         email = f"user{phone[1:]}@example.com"
     uid = db.execute(
-        """INSERT INTO users (phone, phone_verified_at, name, email, email_verified_at, terms_version,
-                              terms_accepted_at, privacy_version, privacy_accepted_at)
-           VALUES (%s, now(), %s, %s, CASE WHEN %s THEN now() END, 'test', now(), 'test', now()) RETURNING id""",
-        (phone, name, email or None, bool(email))).fetchone()[0]
+        """INSERT INTO users (phone, name, email, email_verified_at, terms_version, terms_accepted_at,
+                              privacy_version, privacy_accepted_at, phone_verified_at)
+           VALUES (%s, %s, %s, CASE WHEN %s THEN now() END, 'test', now(), 'test', now(), CASE WHEN %s THEN now() END)
+           RETURNING id""",
+        (phone, name, email or None, bool(email), phone_verified)).fetchone()[0]
     if password:
         db.execute("UPDATE users SET password_hash = %s WHERE id = %s", (_passwords.hash_password(password), uid))
     for role, scope_id in grants:  # operator id, or the authority org id for authority_user

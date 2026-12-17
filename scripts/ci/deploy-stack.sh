@@ -47,20 +47,23 @@ headers=$(curl -skI --resolve "$domain:443:127.0.0.1" "https://$domain/" | tr -d
 grep -qi '^strict-transport-security:' <<<"$headers" || { echo "no HSTS header"; exit 1; }
 redirect=$(curl -skI --resolve "$domain:80:127.0.0.1" "http://$domain/" | head -1)
 grep -q ' 308 ' <<<"$redirect" || { echo "http does not redirect to https"; exit 1; }
-# Pay links (/pay/<token>): no-referrer on the pages and the API, and the token in no log line (Caddy's access log,
+# Pay links (/pay/<token>) and invite links (/i/<token>): no-referrer on the pages and the API, and the token in no log line (Caddy's access log,
 # the API's, the web's). A made-up token of the real shape: masking goes by the path, not by whether it is valid.
 tok="Zq7CiLeakCheck$(date +%s)xY"
-for path in "/pay/$tok?lang=te" "/pay/$tok/upi?start=1&lang=en" "/api/v1/pay/$tok" "/api/v1/pay/$tok/upi"; do
+for path in "/pay/$tok?lang=te" "/pay/$tok/upi?start=1&lang=en" "/api/v1/pay/$tok" "/api/v1/pay/$tok/upi" \
+  "/i/$tok" "/api/v1/invite-links/$tok"; do
   policy=$(curl -skI --resolve "$domain:443:127.0.0.1" -H "Referer: https://$domain/pay/$tok" "https://$domain$path" \
     | tr -d '\r' | grep -i '^referrer-policy:' || true)
   echo "$path -> ${policy:-no Referrer-Policy}" | sed "s/$tok/<token>/g"
   [ "$(tr '[:upper:]' '[:lower:]' <<<"$policy")" = "referrer-policy: no-referrer" ] || { echo "expected no-referrer"; exit 1; }
 done
 code $domain "/api/v1/pay/$tok/pay-by-upi" -X POST >/dev/null
+code $domain "/login?next=%2Fi%2F$tok" >/dev/null  # the invite page's Log in keeps the link in ?next=
 sleep 2
 stack_logs=$("${compose[@]}" logs --no-color 2>&1)
 if grep -qF "$tok" <<<"$stack_logs"; then echo "a pay-link token reached the logs"; exit 1; fi
 grep -qF '/pay/[REDACTED]' <<<"$stack_logs" || { echo "the access log did not record the masked pay-link path"; exit 1; }
+grep -qF '/i/[REDACTED]' <<<"$stack_logs" || { echo "the access log did not record the masked invite path"; exit 1; }
 echo "pay-link token in no log line; access log keeps /pay/[REDACTED]"
 
 logins=$("${compose[@]}" exec -T postgres psql -U postgres -d nivasgo -tAc \

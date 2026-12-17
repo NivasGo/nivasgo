@@ -1020,7 +1020,7 @@ def link_by_token(conn: psycopg.Connection, token: str, *, lock: bool = False) -
         raise ApiError(404, "pay_link_not_found")
     row = conn.execute(
         f"""SELECT l.*, p.id AS property_id, p.name AS property, p.operator_id, s.move_out_date,
-                   res.phone AS resident_phone
+                   res.phone AS resident_phone, res.id AS resident_id
             FROM payment_links l JOIN stays s ON s.id = l.stay_id JOIN beds b ON b.id = s.bed_id
             JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id
             JOIN residents res ON res.id = s.resident_id

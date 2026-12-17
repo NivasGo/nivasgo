@@ -76,6 +76,8 @@ PUBLIC = {
     "get_link_upi_payment": "pay-link token: that link's one payment, read only (no login, ADR 0024)",
     "pay_link_receipt": "pay-link token",
     "payment_status": "unguessable payment reference; status only",
+    # Invite links (ADR 0036 §7): the property's public name and the role only; unknown/used/expired look alike.
+    "get_invite_link": "invite-link token (32 random bytes); no personal data; rate-limited per IP",
     # Simulated gateway: the dev adapter's checkout page; production refuses the simulated adapter at startup.
     "simulated_order": "dev-only simulated gateway",
     "simulated_complete": "dev-only simulated gateway",
@@ -111,6 +113,8 @@ SELF_SERVICE = {
     **{name: "only the caller's own visit (visit_for_tenant: tenant_user_id = caller, else 404)"
        for name in ("cancel_visit", "accept_visit_time", "reschedule_visit")},
     "my_open_requests": "the caller's own count (WHERE tenant_user_id = caller)",
+    "accept_invite": "the invite-link token is the credential; it links only the caller's own account "
+                     "(single use, test_invites.py)",
     **{name: "only the caller's own booking (booking_for_tenant: tenant_user_id = caller, else 404)"
        for name in ("cancel_booking", "pay_booking_amount", "pay_booking_amount_by_upi")},
     # Pay by UPI (ADR 0034): the payer's own orders only (payer_user_id = caller, else 404); rent only for the
@@ -270,6 +274,11 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
         """INSERT INTO payment_account_changes (operator_id, provider, provider_account_id, status, requested_by)
            VALUES (%s, 'razorpay', 'acc_Sweep001', 'active', %s) RETURNING id""",
         (world["operator_id"], world["admin"]["id"])).fetchone()[0]
+    invite = db.execute("""INSERT INTO invites (operator_id, kind, role, name, phone, token_hash, created_by,
+                                                expires_at)
+                           VALUES (%s, 'team', 'staff', 'Ravi', '+919000400066', repeat('a', 64), %s,
+                                   now() + interval '7 days') RETURNING id""",
+                        (world["operator_id"], owner["id"])).fetchone()[0]
     other_operator = db.execute("SELECT operator_id FROM role_grants WHERE user_id = %s",
                                 (world["other_owner"]["id"],)).fetchone()[0]
     return {
@@ -281,7 +290,8 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
                    "grant_id": grant, "invoice_id": invoice, "book_entry_id": book_entry.json()["id"],
                    "category_id": category.json()["id"], "recurring_id": recurring.json()["id"], "bill_id": due,
                    "staff_member_id": staff_member.json()["id"], "claim_id": claim.json()["id"],
-                   "task_id": task, "complaint_id": complaint.json()["id"], "account_change_id": account_change},
+                   "task_id": task, "complaint_id": complaint.json()["id"], "account_change_id": account_change,
+                   "invite_id": invite},
         SELF: {"booking_id": booking.json()["id"], "visit_id": visit.json()["id"],
                "review_id": review.json()["id"], "entry_id": waitlist_entry, "place_id": place,
                "complaint_id": complaint.json()["id"]},

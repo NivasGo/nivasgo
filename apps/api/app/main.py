@@ -19,6 +19,7 @@ from app.routers import (
     complaints,
     compliance,
     guest,
+    invites,
     ledger,
     owner,
     payment_settings,
@@ -121,7 +122,8 @@ for r in (auth.router, users.router, properties.router, stays.router, ledger.rou
           support.admin_router, waitlist.router, pricing.admin_router, pricing.owner_router,
           book.router, staff.router, tasks.router, complaints.router,
           complaints.me_router, payment_settings.router,
-          payment_settings.admin_router, payment_settings.me_router, upi_payments.router):
+          payment_settings.admin_router, payment_settings.me_router, upi_payments.router,
+          invites.router):
     v1.include_router(r)
 
 

@@ -154,7 +154,7 @@ export default async function ResidentsPage({
         </div>
         {detail.data && (
           <div className="xl:w-[26.25rem]">
-            <ResidentPanel d={detail.data} locale={locale} />
+            <ResidentPanel d={detail.data} locale={locale} property={ctx.property?.name ?? ""} />
           </div>
         )}
       </div>

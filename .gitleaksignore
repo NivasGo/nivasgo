@@ -14,3 +14,5 @@ d8923c2308e80748683a69ac33f0bed49750b38c:apps/mobile/test/vault.test.ts:generic-
 98fe5014a332d2a47bab4f7d2495cfb00e520b98:infra/terraform/modules/environment/variables.tf:hashicorp-tf-password:101
 # made-up pay-link token in a link-mapping unit test (replaced by "t".repeat(22) in the next commit)
 8c7b662b630b06110937c491fa9000842f17f7c9:apps/mobile/test/links.test.ts:generic-api-key:26
+# made-up invite token in a log-scrubber test (the test now makes one at run time)
+c3c62b1663f4d74f1f50a681a800068e790ebf94:apps/api/tests/test_invites.py:generic-api-key:191

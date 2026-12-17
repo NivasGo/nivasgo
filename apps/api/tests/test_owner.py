@@ -79,6 +79,28 @@ def test_move_in_from_a_confirmed_booking(client, db, world, pg):
     assert row == ("moved_in", True)
     assert db.execute("SELECT release_reason FROM bed_holds").fetchone()[0] == "moved_in"
     assert db.execute("SELECT rent_paise FROM stays").fetchone()[0] == 900000
+    # The tenant who booked holds the resident record: their stay shows without an invite (ADR 0036 §8).
+    assert db.execute("SELECT user_id FROM residents").fetchone()[0] == tenant["id"]
+    assert client.get("/v1/me/complaints", headers=tenant["h"]).json()["can_raise"]
+
+
+def test_move_in_from_a_booking_keeps_an_existing_link(client, db, world, pg):
+    """A resident record already linked to another account (an invite) keeps that link."""
+    tenant = make_user(db, "+919000300001", "Priya Reddy", [("tenant", None)])
+    earlier = make_user(db, "+919000300002", "Priya R", [("tenant", None)], phone_verified=False)
+    h = world["owner"]["h"]
+    first = client.post("/v1/stays/move-in", headers=h, json={
+        "bed_id": pg["r102"]["beds"][0]["id"], "resident": resident(phone=tenant["phone"])}).json()
+    db.execute("UPDATE residents SET user_id = %s", (earlier["id"],))
+    db.execute("UPDATE stays SET move_out_date = move_in_date WHERE id = %s", (first["id"],))
+    b = client.post("/v1/bookings", headers=tenant["h"], json=booking_body({"id": pg["id"]})).json()
+    bed = client.get(f"/v1/owner/bookings/{b['id']}/beds", headers=h).json()[0]["bed_id"]
+    client.post(f"/v1/owner/bookings/{b['id']}/accept", headers=h, json={"bed_id": bed})
+    client.post(f"/v1/owner/bookings/{b['id']}/mark-paid", headers=h, json={"reference": "UPI 1"})
+    r = client.post("/v1/stays/move-in", headers=h, json={
+        "bed_id": bed, "resident": resident(phone=tenant["phone"]), "booking_id": b["id"]})
+    assert r.status_code == 201, r.text
+    assert db.execute("SELECT user_id FROM residents").fetchone()[0] == earlier["id"]
 
 
 # --- notice, beds, rooms ------------------------------------------------------------------------

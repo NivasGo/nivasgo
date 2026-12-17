@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from app import pay_options as po
 from app import payments as pay
 from app import requests as rq
+from app import resident_accounts
 from app import upi_payments as upi
 from app.auth import CurrentUser, active_operator, audit, load_property, require, require_authenticated
 from app.db import get_conn
@@ -91,8 +92,8 @@ def _my_stay(conn: psycopg.Connection, user: CurrentUser, stay_ref: str | None) 
         """SELECT s.id, s.ref, rm.property_id, p.operator_id
            FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
            JOIN rooms rm ON rm.id = b.room_id JOIN properties p ON p.id = rm.property_id
-           WHERE res.phone = %s AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
-             AND (%s::text IS NULL OR s.ref = %s)""", (user.phone, stay_ref, stay_ref)).fetchall()
+           WHERE """ + resident_accounts.mine() + """ AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
+             AND (%s::text IS NULL OR s.ref = %s)""", (user.id, stay_ref, stay_ref)).fetchall()
     if not stays:
         raise ApiError(404, "stay_not_found")
     if len(stays) > 1:
@@ -156,8 +157,8 @@ def pay_rent_by_upi(body: RentIn, user: CurrentUser = Depends(require_authentica
         """SELECT s.id, s.ref, rm.property_id, coalesce(sb.rent_outstanding_paise, 0) AS pending
            FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
            JOIN rooms rm ON rm.id = b.room_id LEFT JOIN stay_balances sb ON sb.stay_id = s.id
-           WHERE res.phone = %s AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
-             AND (%s::text IS NULL OR s.ref = %s)""", (user.phone, body.stay_ref, body.stay_ref)).fetchall()
+           WHERE """ + resident_accounts.mine() + """ AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
+             AND (%s::text IS NULL OR s.ref = %s)""", (user.id, body.stay_ref, body.stay_ref)).fetchall()
     if not stays:
         raise ApiError(404, "stay_not_found")
     if len(stays) > 1:
@@ -504,7 +505,7 @@ def _link_order(conn: psycopg.Connection, token: str, *, create: bool) -> tuple[
         raise ApiError(409, "pay_link_inactive")
     if not create:
         return link, _latest_link_order(conn, link)
-    payer = conn.execute("SELECT id FROM users WHERE phone = %s", (link["resident_phone"],)).fetchone()
+    payer = resident_accounts.account_of(conn, link["resident_id"])
     order = upi.open_order(conn, purpose=str(link["purpose"]), property_id=link["property_id"],
                            amount_paise=link["amount_paise"], expires_at=link["expires_at"],
                            payer_user_id=payer["id"] if payer else None, stay_id=link["stay_id"])
@@ -568,8 +569,8 @@ def pay_deposit_by_upi(body: RentIn, user: CurrentUser = Depends(require_authent
            JOIN rooms rm ON rm.id = b.room_id
            JOIN LATERAL (SELECT amount_paise FROM payment_links WHERE stay_id = s.id AND purpose = 'deposit'
                          AND status = 'active' AND expires_at > now() ORDER BY created_at DESC LIMIT 1) l ON true
-           WHERE res.phone = %s AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
-             AND (%s::text IS NULL OR s.ref = %s)""", (user.phone, body.stay_ref, body.stay_ref)).fetchall()
+           WHERE """ + resident_accounts.mine() + """ AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
+             AND (%s::text IS NULL OR s.ref = %s)""", (user.id, body.stay_ref, body.stay_ref)).fetchall()
     if not stays:
         raise ApiError(404, "deposit_not_requested")
     if len(stays) > 1:

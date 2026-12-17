@@ -19,7 +19,7 @@ import psycopg
 
 from app import pay_options as po
 from app import requests as rq
-from app import upi_payments
+from app import resident_accounts, upi_payments
 from app.config import settings
 from app.errors import ApiError
 from app.notifications import notify
@@ -211,9 +211,9 @@ def _tell_tenants(conn: psycopg.Connection, operator_id: UUID, property_ids: lis
                        dedupe_key=f"upi-changed:{tag}:{pid}:{r['phone']}")
 
 
-def payees_for_tenant(conn: psycopg.Connection, user_id: UUID, phone: str) -> list[dict]:
+def payees_for_tenant(conn: psycopg.Connection, user_id: UUID) -> list[dict]:
     """What this person may pay by UPI to: one item per accepted or confirmed booking of theirs and per current
-    stay as a resident (matched by their mobile), with the property's active UPI ID, or the reason there is none.
+    stay as a resident (ADR 0036 §8), with the property's active UPI ID, or the reason there is none.
     Anyone else (no booking accepted, moved out, another tenant) gets nothing for that property."""
     places = conn.execute(
         """SELECT p.id AS property_id, p.operator_id, p.name AS property_name, b.ref AS booking_ref,
@@ -224,8 +224,9 @@ def payees_for_tenant(conn: psycopg.Connection, user_id: UUID, phone: str) -> li
            SELECT p.id, p.operator_id, p.name, NULL, s.ref
            FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds bd ON bd.id = s.bed_id
            JOIN rooms rm ON rm.id = bd.room_id JOIN properties p ON p.id = rm.property_id
-           WHERE res.phone = %(p)s AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
-           ORDER BY 3""", {"u": user_id, "p": phone}).fetchall()
+           WHERE """ + resident_accounts.mine(param="%(u)s") + """ AND res.anonymized_at IS NULL
+             AND s.move_out_date IS NULL
+           ORDER BY 3""", {"u": user_id}).fetchall()
     out = []
     for pl in places:
         row, reason = po.payee_upi_id(conn, pl["operator_id"], pl["property_id"])

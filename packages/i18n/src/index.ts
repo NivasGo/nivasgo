@@ -286,6 +286,12 @@ export function whatsAppUrl(phone: string, text?: string): string {
     : `https://wa.me/${number}`;
 }
 
+/** A WhatsApp share with the text ready and no number: the person picks the chat in their own WhatsApp (invite
+ *  links, docs/adr/0036 §7). NivasGo sends nothing. */
+export function whatsAppShareUrl(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
 /** "2 Dec 2026" for an ISO date (or longer ISO string), read as an IST calendar day; "—" when missing. */
 export function formatFullDate(locale: Locale, iso: string | null | undefined): string {
   if (!iso) return "—";

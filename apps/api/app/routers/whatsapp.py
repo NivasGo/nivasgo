@@ -105,7 +105,7 @@ def handle_message(conn: psycopg.Connection, msg_id: str, phone: str, body: str)
            FROM users u JOIN role_grants g ON g.user_id = u.id AND g.revoked_at IS NULL
                                            AND g.role IN ('owner', 'warden', 'staff')
            JOIN operators o ON o.id = g.operator_id
-           WHERE u.phone = %s AND u.active
+           WHERE u.phone = %s AND u.phone_verified_at IS NOT NULL AND u.active
            ORDER BY array_position(ARRAY['owner', 'warden', 'staff'], g.role::text), g.granted_at
            LIMIT 1""", (phone,)).fetchone()
     intent = parse_intent(body)
@@ -132,7 +132,8 @@ def handle_quick_reply(conn: psycopg.Connection, msg_id: str, phone: str, bookin
                            "JOIN properties p ON p.id = b.property_id WHERE b.id = %s", (booking_id,)).fetchone()
     user = booking and conn.execute(
         """SELECT u.id, u.language FROM users u JOIN role_grants g ON g.user_id = u.id AND g.revoked_at IS NULL
-           WHERE u.phone = %s AND u.active AND g.role IN ('owner', 'warden') AND g.operator_id = %s LIMIT 1""",
+           WHERE u.phone = %s AND u.phone_verified_at IS NOT NULL AND u.active
+             AND g.role IN ('owner', 'warden') AND g.operator_id = %s LIMIT 1""",
         (phone, booking["operator_id"])).fetchone()
     conn.execute("UPDATE wa_inbox SET intent = %s, user_id = %s, handled = true WHERE wa_message_id = %s",
                  (f"booking_{action}", user["id"] if user else None, msg_id))
