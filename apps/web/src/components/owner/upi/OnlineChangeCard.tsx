@@ -3,13 +3,18 @@
 import type { OnlineChange } from "@nivasgo/api-client";
 import { errorMessage, formatDayMonth, t, type Locale } from "@nivasgo/i18n";
 import { useState, useTransition } from "react";
-import { confirmOnlineChangeAction } from "@/app/owner/payments/upi-actions";
+import {
+  confirmOnlineChangeAction,
+  emailOnlineChangeLinkAction,
+} from "@/app/owner/payments/upi-actions";
 import { useReauth } from "@/components/auth/ConfirmItsYou";
 import { btn } from "@/components/owner/ui";
 
 /**
  * NivasGo asked to change the owner's online payment account (PR 211): it takes effect when the owner confirms with a
  * code to their mobile (never a password) or a second NivasGo admin approves; the current account stays until then.
+ * While SMS codes are off (mobileLogin false) the owner asks for a confirm link to their verified email instead and
+ * confirms on the page it opens (/owner/payments/confirm-change), signed in as themselves.
  */
 export function OnlineChangeCard({
   locale,
@@ -18,6 +23,7 @@ export function OnlineChangeCard({
   supportPhone,
   phone,
   hasPassword,
+  mobileLogin,
 }: {
   locale: Locale;
   change: OnlineChange;
@@ -25,10 +31,12 @@ export function OnlineChangeCard({
   supportPhone: string | null;
   phone: string;
   hasPassword: boolean;
+  mobileLogin: boolean;
 }) {
   const reauth = useReauth({ locale, phone, hasPassword });
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
   const [pending, start] = useTransition();
 
   const confirm = () =>
@@ -38,6 +46,14 @@ export function OnlineChangeCard({
       if (!r) return; // closed "Confirm it's you"
       if (!r.ok) return setError(errorMessage(locale, r.code));
       setDone(true);
+    });
+
+  const emailLink = () =>
+    start(async () => {
+      setError(null);
+      const r = await emailOnlineChangeLinkAction(change.id, operatorId);
+      if (!r.ok) return setError(errorMessage(locale, r.code));
+      setLinkSent(true);
     });
 
   if (done)
@@ -58,15 +74,26 @@ export function OnlineChangeCard({
           })}
         </span>
         <span>{t(locale, "uo.ps.change.notYou")}</span>
+        {linkSent && (
+          <p role="status" className="font-medium">
+            {t(locale, "uo.ps.change.linkSent")}
+          </p>
+        )}
         {error && (
           <p role="alert" className="text-danger">
             {error}
           </p>
         )}
         <span className="flex flex-wrap gap-2 pt-1">
-          <button type="button" className={btn.primary} disabled={pending} onClick={confirm}>
-            {t(locale, "uo.ps.change.confirm")}
-          </button>
+          {mobileLogin ? (
+            <button type="button" className={btn.primary} disabled={pending} onClick={confirm}>
+              {t(locale, "uo.ps.change.confirm")}
+            </button>
+          ) : (
+            <button type="button" className={btn.primary} disabled={pending} onClick={emailLink}>
+              {t(locale, linkSent ? "uo.ps.change.emailAgain" : "uo.ps.change.emailLink")}
+            </button>
+          )}
           {/* Tap to call; until SUPPORT_PHONE is set, the contact page. */}
           <a
             href={supportPhone ? `tel:${supportPhone.replace(/[^\d+]/g, "")}` : "/contact"}

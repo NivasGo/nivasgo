@@ -22,7 +22,7 @@ from app.errors import ApiError
 from app.integrations import payments as gw
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.routers.upi_payments import TrackRecord
-from app.security import reauth
+from app.security import ratelimit, reauth
 
 FEE_EXAMPLE_PAISE = 200_000  # ₹2,000
 router = APIRouter(prefix="/payment-settings", tags=["payment settings"])
@@ -263,12 +263,59 @@ def confirm_online_account_change(account_change_id: UUID,
                                   user: CurrentUser = Depends(require("payment_settings.manage")),
                                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Confirm the payout account change NivasGo asked for: it applies now. Needs a recent "Confirm it's you" with a
-    code to your mobile (403 reauth_code_required; a password does not count here). Another business's change: 404."""
+    code to your mobile (403 reauth_code_required; a password does not count here). While SMS codes are off, use
+    the emailed link instead (email-link, confirm-by-email). Another business's change: 404."""
     op = active_operator(user)
     reauth.require_recent(conn, user, by_code=True)
     pac.confirm_by_owner(conn, account_change_id, op, user.id)
     audit(conn, user.id, "payment_account.change_applied", "operator", str(op),
           {"change_id": str(account_change_id), "how": "owner_code"})
+    return _settings(conn, op)
+
+
+class ConfirmLinkSent(BaseModel):
+    expires_at: datetime = Field(description="The emailed link works until then (30 minutes, once)")
+
+
+class ConfirmLinkIn(BaseModel):
+    token: str = Field(min_length=20, max_length=100, description="From the link emailed to you")
+
+
+LINK_USES_PER_USER = (10, 15 * 60)
+
+
+@router.post("/online-account-changes/{account_change_id}/email-link", status_code=202, response_model=ConfirmLinkSent)
+def email_online_account_change_link(account_change_id: UUID,
+                                     user: CurrentUser = Depends(require("payment_settings.manage")),
+                                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Email me a confirm link: to this account's own verified email (never one from the request; 403
+    email_not_verified without one). 30 minutes, once, only for you, this business and this change. Rate limited.
+    Another business's change: 404."""
+    op = active_operator(user)
+    expires_at = pac.send_link(conn, account_change_id, op, user.id)
+    audit(conn, user.id, "payment_account.confirm_link_sent", "operator", str(op),
+          {"change_id": str(account_change_id)})
+    return ConfirmLinkSent(expires_at=expires_at)
+
+
+@router.post("/online-account-changes/confirm-by-email", response_model=PaymentSettings)
+def confirm_online_account_change_by_email(body: ConfirmLinkIn,
+                                           user: CurrentUser = Depends(require("payment_settings.manage")),
+                                           conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Confirm the payout account change with the link emailed to you: needs BOTH your signed-in session and the
+    link. Another business's or an unknown link: 404 link_invalid; sent to another account: 403 link_other_account;
+    used or expired: 410 link_invalid. Refusals are audited too."""
+    op = active_operator(user)
+    try:
+        ratelimit.hit(conn, "payout_link_use", str(user.id), LINK_USES_PER_USER)
+        change, _ = pac.use_link(conn, body.token, op, user.id)
+    except ApiError as e:
+        if e.status in (403, 404, 410):
+            audit(conn, user.id, "payment_account.confirm_link_refused", "operator", str(op), {"code": e.code})
+            conn.commit()  # keep the attempt and the audit row
+        raise
+    audit(conn, user.id, "payment_account.change_applied", "operator", str(op),
+          {"change_id": str(change["id"]), "how": "owner_email"})
     return _settings(conn, op)
 
 

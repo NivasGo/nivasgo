@@ -1,6 +1,7 @@
 import {
   addUpiId,
   confirmOnlineAccountChange,
+  emailOnlineAccountChangeLink,
   endPropertyUpiId,
   getPaymentSettings,
   problemCode,
@@ -41,7 +42,7 @@ const HOLD_STEP = 6;
  */
 export default function OwnerPaymentSettings() {
   const { locale, tr } = useLocale();
-  const { withAuth } = useSession();
+  const { withAuth, mobileLogin } = useSession();
   const { role, properties } = useOwner();
   const reauth = useReauth();
   const [data, setData] = useState<PaymentSettings | null>(null);
@@ -337,18 +338,42 @@ export default function OwnerPaymentSettings() {
                   })}
                 </Txt>
                 <Txt tone="warn">{tr("uo.ps.change.notYou")}</Txt>
-                <Button
-                  testID="ps-confirm-change"
-                  label={tr("uo.ps.change.confirm")}
-                  disabled={busy}
-                  onPress={() => {
-                    const id = data.online_change?.id;
-                    if (id)
-                      void save((client) =>
-                        confirmOnlineAccountChange({ client, path: { account_change_id: id } }),
-                      ).then((ok) => ok && setMsg(tr("uo.ps.change.done")));
-                  }}
-                />
+                {mobileLogin ? (
+                  <Button
+                    testID="ps-confirm-change"
+                    label={tr("uo.ps.change.confirm")}
+                    disabled={busy}
+                    onPress={() => {
+                      const id = data.online_change?.id;
+                      if (id)
+                        void save((client) =>
+                          confirmOnlineAccountChange({ client, path: { account_change_id: id } }),
+                        ).then((ok) => ok && setMsg(tr("uo.ps.change.done")));
+                    }}
+                  />
+                ) : (
+                  // SMS codes off: a confirm link to the owner's verified email; its page confirms (web, signed in).
+                  <Button
+                    testID="ps-email-change-link"
+                    label={tr("uo.ps.change.emailLink")}
+                    disabled={busy}
+                    onPress={() => {
+                      const id = data.online_change?.id;
+                      if (!id) return;
+                      setBusy(true);
+                      void withAuth((client) =>
+                        emailOnlineAccountChangeLink({ client, path: { account_change_id: id } }),
+                      ).then((r) => {
+                        setBusy(false);
+                        setMsg(
+                          r?.data
+                            ? tr("uo.ps.change.linkSent")
+                            : errorMessage(locale, problemCode(r?.error) || "network_error"),
+                        );
+                      });
+                    }}
+                  />
+                )}
                 {supportUrl(data.support_phone) && (
                   <Button
                     testID="ps-call-support"

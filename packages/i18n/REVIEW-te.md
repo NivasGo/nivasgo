@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3495 to review
+## UI strings (packages/i18n/src/te.ts): 3503 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1871,7 +1871,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `account.cancel` | Cancel | రద్దు చేయండి | |
 | `shortlist.deviceNote` | Shortlisted on this device. Log in to keep them in your account. | ఈ పరికరంలో షార్ట్‌లిస్ట్ అయ్యాయి. మీ ఖాతాలో ఉంచుకోవడానికి లాగిన్ అవ్వండి. | |
 | `oc.le.missing.ownerEmail` | Verify your email first (on the Account page). A listing goes live only when an owner's mobile and email are both verified. | ముందుగా మీ ఇమెయిల్‌ను ధృవీకరించండి (ఖాతా పేజీలో). యజమాని మొబైల్ మరియు ఇమెయిల్ రెండూ ధృవీకరించినప్పుడే జాబితా ప్రచురించబడుతుంది. | |
-| `error.link_invalid` | This link has expired or was already used. Ask for a new code. | ఈ లింక్ గడువు ముగిసింది లేదా ఇప్పటికే వాడబడింది. కొత్త కోడ్ అడగండి. | |
+| `error.link_invalid` | This link has expired or was already used. Ask for a new one. | ఈ లింక్ గడువు ముగిసింది లేదా ఇప్పటికే వాడబడింది. కొత్తది అడగండి. | |
+| `error.link_other_account` | This link was sent to another account. Log in as the person it was sent to, then open it again. | ఈ లింక్ వేరే ఖాతాకు పంపబడింది. అది పంపబడిన వ్యక్తిగా లాగిన్ అయి, మళ్లీ తెరవండి. | |
 | `error.signup_expired` | This took too long. Ask for a new code and start again. | దీనికి చాలా సమయం పట్టింది. కొత్త కోడ్ అడిగి మళ్లీ ప్రారంభించండి. | |
 | `error.email_in_use` | Another account already uses this email. | ఈ ఇమెయిల్‌ను మరో ఖాతా ఇప్పటికే వాడుతోంది. | |
 | `error.phone_in_use` | Another account already uses this mobile number. | ఈ మొబైల్ నంబర్‌ను మరో ఖాతా ఇప్పటికే వాడుతోంది. | |
@@ -3241,7 +3242,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.bk.refund.clearText` | Clear it after you have checked with the owner and the tenant that the booking amount went back. | బుకింగ్ మొత్తం తిరిగి వెళ్లిందని యజమాని, అద్దెదారుతో తనిఖీ చేశాకే క్లియర్ చేయండి. | |
 | `admin.bk.refund.clearRecords` | Clear it after you have checked with the owner and the tenant that the booking amount went back. The owner never recorded this refund, so clearing records it (RF-, recorded by NivasGo support) and tells the tenant. | బుకింగ్ మొత్తం తిరిగి వెళ్లిందని యజమాని, అద్దెదారుతో తనిఖీ చేశాకే క్లియర్ చేయండి. యజమాని ఈ వాపసును నమోదు చేయలేదు, కాబట్టి క్లియర్ చేస్తే అది నమోదవుతుంది (RF-, NivasGo సపోర్ట్ నమోదు చేసింది), అద్దెదారుకు తెలియజేస్తాం. | |
 | `uo.ps.change.title` | NivasGo asked to change your online payment account | మీ ఆన్‌లైన్ చెల్లింపు ఖాతాను మార్చమని NivasGo కోరింది | |
-| `uo.ps.change.text` | New bank account {bank}, asked on {date}. Payments keep going to your current account until you confirm with a code to your mobile. | కొత్త బ్యాంక్ ఖాతా {bank}, {date}న కోరారు. మీ మొబైల్‌కు వచ్చే కోడ్‌తో మీరు నిర్ధారించే వరకు చెల్లింపులు మీ ప్రస్తుత ఖాతాకే వెళ్తాయి. | |
+| `uo.ps.change.text` | New bank account {bank}, asked on {date}. Payments keep going to your current account until you confirm. | కొత్త బ్యాంక్ ఖాతా {bank}, {date}న కోరారు. మీరు నిర్ధారించే వరకు చెల్లింపులు మీ ప్రస్తుత ఖాతాకే వెళ్తాయి. | |
 | `uo.ps.change.notYou` | Didn't expect this? Don't confirm, and call NivasGo support. | మీరు దీన్ని ఊహించలేదా? నిర్ధారించవద్దు, NivasGo సపోర్ట్‌కు కాల్ చేయండి. | |
 | `uo.gateway.razorpay` | Razorpay | Razorpay | |
 | `uo.gateway.cashfree` | Cashfree | Cashfree | |
@@ -3251,6 +3252,13 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.ps.change.call` | Call NivasGo support | NivasGo సపోర్ట్‌కు కాల్ చేయండి | |
 | `uo.ps.change.confirm` | Confirm with a code | కోడ్‌తో నిర్ధారించండి | |
 | `uo.ps.change.done` | Confirmed. Online payments now settle to the new account. | నిర్ధారించారు. ఆన్‌లైన్ చెల్లింపులు ఇప్పుడు కొత్త ఖాతాకు జమ అవుతాయి. | |
+| `uo.ps.change.emailLink` | Email me a confirm link | నిర్ధారణ లింక్‌ను నాకు ఇమెయిల్ చేయండి | |
+| `uo.ps.change.emailAgain` | Send the link again | లింక్‌ను మళ్లీ పంపండి | |
+| `uo.ps.change.linkSent` | We emailed a confirm link to your verified email. Open it within 30 minutes on a device where you are logged in to NivasGo. | మీ ధృవీకరించిన ఇమెయిల్‌కు నిర్ధారణ లింక్ పంపాము. NivasGoలో లాగిన్ అయిన పరికరంలో 30 నిమిషాల్లోపు దాన్ని తెరవండి. | |
+| `uo.ps.cc.title` | Confirm the account change | ఖాతా మార్పును నిర్ధారించండి | |
+| `uo.ps.cc.text` | New bank account {bank}, asked on {date}. When you confirm, your online payments settle to this new account. | కొత్త బ్యాంక్ ఖాతా {bank}, {date}న కోరారు. మీరు నిర్ధారించిన తర్వాత మీ ఆన్‌లైన్ చెల్లింపులు ఈ కొత్త ఖాతాకు జమ అవుతాయి. | |
+| `uo.ps.cc.confirm` | Confirm the change | మార్పును నిర్ధారించండి | |
+| `uo.ps.cc.back` | Back to Payment settings | చెల్లింపు సెట్టింగ్‌లకు తిరిగి వెళ్లండి | |
 | `uo.nav.confirm` | Payments to confirm | నిర్ధారించాల్సిన చెల్లింపులు | |
 | `uo.nav.settings` | Payment settings | చెల్లింపు సెట్టింగ్‌లు | |
 | `nyn.title` | Needs you now | ఇప్పుడు మీరు చూడాల్సినవి | |
@@ -3523,7 +3531,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_open_decline` | కారణం ఎంచుకుని తిరస్కరించడానికి NivasGoలో తెరవండి: {link} | |
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 172 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 174 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -3540,6 +3548,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `PHONE_CHANGED_TE` | NivasGo: మీ ఖాతాలోని మొబైల్ నంబర్ {last4}తో ముగిసే నంబర్‌కు మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
 | `GUEST_VISIT_TE` | {property} సందర్శన అభ్యర్థనను నిర్ధారించండి.\n\nమీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. ఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link} | |
 | `GUEST_BOOKING_TE` | {property}లో బుకింగ్ అభ్యర్థనను నిర్ధారించండి.\n\nమీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. ఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link} | |
+| `PAYOUT_CONFIRM_TE` | మీ ఆన్‌లైన్ చెల్లింపులు జమ అయ్యే బ్యాంక్ ఖాతా మార్పును నిర్ధారించండి (కొత్త ఖాతా చివరి అంకెలు {bank}).\n\nమీరు NivasGoలో లాగిన్ అయిన పరికరంలో ఈ బటన్ తెరవండి. ఇది 30 నిమిషాల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు నిర్ధారించే వరకు ప్రస్తుత ఖాతానే ఉంటుంది. మీరు ఊహించలేదా? దీన్ని తెరవకండి, NivasGo సపోర్ట్‌కు కాల్ చేయండి.\n\n{link} | |
 | `WA_OTP_TE` | {code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు. | |
 | `AVAILABILITY_OUT_OF_DATE_TE` | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే వెతుకుతున్నవారికి 'ఖాళీల సమాచారం పాతదై ఉండవచ్చు' అని కనిపిస్తోంది, త్వరలో లిస్టింగ్ సెర్చ్ నుండి తొలగిపోతుంది. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి. | |
 | `AVAILABILITY_HIDDEN_TE` | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్ ఫలితాల్లో కనిపించడం లేదు. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే, మళ్లీ కనిపించేలా 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి. | |
@@ -3597,7 +3606,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `UPI_REFUND_ESCALATED_OWNER_TE` | NivasGo: {name}కి {amount} వాపసు ({ref}, {property}) {days} రోజులుగా బాకీ ఉంది, కాబట్టి NivasGo సపోర్ట్ దీనిని చూస్తోంది. సపోర్ట్ క్లియర్ చేసే వరకు బుకింగ్ మొత్తాలు ఆన్‌లైన్‌లో మాత్రమే చెల్లించాలి. వాపసు నమోదు చేయండి: {link} | |
 | `PAYMENT_CHARGEBACK_TE` | NivasGo: {amount} ({ref}, {property}) చెల్లించిన వ్యక్తి తమ బ్యాంకులో దానిపై వివాదం లేవనెత్తారు. ఇది బెడ్ లేదా అద్దె కోసం చెల్లించినదని రుజువు కోసం NivasGo సపోర్ట్ మిమ్మల్ని సంప్రదిస్తుంది. త్వరగా స్పందించండి: స్పందించని వివాదం ఓడిపోతుంది. | |
 | `PAYMENT_CHARGEBACK_LOST_TE` | NivasGo: {amount} ({ref}, {property})పై వివాదాన్ని బ్యాంకు చెల్లించిన వ్యక్తికి అనుకూలంగా నిర్ణయించింది. ఆ మొత్తం మీ ఆన్‌లైన్ చెల్లింపుల నుండి తిరిగి తీసుకోబడుతుంది; ఆ చెల్లింపు ఇక చెల్లించినట్లు లెక్కలోకి రాదు. | |
-| `PAYMENT_ACCOUNT_CHANGE_TE` | NivasGo: మీ ఆన్‌లైన్ చెల్లింపులు జమ అయ్యే బ్యాంక్ ఖాతాను మార్చమని NivasGo అడ్మిన్ కోరారు (కొత్త ఖాతా చివరి అంకెలు {bank}). చెల్లింపు సెట్టింగ్‌లలో కోడ్‌తో మీరు నిర్ధారించిన తర్వాత లేదా రెండో NivasGo అడ్మిన్ ఆమోదించిన తర్వాతే ఇది మారుతుంది. అప్పటివరకు ప్రస్తుత ఖాతానే ఉంటుంది. మీకు తెలియదా? NivasGo సపోర్ట్‌కు కాల్ చేయండి. | |
+| `PAYMENT_ACCOUNT_CHANGE_TE` | NivasGo: మీ ఆన్‌లైన్ చెల్లింపులు జమ అయ్యే బ్యాంక్ ఖాతాను మార్చమని NivasGo అడ్మిన్ కోరారు (కొత్త ఖాతా చివరి అంకెలు {bank}). చెల్లింపు సెట్టింగ్‌లలో మీరు నిర్ధారించిన తర్వాత లేదా రెండో NivasGo అడ్మిన్ ఆమోదించిన తర్వాతే ఇది మారుతుంది. అప్పటివరకు ప్రస్తుత ఖాతానే ఉంటుంది. మీకు తెలియదా? NivasGo సపోర్ట్‌కు కాల్ చేయండి. | |
 | `PUSH_VISIT_REQUESTED_TE` | ఎవరో సందర్శన షెడ్యూల్ చేయాలనుకుంటున్నారు. జవాబు ఇవ్వడానికి NivasGo తెరవండి. | |
 | `PUSH_VISIT_TIME_ACCEPTED_TE` | ఒక సందర్శన సమయం అంగీకరించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_VISIT_CANCELLED_TE` | ఒక సందర్శన రద్దయింది. వివరాల కోసం NivasGo తెరవండి. | |
@@ -3695,6 +3704,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `BUTTON_SEE_BOOKING_TE` | బుకింగ్ చూడండి | |
 | `BUTTON_PAY_RENT_TE` | అద్దె చెల్లించండి | |
 | `BUTTON_PAY_DEPOSIT_TE` | డిపాజిట్ చెల్లించండి | |
+| `BUTTON_CONFIRM_PAYOUT_TE` | ఖాతా మార్పును నిర్ధారించండి | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `support.ack` / email_ses | మీ సందేశం మాకు అందింది. మీ టికెట్ నంబర్ {ref}. ఈ ఇమెయిల్‌కే సమాధానం ఇస్తాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |

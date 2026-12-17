@@ -57,6 +57,7 @@ ERROR_CODES: dict[str, str] = {
     "file_scan_failed": "We could not check this file for viruses, so it can't be used. Upload it again.",
     "terms_not_accepted": "New accounts must accept the current terms and privacy notice.",
     "link_invalid": "This link has expired or was already used. Ask for a new one.",
+    "link_other_account": "This link was sent to another account. Log in as the person it was sent to.",
     "login_failed": "Email or password is incorrect",
     "password_required": "Choose a password to go with your email.",
     "password_too_short": "Use at least 8 characters.",
