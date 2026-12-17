@@ -386,7 +386,8 @@ export const en = {
   "app.features": "What the app does",
   "app.f.beds": "See every bed and who is in it, and mark beds available.",
   "app.f.requests": "Answer visit and booking requests as they come in.",
-  "app.f.movein": "Move residents in with their consent code, at the front desk.",
+  "app.f.movein":
+    "Move residents in at the front desk; they agree to the privacy notice on their invite link or on paper.",
   "app.f.rent": "Record rent and send reminders.",
   "app.f.offline": "Keeps working offline and syncs when you are back online.",
   "app.shotAlt": "The NivasGo app: {name}",
@@ -494,7 +495,7 @@ export const en = {
     "Each bed is Available, Held for booking, Occupied, On notice or Repair, based on your own records.",
   "help.a.move-in-a-resident.title": "How do I move in a resident?",
   "help.a.move-in-a-resident.summary":
-    "Choose the bed, confirm the resident's consent with a code sent to their phone, add their details, then rent and deposit.",
+    "Choose the bed, add the resident's details, then rent and deposit. Record their consent on a signed paper form, or send the app invite after move-in so they agree on the link.",
   "help.a.collect-rent.title": "How do I collect rent?",
   "help.a.collect-rent.summary":
     "Add the month's rent, send pay links by SMS or WhatsApp, and record cash or UPI payments by hand. Every payment gets a receipt.",
@@ -1254,6 +1255,14 @@ export const en = {
   "oc.res.consent": "Consent",
   "oc.res.consentOtp": "Confirmed by code on {date} (notice {version})",
   "oc.res.consentLegacy": "Recorded on {date} (before code confirmation)",
+  "oc.res.consentPaper": "Signed on paper, recorded on {date} (notice {version})",
+  "oc.res.consentInvite": "Agreed on the app invite on {date} (notice {version})",
+  "oc.res.consentPending":
+    "Pending: the resident hasn't agreed to the privacy notice yet. Send the app invite (they agree on the link) or record a signed paper form.",
+  "oc.res.consentPendingPill": "Consent pending: send the invite",
+  "oc.res.viewForm": "View signed form",
+  "oc.res.recordPaper": "Record consent given on paper",
+  "oc.res.paperSaved": "✓ Paper consent recorded",
   "oc.res.idDocs": "ID documents",
   "oc.res.noIdDocs": "No ID document uploaded yet.",
   "oc.res.uploadId": "Upload ID document",
@@ -1284,6 +1293,14 @@ export const en = {
   "oc.mi.code": "Code from the resident",
   "oc.mi.verify": "Confirm code",
   "oc.mi.verified": "✓ Consent confirmed",
+  "oc.mi.paper": "Consent given on paper",
+  "oc.mi.paperHelp":
+    "The resident signed the printed privacy notice. Upload a clear photo of the signed form; it stays private.",
+  "oc.mi.paperPhoto": "Photo of the signed form",
+  "oc.mi.paperNeeded": 'Upload the photo of the signed form, or untick "Consent given on paper".',
+  "oc.mi.inviteNote":
+    "No paper form? Move them in now. Then send the app invite from the resident's page: they agree to the privacy notice on the link.",
+  "oc.mi.orCode": "Or confirm with a code sent to their phone",
   "oc.mi.step2": "2. Resident details",
   "oc.mi.name": "Full name",
   "oc.mi.gender": "Gender",
@@ -1532,8 +1549,10 @@ export const en = {
   "ob.goConsole": "Go to the owner console",
   "ob.yourPg": "Your first property",
   "action.cancel": "Cancel",
-  "error.consent_required": "The resident must confirm consent with the code first.",
+  "error.consent_required":
+    "Upload the photo of the signed form (or confirm the code) to record consent now.",
   "error.consent_not_found": "This consent code request no longer exists.",
+  "error.consent_already_given": "This resident's consent is already recorded.",
   "error.room_not_found": "This room no longer exists.",
   "error.stay_not_found": "This stay no longer exists.",
   "error.gender_policy_mismatch": "This property's policy does not allow this resident.",
@@ -2463,7 +2482,7 @@ export const en = {
     "These terms are governed by the laws of India, and the courts at Hyderabad have jurisdiction. When we change these terms we show the new version and its date here and ask you to accept it before you continue.",
   "legal.privacy.s1.h": "What we collect",
   "legal.privacy.s1.p":
-    "Your mobile number and name; your email if you add it; for requests to book, the occupation and employer you choose to share. Owners add their residents' details at move-in: name, mobile, address, emergency contact and a masked ID number (never a full Aadhaar number), with the resident's consent by a code sent to their own phone. We also keep records of payments, requests, reviews and actions taken in NivasGo.",
+    "Your mobile number and name; your email if you add it; for requests to book, the occupation and employer you choose to share. Owners add their residents' details at move-in: name, mobile, address, emergency contact and a masked ID number (never a full Aadhaar number), with the resident's consent, given on their invite link, on a signed paper form or by a code sent to their own phone. We also keep records of payments, requests, reviews and actions taken in NivasGo.",
   "legal.privacy.s2.h": "Why we use it",
   "legal.privacy.s2.p":
     "To run your account and log you in; to show listings and handle visits, requests to book, payments and receipts; to help owners keep the records the law requires; to send you the messages you need (SMS, WhatsApp, email, app alerts); to keep NivasGo safe and prevent fraud. We do not sell your data and we do not use it for advertising.",
@@ -3868,6 +3887,11 @@ export const en = {
   "invite.page.doneTeam": "You can now work in the {property} console as {role}.",
   "invite.page.openStay": "See my stay",
   "invite.page.openConsole": "Open the console",
+  "invite.page.noticeTitle": "Before you join: your privacy",
+  "invite.page.notice":
+    "{property} added your details to NivasGo when you moved in: your name, mobile, permanent address, emergency contact and a masked ID number (never your full Aadhaar number). The owner and their wardens use them to run your stay and keep the resident register the law requires. We do not sell your data or use it for advertising. You can see, correct or ask us to delete your data from Account.",
+  "invite.page.noticeLink": "Read the full privacy policy",
+  "invite.page.agree": "I agree to NivasGo's privacy notice",
   "error.invite_not_found":
     "This invite link doesn't work: it was used, replaced or has expired. Ask the owner for a new one.",
   "error.invite_needs_email_account":
@@ -3880,6 +3904,7 @@ export const en = {
   "error.invite_works_here":
     "This account works for this property's owner, so it can't take a resident's invite. Log in with the resident's own account.",
   "error.invite_conflict": "Another invite was made at the same moment. Try again.",
+  "error.invite_consent_required": 'Tick "I agree" to accept the invite.',
   "error.team_invite_required": "Add wardens and staff with an invite link.",
 } as const;
 

@@ -38,6 +38,7 @@ import {
   setVisitHours,
   startMoveInConsent,
   verifyMoveInConsent,
+  recordPaperConsent,
   type CreatePropertyData,
   type EditPropertyData,
   type EditsIn,
@@ -63,7 +64,8 @@ type Purpose =
   | "deduction_photo"
   | "receipt_photo"
   | "review_photo"
-  | "complaint_photo";
+  | "complaint_photo"
+  | "consent_form";
 export type TicketResult = { ok: true; ticket: UploadTicket } | { ok: false; code: string };
 /** `counts`: the numbers of a refusal, e.g. `{ limit, current }` for `plan_limit_*` (docs/adr/0031 §11). */
 export type OpResult<T = undefined> =
@@ -393,6 +395,23 @@ export async function verifyConsentAction(challengeId: string, code: string): Pr
     body: { code },
   });
   return data ? { ok: true } : fail(error);
+}
+
+/** "Consent given on paper" after move-in: the signed form's upload (purpose consent_form) on a pending resident. */
+export async function recordPaperConsentAction(
+  stayId: string,
+  uploadId: string,
+): Promise<OpResult> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await recordPaperConsent({
+    client: c,
+    path: { stay_id: stayId },
+    body: { upload_id: uploadId },
+  });
+  if (!data) return fail(error);
+  revalidatePath("/owner/residents");
+  return { ok: true };
 }
 
 export async function moveInAction(body: MoveInData["body"]): Promise<OpResult<string>> {

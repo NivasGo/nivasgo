@@ -38,9 +38,9 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   const user = link?.status === "active" ? await currentUser(WEB_SESSION) : null;
   const here = `/i/${token}`;
   const property = link?.property_name ?? t(locale, "invite.page.propertyFallback");
-  const accept = async () => {
+  const accept = async (agree: boolean) => {
     "use server";
-    return acceptInviteAction(token);
+    return acceptInviteAction(token, agree);
   };
 
   return (
@@ -74,12 +74,31 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
                 </span>
               )}
             </div>
+            {link.consent_needed && (
+              <section
+                data-testid="invite-notice"
+                aria-labelledby="invite-notice-title"
+                className="flex flex-col gap-2 rounded-card border border-line bg-surface p-5"
+              >
+                <h2 id="invite-notice-title" className="type-h3">
+                  {t(locale, "invite.page.noticeTitle")}
+                </h2>
+                <p>{t(locale, "invite.page.notice", { property })}</p>
+                <Link href="/legal/privacy" prefetch={false} className="min-h-11 content-center">
+                  {t(locale, "invite.page.noticeLink")}
+                </Link>
+              </section>
+            )}
             {user ? (
               <>
                 <p className="text-ink-muted">
                   {t(locale, "invite.page.signedInAs", { name: user.name ?? user.email ?? "" })}
                 </p>
-                <AcceptInvite locale={locale} accept={accept} />
+                <AcceptInvite
+                  locale={locale}
+                  accept={accept}
+                  consentNeeded={link.consent_needed === true}
+                />
               </>
             ) : (
               <>

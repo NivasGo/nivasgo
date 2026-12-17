@@ -7,15 +7,23 @@ import { useState, useTransition } from "react";
 const primary =
   "flex h-12 w-full items-center justify-center rounded-chip bg-ink px-5 text-body font-semibold text-surface no-underline disabled:opacity-60 hover:bg-ink-hover hover:text-surface";
 
-/** "Accept invite", then the done screen: where the stay (resident) or the console (warden/staff) now is. */
+/**
+ * "Accept invite", then the done screen: where the stay (resident) or the console (warden/staff) now is. A resident
+ * whose consent is pending ticks "I agree" to the privacy notice first; accepting records it.
+ */
 export function AcceptInvite({
   locale,
   accept,
+  consentNeeded = false,
 }: {
   locale: Locale;
-  accept: () => Promise<{ ok: true; data: InviteAccepted } | { ok: false; code: string }>;
+  accept: (
+    agree: boolean,
+  ) => Promise<{ ok: true; data: InviteAccepted } | { ok: false; code: string }>;
+  consentNeeded?: boolean;
 }) {
   const [done, setDone] = useState<InviteAccepted | null>(null);
+  const [agree, setAgree] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -47,15 +55,27 @@ export function AcceptInvite({
   }
   return (
     <div className="flex flex-col gap-2">
+      {consentNeeded && (
+        <label className="flex min-h-11 items-center gap-3 font-medium">
+          <input
+            type="checkbox"
+            className="size-5 shrink-0 accent-ink"
+            checked={agree}
+            onChange={(e) => setAgree(e.target.checked)}
+            data-testid="invite-agree"
+          />
+          {t(locale, "invite.page.agree")}
+        </label>
+      )}
       <button
         type="button"
-        disabled={pending}
+        disabled={pending || (consentNeeded && !agree)}
         data-testid="invite-accept"
         className={primary}
         onClick={() =>
           start(async () => {
             setError(null);
-            const r = await accept();
+            const r = await accept(agree);
             if (r.ok) setDone(r.data);
             else setError(errorMessage(locale, r.code));
           })

@@ -11,6 +11,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { moveInAction, startConsentAction, verifyConsentAction } from "@/app/owner/actions";
+import { FileUpload } from "@/components/owner/FileUpload";
 import { Alert, PrefixedInput, btn, input } from "@/components/owner/ui";
 
 export type BedOption = { bedId: string; label: string; rentPaise: number; depositPaise: number };
@@ -27,7 +28,11 @@ export type BookingOption = {
   depositPaise: number | null;
 };
 
-/** Move-in: consent code to the resident's own phone, their details (masked ID only), rent and deposit. */
+/**
+ * Move-in: the resident's details (masked ID only), rent and deposit. Consent never blocks it (Srini, 17 Dec 2026):
+ * "Consent given on paper" with a photo of the signed form, a code to the resident's own phone (only while SMS is on),
+ * or neither, and the resident agrees on their app invite link later.
+ */
 export function MoveInForm({
   locale,
   propertyId,
@@ -35,6 +40,7 @@ export function MoveInForm({
   beds,
   bookings,
   initialBed,
+  smsConsent,
 }: {
   locale: Locale;
   propertyId: string;
@@ -42,6 +48,8 @@ export function MoveInForm({
   beds: BedOption[];
   bookings: BookingOption[];
   initialBed?: string;
+  /** SMS is on (MOBILE_LOGIN_ENABLED): the consent code can be sent. */
+  smsConsent: boolean;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const router = useRouter();
@@ -57,6 +65,8 @@ export function MoveInForm({
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [verified, setVerified] = useState(false);
+  const [paper, setPaper] = useState(false);
+  const [paperUpload, setPaperUpload] = useState<string | null>(null);
   const [f, setF] = useState({
     full_name: "",
     gender: gender === "girls" ? "female" : gender === "boys" ? "male" : "female",
@@ -120,12 +130,19 @@ export function MoveInForm({
   const submit = () =>
     start(async () => {
       setMsg(null);
+      const onPaper = paper && !verified;
+      if (onPaper && !paperUpload) {
+        setMsg({ ok: false, text: tr("oc.mi.paperNeeded") });
+        return;
+      }
       const target = chosenBooking?.bedId ?? bed;
       const depositPaise = deposit === "" ? 0 : Math.round(Number(deposit) * 100);
       const r = await moveInAction({
         bed_id: target,
         booking_id: chosenBooking?.bookingId ?? null,
-        consent_challenge_id: challenge,
+        consent_challenge_id: verified ? challenge : null,
+        consent_upload_id: onPaper ? paperUpload : null,
+        language: lang,
         resident: {
           ...f,
           id_type: f.id_type as "aadhaar" | "passport" | "voter_id" | "driving_licence" | "pan",
@@ -133,7 +150,7 @@ export function MoveInForm({
           phone: e164,
           occupation: f.occupation || null,
           employer_or_institute: f.employer_or_institute || null,
-          consent_given: true,
+          consent_given: verified || onPaper,
         },
         rent_paise: rent ? Math.round(Number(rent) * 100) : null,
         deposit_paise: depositPaise,
@@ -236,51 +253,82 @@ export function MoveInForm({
           </label>
         </div>
         {!verified && (
-          <button
-            type="button"
-            disabled={!phoneOk || pending}
-            onClick={sendCode}
-            className={btn.secondary}
-          >
-            {tr("oc.mi.sendCode")}
-          </button>
-        )}
-        {challenge && !verified && (
-          <>
-            <Alert>{tr("oc.mi.codeSent", { phone: e164 })}</Alert>
-            <div className="flex flex-wrap items-end gap-2">
-              <label className="flex flex-col gap-1">
-                <span className="font-medium">{tr("oc.mi.code")}</span>
-                <input
-                  value={code}
-                  onChange={(e) => {
-                    const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
-                    setCode(digits);
-                    if (digits.length === 6 && digits !== code && !pending) verify(digits); // six digits send it
-                  }}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  className={`${input} w-40 tracking-[0.3em]`}
+          <div className="flex flex-col gap-2">
+            <label className="flex min-h-11 items-center gap-2 font-medium">
+              <input
+                type="checkbox"
+                className="size-5 accent-ink"
+                checked={paper}
+                onChange={(e) => setPaper(e.target.checked)}
+                data-testid="consent-paper"
+              />
+              {tr("oc.mi.paper")}
+            </label>
+            {paper ? (
+              <>
+                <p className="text-small text-ink-muted">{tr("oc.mi.paperHelp")}</p>
+                <FileUpload
+                  purpose="consent_form"
+                  propertyId={propertyId}
+                  accept="image/jpeg,image/png,application/pdf"
+                  label={tr("oc.mi.paperPhoto")}
+                  locale={locale}
+                  onUploaded={(uploadId) => setPaperUpload(uploadId)}
                 />
-              </label>
+              </>
+            ) : (
+              <Alert>{tr("oc.mi.inviteNote")}</Alert>
+            )}
+          </div>
+        )}
+        {smsConsent && !paper && (
+          <>
+            {!verified && <span className="text-small text-ink-muted">{tr("oc.mi.orCode")}</span>}
+            {!verified && (
               <button
                 type="button"
-                disabled={code.length !== 6 || pending}
-                onClick={() => verify()}
-                className={btn.primary}
+                disabled={!phoneOk || pending}
+                onClick={sendCode}
+                className={btn.secondary}
               >
-                {tr("oc.mi.verify")}
+                {tr("oc.mi.sendCode")}
               </button>
-            </div>
+            )}
+            {challenge && !verified && (
+              <>
+                <Alert>{tr("oc.mi.codeSent", { phone: e164 })}</Alert>
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="flex flex-col gap-1">
+                    <span className="font-medium">{tr("oc.mi.code")}</span>
+                    <input
+                      value={code}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
+                        setCode(digits);
+                        if (digits.length === 6 && digits !== code && !pending) verify(digits); // six digits send it
+                      }}
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      className={`${input} w-40 tracking-[0.3em]`}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={code.length !== 6 || pending}
+                    onClick={() => verify()}
+                    className={btn.primary}
+                  >
+                    {tr("oc.mi.verify")}
+                  </button>
+                </div>
+              </>
+            )}
           </>
         )}
         {verified && <Alert tone="ok">{tr("oc.mi.verified")}</Alert>}
       </fieldset>
 
-      <fieldset
-        disabled={!verified}
-        className="flex flex-col gap-3 rounded-panel bg-surface-subtle p-4 sm:p-6 disabled:opacity-60"
-      >
+      <fieldset className="flex flex-col gap-3 rounded-panel bg-surface-subtle p-4 sm:p-6">
         <legend className="px-1 type-h3">{tr("oc.mi.step2")}</legend>
         {field("full_name", tr("oc.mi.name"))}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -316,10 +364,7 @@ export function MoveInForm({
         </div>
       </fieldset>
 
-      <fieldset
-        disabled={!verified}
-        className="flex flex-col gap-3 rounded-panel bg-surface-subtle p-4 sm:p-6 disabled:opacity-60"
-      >
+      <fieldset className="flex flex-col gap-3 rounded-panel bg-surface-subtle p-4 sm:p-6">
         <legend className="px-1 type-h3">{tr("oc.mi.step3")}</legend>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1">
@@ -381,7 +426,7 @@ export function MoveInForm({
         )}
       </fieldset>
       {msg && <Alert tone={msg.ok ? "ok" : "error"}>{msg.text}</Alert>}
-      <button type="submit" disabled={!verified || pending} className={btn.primary}>
+      <button type="submit" disabled={pending} className={btn.primary}>
         {tr("oc.mi.submit")}
       </button>
     </form>

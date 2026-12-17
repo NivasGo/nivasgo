@@ -17,7 +17,7 @@ from app.photo_edits import PhotoEditState
 router = APIRouter(tags=["uploads"])
 
 Purpose = Literal["listing_photo", "compliance_doc", "id_document", "cctv_photo", "review_photo", "deduction_photo",
-                  "receipt_photo", "claim_photo", "complaint_photo"]
+                  "receipt_photo", "claim_photo", "complaint_photo", "consent_form"]
 PhotoLabel = Literal["room", "bathroom", "food", "building", "other"]
 
 

@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { t } from "@nivasgo/i18n";
 import { expect, test } from "@playwright/test";
-import { SEED_OWNER_PHONE, WEB_URL, codeFromMailpit, randomPhone } from "../stack";
+import { SEED_OWNER_PHONE, WEB_URL, randomPhone } from "../stack";
 import { logIn, useEnglish } from "../tests/helpers";
 import { api, apiLogin, useRateLimitReset } from "../tests/upi-helpers";
 
@@ -43,20 +43,11 @@ async function residentWithOnlineDeposit(owner: string): Promise<string> {
     const map = await api<{ rooms: MapRoom[] }>("GET", `/v1/properties/${p.id}/bed-map`, owner);
     const bed = map.rooms.flatMap((r) => r.beds).find((b) => b.status === "available");
     if (!bed) continue;
-    // The resident's consent: a code to their own (fictional) phone, read from Mailpit.
+    // No consent code (SMS is off): the resident's consent stays pending until they accept the invite (ADR 0037).
     const phone = randomPhone();
-    const since = new Date();
-    const ch = await api<{ challenge_id: string }>("POST", "/v1/move-in/consent", owner, {
-      property_id: p.id,
-      phone,
-      language: "en",
-    });
-    const code = await codeFromMailpit("resident.consent_code", phone, since);
-    await api("POST", `/v1/move-in/consent/${ch.challenge_id}/verify`, owner, { code });
     const moveIn = (gender: "female" | "male") =>
       api<{ id: string }>("POST", "/v1/stays/move-in", owner, {
         bed_id: bed.bed_id,
-        consent_challenge_id: ch.challenge_id,
         move_in_date: new Date().toISOString().slice(0, 10),
         deposit_paise: 600_000,
         resident: {
@@ -70,7 +61,7 @@ async function residentWithOnlineDeposit(owner: string): Promise<string> {
           employer_or_institute: "Demo Tech",
           emergency_contact_name: "Ravi E2E",
           emergency_contact_phone: randomPhone(),
-          consent_given: true,
+          consent_given: false,
         },
       });
     const stay = await moveIn("female").catch(() => moveIn("male")); // a boys-only property

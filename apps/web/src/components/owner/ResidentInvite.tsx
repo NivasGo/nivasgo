@@ -18,11 +18,14 @@ export function ResidentInvite({
   name,
   property,
   locale,
+  consentPending = false,
 }: {
   stayId: string;
   name: string;
   property: string;
   locale: Locale;
+  /** Consent not given yet: the invite asks for it, so it can be sent even to a resident already on the app. */
+  consentPending?: boolean;
 }) {
   const [state, setState] = useState<State | null>(null);
   const [failed, setFailed] = useState(false);
@@ -77,7 +80,7 @@ export function ResidentInvite({
       <p className="text-small text-ink-muted">{t(locale, "invite.unlinkHelp")}</p>
     </div>
   );
-  if (state.on_app)
+  if (state.on_app && !consentPending)
     return (
       <div className="flex flex-col gap-2">
         <p data-testid="resident-on-app" className="font-medium text-available">
@@ -94,6 +97,11 @@ export function ResidentInvite({
   const invite = state.invite;
   return (
     <div className="flex flex-col gap-2" data-testid="resident-invite">
+      {state.on_app && (
+        <p data-testid="resident-on-app" className="font-medium text-available">
+          {t(locale, "invite.onApp")}
+        </p>
+      )}
       {unlinked && (
         <p role="status" data-testid="resident-unlinked" className="text-ink-muted">
           {t(locale, "invite.unlinked")}

@@ -12,10 +12,10 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useState, useTransition } from "react";
-import { ownerOp } from "@/app/owner/actions";
+import { ownerOp, recordPaperConsentAction } from "@/app/owner/actions";
 import { FileUpload } from "@/components/owner/FileUpload";
 import { ResidentInvite } from "@/components/owner/ResidentInvite";
-import { btn } from "@/components/owner/ui";
+import { StatusPill, btn } from "@/components/owner/ui";
 
 const KINDS = ["aadhaar_masked", "passport", "voter_id", "driving_licence", "pan"] as const;
 
@@ -120,11 +120,14 @@ export function ResidentPanel({
   d,
   locale,
   property,
+  propertyId,
 }: {
   d: ResidentDetail;
   locale: Locale;
   /** The property's name, for the invite message. */
   property: string;
+  /** The property the stay is in: a paper consent form is uploaded for it. */
+  propertyId: string;
 }) {
   const router = useRouter();
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
@@ -132,6 +135,25 @@ export function ResidentPanel({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const r = d.resident;
+  const consentPending = r.consent_method === "pending";
+  const consentText = (): string => {
+    const v = {
+      date: d.consent_at ? formatDayMonth(locale, d.consent_at) : "",
+      version: d.consent_version ?? "",
+    };
+    switch (r.consent_method) {
+      case "otp":
+        return tr("oc.res.consentOtp", v);
+      case "paper":
+        return tr("oc.res.consentPaper", v);
+      case "invite_link":
+        return tr("oc.res.consentInvite", v);
+      case "legacy":
+        return tr("oc.res.consentLegacy", v);
+      default:
+        return tr("oc.res.consentPending");
+    }
+  };
   const row = (label: string, value: string | null | undefined) =>
     value ? (
       <div className="flex flex-col">
@@ -155,8 +177,40 @@ export function ResidentPanel({
           · <span className="tabular-nums">{r.stay_ref}</span>
         </div>
       </div>
+      {consentPending && (
+        <div
+          data-testid="consent-pending"
+          className="flex flex-col gap-2 rounded-card border border-line bg-surface p-4"
+        >
+          <div>
+            <StatusPill tone="pending">{tr("oc.res.consentPendingPill")}</StatusPill>
+          </div>
+          <p>{tr("oc.res.consentPending")}</p>
+          <FileUpload
+            purpose="consent_form"
+            propertyId={propertyId}
+            accept="image/jpeg,image/png,application/pdf"
+            label={tr("oc.res.recordPaper")}
+            locale={locale}
+            onUploaded={(uploadId) =>
+              start(async () => {
+                setError(null);
+                const res = await recordPaperConsentAction(r.stay_id, uploadId);
+                if (res.ok) router.refresh();
+                else setError(errorMessage(locale, res.code));
+              })
+            }
+          />
+        </div>
+      )}
       {!r.move_out_date && (
-        <ResidentInvite stayId={r.stay_id} name={r.full_name} property={property} locale={locale} />
+        <ResidentInvite
+          stayId={r.stay_id}
+          name={r.full_name}
+          property={property}
+          locale={locale}
+          consentPending={consentPending}
+        />
       )}
       {d.settlement && <Settlement s={d.settlement} stayId={r.stay_id} locale={locale} />}
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -172,16 +226,18 @@ export function ResidentPanel({
           [d.occupation, d.employer_or_institute].filter(Boolean).join(" · "),
         )}
         {row(tr("oc.res.emergency"), `${d.emergency_contact_name} · ${d.emergency_contact_phone}`)}
-        {row(
-          tr("oc.res.consent"),
-          r.consent_method === "otp"
-            ? tr("oc.res.consentOtp", {
-                date: formatDayMonth(locale, d.consent_at),
-                version: d.consent_version,
-              })
-            : tr("oc.res.consentLegacy", { date: formatDayMonth(locale, d.consent_at) }),
-        )}
+        {!consentPending && row(tr("oc.res.consent"), consentText())}
       </dl>
+      {d.consent_upload_id && (
+        <a
+          href={`/owner/files/${d.consent_upload_id}`}
+          target="_blank"
+          rel="noreferrer"
+          className="min-h-11 content-center self-start"
+        >
+          {tr("oc.res.viewForm")}
+        </a>
+      )}
       <label className="flex flex-col gap-1">
         <span className="font-medium">{tr("oc.col.police")}</span>
         <select

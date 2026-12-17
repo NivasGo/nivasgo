@@ -89,7 +89,9 @@ ERROR_CODES: dict[str, str] = {
     "veg_only_menu_has_non_veg": "A veg-only listing cannot have non-veg dishes (meat, fish or egg) on its menu: "
                                  "change those dishes or turn veg-only off.",
     "electricity_terms": "Send the electricity terms with their amount: a monthly amount for 'fixed'.",
-    "consent_required": "Resident must accept the privacy notice before move-in.",
+    "consent_required": "Consent recorded at move-in needs a verified code or the signed paper form (or record none: "
+                        "it stays pending and the invite link asks for it).",
+    "consent_already_given": "This resident's consent is already recorded.",
     "future_move_in": "Future move-ins are bookings (not supported yet).",
     "gender_policy_mismatch": "The property's girls/boys policy does not allow this resident.",
     "stay_closed": "Stay already closed.",
@@ -202,6 +204,7 @@ ERROR_CODES: dict[str, str] = {
     "resident_on_app": "The resident already joined the app with an invite.",
     "resident_not_linked": "No account holds this resident's record through an invite.",
     "invite_works_here": "An account that works for this owner can't take a resident invite of theirs.",
+    "invite_consent_required": "Agree to the privacy notice to accept this invite.",
     "invite_conflict": "Another invite for this person was made at the same moment; try again.",
     "team_invite_required": "Owners add wardens and staff with an invite link (POST /team-invites).",
     "price_check_place_mismatch": "The city must be in the state, and the locality in the city.",
