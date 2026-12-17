@@ -24,7 +24,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const webUrl = process.env.EXPO_PUBLIC_WEB_URL ?? "";
   const webHost = /^https:\/\/([^/]+)/.exec(webUrl)?.[1] ?? null; // app links only for an https domain
   // Not /payment: the in-app checkout must stay in the browser; its return page links back (nivasgo://).
-  const linkPaths = ["/listing", "/pg", "/bookings", "/owner", "/reviews", "/account", "/pay/"];
+  const linkPaths = [
+    "/listing",
+    "/pg",
+    "/bookings",
+    "/owner",
+    "/reviews",
+    "/account",
+    "/pay/",
+    "/i/",
+  ];
 
   return {
     ...config,

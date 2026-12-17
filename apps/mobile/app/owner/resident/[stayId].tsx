@@ -20,7 +20,9 @@ import { View } from "react-native";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import type { PoliceStatus } from "@/queue-core";
+import { useOwner, canSeeResidents } from "@/owner";
 import { RecordPayment } from "@/RecordPayment";
+import { ResidentInvite } from "@/ResidentInvite";
 import { Field, Note, QueueBanner, Screen, s } from "@/screen";
 import { useSession } from "@/session";
 import { Button, Chip, StateView, Txt } from "@/ui";
@@ -37,6 +39,7 @@ export default function ResidentScreen() {
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { run } = useOffline();
+  const { role, property } = useOwner();
   const [d, setD] = useState<ResidentDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -250,6 +253,14 @@ export default function ResidentScreen() {
                 disabled={busy}
               />
             </View>
+          )}
+
+          {canSeeResidents(role) && !res.move_out_date && (
+            <ResidentInvite
+              stayId={stayId}
+              firstName={res.full_name.split(" ")[0] ?? ""}
+              property={property?.name ?? ""}
+            />
           )}
 
           <View style={s.panel}>

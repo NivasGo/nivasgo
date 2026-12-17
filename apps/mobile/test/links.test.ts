@@ -22,6 +22,15 @@ describe("deep links", () => {
     expect(appPathFor({ url: "/owner" }, host)).toBe("/owner");
   });
 
+  it("opens an invite link in the app, and nothing that only looks like one", () => {
+    const token = "k".repeat(43); // the shape of an invite token (not a real one)
+    expect(appPathFor({ url: `https://nivasgo.in/i/${token}` }, host)).toBe(`/invite/${token}`);
+    expect(appPathFor({ url: "https://nivasgo.in/i/short" }, host)).toBe("/");
+    expect(appPathFor({ url: `https://evil.example/i/${token}` }, host)).toBeNull();
+    expect(safeReturnPath(`/invite/${token}`)).toBe(`/invite/${token}`);
+    expect(safeReturnPath("/invite/short")).toBeNull();
+  });
+
   it("opens a resident's pay link in the app, and nothing that only looks like one", () => {
     const token = "t".repeat(22); // the shape of a pay-link token (not a real one)
     expect(appPathFor({ url: `https://nivasgo.in/pay/${token}?lang=te` }, host)).toBe(

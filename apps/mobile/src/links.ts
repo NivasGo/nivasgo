@@ -17,6 +17,9 @@ const REQUEST_REF = /^(BK|VS)-[2-9A-HJ-NP-Z]{6}$/;
 /** A pay link's secret token (apps/api payments.create_link: 16 random bytes, base64url). */
 const PAY_TOKEN = /^[A-Za-z0-9_-]{16,64}$/;
 
+/** An invite link's secret token (apps/api invites: 32-64 base64url characters). */
+const INVITE_TOKEN = /^[A-Za-z0-9_-]{32,64}$/;
+
 /** Where a push without a link opens, by event (app/notifications/catalog.py REQUEST_EVENTS). */
 const EVENT_PATHS: Record<string, string> = {
   "visit.requested": "/owner/requests",
@@ -100,6 +103,8 @@ export function appPathFor(input: LinkInput, webHost: string | null): string | n
     if (first === "payment" && second && REFERENCE.test(second)) return `/payment/${second}`;
     // A resident's pay link (and its /upi page) opens the app's pay screen: no login, the token is the proof.
     if (first === "pay" && second && PAY_TOKEN.test(second)) return `/pay/${second}`;
+    // An invite link (resident or team member) opens the app's invite screen.
+    if (first === "i" && second && INVITE_TOKEN.test(second)) return `/invite/${second}`;
     if (first === "reviews") return "/account/reviews";
     if (first === "complaints") return "/account/complaints";
     if (first === "account") return "/account";
@@ -156,8 +161,10 @@ export function loginHrefFor(path: string, query: Record<string, string | undefi
   return safeReturnPath(next) ? `/login?next=${encodeURIComponent(next)}` : "/login";
 }
 
-/** `next` from the login screen if it is an owner screen of this app (never an external or protocol-relative URL). */
+/** `next` from the login screen if it is an owner screen or an invite screen of this app (never an external or protocol-relative URL). */
 export function safeReturnPath(next: string | null | undefined): string | null {
-  if (!next || !/^\/owner(\/[a-z0-9-]+)*(\?[A-Za-z0-9=&%._-]*)?$/.test(next)) return null;
+  if (!next) return null;
+  if (/^\/invite\/[A-Za-z0-9_-]{32,64}$/.test(next)) return next;
+  if (!/^\/owner(\/[a-z0-9-]+)*(\?[A-Za-z0-9=&%._-]*)?$/.test(next)) return null;
   return next;
 }
