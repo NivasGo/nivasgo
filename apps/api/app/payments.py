@@ -30,6 +30,7 @@ from app.errors import ApiError
 from app.integrations import payments as gw
 from app.money import rupees
 from app.notifications.service import notify
+from app.resident_accounts import email_resident
 
 log = logging.getLogger(__name__)
 Purpose = Literal["booking_amount", "rent", "deposit"]
@@ -599,17 +600,17 @@ def confirm_payment(conn, order: dict) -> str:
 
 def _send_receipt(conn, order: dict) -> None:
     row = conn.execute(
-        """SELECT res.phone, res.language, p.name AS property, d.number
+        """SELECT res.id AS resident_id, res.phone, res.language, p.name AS property, d.number
            FROM ledger_entries le JOIN ledger_documents d ON d.ledger_entry_id = le.id
            JOIN stays s ON s.id = le.stay_id JOIN residents res ON res.id = s.resident_id
            JOIN properties p ON p.id = %s
            WHERE le.payment_order_id = %s AND le.entry_type <> 'reversal'""",
         (order["property_id"], order["id"])).fetchone()
     if row:
+        variables = {"amount": rupees(order["amount_paise"]), "property": row["property"], "number": row["number"]}
         notify(conn, event_key="payment.receipt", channels=["sms_dlt", "whatsapp"], language=row["language"],
-               variables={"amount": rupees(order["amount_paise"]), "property": row["property"],
-                          "number": row["number"]},
-               to_phone=row["phone"], dedupe_key=f"receipt:{order['id']}")
+               variables=variables, to_phone=row["phone"], dedupe_key=f"receipt:{order['id']}")
+        email_resident(conn, row["resident_id"], "payment.receipt", variables, dedupe=f"receipt:{order['id']}:email")
 
 
 # --- refunds -------------------------------------------------------------------------------------
@@ -875,11 +876,13 @@ def _send_refund_notice(conn, order: dict, reason: str, amount_paise: int | None
     if order["payer_user_id"] is not None:
         rq._send(conn, order["payer_user_id"], "payment.refund", variables, dedupe=f"refund:{order['id']}")
         return
-    res = conn.execute("""SELECT res.phone, res.language FROM stays s JOIN residents res ON res.id = s.resident_id
+    res = conn.execute("""SELECT res.id, res.phone, res.language FROM stays s
+                          JOIN residents res ON res.id = s.resident_id
                           WHERE s.id = %s""", (order["stay_id"],)).fetchone() if order["stay_id"] else None
     if res:
         notify(conn, event_key="payment.refund", channels=["sms_dlt", "whatsapp"], language=res["language"],
                variables=variables, to_phone=res["phone"], dedupe_key=f"refund:{order['id']}")
+        email_resident(conn, res["id"], "payment.refund", variables, dedupe=f"refund:{order['id']}:email")
 
 
 # --- gateway chargebacks (ADR 0034 §6) --------------------------------------------------------------------------

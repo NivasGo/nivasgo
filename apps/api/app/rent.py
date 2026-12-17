@@ -33,6 +33,7 @@ import psycopg
 from app import clock
 from app.money import rupees
 from app.notifications.service import notify
+from app.resident_accounts import email_resident
 
 IST = ZoneInfo("Asia/Kolkata")
 
@@ -137,7 +138,8 @@ def settle_move_out(conn: psycopg.Connection, stay_id: UUID, out_date: date, act
 
 
 _OPEN_STAYS = """
-    SELECT s.id, s.rent_paise, s.move_in_date, s.rent_day, o.rent_auto_from, res.phone, res.language,
+    SELECT s.id, s.rent_paise, s.move_in_date, s.rent_day, o.rent_auto_from, res.id AS resident_id, res.phone,
+           res.language,
            split_part(res.full_name, ' ', 1) AS name, p.name AS property
     FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
     JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id JOIN operators o ON o.id = p.operator_id
@@ -163,10 +165,12 @@ def _raise(conn: psycopg.Connection, s: dict, start: date, end: date, actor_id: 
     if row is None:
         return False
     due = max(start, s["move_in_date"])
+    variables = {"name": s["name"], "property": s["property"], "amount": rupees(amount),
+                 "date": f"{due:%a}, {due.day} {due:%b}"}
+    dedupe = f"rent-due:{s['id']}:{start.isoformat()}"
     notify(conn, event_key="rent.due", channels=["sms_dlt", "whatsapp"], language=s["language"] or "en",
-           variables={"name": s["name"], "property": s["property"], "amount": rupees(amount),
-                      "date": f"{due:%a}, {due.day} {due:%b}"},
-           to_phone=s["phone"], dedupe_key=f"rent-due:{s['id']}:{start.isoformat()}")
+           variables=variables, to_phone=s["phone"], dedupe_key=dedupe)
+    email_resident(conn, s["resident_id"], "rent.due", variables, dedupe=f"{dedupe}:email")
     return True
 
 
