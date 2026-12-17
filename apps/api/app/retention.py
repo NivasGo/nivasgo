@@ -70,7 +70,8 @@ def anonymize_expired_residents(conn: psycopg.Connection) -> int:
                    emergency_contact_phone = '[deleted]', anonymized_at = now()
                WHERE id = %s""", (r["id"],))
         # The signed paper consent form carries the name and signature: it goes with the rest (ADR 0037).
-        form = conn.execute("""SELECT u.id, u.object_key FROM residents res JOIN uploads u ON u.id = res.consent_upload_id
+        form = conn.execute("""SELECT u.id, u.object_key FROM residents res
+                               JOIN uploads u ON u.id = res.consent_upload_id
                                WHERE res.id = %s AND u.status <> 'deleted'""", (r["id"],)).fetchone()
         if form:
             _delete_object(form["object_key"])
