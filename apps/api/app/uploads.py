@@ -77,6 +77,10 @@ PURPOSES: dict[str, PurposeRule] = {
     # owner and wardens, the staff member it is assigned to, and the resident who took it.
     "complaint_photo": PurposeRule(IMAGES, 10 * MB, perm.COMPLAINTS_RAISE, "own_stay", photo=False,
                                    read_permission=perm.RESIDENTS_READ),
+    # A photo (or PDF scan) of the resident's signed consent form, "Consent given on paper" (migration 084): private,
+    # EXIF stripped and re-encoded; read by the owner and wardens through GET /v1/files/{id} (audited).
+    "consent_form": PurposeRule(DOCS, 10 * MB, perm.RESIDENTS_MANAGE, "property", photo=False,
+                                read_permission=perm.RESIDENTS_READ),
 }
 ID_DOC_KINDS = ("passport", "voter_id", "driving_licence", "pan", "aadhaar_masked")
 
@@ -406,7 +410,8 @@ def attach_check(conn: psycopg.Connection, upload_id: UUID, purpose: str, proper
                            UNION ALL SELECT 1 FROM cctv_checks WHERE upload_id = %(u)s
                            UNION ALL SELECT 1 FROM ledger_entries WHERE evidence_upload_id = %(u)s
                            UNION ALL SELECT 1 FROM book_entries WHERE receipt_upload_id = %(u)s
-                           UNION ALL SELECT 1 FROM expense_claims WHERE receipt_upload_id = %(u)s""",
+                           UNION ALL SELECT 1 FROM expense_claims WHERE receipt_upload_id = %(u)s
+                           UNION ALL SELECT 1 FROM residents WHERE consent_upload_id = %(u)s""",
                         {"u": upload_id}).fetchone()
     if used:
         raise ApiError(409, "conflict", "Upload already attached")

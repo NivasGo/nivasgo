@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from app import consent, payments, pdf, rent, requests
 from app.auth import CurrentUser, audit, load_stay, require
+from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
 from app.uploads import attach_check
@@ -34,14 +35,24 @@ class ResidentIn(BaseModel):
     employer_or_institute: str | None = None
     emergency_contact_name: str
     emergency_contact_phone: str
-    consent_given: bool = Field(description="Resident accepted the privacy notice")
+    consent_given: bool = Field(
+        default=False, description="Consent is recorded now: with a verified code (consent_challenge_id) or on paper "
+                                   "(consent_upload_id). False: consent stays pending and the resident gives it on "
+                                   "their invite link; the move-in goes ahead either way")
 
 
 class MoveInIn(BaseModel):
     bed_id: UUID
     resident: ResidentIn
     consent_challenge_id: UUID | None = Field(
-        default=None, description="Verified code from POST /move-in/consent (sent to the resident's own phone)")
+        default=None, description="Verified code from POST /move-in/consent (sent to the resident's own phone; only "
+                                  "while SMS is on)")
+    consent_upload_id: UUID | None = Field(
+        default=None, description="\"Consent given on paper\": the completed upload (purpose consent_form) of the "
+                                  "signed form's photo, for this bed's property")
+    language: Literal["en", "te"] | None = Field(
+        default=None, description="Language for the resident's messages; defaults to the consent code's language, "
+                                  "else Telugu")
     booking_id: UUID | None = Field(default=None, description="The confirmed booking this move-in completes")
     move_in_date: date | None = None
     rent_paise: int | None = Field(default=None, gt=0, description="Defaults to the room rent")
@@ -197,7 +208,12 @@ def move_out_settlement(conn: psycopg.Connection, stay_id: UUID, move_out_date: 
 @router.post("/stays/move-in", status_code=201, response_model=Stay)
 def move_in(body: MoveInIn, user: CurrentUser = Depends(require("residents.manage")),
              conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    if not body.resident.consent_given:
+    # Consent never blocks a move-in (migration 084): a code, a signed paper form, or pending (the invite link asks).
+    # Saying it was given needs one of the two proofs, and a proof needs the tick.
+    proofs = (body.consent_challenge_id is not None) + (body.consent_upload_id is not None)
+    if proofs > 1:
+        raise ApiError(422, "validation_failed", "Send a consent code or a paper form, not both")
+    if (proofs == 1) != body.resident.consent_given:
         raise ApiError(422, "consent_required")
     move_in_date = body.move_in_date or today_ist()
     if move_in_date > today_ist():
@@ -224,8 +240,18 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require("residents.manag
             """SELECT bs.*, p.operator_id, p.gender_policy::text AS gender_policy
                FROM bed_status bs JOIN properties p ON p.id = bs.property_id WHERE bs.bed_id = %s""",
             (body.bed_id,)).fetchone()
-    challenge = consent.use(conn, body.consent_challenge_id, operator_id=bed["operator_id"],
-                            phone=body.resident.phone)
+    challenge = None
+    if body.consent_challenge_id is not None:
+        challenge = consent.use(conn, body.consent_challenge_id, operator_id=bed["operator_id"],
+                                phone=body.resident.phone)
+        method, version = "otp", challenge["notice_version"]
+    elif body.consent_upload_id is not None:
+        attach_check(conn, body.consent_upload_id, "consent_form", bed["property_id"])
+        method, version = "paper", settings.privacy_notice_version
+    else:
+        method, version = "pending", None
+    language = body.language or (challenge["language"] if challenge and challenge["language"] in ("en", "te")
+                                 else "te")
     if bed["status"] != "vacant":
         raise ApiError(409, "bed_not_available", f"The bed is {bed['status']}")
     policy, gender = bed["gender_policy"], body.resident.gender
@@ -237,22 +263,38 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require("residents.manag
         """INSERT INTO residents (operator_id, full_name, phone, gender, id_type, id_masked,
                id_reference, permanent_address, occupation, employer_or_institute,
                emergency_contact_name, emergency_contact_phone, consent_version, consent_at,
-               consent_method, consent_challenge_id, language)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, now(), 'otp', %s, %s)
+               consent_method, consent_challenge_id, consent_upload_id, language)
+           VALUES (%(op)s, %(name)s, %(phone)s, %(gender)s, %(id_type)s, %(id_masked)s, %(id_ref)s, %(address)s,
+                   %(occupation)s, %(employer)s, %(ec_name)s, %(ec_phone)s, %(version)s,
+                   CASE WHEN %(method)s::text = 'pending' THEN NULL ELSE now() END, %(method)s, %(challenge)s,
+                   %(upload)s, %(language)s)
            ON CONFLICT (operator_id, phone) DO UPDATE SET
                full_name = EXCLUDED.full_name, permanent_address = EXCLUDED.permanent_address,
                occupation = EXCLUDED.occupation, employer_or_institute = EXCLUDED.employer_or_institute,
                emergency_contact_name = EXCLUDED.emergency_contact_name,
                emergency_contact_phone = EXCLUDED.emergency_contact_phone,
-               consent_version = EXCLUDED.consent_version, consent_at = now(),
-               consent_method = 'otp', consent_challenge_id = EXCLUDED.consent_challenge_id,
-               language = EXCLUDED.language
-           RETURNING id""",
-        (bed["operator_id"], r.full_name, r.phone, r.gender, r.id_type, r.id_masked, r.id_reference,
-         r.permanent_address, r.occupation, r.employer_or_institute, r.emergency_contact_name,
-         r.emergency_contact_phone, challenge["notice_version"], challenge["id"],
-         challenge["language"] if challenge["language"] in ("en", "te") else "te"),
+               language = EXCLUDED.language,
+               -- A move-in without consent keeps the consent a returning resident already gave.
+               consent_version = CASE WHEN EXCLUDED.consent_method = 'pending'
+                   THEN residents.consent_version ELSE EXCLUDED.consent_version END,
+               consent_at = CASE WHEN EXCLUDED.consent_method = 'pending'
+                   THEN residents.consent_at ELSE EXCLUDED.consent_at END,
+               consent_method = CASE WHEN EXCLUDED.consent_method = 'pending'
+                   THEN residents.consent_method ELSE EXCLUDED.consent_method END,
+               consent_challenge_id = CASE WHEN EXCLUDED.consent_method = 'pending'
+                   THEN residents.consent_challenge_id ELSE EXCLUDED.consent_challenge_id END,
+               consent_upload_id = CASE WHEN EXCLUDED.consent_method = 'pending'
+                   THEN residents.consent_upload_id ELSE EXCLUDED.consent_upload_id END
+           RETURNING id, consent_method""",
+        {"op": bed["operator_id"], "name": r.full_name, "phone": r.phone, "gender": r.gender, "id_type": r.id_type,
+         "id_masked": r.id_masked, "id_ref": r.id_reference, "address": r.permanent_address,
+         "occupation": r.occupation, "employer": r.employer_or_institute, "ec_name": r.emergency_contact_name,
+         "ec_phone": r.emergency_contact_phone, "version": version, "method": method,
+         "challenge": challenge["id"] if challenge else None, "upload": body.consent_upload_id,
+         "language": language},
     ).fetchone()
+    if body.consent_upload_id is not None:  # the signed form belongs to this resident from now on
+        conn.execute("UPDATE uploads SET resident_id = %s WHERE id = %s", (resident["id"], body.consent_upload_id))
 
     if booking is not None:
         # The tenant who booked holds the resident record (ADR 0036 §8): their stay shows without an invite. A record
@@ -280,7 +322,10 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require("residents.manag
             (stay["id"], body.deposit_paise, body.deposit_method or "cash", body.deposit_ref, user.id),
         )
     audit(conn, user.id, "stay.move_in", "stay", str(stay["id"]),
-          {"bed_id": str(body.bed_id), "resident_id": str(resident["id"])})
+          {"bed_id": str(body.bed_id), "resident_id": str(resident["id"]), "consent": resident["consent_method"]})
+    if method != "pending":
+        consent.audited(conn, user.id, resident["id"], method, stay_id=stay["id"], upload_id=body.consent_upload_id,
+                        version=version)
     return stay
 
 

@@ -44,6 +44,7 @@ from app.routers import waitlist
 from app.routers.stays import MoveOutSettlement, move_out_settlement
 from app.routers.tasks import TaskOut
 from app.security import ratelimit
+from app.uploads import attach_check
 
 router = APIRouter(tags=["owner"])
 
@@ -93,6 +94,32 @@ def verify_move_in_consent(challenge_id: UUID, body: ConsentCode,
     """The resident tells the warden the code they received; 5 wrong tries end the code."""
     row = consent.verify(conn, challenge_id, user.operator_ids, body.code)
     return {"challenge_id": row["id"], "verified": True}
+
+
+class PaperConsentIn(BaseModel):
+    upload_id: UUID = Field(description="Completed upload (purpose consent_form) of the signed form, for the stay's "
+                                        "property")
+
+
+class ResidentConsent(BaseModel):
+    consent_method: Literal["otp", "legacy", "paper", "invite_link", "pending"]
+    consent_version: str | None
+    consent_at: datetime | None
+
+
+@router.post("/stays/{stay_id}/consent/paper", response_model=ResidentConsent)
+def record_paper_consent(stay_id: UUID, body: PaperConsentIn, user: CurrentUser = Depends(require("residents.manage")),
+                         conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """"Consent given on paper" after move-in, for a resident whose consent is pending: the photo of the signed form
+    (private; read through GET /v1/files/{id}). 409 consent_already_given when consent is already recorded."""
+    stay = load_stay(conn, user, stay_id)
+    res = conn.execute("SELECT id, anonymized_at FROM residents WHERE id = %s FOR UPDATE",
+                       (stay["resident_id"],)).fetchone()
+    if res["anonymized_at"] is not None:
+        raise ApiError(404, "stay_not_found")
+    attach_check(conn, body.upload_id, "consent_form", stay["property_id"])
+    return consent.record(conn, res["id"], method="paper", actor_id=user.id, upload_id=body.upload_id,
+                          stay_id=stay_id)
 
 
 # --- notice ------------------------------------------------------------------------------------------
@@ -561,7 +588,9 @@ class ResidentRow(BaseModel):
     pending_rent_paise: int
     deposit_held_paise: int
     police_verification: str
-    consent_method: str
+    consent_method: Literal["otp", "legacy", "paper", "invite_link", "pending"] = Field(
+        description="How the resident's consent to the privacy notice was given; pending: not yet (the invite link "
+                    "asks for it)")
 
 
 class ResidentPage(Page[ResidentRow]):
@@ -637,8 +666,10 @@ class ResidentDetail(BaseModel):
     employer_or_institute: str | None
     emergency_contact_name: str
     emergency_contact_phone: str
-    consent_version: str
-    consent_at: datetime
+    consent_version: str | None = Field(description="The privacy notice accepted; null while consent is pending")
+    consent_at: datetime | None
+    consent_upload_id: UUID | None = Field(
+        description="Paper consent: the signed form's photo, read through GET /v1/files/{id} (audited)")
     id_documents: list[IdDocument]
     settlement: MoveOutSettlement | None = Field(
         default=None, description="After move-out only: rent, deposit held, deductions with reasons and refund")
@@ -671,7 +702,7 @@ def resident_detail(stay_id: UUID, user: CurrentUser = Depends(require("resident
     return {"resident": row, "id_documents": docs, "settlement": settlement, "online_refund_max_paise": online_max,
             **{k: res[k] for k in ("gender", "id_masked", "permanent_address", "occupation", "employer_or_institute",
                                    "emergency_contact_name", "emergency_contact_phone", "consent_version",
-                                   "consent_at")},
+                                   "consent_at", "consent_upload_id")},
             "id_type": str(res["id_type"])}
 
 

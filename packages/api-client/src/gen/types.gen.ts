@@ -4322,6 +4322,18 @@ export type IntegrationStatus = {
 };
 
 /**
+ * InviteAcceptIn
+ */
+export type InviteAcceptIn = {
+    /**
+     * Agree To Privacy Notice
+     *
+     * The resident agreed to the privacy notice on the link (needed when consent_needed)
+     */
+    agree_to_privacy_notice?: boolean;
+};
+
+/**
  * InviteAccepted
  */
 export type InviteAccepted = {
@@ -4386,6 +4398,18 @@ export type InvitePreview = {
      * Expires At
      */
     expires_at?: string | null;
+    /**
+     * Consent Needed
+     *
+     * Resident invite whose consent is pending: the page shows the privacy notice summary and an explicit "I agree"
+     */
+    consent_needed?: boolean;
+    /**
+     * Notice Version
+     *
+     * The privacy notice version to agree to
+     */
+    notice_version?: string | null;
 };
 
 /**
@@ -5636,9 +5660,21 @@ export type MoveInIn = {
     /**
      * Consent Challenge Id
      *
-     * Verified code from POST /move-in/consent (sent to the resident's own phone)
+     * Verified code from POST /move-in/consent (sent to the resident's own phone; only while SMS is on)
      */
     consent_challenge_id?: string | null;
+    /**
+     * Consent Upload Id
+     *
+     * "Consent given on paper": the completed upload (purpose consent_form) of the signed form's photo, for this bed's property
+     */
+    consent_upload_id?: string | null;
+    /**
+     * Language
+     *
+     * Language for the resident's messages; defaults to the consent code's language, else Telugu
+     */
+    language?: 'en' | 'te' | null;
     /**
      * Booking Id
      *
@@ -7211,6 +7247,18 @@ export type PaidIn = {
      * The 12-digit UPI reference (UTR) from your UPI app, if you like
      */
     upi_ref?: string | null;
+};
+
+/**
+ * PaperConsentIn
+ */
+export type PaperConsentIn = {
+    /**
+     * Upload Id
+     *
+     * Completed upload (purpose consent_form) of the signed form, for the stay's property
+     */
+    upload_id: string;
 };
 
 /**
@@ -10280,6 +10328,24 @@ export type ResetIn = {
 };
 
 /**
+ * ResidentConsent
+ */
+export type ResidentConsent = {
+    /**
+     * Consent Method
+     */
+    consent_method: 'otp' | 'legacy' | 'paper' | 'invite_link' | 'pending';
+    /**
+     * Consent Version
+     */
+    consent_version: string | null;
+    /**
+     * Consent At
+     */
+    consent_at: string | null;
+};
+
+/**
  * ResidentDetail
  */
 export type ResidentDetail = {
@@ -10318,12 +10384,20 @@ export type ResidentDetail = {
     emergency_contact_phone: string;
     /**
      * Consent Version
+     *
+     * The privacy notice accepted; null while consent is pending
      */
-    consent_version: string;
+    consent_version: string | null;
     /**
      * Consent At
      */
-    consent_at: string;
+    consent_at: string | null;
+    /**
+     * Consent Upload Id
+     *
+     * Paper consent: the signed form's photo, read through GET /v1/files/{id} (audited)
+     */
+    consent_upload_id: string | null;
     /**
      * Id Documents
      */
@@ -10393,9 +10467,9 @@ export type ResidentIn = {
     /**
      * Consent Given
      *
-     * Resident accepted the privacy notice
+     * Consent is recorded now: with a verified code (consent_challenge_id) or on paper (consent_upload_id). False: consent stays pending and the resident gives it on their invite link; the move-in goes ahead either way
      */
-    consent_given: boolean;
+    consent_given?: boolean;
 };
 
 /**
@@ -10499,8 +10573,10 @@ export type ResidentRow = {
     police_verification: string;
     /**
      * Consent Method
+     *
+     * How the resident's consent to the privacy notice was given; pending: not yet (the invite link asks for it)
      */
-    consent_method: string;
+    consent_method: 'otp' | 'legacy' | 'paper' | 'invite_link' | 'pending';
 };
 
 /**
@@ -13992,7 +14068,7 @@ export type UploadIn = {
     /**
      * Purpose
      */
-    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo' | 'receipt_photo' | 'claim_photo' | 'complaint_photo';
+    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo' | 'receipt_photo' | 'claim_photo' | 'complaint_photo' | 'consent_form';
     /**
      * Content Type
      *
@@ -14036,7 +14112,7 @@ export type UploadResult = {
     /**
      * Purpose
      */
-    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo' | 'receipt_photo' | 'claim_photo' | 'complaint_photo';
+    purpose: 'listing_photo' | 'compliance_doc' | 'id_document' | 'cctv_photo' | 'review_photo' | 'deduction_photo' | 'receipt_photo' | 'claim_photo' | 'complaint_photo' | 'consent_form';
     /**
      * Status
      */
@@ -20769,6 +20845,68 @@ export type VerifyMoveInConsentResponses = {
 };
 
 export type VerifyMoveInConsentResponse = VerifyMoveInConsentResponses[keyof VerifyMoveInConsentResponses];
+
+export type RecordPaperConsentData = {
+    body: PaperConsentIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Stay Id
+         */
+        stay_id: string;
+    };
+    query?: never;
+    url: '/v1/stays/{stay_id}/consent/paper';
+};
+
+export type RecordPaperConsentErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RecordPaperConsentError = RecordPaperConsentErrors[keyof RecordPaperConsentErrors];
+
+export type RecordPaperConsentResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResidentConsent;
+};
+
+export type RecordPaperConsentResponse = RecordPaperConsentResponses[keyof RecordPaperConsentResponses];
 
 export type GiveNoticeData = {
     body: NoticeIn;
@@ -35265,7 +35403,10 @@ export type GetInviteLinkResponses = {
 export type GetInviteLinkResponse = GetInviteLinkResponses[keyof GetInviteLinkResponses];
 
 export type AcceptInviteData = {
-    body?: never;
+    /**
+     * Body
+     */
+    body?: InviteAcceptIn | null;
     path: {
         /**
          * Token

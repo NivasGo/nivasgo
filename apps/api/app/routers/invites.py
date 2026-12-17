@@ -5,7 +5,9 @@ from their own WhatsApp. NivasGo sends nothing. The token is 32 random bytes, sh
 stored. 7 days, single use, revocable, one live invite per person (a new one revokes the old).
 
 Accepting needs an email + password account: a resident invite sets residents.user_id (the record is then that
-account's, app/resident_accounts.py); a team invite creates the warden/staff grant it carries.
+account's, app/resident_accounts.py); a team invite creates the warden/staff grant it carries. A resident whose consent
+is pending (moved in without a code or a paper form, migration 084) agrees to the privacy notice on the link first;
+accepting records it (method invite_link, the notice version and the time).
 """
 import hashlib
 import secrets
@@ -17,7 +19,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
-from app import plan_limits
+from app import consent, plan_limits
 from app.auth import CurrentUser, active_operator, audit, client_ip, load_stay, require, require_authenticated
 from app.config import settings
 from app.db import get_conn
@@ -94,6 +96,14 @@ class InvitePreview(BaseModel):
     role: TeamRole | None = None
     property_name: str | None = Field(default=None, description="The property's public name")
     expires_at: datetime | None = None
+    consent_needed: bool = Field(default=False, description="Resident invite whose consent is pending: the page shows "
+                                                            "the privacy notice summary and an explicit \"I agree\"")
+    notice_version: str | None = Field(default=None, description="The privacy notice version to agree to")
+
+
+class InviteAcceptIn(BaseModel):
+    agree_to_privacy_notice: bool = Field(
+        default=False, description="The resident agreed to the privacy notice on the link (needed when consent_needed)")
 
 
 class InviteAccepted(BaseModel):
@@ -135,7 +145,7 @@ def _insert(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID, **co
 # --- residents ----------------------------------------------------------------------------------------------------
 
 def _resident_of(conn: psycopg.Connection, stay: dict) -> dict:
-    res = conn.execute("""SELECT id, user_id, anonymized_at,
+    res = conn.execute("""SELECT id, user_id, anonymized_at, consent_method,
                                  EXISTS (SELECT 1 FROM resident_accounts ra WHERE ra.resident_id = residents.id)
                                      AS on_app
                           FROM residents WHERE id = %s""", (stay["resident_id"],)).fetchone()
@@ -163,10 +173,11 @@ def get_resident_invite(stay_id: UUID, user: CurrentUser = Depends(require("resi
 def create_resident_invite(stay_id: UUID, user: CurrentUser = Depends(require("residents.manage")),
                            conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """"Invite to app": a one-time link for the resident (7 days). Any earlier invite for them stops working.
-    409 resident_on_app when an account already accepted an invite for this resident."""
+    409 resident_on_app when an account already accepted an invite for this resident, unless their consent is still
+    pending (e.g. they moved in from a booking): the link then asks the same account for it."""
     stay = load_stay(conn, user, stay_id)
     res = _resident_of(conn, stay)
-    if res["user_id"] is not None:
+    if res["user_id"] is not None and res["consent_method"] != "pending":
         raise ApiError(409, "resident_on_app")
     _serialize(conn, f"invite:resident:{res['id']}")
     conn.execute("""UPDATE invites SET revoked_at = now() WHERE resident_id = %s AND kind = 'resident'
@@ -282,7 +293,7 @@ def _property_name(conn: psycopg.Connection, inv: dict) -> str | None:
 def _live(conn: psycopg.Connection, token: str, *, lock: bool = False) -> dict | None:
     if not 32 <= len(token) <= 64:
         return None
-    inv = conn.execute(f"""SELECT i.*, res.anonymized_at FROM invites i
+    inv = conn.execute(f"""SELECT i.*, res.anonymized_at, res.consent_method FROM invites i
                            LEFT JOIN residents res ON res.id = i.resident_id
                            WHERE i.token_hash = %s {'FOR UPDATE OF i' if lock else ''}""",
                        (token_hash(token),)).fetchone()
@@ -299,18 +310,22 @@ def get_invite_link(token: str, request: Request, conn: psycopg.Connection = Dep
     inv = _live(conn, token)
     if inv is None:
         return {"status": "unavailable"}
+    needed = inv["kind"] == "resident" and inv["consent_method"] == "pending"
     return {"status": "active", "kind": inv["kind"], "role": str(inv["role"]) if inv["role"] else None,
-            "property_name": _property_name(conn, inv), "expires_at": inv["expires_at"]}
+            "property_name": _property_name(conn, inv), "expires_at": inv["expires_at"], "consent_needed": needed,
+            "notice_version": settings.privacy_notice_version if needed else None}
 
 
 @router.post("/invite-links/{token}/accept", response_model=InviteAccepted)
-def accept_invite(token: str, request: Request, user: CurrentUser = Depends(require_authenticated),
+def accept_invite(token: str, request: Request, body: InviteAcceptIn | None = None,
+                  user: CurrentUser = Depends(require_authenticated),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Accept the invite with the signed-in account (it needs an email and a password). A resident invite makes
     the resident record this account's; a team invite gives the warden or staff role. Single use: 404
     invite_not_found once used, revoked or expired (the same answer as an unknown link). 409
     invite_resident_taken when another account already holds the resident record; 409 invite_already_on_team
-    when this account already works for that operator."""
+    when this account already works for that operator. A resident whose consent is pending must agree to the privacy
+    notice (agree_to_privacy_notice; 422 invite_consent_required otherwise); that records their consent."""
     ratelimit.hit(conn, "invite_accept", client_ip(request), (20, 600))
     me = conn.execute("SELECT email, password_hash IS NOT NULL AS has_password FROM users WHERE id = %s",
                       (user.id,)).fetchone()
@@ -326,12 +341,17 @@ def accept_invite(token: str, request: Request, user: CurrentUser = Depends(requ
         if conn.execute("SELECT 1 FROM role_grants WHERE user_id = %s AND operator_id = %s AND revoked_at IS NULL",
                         (user.id, inv["operator_id"])).fetchone():
             raise ApiError(409, "invite_works_here")
-        res = conn.execute("SELECT user_id FROM residents WHERE id = %s FOR UPDATE",
+        res = conn.execute("SELECT user_id, consent_method FROM residents WHERE id = %s FOR UPDATE",
                            (inv["resident_id"],)).fetchone()
         if res["user_id"] is not None and res["user_id"] != user.id:
             raise ApiError(409, "invite_resident_taken")
+        if res["consent_method"] == "pending" and not (body and body.agree_to_privacy_notice):
+            raise ApiError(422, "invite_consent_required")
         conn.execute("UPDATE residents SET user_id = %s WHERE id = %s", (user.id, inv["resident_id"]))
         detail["resident_id"] = str(inv["resident_id"])
+        if res["consent_method"] == "pending":
+            consent.record(conn, inv["resident_id"], method="invite_link", actor_id=user.id)
+            detail["consent"] = "invite_link"
     else:
         if conn.execute("SELECT 1 FROM role_grants WHERE user_id = %s AND operator_id = %s AND revoked_at IS NULL",
                         (user.id, inv["operator_id"])).fetchone():
