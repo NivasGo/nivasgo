@@ -1,13 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import {
-  SEED_OWNER_PHONE,
-  WEB_URL,
-  clearRateLimits,
-  compose,
-  otpFromMailpit,
-  randomPhone,
-} from "../stack";
-import { en, expectNoRawIds, loginWithOtp, openOwnerPage, screenshot, useEnglish } from "./helpers";
+import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, compose, randomPhone } from "../stack";
+import { en, expectNoRawIds, logIn, openOwnerPage, screenshot, useEnglish } from "./helpers";
 
 // Invite links (Srini's spec, 17 Dec 2026; docs/adr/0036 §7-8): the owner taps "Invite to app" on a resident, gets a
 // one-time link + QR and a wa.me share; the resident opens the link, signs up, accepts, and sees their stay. The team
@@ -63,7 +56,7 @@ test("owner invites a resident; the resident signs up from the link and sees the
   // 1. The owner: resident panel -> Invite to app -> the sheet (QR, Copy, Share on WhatsApp, valid till, Revoke).
   const owner = await newPage(browser);
   clearRateLimits();
-  await loginWithOtp(owner, WEB_URL, SEED_OWNER_PHONE);
+  await logIn(owner, WEB_URL, SEED_OWNER_PHONE);
   await openOwnerPage(owner, "/owner/residents", PG);
   await owner.goto(`${WEB_URL}/owner/residents?stay=${stay}`, { waitUntil: "networkidle" });
   await owner.getByTestId("invite-to-app").click();
@@ -115,21 +108,22 @@ test("owner invites a resident; the resident signs up from the link and sees the
   await tenant.context().addCookies([{ name: "nivasgo-locale", value: "en", url: WEB_URL }]);
   await tenant.reload({ waitUntil: "networkidle" });
 
-  // 4. Sign up (today's form: mobile code + email + password), back to the link, Accept.
+  // 4. Sign up by email (name, email, mobile as a contact, password; docs/adr/0036), signed in at once, "Continue"
+  // comes back to the link, Accept.
   await tenant.getByTestId("invite-signup").click();
   await expect(tenant).toHaveURL(/\/signup\?next=%2Fi%2F/);
   const phone = randomPhone();
   await tenant.getByRole("button", { name: en("auth.choose.tenant") }).click();
   await tenant.getByLabel(en("signup.name")).fill("Divya Resident");
+  await tenant.getByLabel(en("auth.emailLabel")).fill(`e2e-invite-${Date.now()}@example.com`);
   await tenant.getByLabel(en("login.phone")).fill(phone.slice(3));
-  await tenant.getByLabel(en("signup.emailOptional")).fill(`e2e-invite-${Date.now()}@example.com`);
   await tenant.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
   await tenant.getByLabel(en("login.acceptTerms")).check();
-  const since = new Date();
-  await tenant.getByRole("button", { name: en("login.sendOtp") }).click();
-  await tenant.getByLabel(en("login.code")).fill(await otpFromMailpit(phone, since));
+  await tenant.getByRole("button", { name: en("signup.create") }).click();
   await expect(tenant.getByRole("heading", { name: en("signup.checkEmail") })).toBeVisible();
-  await tenant.goto(`${WEB_URL}${path}`, { waitUntil: "networkidle" });
+  await tenant.getByRole("button", { name: en("signup.continue") }).click();
+  await expect(tenant).toHaveURL(new RegExp(`${path}$`));
+  await tenant.waitForLoadState("networkidle");
   await tenant.getByTestId("invite-accept").click();
   const done = tenant.getByTestId("invite-done");
   await expect(done).toContainText(en("invite.page.doneTitle"));
