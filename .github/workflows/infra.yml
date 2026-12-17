@@ -13,6 +13,8 @@ name: Infra (AWS)
 #   ses-request    ask for SES production access (transactional, under 1,000 a day)
 #   status         name servers, deploy role, SES identity and access, pending e-mail confirmations (counts only)
 #   qa-seed        load the demo data on the QA box (a no-op once it exists; never PROD), prints the seed summary
+#   qa-test-emails SES sandbox: verify each address in the QA_TEST_EMAILS secret (AWS mails each one a link) and make
+#                  them QA's message allowlist (/nivasgo/qa/NOTIFY_ALLOWLIST_EMAILS); addresses are never printed
 
 on:
   workflow_dispatch:
@@ -64,12 +66,12 @@ jobs:
           role-session-name: infra-${{ github.run_id }}
 
       - uses: hashicorp/setup-terraform@v3
-        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed'
+        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-test-emails'
         with:
           terraform_version: "~1.14.0"
           terraform_wrapper: false
       - name: Terraform init
-        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed'
+        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-test-emails'
         run: |
           account=$(aws sts get-caller-identity --query Account --output text)
           for stack in shared qa; do
@@ -209,3 +211,31 @@ jobs:
             echo "::error::seed ended with status $status"
             exit 1
           fi
+
+      - name: QA test addresses (SES sandbox identities + message allowlist; addresses never printed)
+        if: inputs.task == 'qa-test-emails'
+        env:
+          QA_TEST_EMAILS: ${{ secrets.QA_TEST_EMAILS }}
+        run: |
+          if [ -z "$QA_TEST_EMAILS" ]; then echo "::error::Set the QA_TEST_EMAILS secret on the infra environment"; exit 1; fi
+          list=$(printf %s "$QA_TEST_EMAILS" | tr '[:upper:]' '[:lower:]' | tr -d ' ')
+          n=0
+          IFS=, read -r -a addresses <<<"$list"
+          for a in "${addresses[@]}"; do
+            [ -n "$a" ] || continue
+            n=$((n + 1))
+            if aws sesv2 get-email-identity --region ap-south-2 --email-identity "$a" >/dev/null 2>&1; then
+              state=$(aws sesv2 get-email-identity --region ap-south-2 --email-identity "$a" \
+                --query VerifiedForSendingStatus --output text)
+              echo "address $n: identity exists, verified=$state"
+            else
+              aws sesv2 create-email-identity --region ap-south-2 --email-identity "$a" >/dev/null
+              echo "address $n: verification e-mail sent by AWS"
+            fi
+          done
+          f="$RUNNER_TEMP/allow"
+          printf %s "$list" >"$f"
+          aws ssm put-parameter --name /nivasgo/qa/NOTIFY_ALLOWLIST_EMAILS --type SecureString --overwrite \
+            --value "file://$f" >/dev/null
+          rm -f "$f"
+          echo "NOTIFY_ALLOWLIST_EMAILS: $n addresses (applies at the next QA deploy)"
