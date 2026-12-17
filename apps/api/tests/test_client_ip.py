@@ -11,6 +11,10 @@ from app.auth import client_ip
 from app.config import _cidrs, check_production_settings, settings
 from app.main import app
 
+# The SMS ways in are tested with mobile login on (MOBILE_LOGIN_ENABLED, docs/adr/0036 §2); off is tested in
+# tests/test_email_signup.py.
+pytestmark = pytest.mark.usefixtures("mobile_login_on")
+
 WEB_SERVER = "10.0.3.7"        # inside the trusted VPC range below
 CLOUDFLARE = "173.245.48.9"     # a Cloudflare edge (trusted)
 STRANGER = "203.0.113.50"       # anyone else on the internet

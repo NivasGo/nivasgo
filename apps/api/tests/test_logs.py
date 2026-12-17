@@ -9,6 +9,10 @@ import pytest
 from app.logging_setup import RedactingFilter, redact
 from tests.test_bookings import booking_body, pg  # noqa: F401  (fixture)
 
+# The SMS ways in are tested with mobile login on (MOBILE_LOGIN_ENABLED, docs/adr/0036 §2); off is tested in
+# tests/test_email_signup.py.
+pytestmark = pytest.mark.usefixtures("mobile_login_on")
+
 PII = {
     "phone +91": "+919000443210",
     "phone spaced": "+91 90004 43210",

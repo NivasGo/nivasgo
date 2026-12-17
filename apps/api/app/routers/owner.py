@@ -322,10 +322,13 @@ class PublishResult(BaseModel):
 def publish_listing(property_id: UUID, listed: bool = Query(default=True),
                     user: CurrentUser = Depends(require("listings.publish")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Show the PG in search (needs at least one room and one approved photo) or hide it."""
+    """Show the PG in search (needs at least one room and one approved photo) or hide it. Showing it needs your own
+    email verified first (403 email_not_verified, docs/adr/0036 §5); hiding never does."""
     p = load_property(conn, user, property_id)
     if listed and p["suspended_at"]:
         raise ApiError(409, "listing_suspended")  # only a moderator can lift a suspension
+    if listed:
+        accounts.require_verified_email(conn, user.id)
     missing = []
     if listed:
         if not conn.execute("SELECT 1 FROM rooms WHERE property_id = %s", (property_id,)).fetchone():
@@ -1655,7 +1658,8 @@ class OnboardingProperty(BaseModel):
 
 
 class OnboardingIn(BaseModel):
-    business_name: str = Field(min_length=3, max_length=80)
+    business_name: str | None = Field(default=None, min_length=3, max_length=80,
+                                      description="Defaults to the \"Property name or legal name\" given at sign-up")
     your_name: str = Field(min_length=2, max_length=80)
     email: str | None = Field(default=None, max_length=120, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     language: Literal["en", "te"] = "te"
@@ -1672,7 +1676,7 @@ class OnboardingOut(BaseModel):
 @router.post("/onboarding", status_code=201, response_model=OnboardingOut)
 def onboard_owner(body: OnboardingIn, request: Request, user: CurrentUser = Depends(require_authenticated),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """"List your PG": creates the business (operator), makes you its owner and adds the first PG,
+    """"List your property": creates the business (operator), makes you its owner and adds the first property,
     hidden from search until it has rooms and an approved photo. Platform staff verify documents
     before the "Verified" badge appears."""
     if not body.accept_owner_terms:
@@ -1680,12 +1684,16 @@ def onboard_owner(body: OnboardingIn, request: Request, user: CurrentUser = Depe
     if user.holds(perm.PROPERTIES_CREATE):
         raise ApiError(409, "conflict", "You already run a PG on NivasGo; add another from the console")
     ratelimit.hit(conn, "onboarding", str(user.id), (3, 24 * 3600))
+    business_name = body.business_name or conn.execute("SELECT signup_business_name FROM users WHERE id = %s",
+                                                       (user.id,)).fetchone()["signup_business_name"]
+    if not business_name:
+        raise ApiError(422, "validation_failed", "Give your property name or legal name")
     loc = conn.execute("SELECT id FROM localities WHERE city_slug = %s AND slug = %s",
                        (body.property.city_slug, body.property.locality_slug)).fetchone()
     if not loc:
         raise ApiError(404, "locality_not_found")
     op = conn.execute("INSERT INTO operators (name, phone, language, created_by, email) VALUES (%s, %s, %s, %s, %s) "
-                      "RETURNING id", (body.business_name, user.phone, body.language, user.id, body.email)).fetchone()
+                      "RETURNING id", (business_name, user.phone, body.language, user.id, body.email)).fetchone()
     conn.execute("UPDATE users SET name = coalesce(name, %s) WHERE id = %s", (body.your_name, user.id))
     grant = conn.execute("INSERT INTO role_grants (user_id, role, operator_id, granted_by) "
                          "VALUES (%s, 'owner', %s, %s) "
@@ -1700,7 +1708,11 @@ def onboard_owner(body: OnboardingIn, request: Request, user: CurrentUser = Depe
         (op["id"], pr.name, pr.gender_policy, pr.kind, pr.address, loc["id"], pr.food_included,
          body.your_name.split(" ")[0][:40] if len(body.your_name.split(" ")[0]) >= 2 else None)).fetchone()
     audit(conn, user.id, "property.create", "property", str(prop["id"]), {"via": "onboarding"})
-    if body.email:  # the listing goes live only once an owner's email is verified: send the code + link now
-        # Only a first email: replacing a verified one needs "Confirm it's you" (Account page).
+    # The listing goes live only once an owner's email is verified. An account from the email sign-up already has
+    # its email (its login, never changed here); an older account without one gets the code + link now, unless
+    # another account holds that address (one account per email).
+    email = body.email.strip().lower() if body.email else None
+    current = conn.execute("SELECT email FROM users WHERE id = %s", (user.id,)).fetchone()["email"]
+    if email and current is None and not conn.execute("SELECT 1 FROM users WHERE email = %s", (email,)).fetchone():
         accounts.offer_email(conn, user.id, body.email, client_ip(request), first_only=True)
     return {"operator_id": op["id"], "property_id": prop["id"], "next": "rooms"}

@@ -162,7 +162,8 @@ def erase_user(conn: psycopg.Connection, user_id: UUID, actor_id: UUID, *, files
     counts["sessions"] = revoke_user_sessions(conn, user_id, "erased")
     conn.execute("UPDATE role_grants SET revoked_at = now(), revoked_by = %s, revoke_reason = 'Data erasure' "
                  "WHERE user_id = %s AND revoked_at IS NULL", (actor_id, user_id))
-    conn.execute("""UPDATE users SET phone = NULL, name = NULL, email = NULL, email_verified_at = NULL,
+    conn.execute("""UPDATE users SET phone = NULL, phone_verified_at = NULL, name = NULL, email = NULL,
+                           email_verified_at = NULL,
                            password_hash = NULL, password_changed_at = NULL,
                            active = false, erased_at = now() WHERE id = %s""", (user_id,))
     audit(conn, actor_id, "user.erase", "user", str(user_id), counts)

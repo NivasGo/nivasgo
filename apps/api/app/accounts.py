@@ -1,11 +1,14 @@
-"""Accounts (docs/adr/0022): one user per verified mobile, at most one verified email. Log in with the mobile
-or a verified email + password (app/security/passwords.py); a 6-digit code to the mobile is the fallback and
-proves the number at sign-up.
+"""Accounts (docs/adr/0022, 0036): email is the identity. One account per email (verified or not); the mobile
+is a contact, and a number proven by a code (phone_verified_at) belongs to one account only. Log in with email +
+password (app/security/passwords.py); mobile login (code, or mobile + password) only while MOBILE_LOGIN_ENABLED.
 
 Every way in (log in, sign up, guest request, finish creating an account) ends here, so there is one
 code path for creating a user, attaching contact details and starting a session:
 
-- `find_user`: the account for a phone, or for a *verified* email (an unverified one never logs anyone in).
+- `find_user`: the account for a *verified* phone, or for an email (one account per address).
+- `sign_up`: a tenant account from the email sign-up form (password, unverified email + mobile), or, for an
+  email that already has an account, a "You already have an account" email and nothing else.
+- `require_verified_email` / `resend_verify_link`: the email gate on requests and publishing, and its Resend link.
 - `create_account`: a tenant account for a verified phone (terms accepted), optionally with an email.
 - `fill_profile`: a name and email for an existing account, never overwriting what it already has.
 - `offer_email`: saves an unverified email (or a pending change) and sends a code + link to it.
@@ -41,7 +44,8 @@ TICKET_TTL_SECONDS = 15 * 60
 
 
 def find_user(conn: psycopg.Connection, ident: Identifier) -> dict | None:
-    where = "phone = %s" if ident.kind == "phone" else "email = %s AND email_verified_at IS NOT NULL"
+    # A typed (unverified) mobile never logs anyone in; an email is unique across accounts (migration 081).
+    where = "phone = %s AND phone_verified_at IS NOT NULL" if ident.kind == "phone" else "email = %s"
     return conn.execute(f"""SELECT id, phone, name, email, email_verified_at, language, active, terms_accepted_at
                             FROM users WHERE {where}""", (ident.value,)).fetchone()  # noqa: S608
 
@@ -52,9 +56,9 @@ def create_account(conn: psycopg.Connection, *, phone: str, name: str | None, la
     if verified_email:
         _release_unverified(conn, verified_email)
     user = conn.execute(
-        """INSERT INTO users (phone, name, language, email, email_verified_at, terms_version, terms_accepted_at,
-                              privacy_version, privacy_accepted_at)
-           VALUES (%s, %s, %s, %s, CASE WHEN %s THEN now() END, %s, now(), %s, now())
+        """INSERT INTO users (phone, phone_verified_at, name, language, email, email_verified_at, terms_version,
+                              terms_accepted_at, privacy_version, privacy_accepted_at)
+           VALUES (%s, now(), %s, %s, %s, CASE WHEN %s THEN now() END, %s, now(), %s, now())
            RETURNING id, phone, name, email, email_verified_at, language, active, terms_accepted_at""",
         (phone, name, language, verified_email, verified_email is not None, settings.terms_version,
          settings.privacy_notice_version)).fetchone()
@@ -104,6 +108,10 @@ def offer_email(conn: psycopg.Connection, user_id: UUID, email: str, ip: str,
     u = conn.execute("SELECT email, email_verified_at, language FROM users WHERE id = %s", (user_id,)).fetchone()
     if u["email_verified_at"] and (u["email"] == email or first_only):
         return
+    holder = conn.execute("SELECT id, language FROM users WHERE email = %s AND id <> %s", (email, user_id)).fetchone()
+    if holder:  # one account per email: that inbox hears "You already have an account"; nothing is attached
+        tell_existing_account(conn, holder, email)
+        return
     keep_official_email(conn, user_id, email)
     if not u["email_verified_at"]:
         conn.execute("UPDATE users SET email = %s WHERE id = %s", (email, user_id))
@@ -115,15 +123,18 @@ def offer_signup_email(conn: psycopg.Connection, user_id: UUID, email: str, ip: 
     """An email typed on a sign-up, guest or finish form. If another account already verified it, that
     inbox gets "You already have an account. Log in or reset your password" and nothing is attached; the
     screen says "Check your email" either way, so it never reveals the account."""
-    email = email.strip().lower()
-    owner = conn.execute("SELECT id, language FROM users WHERE email = %s AND email_verified_at IS NOT NULL",
-                         (email,)).fetchone()
-    if owner is None or owner["id"] == user_id:
-        offer_email(conn, user_id, email, ip, first_only=True)
+    offer_email(conn, user_id, email, ip, first_only=True)  # another account's address: "you already have one"
+
+
+def tell_existing_account(conn: psycopg.Connection, holder: dict, email: str) -> None:
+    """"You already have an account. Log in or reset your password" to the inbox of the account that holds `email`.
+    At most 3 per 15 minutes per inbox, and never a 429: the caller's answer must not change."""
+    max_mails, window = settings.otp_request_per_phone
+    if ratelimit.count(conn, "account_exists_email", email, window) >= max_mails:
         return
-    ratelimit.hit(conn, "account_exists_email", email, settings.otp_request_per_phone)
-    notify(conn, event_key="account.exists", channels=["email_ses"], language=owner["language"],
-           variables={"link": f"{settings.web_base_url}/login"}, to_email=email, user_id=owner["id"])
+    ratelimit.record(conn, "account_exists_email", email)
+    notify(conn, event_key="account.exists", channels=["email_ses"], language=holder["language"],
+           variables={"link": f"{settings.web_base_url}/forgot-password"}, to_email=email, user_id=holder["id"])
 
 
 def _release_unverified(conn: psycopg.Connection, email: str, keep: UUID | None = None) -> None:
@@ -162,16 +173,80 @@ def confirm_email(conn: psycopg.Connection, user_id: UUID, email: str, *, via: s
 def change_phone(conn: psycopg.Connection, user_id: UUID, phone: str, *, keep_session: UUID | None) -> None:
     """The person proved control of a new mobile number. Every session but `keep_session` ends; the old
     number is told; it is audited."""
-    if conn.execute("SELECT 1 FROM users WHERE phone = %s AND id <> %s", (phone, user_id)).fetchone():
+    if conn.execute("SELECT 1 FROM users WHERE phone = %s AND phone_verified_at IS NOT NULL AND id <> %s",
+                    (phone, user_id)).fetchone():
         raise ApiError(409, "phone_in_use")
-    u = conn.execute("SELECT phone, language FROM users WHERE id = %s FOR UPDATE", (user_id,)).fetchone()
-    if u["phone"] == phone:
+    u = conn.execute("SELECT phone, phone_verified_at, language FROM users WHERE id = %s FOR UPDATE",
+                     (user_id,)).fetchone()
+    if u["phone"] == phone and u["phone_verified_at"]:
         return
-    conn.execute("UPDATE users SET phone = %s WHERE id = %s", (phone, user_id))
+    conn.execute("UPDATE users SET phone = %s, phone_verified_at = now() WHERE id = %s", (phone, user_id))
     ended = revoke_user_sessions(conn, user_id, "phone_changed", except_session=keep_session)
     notify(conn, event_key="account.phone_changed", channels=["sms_dlt", "whatsapp"], language=u["language"],
            variables={"last4": phone[-4:]}, to_phone=u["phone"], user_id=user_id)
     audit(conn, user_id, "account.phone_changed", "user", str(user_id), {"sessions_ended": ended})
+
+
+# --- sign-up by email (docs/adr/0036 §4-5) ----------------------------------------------------------
+
+RESEND_LINK_PER_USER = (3, 15 * 60)
+
+
+def sign_up(conn: psycopg.Connection, *, name: str, email: str, phone: str, password: str, language: str,
+            business_name: str | None, ip: str) -> dict | None:
+    """The sign-up form: a tenant account with an unverified email (a verify link goes to it) and the mobile as a
+    contact (not verified, not for login). Returns the new user, or None when the email already has an account:
+    that inbox gets "You already have an account" with a reset-password link and nothing changes. Both answers do
+    the same work (policy check, one password hash) so timing does not tell them apart."""
+    email = email.strip().lower()
+    ratelimit.hit(conn, "signup_ip", ip, settings.otp_request_per_ip)
+    ratelimit.hit(conn, "signup_email", email, settings.password_reset_per_email)
+    passwords.check_policy(password, email=email, phone=phone, name=name)
+    pw_hash = passwords.hash_password(password)
+    user = None
+    if not conn.execute("SELECT 1 FROM users WHERE email = %s", (email,)).fetchone():
+        try:
+            with conn.transaction():  # a parallel sign-up with the same email: answer as for an existing one
+                user = conn.execute(
+                    """INSERT INTO users (phone, name, language, email, password_hash, password_changed_at,
+                                          signup_business_name, terms_version, terms_accepted_at, privacy_version,
+                                          privacy_accepted_at)
+                       VALUES (%s, %s, %s, %s, %s, now(), %s, %s, now(), %s, now())
+                       RETURNING id, phone, name, email, email_verified_at, language, active, terms_accepted_at""",
+                    (phone, name, language, email, pw_hash, business_name, settings.terms_version,
+                     settings.privacy_notice_version)).fetchone()
+        except psycopg.errors.UniqueViolation:
+            user = None
+    if user is None:
+        owner = conn.execute("SELECT id, language FROM users WHERE email = %s", (email,)).fetchone()
+        security_event("signup_existing_email", user_id=owner["id"] if owner else None, ip=ip)
+        if owner:
+            tell_existing_account(conn, owner, email)
+        return None
+    conn.execute("INSERT INTO role_grants (user_id, role) VALUES (%s, 'tenant')", (user["id"],))
+    audit(conn, user["id"], "account.created", "user", str(user["id"]),
+          {"via": "email_signup", "owner": business_name is not None, "terms_version": settings.terms_version,
+           "privacy_version": settings.privacy_notice_version, "email_verified": False})
+    otp.request_code(conn, Identifier("email", email), ip, language, purpose="contact", user_id=user["id"])
+    return user
+
+
+def require_verified_email(conn: psycopg.Connection, user_id: UUID) -> None:
+    """403 email_not_verified until the account's email is verified (requests to owners, publishing a listing)."""
+    row = conn.execute("SELECT email_verified_at IS NOT NULL AS ok FROM users WHERE id = %s", (user_id,)).fetchone()
+    if not row or not row["ok"]:
+        raise ApiError(403, "email_not_verified")
+
+
+def resend_verify_link(conn: psycopg.Connection, user_id: UUID, ip: str, session_id: UUID | None) -> None:
+    """"Resend link": a new code + link to the account's unverified email (the older ones stop working). Rate
+    limited per account (3 per 15 minutes) and per inbox; nothing is sent when the email is already verified."""
+    ratelimit.hit(conn, "verify_link_user", str(user_id), RESEND_LINK_PER_USER)
+    u = conn.execute("SELECT email, email_verified_at, language FROM users WHERE id = %s", (user_id,)).fetchone()
+    if not u or not u["email"] or u["email_verified_at"]:
+        return
+    otp.request_code(conn, Identifier("email", u["email"]), ip, u["language"], purpose="contact", user_id=user_id,
+                     session_id=session_id)
 
 
 # --- passwords -------------------------------------------------------------------------------------
@@ -239,7 +314,8 @@ def _token_hash(token: str) -> str:
 
 
 def start_password_reset(conn: psycopg.Connection, email: str, ip: str) -> None:
-    """"Forgot password?". Always the same answer; a link goes only to a verified email of an account."""
+    """"Forgot password?". Always the same answer; a link goes only to the email of an account (verified or not:
+    opening it proves the inbox, so it also verifies that address)."""
     email = email.strip().lower()
     ratelimit.hit(conn, "password_reset_ip", ip, settings.otp_request_per_ip)
     ratelimit.hit(conn, "password_reset_email", email, settings.password_reset_per_email)
@@ -248,9 +324,9 @@ def start_password_reset(conn: psycopg.Connection, email: str, ip: str) -> None:
         return
     token = secrets.token_urlsafe(32)
     conn.execute("UPDATE password_resets SET used_at = now() WHERE user_id = %s AND used_at IS NULL", (user["id"],))
-    conn.execute("""INSERT INTO password_resets (user_id, token_hash, expires_at)
-                    VALUES (%s, %s, now() + make_interval(secs => %s))""",
-                 (user["id"], _token_hash(token), settings.password_reset_ttl_seconds))
+    conn.execute("""INSERT INTO password_resets (user_id, token_hash, expires_at, email)
+                    VALUES (%s, %s, now() + make_interval(secs => %s), %s)""",
+                 (user["id"], _token_hash(token), settings.password_reset_ttl_seconds, email))
     notify(conn, event_key="account.password_reset", channels=["email_ses"], language=user["language"],
            variables={"link": f"{settings.web_base_url}/reset-password?token={token}"}, to_email=email,
            user_id=user["id"])
@@ -259,7 +335,7 @@ def start_password_reset(conn: psycopg.Connection, email: str, ip: str) -> None:
 
 def use_password_reset(conn: psycopg.Connection, token: str, password: str, ip: str) -> None:
     ratelimit.hit(conn, "otp_verify_ip", ip, settings.otp_verify_per_ip)
-    row = conn.execute("""SELECT id, user_id FROM password_resets WHERE token_hash = %s AND used_at IS NULL
+    row = conn.execute("""SELECT id, user_id, email FROM password_resets WHERE token_hash = %s AND used_at IS NULL
                           AND expires_at > now() FOR UPDATE""", (_token_hash(token),)).fetchone()
     if not row:
         conn.commit()
@@ -267,6 +343,11 @@ def use_password_reset(conn: psycopg.Connection, token: str, password: str, ip: 
     set_password(conn, row["user_id"], password, via="reset", session_id=None)  # ends every session
     revoke_user_sessions(conn, row["user_id"], "password_reset")
     conn.execute("UPDATE password_resets SET used_at = now() WHERE id = %s", (row["id"],))
+    # The link reached the inbox it was sent to: that address is verified, if it is still the account's.
+    verified = conn.execute("""UPDATE users SET email_verified_at = now() WHERE id = %s AND email = %s
+                               AND email_verified_at IS NULL RETURNING id""", (row["user_id"], row["email"])).fetchone()
+    if verified:
+        audit(conn, row["user_id"], "account.email_verified", "user", str(row["user_id"]), {"via": "reset_link"})
 
 
 def start_phone_reset(conn: psycopg.Connection, phone: str, ip: str, language: str) -> None:

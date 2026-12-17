@@ -12,7 +12,7 @@
           "auth"
         ],
         "summary": "Request Otp",
-        "description": "Sends a 6-digit login code to a mobile number (SMS, WhatsApp fallback). Always sent, and the same\nresponse, whether or not it has an account.",
+        "description": "Sends a 6-digit login code to a mobile number (SMS, WhatsApp fallback). Always sent, and the same\nresponse, whether or not it has an account. 403 mobile_login_off while mobile login is off.",
         "operationId": "request_otp",
         "requestBody": {
           "content": {
@@ -114,7 +114,7 @@
           "auth"
         ],
         "summary": "Verify Otp",
-        "description": "Checks the mobile code. A number with an account logs in. One without gets a signup token to finish\ncreating the account, unless `profile` came with it (sign-up and guest forms), which creates the account\nnow. A new account needs `accept_terms: true` (the code stays valid until then).",
+        "description": "Checks the mobile code. A number with an account logs in. One without gets a signup token to finish\ncreating the account, unless `profile` came with it (sign-up and guest forms), which creates the account\nnow. A new account needs `accept_terms: true` (the code stays valid until then). 403 mobile_login_off while\nmobile login is off, and always for client \"admin\" (the admin console signs in by email only).",
         "operationId": "verify_otp",
         "parameters": [
           {
@@ -237,7 +237,7 @@
           "auth"
         ],
         "summary": "Finish Signup",
-        "description": "Finish creating your account after a verified mobile code: a name, and optionally an email with a\npassword (owners give both). The email gets a code + link, or a \"you already have an account\" email.",
+        "description": "Finish creating your account after a verified mobile code: a name, and optionally an email with a\npassword (owners give both). The email gets a code + link, or a \"you already have an account\" email.\n403 mobile_login_off while mobile login is off.",
         "operationId": "finish_signup",
         "parameters": [
           {
@@ -354,6 +354,318 @@
         }
       }
     },
+    "/v1/auth/options": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Auth Options",
+        "description": "Which ways in the apps should show (public, no data): email + password always; mobile login, mobile\nsign-up and SMS codes only while `mobile_login` is true.",
+        "operationId": "auth_options",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthOptions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/signup": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Sign Up",
+        "description": "Sign up with name, email, password and mobile (a contact; never used to log in or verified here). A new\naccount is logged in at once (`signed_in`) and gets a verify link by email; until it is opened the person\ncan browse but not Request to book, Schedule visit or publish a listing (403 email_not_verified). An email\nthat already has an account answers `check_email`, logs nobody in and emails that address \"You already have\nan account\" with a reset-password link. Rate limited per IP and per email.",
+        "operationId": "sign_up",
+        "parameters": [
+          {
+            "name": "x-device-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for \"New device logged in\" notices.",
+              "title": "X-Device-Id"
+            },
+            "description": "The client's random device id (web: httpOnly cookie kept by the BFF; mobile: secure store). Used only for \"New device logged in\" notices."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/auth/email/resend": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Resend Verify Link",
+        "description": "\"Resend link\": a new verify link (and code) to your unverified email; older ones stop working. 3 per 15\nminutes (429 rate_limited). Nothing is sent once the email is verified.",
+        "operationId": "resend_verify_link",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Done"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/v1/auth/email/verify-link": {
       "post": {
         "tags": [
@@ -462,7 +774,7 @@
           "auth"
         ],
         "summary": "Password Login",
-        "description": "Mobile + password, or a verified email + password. Anything wrong is the same 401 `login_failed`\n(\"Mobile number or password is incorrect\" / \"Email or password is incorrect\") with the same timing.\nRate-limited per IP and per number/email; after 5 failures, a 15-minute cool-down (no permanent lockout).\nNo SMS is sent. Platform and authority roles still need TOTP afterwards.",
+        "description": "Email + password (verified or not yet), or mobile + password while mobile login is on (403\nmobile_login_off otherwise, and always from the admin console). Anything wrong is the same 401 `login_failed`\n(\"Mobile number or password is incorrect\" / \"Email or password is incorrect\") with the same timing.\nRate-limited per IP and per number/email; after 5 failures, a 15-minute cool-down (no permanent lockout).\nNo SMS is sent. Platform and authority roles still need TOTP afterwards.",
         "operationId": "password_login",
         "parameters": [
           {
@@ -585,7 +897,7 @@
           "auth"
         ],
         "summary": "Forgot Password",
-        "description": "Always the same answer. Email: a link (single use, 30 minutes) goes only to a verified email of an\naccount. Mobile: a 6-digit reset code goes only to the mobile of an account; then\nPOST /auth/password/reset-code.",
+        "description": "Always the same answer. Email: a link (single use, 30 minutes) goes only to the email of an account\n(opening it also verifies that email). Mobile (only while mobile login is on, else 403 mobile_login_off): a\n6-digit reset code goes only to the verified mobile of an account; then POST /auth/password/reset-code.",
         "operationId": "forgot_password",
         "requestBody": {
           "content": {
@@ -789,7 +1101,7 @@
           "auth"
         ],
         "summary": "Reset Password With Code",
-        "description": "\"Forgot password\" on the Mobile tab: the reset code + a new password. Every other session ends and the\nperson is told; this device is logged in.",
+        "description": "\"Forgot password\" on the Mobile tab: the reset code + a new password. Every other session ends and the\nperson is told; this device is logged in. 403 mobile_login_off while mobile login is off.",
         "operationId": "reset_password_with_code",
         "parameters": [
           {
@@ -1729,7 +2041,7 @@
           "users"
         ],
         "summary": "Send Contact Code",
-        "description": "Add or change your mobile number or email: a code goes to the new one (an email also gets a verify\nlink). Nothing changes until it is verified. Same response whether or not someone else uses it.\nChanging the mobile, replacing a verified email, or setting your first password with a new email needs\na recent \"Confirm it's you\" (403 reauth_required).",
+        "description": "Add or change your mobile number or email: a code goes to the new one (an email also gets a verify\nlink). Nothing changes until it is verified. Same response whether or not someone else uses it.\nChanging the mobile, replacing a verified email, or setting your first password with a new email needs\na recent \"Confirm it's you\" (403 reauth_required). A new mobile needs mobile login on (403 mobile_login_off).",
         "operationId": "send_contact_code",
         "requestBody": {
           "content": {
@@ -9083,7 +9395,7 @@
           "bookings"
         ],
         "summary": "Request Visit",
-        "description": "Schedule visit. At most 5 open requests per person; one open visit per PG. Any signed-in account may ask,\nthe same rule as request to book (Srini, 2026-12-11), except at its own property: 403 own_property_visit.",
+        "description": "Schedule visit. At most 5 open requests per person; one open visit per PG. Any signed-in account may ask,\nthe same rule as request to book (Srini, 2026-12-11), except at its own property: 403 own_property_visit.\n403 email_not_verified until the account's email is verified (docs/adr/0036 §5).",
         "operationId": "request_visit",
         "requestBody": {
           "content": {
@@ -9666,7 +9978,7 @@
           "bookings"
         ],
         "summary": "Request Booking",
-        "description": "Request to book. No payment now; the owner has a set time to accept or decline. Any signed-in account may\nask (Srini, 2026-12-11), except at its own property: 403 own_property_booking.",
+        "description": "Request to book. No payment now; the owner has a set time to accept or decline. Any signed-in account may\nask (Srini, 2026-12-11), except at its own property: 403 own_property_booking. 403 email_not_verified until the\naccount's email is verified (docs/adr/0036 §5).",
         "operationId": "request_booking",
         "requestBody": {
           "content": {
@@ -12167,6 +12479,312 @@
         }
       }
     },
+    "/v1/guest/visits": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Request Visit As Guest",
+        "description": "Schedule visit without an account: held until the guest opens the link emailed to them (24 hours). The\ntime is checked now and again when the link is opened. Rate limited per IP and per email.",
+        "operationId": "request_visit_as_guest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestVisitIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestRequestHeld"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/guest/bookings": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Request Booking As Guest",
+        "description": "Request to book without an account: held until the guest opens the link emailed to them (24 hours). The\nroom type and dates are checked when the link is opened. Rate limited per IP and per email.",
+        "operationId": "request_booking_as_guest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestBookingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestRequestHeld"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/guest/confirm": {
+      "post": {
+        "tags": [
+          "requests"
+        ],
+        "summary": "Confirm Guest Request",
+        "description": "The link from the guest's email: one use, 24 hours (401 link_invalid otherwise). Verifies the email, finds\nor creates its account, and sends the request to the owner as that account (the same checks as a signed-in\nrequest: 409 request_already_open, 409 bed_not_available, 422 for a time no longer open...). Logs nobody in.",
+        "operationId": "confirm_guest_request",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuestConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestConfirmed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/move-in/consent": {
       "post": {
         "tags": [
@@ -13003,7 +13621,7 @@
           "owner"
         ],
         "summary": "Publish Listing",
-        "description": "Show the PG in search (needs at least one room and one approved photo) or hide it.",
+        "description": "Show the PG in search (needs at least one room and one approved photo) or hide it. Showing it needs your own\nemail verified first (403 email_not_verified, docs/adr/0036 §5); hiding never does.",
         "operationId": "publish_listing",
         "security": [
           {
@@ -16402,7 +17020,7 @@
           "owner"
         ],
         "summary": "Onboard Owner",
-        "description": "\"List your PG\": creates the business (operator), makes you its owner and adds the first PG,\nhidden from search until it has rooms and an approved photo. Platform staff verify documents\nbefore the \"Verified\" badge appears.",
+        "description": "\"List your property\": creates the business (operator), makes you its owner and adds the first property,\nhidden from search until it has rooms and an approved photo. Platform staff verify documents\nbefore the \"Verified\" badge appears.",
         "operationId": "onboard_owner",
         "requestBody": {
           "content": {
@@ -45169,6 +45787,20 @@
         ],
         "title": "AuditPage"
       },
+      "AuthOptions": {
+        "properties": {
+          "mobile_login": {
+            "type": "boolean",
+            "title": "Mobile Login",
+            "description": "Mobile login, mobile sign-up, SMS codes and the phone password reset are available (MOBILE_LOGIN_ENABLED). Off: show email + password only"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mobile_login"
+        ],
+        "title": "AuthOptions"
+      },
       "AuthResult": {
         "properties": {
           "access_token": {
@@ -50912,6 +51544,274 @@
         ],
         "title": "GrantOut"
       },
+      "GuestBookingIn": {
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Property Id"
+          },
+          "sharing": {
+            "type": "integer",
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Sharing"
+          },
+          "ac": {
+            "type": "boolean",
+            "title": "Ac"
+          },
+          "attached_bath": {
+            "type": "boolean",
+            "title": "Attached Bath"
+          },
+          "rent_paise": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rent Paise",
+            "description": "Monthly rent of the room type the tenant chose, as shown on the listing. Rooms of the same type can differ in rent; without it the lowest rent of the type is used"
+          },
+          "move_in_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Move In Date"
+          },
+          "stay_months": {
+            "type": "integer",
+            "enum": [
+              1,
+              3,
+              6,
+              12
+            ],
+            "title": "Stay Months"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "occupation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occupation"
+          },
+          "employer_or_institute": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employer Or Institute"
+          },
+          "share_consent": {
+            "type": "boolean",
+            "title": "Share Consent",
+            "description": "Tenant agrees to share name, phone and occupation with this owner"
+          },
+          "guest": {
+            "$ref": "#/components/schemas/GuestDetails"
+          }
+        },
+        "type": "object",
+        "required": [
+          "property_id",
+          "sharing",
+          "ac",
+          "attached_bath",
+          "move_in_date",
+          "stay_months",
+          "share_consent",
+          "guest"
+        ],
+        "title": "GuestBookingIn"
+      },
+      "GuestConfirmIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 20,
+            "title": "Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "GuestConfirmIn"
+      },
+      "GuestConfirmed": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "visit",
+              "booking"
+            ],
+            "title": "Kind"
+          },
+          "ref": {
+            "type": "string",
+            "title": "Ref",
+            "description": "Readable reference of the request (VS- or BK-), never used to open anything"
+          },
+          "property_name": {
+            "type": "string",
+            "title": "Property Name"
+          },
+          "has_password": {
+            "type": "boolean",
+            "title": "Has Password",
+            "description": "False: the account was just made from this request; \"Forgot password?\" sets a password to follow it in Bookings & visits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "ref",
+          "property_name",
+          "has_password"
+        ],
+        "title": "GuestConfirmed"
+      },
+      "GuestDetails": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$",
+            "title": "Email",
+            "description": "The confirm link goes here"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+91[6-9]\\d{9}$",
+            "title": "Phone",
+            "description": "Indian mobile number in E.164, e.g. +919000443210"
+          },
+          "accept_terms": {
+            "type": "boolean",
+            "title": "Accept Terms",
+            "description": "Must be true: accepts the current terms of use and privacy notice"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "default": "en"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "phone",
+          "accept_terms"
+        ],
+        "title": "GuestDetails"
+      },
+      "GuestRequestHeld": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "check_email",
+            "title": "Status"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At",
+            "description": "The emailed link works until then (24 hours)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "expires_at"
+        ],
+        "title": "GuestRequestHeld",
+        "description": "Same answer whether or not the email has an account."
+      },
+      "GuestVisitIn": {
+        "properties": {
+          "property_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Property Id"
+          },
+          "slot_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Slot At"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "in_person",
+              "video"
+            ],
+            "title": "Mode",
+            "default": "in_person"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "guest": {
+            "$ref": "#/components/schemas/GuestDetails"
+          }
+        },
+        "type": "object",
+        "required": [
+          "property_id",
+          "slot_at",
+          "guest"
+        ],
+        "title": "GuestVisitIn"
+      },
       "Health": {
         "properties": {
           "status": {
@@ -53135,7 +54035,7 @@
           "has_password": {
             "type": "boolean",
             "title": "Has Password",
-            "description": "Mobile + password login works (email + password too once verified)"
+            "description": "Email + password login works (mobile + password too while mobile login is on)"
           },
           "password_prompt": {
             "type": "boolean",
@@ -53150,6 +54050,18 @@
               "te"
             ],
             "title": "Language"
+          },
+          "signup_business_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signup Business Name",
+            "description": "\"Property name or legal name\" from the owner sign-up form: \"List your property\" starts with it"
           },
           "grants": {
             "items": {
@@ -54822,10 +55734,18 @@
       "OnboardingIn": {
         "properties": {
           "business_name": {
-            "type": "string",
-            "maxLength": 80,
-            "minLength": 3,
-            "title": "Business Name"
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Name",
+            "description": "Defaults to the \"Property name or legal name\" given at sign-up"
           },
           "your_name": {
             "type": "string",
@@ -54865,7 +55785,6 @@
         },
         "type": "object",
         "required": [
-          "business_name",
           "your_name",
           "property",
           "accept_owner_terms"
@@ -55403,7 +56322,8 @@
               "admin",
               "mobile"
             ],
-            "title": "Client"
+            "title": "Client",
+            "description": "\"admin\" is always refused (403 mobile_login_off)"
           },
           "accept_terms": {
             "type": "boolean",
@@ -63979,6 +64899,83 @@
         ],
         "title": "ShortlistPage"
       },
+      "SignupIn": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Name"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]{2,}$",
+            "title": "Email",
+            "description": "Your login; a verify link is sent to it"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password",
+            "description": "Never logged, returned or audited"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+91[6-9]\\d{9}$",
+            "title": "Phone",
+            "description": "Indian mobile number in E.164, e.g. +919000443210"
+          },
+          "accept_terms": {
+            "type": "boolean",
+            "title": "Accept Terms",
+            "description": "Must be true: accepts the current terms of use and privacy notice"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "te"
+            ],
+            "title": "Language",
+            "default": "en"
+          },
+          "client": {
+            "type": "string",
+            "enum": [
+              "web",
+              "mobile"
+            ],
+            "title": "Client"
+          },
+          "business_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 3
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Name",
+            "description": "Owners: \"Property name or legal name\", used as the business name when they list their first property"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "password",
+          "phone",
+          "accept_terms",
+          "client"
+        ],
+        "title": "SignupIn",
+        "description": "The sign-up form (docs/adr/0036 §4). The mobile is saved as a contact: not verified, not for logging in."
+      },
       "SignupPending": {
         "properties": {
           "signup_token": {
@@ -64008,6 +65005,36 @@
           "needs"
         ],
         "title": "SignupPending"
+      },
+      "SignupResult": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "signed_in",
+              "check_email"
+            ],
+            "title": "Status",
+            "description": "signed_in: a new account, logged in (auth set); check_email: nothing more to show here"
+          },
+          "auth": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuthResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only for signed_in"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "SignupResult",
+        "description": "Same shape for a new account and for an email that already has one (that inbox is told instead). Screens\nsay \"Check your email\" in both cases."
       },
       "SimulatedOrder": {
         "properties": {

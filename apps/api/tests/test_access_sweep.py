@@ -42,6 +42,11 @@ PUBLIC = {
     "reset_password": "single-use, expiring reset token",
     "reset_password_with_code": "reset code bound to the account's own mobile (5 tries, per-IP limit)",
     "refresh": "rotates the refresh token it is given (reuse revokes the family)",
+    "auth_options": "which login screens to show; no data",
+    "sign_up": "creates an account; rate-limited per IP and email, same answer for a used email",
+    "request_visit_as_guest": "held until the emailed link is opened; rate-limited per IP and email",
+    "request_booking_as_guest": "held until the emailed link is opened; rate-limited per IP and email",
+    "confirm_guest_request": "single-use, expiring link token from the guest's email",
     # Public listings: locality only, no personal data, fuzzed location (ADR 0016).
     "list_cities": "public catalogue",
     "list_property_types": "public catalogue (property types and their labels)",
@@ -89,7 +94,7 @@ SELF_SERVICE = {
     **{name: _OWN for name in (
         "logout", "totp_enroll", "totp_confirm", "totp_verify", "totp_disable", "me", "update_me",
         "send_contact_code", "verify_contact", "set_my_password",
-        "dismiss_password_prompt", "send_reauth_code", "reauthenticate",
+        "dismiss_password_prompt", "send_reauth_code", "reauthenticate", "resend_verify_link",
         "get_notification_settings", "update_notification_settings", "register_push_token",
         "unregister_push_token")},
     **{name: "the caller's own shortlist of public listings" for name in (

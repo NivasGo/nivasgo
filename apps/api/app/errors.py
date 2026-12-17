@@ -68,6 +68,8 @@ ERROR_CODES: dict[str, str] = {
     "signup_expired": "This sign-up took too long. Ask for a new code and start again.",
     "email_in_use": "Another account already uses this email.",
     "phone_in_use": "Another account already uses this mobile number.",
+    "mobile_login_off": "Log in with your email and password. Mobile login and SMS codes are not available yet.",
+    "email_not_verified": "Verify your email first: open the link we sent you, or ask for a new one.",
     "grant_invalid": "The role/scope combination is not allowed.",
     # inventory / stays / money / compliance
     "property_not_found": "Property not found.",

@@ -9,7 +9,13 @@ Photos come from docs/design/photos (Unsplash placeholders, see CREDITS.md) and 
 real upload pipeline: presigned PUT of the original -> app.photos.ingest_photo (EXIF/GPS strip,
 resize) -> property_photos with is_demo = true.
 
-Everything here is fictional: names, phone numbers (+91 90000 xxxxx) and masked IDs."""
+Everything here is fictional: names, phone numbers (+91 90000 xxxxx), emails (demo<number>@example.com, which never
+receives mail) and masked IDs.
+
+Demo accounts sign in with email + password (docs/adr/0036). The password comes from SEED_DEMO_PASSWORD, set only
+on local and CI stacks (local: the last line of .local/test-passwords.txt, passed in by scripts/dev.mjs and
+scripts/local-test.mjs; CI: generated per run). Without it the accounts get no password ("Forgot password?" sets
+one through Mailpit). The seed never prints it, and production refuses both the seed and the variable."""
 import argparse
 import os
 import random
@@ -30,6 +36,7 @@ from app.config import require_startup_settings, settings
 from app.flags import ensure_defaults as ensure_flag_defaults
 from app.notifications.catalog import sync_templates
 from app.requests import now_ist
+from app.security import passwords
 
 PHOTOS_DIR = Path(os.getenv("SEED_PHOTOS_DIR", "/photos"))
 rng = random.Random(20261130)  # deterministic
@@ -328,15 +335,33 @@ DEMO_USERS = [
 ]
 
 
+def demo_email(phone: str) -> str:
+    """+919000010001 -> demo9000010001@example.com (packages/e2e/stack.ts emailFor follows the same rule)."""
+    return f"demo{phone.removeprefix('+91')}@example.com"
+
+
+_demo_hash: list[str | None] = []
+
+
+def demo_password_hash() -> str | None:
+    """One argon2id hash of SEED_DEMO_PASSWORD for every demo account (hashing once keeps the seed fast)."""
+    if not _demo_hash:
+        password = os.environ.get("SEED_DEMO_PASSWORD") or None
+        _demo_hash.append(passwords.hash_password(password) if password else None)
+    return _demo_hash[0]
+
+
 def make_user(conn, phone: str, name: str, language: str, grants: list[tuple[str, object]]) -> object:
-    # Demo owners have a verified email (a listing needs one to go live); example.com never receives mail.
-    email = f"owner{phone[-4:]}@example.com" if any(r == "owner" for r, _ in grants) else None
+    # Every demo account has a verified email (its login; requests and listings need it verified) and a verified
+    # mobile (so mobile login works too when MOBILE_LOGIN_ENABLED is on).
     uid = conn.execute(
-        """INSERT INTO users (phone, name, language, email, email_verified_at, terms_version, terms_accepted_at,
-                              privacy_version, privacy_accepted_at)
-           VALUES (%s, %s, %s, %s, CASE WHEN %s THEN now() END, %s, now(), %s, now()) RETURNING id""",
-        (phone, name, language, email, email is not None, settings.terms_version,
-         settings.privacy_notice_version)).fetchone()["id"]
+        """INSERT INTO users (phone, phone_verified_at, name, language, email, email_verified_at, password_hash,
+                              password_changed_at, terms_version, terms_accepted_at, privacy_version,
+                              privacy_accepted_at)
+           VALUES (%s, now(), %s, %s, %s, now(), %s, CASE WHEN %s THEN now() END, %s, now(), %s, now())
+           RETURNING id""",
+        (phone, name, language, demo_email(phone), demo_password_hash(), demo_password_hash() is not None,
+         settings.terms_version, settings.privacy_notice_version)).fetchone()["id"]
     for role, operator_id in grants:
         conn.execute("INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, %s, %s)",
                      (uid, role, operator_id))
@@ -367,12 +392,12 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
         op = conn.execute("INSERT INTO operators (name, phone, language) VALUES (%s,%s,%s) RETURNING id",
                           (o["name"], o["phone"], o["language"])).fetchone()["id"]
         uid = make_user(conn, o["phone"], o["owner"], o["language"], [("owner", op)])
-        logins.append(f"{o['phone']}  owner of {o['name']} (web /owner, mobile owner mode)")
+        logins.append(f"{demo_email(o['phone'])}  owner of {o['name']} (web /owner, mobile owner mode)")
         owners.append({"operator_id": op, "user_id": uid})
     for phone, name, language, grants, where in DEMO_USERS:
         make_user(conn, phone, name, language,
                   [(role, owners[i]["operator_id"] if i is not None else None) for role, i in grants])
-        logins.append(f"{phone}  {name}: {where}")
+        logins.append(f"{demo_email(phone)}  {name}: {where}")
     admin = acting_as(conn, conn.execute("SELECT id FROM users WHERE phone = '+919000019999'").fetchone()["id"])
     seed_upi_id(conn, owners[0], admin.id)
 
@@ -510,8 +535,9 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
     conn.execute("""INSERT INTO role_grants (user_id, role, authority_org_id, verification_note)
                     VALUES (%s, 'authority_user', %s, 'Demo data: no real verification')""", (officer, org))
     make_user(conn, "+919000019995", "Demo Admin 2", "en", [("platform_admin", None)])
-    logins += ["+919000019996  Demo Inspector: admin console, authority portal (OTP + TOTP)",
-               "+919000019995  Demo Admin 2: admin console; the second approval for authority requests"]
+    logins += ["inspector@demo-police.example.gov.in  Demo Inspector: admin console, authority portal (TOTP)",
+               f"{demo_email('+919000019995')}  Demo Admin 2: admin console; the second approval for authority "
+               "requests"]
     seed_plan_limits(conn, owners)
     return logins
 
@@ -998,11 +1024,13 @@ def main() -> None:
         logins = seed(conn, with_photos)
 
     print(f"seed: {len(OPERATORS)} operators, {len(PROPERTIES)} properties, rooms, beds, residents and stays created.")
-    print("Log in with phone OTP. Codes are not sent anywhere real: in development they appear in")
-    print("Mailpit (http://localhost:8125) and in the worker log. Demo phone numbers:")
+    print("Log in with email + password: the password is SEED_DEMO_PASSWORD (locally the last line of")
+    print(".local/test-passwords.txt)" + ("" if demo_password_hash() else
+                                         "; it was not set, so use \"Forgot password?\" (links appear in Mailpit, "
+                                         "http://localhost:8125)") + ". Demo accounts:")
     for line in logins:
         print("  " + line)
-    print("The admin console asks the Demo Admin to enrol TOTP (any authenticator app) on first login.")
+    print("With TOTP_REQUIRED=true the admin console asks the Demo Admin to enrol TOTP on first login.")
 
 
 if __name__ == "__main__":

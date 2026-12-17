@@ -1,10 +1,16 @@
-"""Login, sign-up, token refresh/logout and TOTP (docs/adr/0013, 0022).
+"""Login, sign-up, token refresh/logout and TOTP (docs/adr/0013, 0022, 0036).
 
+- Email (docs/adr/0036): POST /signup (name, email, password, mobile as a contact, terms; owners also a business
+  name) signs in at once and sends a verify link (POST /email/verify-link; POST /email/resend for a new one). An
+  email that already has an account gets "You already have an account" and the answer says only "check_email".
+  POST /password/login with email + password works before the email is verified.
+- Everything below that needs an SMS answers 403 `mobile_login_off` unless MOBILE_LOGIN_ENABLED (GET /options
+  tells the apps what to show), and never takes client "admin": the admin console signs in by email only.
 - Mobile: POST /otp/request -> 6-digit code by SMS (WhatsApp fallback) -> POST /otp/verify. A number with
   an account logs in; one without gets a short-lived signup token -> POST /signup/finish (name; optional
   email, with a password). Sign-up and guest forms send `profile` with the verify call instead, which
   creates the account at once (or logs into the existing one).
-- Email: POST /password/login (a verified email with a password set). Wrong email or wrong password: the
+- Email: POST /password/login (an email with a password set). Wrong email or wrong password: the
   same 401 "Email or password is incorrect", same timing. 5 failures: 15-minute cool-down for that email.
   POST /password/forgot and /password/reset for "Forgot password?".
 Platform roles and authority_user then enrol (/totp/enroll + /totp/confirm) or verify (/totp/verify)
@@ -43,6 +49,7 @@ EMAIL_PATTERN = r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$"
 Phone = Field(pattern=PHONE_PATTERN, description="Indian mobile number in E.164, e.g. +919000443210")
 Language = Literal["en", "te"]
 Client = Literal["web", "admin", "mobile"]
+AppClient = Literal["web", "mobile"]  # the apps that may sign up; the admin console only logs in
 
 
 def _phone_field():
@@ -99,7 +106,7 @@ class Profile(BaseModel):
 class OtpVerifyIn(BaseModel):
     phone: str = Phone
     code: str = Field(pattern=r"^\d{6}$")
-    client: Client
+    client: Client = Field(description="\"admin\" is always refused (403 mobile_login_off)")
     accept_terms: bool = Field(default=False, description="Required for a new account: accepts the current "
                                "terms of use and privacy notice")
     language: Language = "en"
@@ -132,10 +139,13 @@ class Me(BaseModel):
     name: str | None
     email: str | None = Field(description="Verified, or waiting for verification (see email_verified)")
     email_verified: bool
-    has_password: bool = Field(description="Mobile + password login works (email + password too once verified)")
+    has_password: bool = Field(description="Email + password login works (mobile + password too while mobile "
+                               "login is on)")
     password_prompt: bool = Field(default=False, description="Show \"Set a password to log in faster\": no "
                                   "password yet and not dismissed in the last 7 days")
     language: Language
+    signup_business_name: str | None = Field(default=None, description="\"Property name or legal name\" from the "
+                                             "owner sign-up form: \"List your property\" starts with it")
     grants: list[GrantOut]
     mfa: MfaState
     session_id: str
@@ -174,6 +184,35 @@ class FinishIn(BaseModel):
                                  description="Mobile (and email) login from then on. Required with an email")
 
 
+class AuthOptions(BaseModel):
+    mobile_login: bool = Field(description="Mobile login, mobile sign-up, SMS codes and the phone password reset "
+                               "are available (MOBILE_LOGIN_ENABLED). Off: show email + password only")
+
+
+class SignupIn(BaseModel):
+    """The sign-up form (docs/adr/0036 §4). The mobile is saved as a contact: not verified, not for logging in."""
+
+    name: str = Field(min_length=2, max_length=80)
+    email: str = Field(pattern=EMAIL_PATTERN, max_length=254, description="Your login; a verify link is sent to it")
+    password: str = Password
+    phone: str = Phone
+    accept_terms: bool = Field(description="Must be true: accepts the current terms of use and privacy notice")
+    language: Language = "en"
+    client: AppClient
+    business_name: str | None = Field(default=None, min_length=3, max_length=80,
+                                      description="Owners: \"Property name or legal name\", used as the business "
+                                                  "name when they list their first property")
+
+
+class SignupResult(BaseModel):
+    """Same shape for a new account and for an email that already has one (that inbox is told instead). Screens
+    say "Check your email" in both cases."""
+
+    status: Literal["signed_in", "check_email"] = Field(
+        description="signed_in: a new account, logged in (auth set); check_email: nothing more to show here")
+    auth: AuthResult | None = Field(default=None, description="Only for signed_in")
+
+
 class LinkIn(BaseModel):
     token: str = Field(min_length=20, max_length=100)
 
@@ -183,7 +222,7 @@ class LinkResult(BaseModel):
 
 
 class PasswordLoginIn(_OneIdentifier):
-    """Mobile + password (the Mobile tab) or a verified email + password (the Email tab)."""
+    """Email + password (any account), or mobile + password while MOBILE_LOGIN_ENABLED is on."""
 
     password: str = Password
     client: Client
@@ -240,7 +279,8 @@ class TotpConfirmed(BaseModel):
 
 def build_me(conn: psycopg.Connection, user_id, session_id) -> Me:
     u = conn.execute("""SELECT id, phone, name, email, email_verified_at, password_hash IS NOT NULL AS has_password,
-                                language, password_hash IS NULL AND (password_prompt_dismissed_at IS NULL
+                                language, signup_business_name,
+                                password_hash IS NULL AND (password_prompt_dismissed_at IS NULL
                                     OR password_prompt_dismissed_at < now() - make_interval(days => %s)) AS prompt
                            FROM users WHERE id = %s""", (accounts.PASSWORD_PROMPT_DAYS, user_id)).fetchone()
     s = conn.execute("SELECT client, totp_verified_at FROM auth_sessions WHERE id = %s", (session_id,)).fetchone()
@@ -248,7 +288,7 @@ def build_me(conn: psycopg.Connection, user_id, session_id) -> Me:
     return Me(
         id=str(u["id"]), phone=u["phone"], name=u["name"], email=u["email"],
         email_verified=u["email_verified_at"] is not None, has_password=u["has_password"], language=u["language"],
-        password_prompt=u["prompt"],
+        password_prompt=u["prompt"], signup_business_name=u["signup_business_name"],
         session_id=str(session_id),
         client=s["client"],
         grants=[GrantOut(id=str(g.id), role=g.role, operator_id=str(g.operator_id) if g.operator_id else None,
@@ -273,7 +313,8 @@ def _result(conn, tokens: Tokens, user_id) -> AuthResult:
 @router.post("/otp/request", status_code=202, response_model=OtpRequested)
 def request_otp(body: OtpRequestIn, request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Sends a 6-digit login code to a mobile number (SMS, WhatsApp fallback). Always sent, and the same
-    response, whether or not it has an account."""
+    response, whether or not it has an account. 403 mobile_login_off while mobile login is off."""
+    otp.require_mobile_login()
     otp.request_code(conn, Identifier("phone", body.phone), client_ip(request), body.language)
     return OtpRequested(expires_in_seconds=settings.otp_ttl_seconds, resend_after_seconds=30)
 
@@ -321,20 +362,20 @@ def verify_otp(body: OtpVerifyIn, request: Request, x_device_id: str | None = De
                conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Checks the mobile code. A number with an account logs in. One without gets a signup token to finish
     creating the account, unless `profile` came with it (sign-up and guest forms), which creates the account
-    now. A new account needs `accept_terms: true` (the code stays valid until then)."""
+    now. A new account needs `accept_terms: true` (the code stays valid until then). 403 mobile_login_off while
+    mobile login is off, and always for client "admin" (the admin console signs in by email only)."""
+    otp.require_mobile_login(body.client)
     ip, ident = client_ip(request), Identifier("phone", body.phone)
     if body.profile and body.profile.purpose == "signup":
         _password_for_email(body.profile.email, body.profile.password)
     user = accounts.find_user(conn, ident)
-    creating = user is None and body.profile is not None and body.client != "admin"
+    creating = user is None and body.profile is not None
     needs_terms = creating or (user is not None and user["terms_accepted_at"] is None)
     if needs_terms and not body.accept_terms:
         otp.verify_code(conn, ident, body.code, ip, consume=False)  # proves the code first: no enumeration
         raise ApiError(422, "terms_not_accepted")
     otp.verify_code(conn, ident, body.code, ip)
 
-    if user is None and body.client == "admin":
-        raise ApiError(403, "forbidden", "This account has no admin access")
     if user is None and not creating:
         token, expires = accounts.issue_ticket(conn, ident.value)
         return VerifyResult(status="finish_account", signup=SignupPending(
@@ -347,7 +388,7 @@ def verify_otp(body: OtpVerifyIn, request: Request, x_device_id: str | None = De
     else:
         if user["terms_accepted_at"] is None:
             _accept_terms(conn, user["id"])
-        if body.profile and body.client != "admin":
+        if body.profile:
             accounts.fill_profile(conn, user, name=_name(body.profile.name), email=body.profile.email, ip=ip,
                                   password=pw)
     return VerifyResult(status="logged_in", auth=_start(conn, user, body.client, x_device_id))
@@ -357,7 +398,9 @@ def verify_otp(body: OtpVerifyIn, request: Request, x_device_id: str | None = De
 def finish_signup(body: FinishIn, request: Request, x_device_id: str | None = DeviceId,
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Finish creating your account after a verified mobile code: a name, and optionally an email with a
-    password (owners give both). The email gets a code + link, or a "you already have an account" email."""
+    password (owners give both). The email gets a code + link, or a "you already have an account" email.
+    403 mobile_login_off while mobile login is off."""
+    otp.require_mobile_login(body.client)
     if not body.accept_terms:
         raise ApiError(422, "terms_not_accepted")
     _password_for_email(body.email, body.password)
@@ -374,6 +417,40 @@ def finish_signup(body: FinishIn, request: Request, x_device_id: str | None = De
     return _start(conn, user, body.client, x_device_id)
 
 
+@router.get("/options", response_model=AuthOptions)
+def auth_options():
+    """Which ways in the apps should show (public, no data): email + password always; mobile login, mobile
+    sign-up and SMS codes only while `mobile_login` is true."""
+    return AuthOptions(mobile_login=settings.mobile_login_enabled)
+
+
+@router.post("/signup", response_model=SignupResult)
+def sign_up(body: SignupIn, request: Request, x_device_id: str | None = DeviceId,
+            conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Sign up with name, email, password and mobile (a contact; never used to log in or verified here). A new
+    account is logged in at once (`signed_in`) and gets a verify link by email; until it is opened the person
+    can browse but not Request to book, Schedule visit or publish a listing (403 email_not_verified). An email
+    that already has an account answers `check_email`, logs nobody in and emails that address "You already have
+    an account" with a reset-password link. Rate limited per IP and per email."""
+    if not body.accept_terms:
+        raise ApiError(422, "terms_not_accepted")
+    business = " ".join(body.business_name.split()) if body.business_name else None
+    user = accounts.sign_up(conn, name=_name(body.name), email=body.email, phone=body.phone, password=body.password,
+                            language=body.language, business_name=business or None, ip=client_ip(request))
+    if user is None:
+        return SignupResult(status="check_email")
+    return SignupResult(status="signed_in", auth=_start(conn, user, body.client, x_device_id))
+
+
+@router.post("/email/resend", status_code=202, response_model=Done)
+def resend_verify_link(request: Request, user: CurrentUser = Depends(require_authenticated),
+                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """"Resend link": a new verify link (and code) to your unverified email; older ones stop working. 3 per 15
+    minutes (429 rate_limited). Nothing is sent once the email is verified."""
+    accounts.resend_verify_link(conn, user.id, client_ip(request), user.session_id)
+    return Done(status="sent")
+
+
 @router.post("/email/verify-link", response_model=LinkResult)
 def verify_email_link(body: LinkIn, request: Request,
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
@@ -387,19 +464,24 @@ def verify_email_link(body: LinkIn, request: Request,
 @router.post("/password/login", response_model=AuthResult)
 def password_login(body: PasswordLoginIn, request: Request, x_device_id: str | None = DeviceId,
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Mobile + password, or a verified email + password. Anything wrong is the same 401 `login_failed`
+    """Email + password (verified or not yet), or mobile + password while mobile login is on (403
+    mobile_login_off otherwise, and always from the admin console). Anything wrong is the same 401 `login_failed`
     ("Mobile number or password is incorrect" / "Email or password is incorrect") with the same timing.
     Rate-limited per IP and per number/email; after 5 failures, a 15-minute cool-down (no permanent lockout).
     No SMS is sent. Platform and authority roles still need TOTP afterwards."""
+    if body.phone is not None:
+        otp.require_mobile_login(body.client)
     user = accounts.login_with_password(conn, body.ident, body.password, client_ip(request))
     return _start(conn, user, body.client, x_device_id)
 
 
 @router.post("/password/forgot", status_code=202, response_model=Done)
 def forgot_password(body: ForgotIn, request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Always the same answer. Email: a link (single use, 30 minutes) goes only to a verified email of an
-    account. Mobile: a 6-digit reset code goes only to the mobile of an account; then
-    POST /auth/password/reset-code."""
+    """Always the same answer. Email: a link (single use, 30 minutes) goes only to the email of an account
+    (opening it also verifies that email). Mobile (only while mobile login is on, else 403 mobile_login_off): a
+    6-digit reset code goes only to the verified mobile of an account; then POST /auth/password/reset-code."""
+    if body.phone is not None:
+        otp.require_mobile_login()
     if body.email:
         accounts.start_password_reset(conn, body.email, client_ip(request))
     else:
@@ -418,7 +500,8 @@ def reset_password(body: ResetIn, request: Request, conn: psycopg.Connection = D
 def reset_password_with_code(body: ResetCodeIn, request: Request, x_device_id: str | None = DeviceId,
                              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """"Forgot password" on the Mobile tab: the reset code + a new password. Every other session ends and the
-    person is told; this device is logged in."""
+    person is told; this device is logged in. 403 mobile_login_off while mobile login is off."""
+    otp.require_mobile_login(body.client)
     user = accounts.use_phone_reset(conn, body.phone, body.code, body.password, client_ip(request))
     return _start(conn, user, body.client, x_device_id)
 

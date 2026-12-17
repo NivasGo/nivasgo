@@ -25,6 +25,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { useDemoPassword } from "./demo-password.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 // One lock for every worktree of this repository: they all share the "nivasgo" Docker Compose project.
@@ -269,6 +270,7 @@ async function api() {
 }
 
 async function e2e() {
+  useDemoPassword(); // the seed, scripts/bootstrap and Playwright read SEED_DEMO_PASSWORD (docs/adr/0036)
   const build = !rest.includes("--no-build");
   const specs = rest.filter((a) => a !== "--no-build");
   await docker(

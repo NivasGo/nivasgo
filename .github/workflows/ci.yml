@@ -179,6 +179,11 @@ jobs:
           cache-from: type=gha,scope=api-dev
           # One writer per run: the three shards build the same layers.
           cache-to: ${{ matrix.shard == 1 && 'type=gha,mode=max,scope=api-dev' || '' }}
+      - name: A demo password for this run (masked; the seed, scripts/bootstrap and Playwright read it, docs/adr/0036)
+        run: |
+          p="Ng-$(openssl rand -hex 8)-Test"
+          echo "::add-mask::$p"
+          echo "SEED_DEMO_PASSWORD=$p" >> "$GITHUB_ENV"
       - name: Start the stack (Postgres/PostGIS, MinIO, Mailpit, API, worker) and seed
         # No --build: the image above is the one compose would build (same context and build argument).
         run: |

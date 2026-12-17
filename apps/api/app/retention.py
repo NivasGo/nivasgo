@@ -12,7 +12,9 @@
    UPI ID is masked to "******" + last 4 before the @ + "@handle", through the one database path that allows it,
    remove_expired_upi_names() (migrations 068, 069; ADR 0034).
 
-Every deletion/anonymisation is written to audit_log (actor NULL = system).
+5. Guest requests waiting for their emailed link (guest_requests): deleted a day after the link expired.
+
+Every deletion/anonymisation of shared data is written to audit_log (actor NULL = system).
 """
 import logging
 
@@ -89,9 +91,16 @@ def remove_expired_upi_names(conn: psycopg.Connection) -> int:
     return len(ids)
 
 
+def purge_guest_requests(conn: psycopg.Connection) -> int:
+    """Guest requests (docs/adr/0036 §6) a day after their link expired, confirmed or not: a confirmed one lives on
+    as its visit or booking, an unconfirmed one never reached anyone. No audit row: nothing was shared."""
+    return conn.execute("DELETE FROM guest_requests WHERE expires_at < now() - interval '1 day'").rowcount
+
+
 def run(conn: psycopg.Connection) -> dict[str, int]:
     return {"id_documents_deleted": delete_expired_id_documents(conn),
             "upi_names_removed": remove_expired_upi_names(conn),
             "residents_anonymized": anonymize_expired_residents(conn),
             "uploads_expired": expire_abandoned_uploads(conn),
+            "guest_requests_purged": purge_guest_requests(conn),
             **support.purge_expired(conn)}

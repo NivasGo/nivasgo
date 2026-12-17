@@ -7,7 +7,8 @@ the reasons behind them are in [ADR 0021](../adr/0021-admin-console-and-data-rig
 ## People and roles
 
 - **The first platform admin.** Run
-  `docker compose -f infra/docker-compose.yml run --rm api python -m scripts.bootstrap --admin --owner "Name" --phone +91…`.
+  `docker compose -f infra/docker-compose.yml run --rm api python -m scripts.bootstrap --admin --owner "Name" --phone +91… --email name@…`.
+  They log in with that email: "Forgot password?" sends the link to set the first password (docs/adr/0036).
 - **Every other role.** Use `POST /v1/role-grants` as a platform admin. Grant `support`, `finance`
   and `moderator` to whoever needs them; each one opens only its own sections.
 - **Revoking a platform role** ends that person's sessions at once.

@@ -11,6 +11,10 @@ from app.config import settings
 from app.security import totp
 from tests.conftest import TEST_DSN, completed_upload, make_user
 
+# The SMS ways in are tested with mobile login on (MOBILE_LOGIN_ENABLED, docs/adr/0036 §2); off is tested in
+# tests/test_email_signup.py.
+pytestmark = pytest.mark.usefixtures("mobile_login_on")
+
 NEW_PHONE = "+919000945678"
 
 

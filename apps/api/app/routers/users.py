@@ -98,7 +98,7 @@ def send_contact_code(body: ContactCodeIn, request: Request, user: CurrentUser =
     """Add or change your mobile number or email: a code goes to the new one (an email also gets a verify
     link). Nothing changes until it is verified. Same response whether or not someone else uses it.
     Changing the mobile, replacing a verified email, or setting your first password with a new email needs
-    a recent "Confirm it's you" (403 reauth_required)."""
+    a recent "Confirm it's you" (403 reauth_required). A new mobile needs mobile login on (403 mobile_login_off)."""
     ident = body.ident
     if ident.kind == "email":
         accounts.keep_official_email(conn, user.id, ident.value)  # officers: before asking for a password
@@ -113,6 +113,7 @@ def send_contact_code(body: ContactCodeIn, request: Request, user: CurrentUser =
                                   email_hint=ident.value)
         accounts.offer_email(conn, user.id, ident.value, client_ip(request), session_id=user.session_id)
     else:
+        otp.require_mobile_login(user.client)  # a code to the new mobile is an SMS
         reauth.require_recent(conn, user)  # changing the mobile number
         otp.request_code(conn, ident, client_ip(request), user.language, purpose="contact", user_id=user.id,
                          session_id=user.session_id)
@@ -126,6 +127,8 @@ def verify_contact(body: ContactVerifyIn, request: Request, user: CurrentUser = 
     "Confirm it's you", ends every other session, tells the old one and is audited. 409 if another account
     already has it."""
     ident = body.ident
+    if ident.kind == "phone":
+        otp.require_mobile_login(user.client)
     replacing = ident.kind == "phone" or conn.execute(
         "SELECT email_verified_at IS NOT NULL AND email <> %s AS r FROM users WHERE id = %s",
         (ident.value, user.id)).fetchone()["r"]

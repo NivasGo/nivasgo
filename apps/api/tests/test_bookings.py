@@ -359,9 +359,16 @@ def test_any_signed_in_account_reads_only_its_own_bookings_and_visits(client, db
     assert r.status_code == 403 and r.json()["code"] == "own_property_booking"
 
 
+def verified_emails(db, world):
+    for who in ("warden", "staff"):
+        db.execute("UPDATE users SET email = %s, email_verified_at = now() WHERE id = %s",
+                   (f"{who}@example.com", world[who]["id"]))
+
+
 def test_any_account_may_request_to_book_except_at_its_own_property(client, db, world, pg):
     """Srini, 2026-12-11: any signed-in account may request to book, except at a property of an operator where it
     holds an owner, warden or staff grant; that refusal says why. The tenant flow is unchanged."""
+    verified_emails(db, world)  # the email gate comes first (docs/adr/0036); this is about the grants
     # Owner, warden and staff of the PG's operator: refused with the reason, nothing written.
     for who in ("owner", "warden", "staff"):
         r = client.post("/v1/bookings", headers=world[who]["h"], json=booking_body(pg))
@@ -399,6 +406,7 @@ def test_any_account_may_schedule_a_visit_except_at_its_own_property(client, db,
     """Srini, 2026-12-11: schedule visit follows the request-to-book rule. Owner, warden and staff of the PG's
     operator are refused with the reason; any other signed-in account asks as itself and manages only its own
     visit; a revoked grant no longer counts; the tenant flow is unchanged."""
+    verified_emails(db, world)  # the email gate comes first (docs/adr/0036); this is about the grants
     s = slots(client, pg)
     body = {"property_id": pg["id"], "slot_at": s[0]}
     for who in ("owner", "warden", "staff"):

@@ -14,6 +14,10 @@ from tests.conftest import make_user, unlimited_plan
 from tests.test_auth import latest_code
 from tests.test_bookings import booking_body
 
+# The SMS ways in are tested with mobile login on (MOBILE_LOGIN_ENABLED, docs/adr/0036 §2); off is tested in
+# tests/test_email_signup.py.
+pytestmark = pytest.mark.usefixtures("mobile_login_on")
+
 PHONE = "+919000945678"
 EMAIL = "priya@example.com"
 PASSWORD = "monsoon kite garden 42"
@@ -82,11 +86,13 @@ def test_wrong_email_or_password_gives_the_same_answer_in_the_same_time(client, 
                             "divya@example.com", verified=False)
     no_password = with_email(db, make_user(db, "+919000300078", "Ravi", [("tenant", None)]), "ravi@example.com")
     cases = [pw_login(client, password="wrong password here"), pw_login(client, email="nobody@example.com"),
-             pw_login(client, email="divya@example.com"), pw_login(client, email="ravi@example.com")]
+             pw_login(client, email="ravi@example.com")]
     assert {r.status_code for r in cases} == {401}
     assert {r.json()["code"] for r in cases} == {"login_failed"}
     assert len({r.json()["detail"] for r in cases}) == 1
     assert unverified and no_password
+    # An email not verified yet still logs in with its password (docs/adr/0036 section 4).
+    assert pw_login(client, email="divya@example.com").status_code == 200
     # Same work either way: an unknown email is checked against a dummy hash.
     timings = []
     for email in (EMAIL, "nobody@example.com") * 3:
@@ -259,14 +265,14 @@ def test_setting_a_first_password_is_told_by_email_not_sms(client, db):
 
 
 def test_password_notices_go_by_push_with_the_app_and_by_sms_only_without_email_or_app(client, db):
-    pushed = make_user(db, PHONE, "Priya Reddy", [("tenant", None)], password=PASSWORD)
+    pushed = make_user(db, PHONE, "Priya Reddy", [("tenant", None)], password=PASSWORD, email=False)
     client.post("/v1/me/push-tokens", headers=pushed["h"],
                 json={"token": "ExponentPushToken[abcdefghijklmnop]", "platform": "android"})
     assert client.post("/v1/me/password", headers=pushed["h"],
                        json={"password": "a brand new phrase", "current_password": PASSWORD}).status_code == 200
     assert password_notices(db, pushed["id"]) == [("account.password_changed", "push_expo", [])]
 
-    neither = make_user(db, "+919000031771", "Divya", [("tenant", None)])
+    neither = make_user(db, "+919000031771", "Divya", [("tenant", None)], email=False)
     assert client.post("/v1/me/password", headers=neither["h"], json={"password": PASSWORD}).status_code == 200
     assert password_notices(db, neither["id"]) == [("account.password_set", "sms_dlt", ["whatsapp"])]
 
@@ -299,8 +305,8 @@ def test_finish_creating_an_account_from_a_mobile(client, db):
     assert email_message(db, "ravi@example.com")["link"].startswith(f"{settings.web_base_url}/verify-email?token=")
     assert client.post("/v1/auth/signup/finish", json=body | {"accept_terms": True}).json()["code"] \
         == "signup_expired"  # used once
-    # Email login waits for the email to be verified.
-    assert pw_login(client, email="ravi@example.com").status_code == 401
+    # Email login works before the email is verified (docs/adr/0036 section 4); requests wait for it.
+    assert pw_login(client, email="ravi@example.com").status_code == 200
 
 
 def test_sign_up_with_an_email_that_has_an_account_says_nothing_on_screen(client, db):
@@ -312,7 +318,7 @@ def test_sign_up_with_an_email_that_has_an_account_says_nothing_on_screen(client
     me = r.json()["auth"]["me"]
     assert me["id"] != str(existing["id"]) and me["email"] is None  # nothing attached, nothing revealed
     notice = email_message(db, EMAIL, "account.exists")
-    assert notice["link"] == f"{settings.web_base_url}/login"
+    assert notice["link"] == f"{settings.web_base_url}/forgot-password"
     assert email_message(db, EMAIL) is None  # no verify code to an address someone else owns
 
 
@@ -337,7 +343,7 @@ def test_mobile_codes_answer_the_same_whether_or_not_an_account_exists(client, d
 
 
 def test_sign_up_with_an_existing_number_just_logs_in(client, db):
-    existing = make_user(db, PHONE, "Priya Reddy", [("tenant", None)])
+    existing = make_user(db, PHONE, "Priya Reddy", [("tenant", None)], email=False)
     request(client, phone=PHONE)
     r = verify(client, latest_code(db, PHONE), phone=PHONE, accept_terms=True,
                profile={"name": "Someone Else", "email": EMAIL, "password": PASSWORD})
@@ -359,13 +365,21 @@ def test_admin_console_never_creates_accounts(client, db):
 # --- guest requests ----------------------------------------------------------------------------------
 
 def guest(client, db, pg_, phone=PHONE, name="Priya Reddy", email=EMAIL):
-    """The guest form: name, mobile, email; the code on the same screen; then the request is sent."""
+    """The old guest form behind MOBILE_LOGIN_ENABLED: name, mobile, email; the code on the same screen; then the
+    request, which waits for a verified email (docs/adr/0036 section 5: the verify link is opened first)."""
     assert request(client, phone=phone).status_code == 202
     r = verify(client, latest_code(db, phone), phone=phone, accept_terms=True,
                profile={"name": name, "email": email, "purpose": "guest"})
     assert r.status_code == 200 and r.json()["status"] == "logged_in", r.text
     auth = r.json()["auth"]
     b = client.post("/v1/bookings", headers=bearer(auth), json=booking_body(pg_))
+    if b.status_code == 403:  # a new email: not verified yet
+        assert b.json()["code"] == "email_not_verified"
+        link = email_message(db, email, "account.verify_email")["link"]
+        token = parse_qs(urlparse(link).query)["token"][0]
+        assert client.post("/v1/auth/email/verify-link", json={"token": token}).json() == {"status": "verified"}
+        assert client.post("/v1/auth/email/verify-link", json={"token": token}).json()["code"] == "link_invalid"
+        b = client.post("/v1/bookings", headers=bearer(auth), json=booking_body(pg_))
     assert b.status_code == 201, b.text
     client.post("/v1/auth/logout", headers=bearer(auth))  # a guest keeps no session
     return auth, b.json()
@@ -382,29 +396,19 @@ def listed_pg(client, db, world, girls_pg):
 def test_guest_request_creates_a_tenant_and_the_owner_hears_about_it(client, db, world, listed_pg):
     auth, booking = guest(client, db, listed_pg)
     user = db.execute("SELECT id, name, email, email_verified_at FROM users WHERE phone = %s", (PHONE,)).fetchone()
-    assert user[1] == "Priya Reddy" and user[2] == EMAIL and user[3] is None  # saved unverified
+    assert user[1] == "Priya Reddy" and user[2] == EMAIL and user[3] is not None  # verified by the link first
     roles = db.execute("SELECT role::text FROM role_grants WHERE user_id = %s", (user[0],)).fetchall()
     assert roles == [("tenant",)]
     assert db.execute("SELECT tenant_user_id FROM bookings WHERE id = %s", (booking["id"],)).fetchone()[0] == user[0]
-    link = email_message(db, EMAIL, "account.verify_email")["link"]
+    assert audits(db, "account.email_verified") == 1
     assert db.execute("SELECT count(*) FROM notifications_outbox WHERE event_key = 'booking.requested'"
                       ).fetchone()[0] >= 1
-    # The session was ended; the requests stay with the number.
+    # The session was ended; the requests stay with the account.
     assert client.get("/v1/me", headers=bearer(auth)).status_code == 401
-
-    # Updates go to the verified mobile only (the email is not verified yet), with a link to the request.
     client.post(f"/v1/owner/bookings/{booking['id']}/decline", headers=world["owner"]["h"], json={"reason": "Full"})
-    sent = db.execute("""SELECT to_address, variables->>'link' FROM notifications_outbox
+    sent = db.execute("""SELECT variables->>'link' FROM notifications_outbox
                          WHERE event_key = 'booking.declined'""").fetchall()
-    assert [s[0] for s in sent] == [PHONE]
-    assert sent[0][1] == f"{settings.web_base_url}/bookings?ref={booking['ref']}"
-
-    # The verify link (no login needed) verifies the email; from then on email updates go there too.
-    token = parse_qs(urlparse(link).query)["token"][0]
-    assert client.post("/v1/auth/email/verify-link", json={"token": token}).json() == {"status": "verified"}
-    assert client.post("/v1/auth/email/verify-link", json={"token": token}).json()["code"] == "link_invalid"
-    assert db.execute("SELECT email_verified_at IS NOT NULL FROM users WHERE id = %s", (user[0],)).fetchone()[0]
-    assert audits(db, "account.email_verified") == 1
+    assert sent and sent[0][0] == f"{settings.web_base_url}/bookings?ref={booking['ref']}"
 
 
 def test_guest_request_attaches_to_the_existing_account(client, db, world, listed_pg):
@@ -436,13 +440,15 @@ def test_changing_email_needs_a_code_to_the_new_one_and_tells_the_old_one(client
     assert old == [("old@example.com",)]
     assert audits(db, "account.email_changed") == 1
 
-    # Someone else's verified email cannot be taken (refused only after the code proved the inbox).
+    # Someone else's email cannot be taken: the same answer on screen, no code; that inbox is told instead
+    # (docs/adr/0036 section 4), and a guessed code is refused.
     other = with_email(db, make_user(db, "+919000300077", "Divya", [("tenant", None)]), "divya@example.com")
-    client.post("/v1/me/contact/code", headers=h, json={"email": "divya@example.com"})
-    code = email_message(db, "divya@example.com", "account.verify_email")["code"]
-    taken = client.post("/v1/me/contact/verify", headers=h, json={"email": "divya@example.com", "code": code})
-    assert taken.status_code == 409 and taken.json()["code"] == "email_in_use"
-    assert other  # unchanged
+    assert client.post("/v1/me/contact/code", headers=h, json={"email": "divya@example.com"}).status_code == 202
+    assert email_message(db, "divya@example.com", "account.verify_email") is None
+    assert email_message(db, "divya@example.com", "account.exists") is not None
+    taken = client.post("/v1/me/contact/verify", headers=h, json={"email": "divya@example.com", "code": "123456"})
+    assert taken.status_code >= 400
+    assert client.get("/v1/me", headers=h).json()["email"] == "new@example.com" and other
     with pytest.raises(psycopg.errors.UniqueViolation):  # one verified email per address, in the database
         db.execute("UPDATE users SET email = 'divya@example.com', email_verified_at = now() WHERE id = %s",
                    (user["id"],))
@@ -481,7 +487,7 @@ def test_owner_listing_is_blocked_until_mobile_and_email_are_verified(client, db
                "VALUES (%s, 'listing_photo', 'approved', 'listing/x.webp', %s, 'room', 1200, 800)",
                (pid, owner["id"]))
     r = client.post(f"/v1/properties/{pid}/publish", headers=owner["h"])
-    assert r.status_code == 200 and r.json() == {"listed": False, "missing": ["owner_email"]}
+    assert r.status_code == 403 and r.json()["code"] == "email_not_verified"  # docs/adr/0036 section 5
     with pytest.raises(psycopg.errors.CheckViolation):  # the database refuses it too
         db.execute("UPDATE properties SET listed = true WHERE id = %s", (pid,))
 
@@ -489,7 +495,7 @@ def test_owner_listing_is_blocked_until_mobile_and_email_are_verified(client, db
     assert no_pw.json()["code"] == "password_required"  # "Add email" asks for a password too
     client.post("/v1/me/contact/code", headers=owner["h"], json={"email": "owner@example.com", "password": PASSWORD})
     still = client.post(f"/v1/properties/{pid}/publish", headers=owner["h"])
-    assert still.json()["missing"] == ["owner_email"]  # saved but not verified yet
+    assert still.json()["code"] == "email_not_verified"  # saved but not verified yet
     code = email_message(db, "owner@example.com", "account.verify_email")["code"]
     client.post("/v1/me/contact/verify", headers=owner["h"], json={"email": "owner@example.com", "code": code})
     assert client.post(f"/v1/properties/{pid}/publish", headers=owner["h"]).json() == {"listed": True, "missing": []}

@@ -33,6 +33,7 @@ def raw(caplog) -> str:
     return "\n".join(r.getMessage() for r in caplog.records)
 
 
+@pytest.mark.usefixtures("mobile_login_on")  # login codes exist only with mobile login on
 def test_wrong_login_code_is_a_security_event_without_the_phone(client, db, caplog):
     caplog.set_level(logging.WARNING, logger=LOGGER)
     request(client, NEW_PHONE)

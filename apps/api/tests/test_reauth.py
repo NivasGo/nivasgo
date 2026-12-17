@@ -9,6 +9,10 @@ from tests.conftest import make_user
 from tests.test_accounts import EMAIL, PASSWORD, PHONE, audits, bearer, email_message, pw_login, stale, with_email
 from tests.test_auth import latest_code
 
+# The SMS ways in are tested with mobile login on (MOBILE_LOGIN_ENABLED, docs/adr/0036 §2); off is tested in
+# tests/test_email_signup.py.
+pytestmark = pytest.mark.usefixtures("mobile_login_on")
+
 NEW_PHONE = "+919000800011"
 OTHER_PHONE = "+919000300077"
 
@@ -37,7 +41,8 @@ CASES = {
 
 
 def _user(db, password, email):
-    user = make_user(db, PHONE, "Priya Reddy", [("tenant", None)], password=password)
+    user = make_user(db, PHONE, "Priya Reddy", [("tenant", None)], password=password,
+                     email=None if email else False)
     return with_email(db, user) if email else user
 
 

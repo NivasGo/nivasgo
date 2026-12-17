@@ -2,11 +2,16 @@
 and wardens (docs/adr/0026)."""
 import psycopg
 import pyotp
+import pytest
 from psycopg.rows import dict_row
 
 from app.security.tokens import create_session
 from tests.conftest import TEST_DSN
 from tests.test_auth import latest_code, request
+
+# The SMS ways in are tested with mobile login on (MOBILE_LOGIN_ENABLED, docs/adr/0036 §2); off is tested in
+# tests/test_email_signup.py.
+pytestmark = pytest.mark.usefixtures("mobile_login_on")
 
 DEVICE_A = "device-a-0123456789abcdef"
 DEVICE_B = "device-b-0123456789abcdef"

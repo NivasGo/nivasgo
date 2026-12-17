@@ -38,6 +38,13 @@ class Identifier:
         return Identifier("phone", phone) if phone else Identifier("email", (email or "").strip().lower())
 
 
+def require_mobile_login(client: str | None = None) -> None:
+    """403 mobile_login_off unless SMS sign-in is on (MOBILE_LOGIN_ENABLED, docs/adr/0036 §2). The admin console
+    never signs in or confirms anything by mobile, whatever the setting."""
+    if client == "admin" or not settings.mobile_login_enabled:
+        raise ApiError(403, "mobile_login_off")
+
+
 def _code_hash(challenge_id: UUID, code: str) -> str:
     return hmac.new(settings.app_secret.encode(), f"otp:{challenge_id}:{code}".encode(), hashlib.sha256).hexdigest()
 
@@ -67,7 +74,8 @@ def request_code(conn: psycopg.Connection, ident: Identifier, ip: str, language:
         raise ValueError("contact and reauth codes are bound to a user; login codes are not")
     _limit(conn, ident, ip)
     if purpose == "login":
-        where = "phone = %s AND active" if ident.kind == "phone" else "email = %s AND email_verified_at IS NOT NULL"
+        where = ("phone = %s AND phone_verified_at IS NOT NULL AND active" if ident.kind == "phone"
+                 else "email = %s AND email_verified_at IS NOT NULL")
         user = conn.execute(f"SELECT id, language FROM users WHERE {where}", (ident.value,)).fetchone()  # noqa: S608
         lang, recipient = (user["language"], user["id"]) if user else (language, None)
     else:
