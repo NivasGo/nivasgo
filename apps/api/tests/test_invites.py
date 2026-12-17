@@ -1,5 +1,6 @@
 """Invite links and resident ownership (docs/adr/0036 §7, §8)."""
 import json
+import secrets
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
@@ -10,7 +11,7 @@ from app.logging_setup import redact
 from tests.conftest import make_user, resident, unlimited_plan
 from tests.test_plan_limits import set_plan
 
-PASSWORD = "Gachibowli-rooftop-42"
+PASSWORD = "monsoon kite garden 42"
 RES_PHONE = "+919000400001"
 
 
@@ -188,7 +189,7 @@ def test_preview_is_rate_limited(client, db):
 
 
 def test_invite_tokens_are_scrubbed_from_logs():
-    token = "Qm9vbXNoYWthbGFrYS1uaXZhc2dvLWludml0ZS10b2tlbg"
+    token = secrets.token_urlsafe(32)
     for path in (f"/v1/invite-links/{token}", f"/v1/invite-links/{token}/accept", f"/i/{token}"):
         assert token not in redact(f"GET {path} 200")
 

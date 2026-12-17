@@ -86,7 +86,7 @@ test("owner invites a resident; the resident signs up from the link and sees the
   await owner.context().addCookies([{ name: "nivasgo-locale", value: "en", url: WEB_URL }]);
   await owner.goto(`${WEB_URL}/owner/staff#logins`, { waitUntil: "networkidle" });
   const add = owner.locator("form").filter({ has: owner.getByTestId("team-invite") });
-  await add.getByLabel(en("invite.team.name")).fill("Swathi Warden");
+  await add.getByLabel(en("invite.team.name"), { exact: true }).fill("Swathi Warden");
   await add.getByLabel(en("login.phone")).fill(randomPhone().slice(3));
   await add.getByLabel(en("role.warden")).check();
   await owner.getByTestId("team-invite").click();
