@@ -58,7 +58,7 @@ networks:
   box:
     ipam:
       config: [{ subnet: 172.30.0.0/24 }]
-  # Only the services that talk to AWS (api, worker, backup) join this one. On the box a firewall rule
+  # Only the services that talk to AWS (api, worker, backup, and the seed on local/QA) join this one. On the box a firewall rule
   # (deploy/imds-guard.sh) drops traffic to the instance metadata address from every container outside this subnet,
   # so a compromised web, admin or Caddy container cannot read the instance role's credentials (ADR 0033).
   # The name sorts before "box" on purpose: Docker takes a multi-homed container's default route from the
@@ -218,6 +218,7 @@ services:
       SEED_PHOTOS_DIR: /photos
     command: ["python", "-m", "scripts.seed"]
     volumes: ["../docs/design/photos:/photos:ro"]
+    networks: [box, aws] # presigns and writes S3 uploads like the api (instance role; deploy/imds-guard.sh)
     depends_on:
       api: { condition: service_healthy }
 

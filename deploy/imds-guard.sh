@@ -3,7 +3,7 @@
 # because the instance's hop limit is 2 (needed by api, worker and backup for their AWS calls). This adds one rule to
 # Docker's DOCKER-USER chain, which every container-to-outside packet passes through:
 #   drop anything sent to 169.254.169.254 whose source is NOT in the "aws" network (172.31.250.0/24).
-# Only api, worker and backup are on that network. Traffic of the host itself (OUTPUT chain) is not affected.
+# Only api, worker, backup and the QA-only seed are on that network. Traffic of the host itself (OUTPUT chain) is not affected.
 # Idempotent. Installed by deploy.sh as /usr/local/sbin/nivasgo-imds-guard and run by nivasgo-imds-guard.service
 # (After + PartOf docker.service, so it comes back after a reboot and after "systemctl restart docker").
 set -eu
