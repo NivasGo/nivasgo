@@ -1,4 +1,6 @@
 import {
+  completeUpload,
+  createUpload,
   moveIn,
   ownerRequests,
   propertyBedMap,
@@ -6,6 +8,7 @@ import {
   verifyMoveInConsent,
 } from "@nivasgo/api-client";
 import { apiLanguage, errorMessage, formatPaise, type MessageKey } from "@nivasgo/i18n";
+import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
@@ -41,9 +44,10 @@ const MASKED = /^X{4}-X{4}-\d{4}$|^[A-Z0-9-]{4,20}$/;
 /**
  * Move-in, same rules as the web console (/owner/move-in). Opened from a Confirmed (paid) booking (`bookingId`:
  * bed, rent, deposit, name, phone and work are prefilled) or as a walk-in on an Available bed (`bedId`).
- * Owners and wardens only. Move-in (ADR 0018): a code goes to the resident's own phone and they read it out (consent); then their
- * details, with only a masked ID (never a full Aadhaar number), and the deposit. Needs the network: the
- * consent code is checked live.
+ * Owners and wardens only. The resident's details, with only a masked ID (never a full Aadhaar number), and the deposit.
+ * Consent never blocks it (Srini, 17 Dec 2026): "Consent given on paper" with a photo of the signed form, a code to the
+ * resident's own phone (only while SMS is on), or neither, and they agree on their app invite link later. Needs the
+ * network.
  */
 export default function MoveIn() {
   // `deposit` (rupees): the room's deposit from the bed map, prefilled so a received deposit is never ₹0.
@@ -53,7 +57,7 @@ export default function MoveIn() {
     deposit?: string;
   }>();
   const { locale, tr } = useLocale();
-  const { withAuth } = useSession();
+  const { withAuth, mobileLogin } = useSession();
   const { property, role } = useOwner();
   const [beds, setBeds] = useState<BedOption[] | null>(null);
   const [bookings, setBookings] = useState<BookingOption[]>([]);
@@ -65,6 +69,8 @@ export default function MoveIn() {
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [verified, setVerified] = useState(false);
+  const [paper, setPaper] = useState(false);
+  const [form, setForm] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [f, setF] = useState({
     name: "",
     gender: (property?.gender_policy === "boys" ? "male" : "female") as (typeof GENDERS)[number],
@@ -206,6 +212,46 @@ export default function MoveIn() {
     } else fail(r);
   };
 
+  const pickForm = async () => {
+    const r = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      quality: 0.7,
+      exif: false,
+    });
+    if (!r.canceled && r.assets[0]) setForm(r.assets[0]);
+  };
+
+  /** The signed form: presigned PUT straight to private storage (purpose consent_form), then the API checks it. */
+  const uploadForm = async (asset: ImagePicker.ImagePickerAsset): Promise<string | null> => {
+    if (!property) return null;
+    const blob = await fetch(asset.uri)
+      .then((res) => res.blob())
+      .catch(() => null);
+    if (!blob) return null;
+    const ticket = await withAuth((client) =>
+      createUpload({
+        client,
+        body: {
+          purpose: "consent_form",
+          property_id: property.id,
+          content_type: asset.mimeType ?? "image/jpeg",
+          size_bytes: blob.size,
+        },
+      }),
+    );
+    if (!ticket?.data) return null;
+    const put = await fetch(ticket.data.url, {
+      method: "PUT",
+      body: blob,
+      headers: ticket.data.headers,
+    }).catch(() => null);
+    if (!put?.ok) return null;
+    const done = await withAuth((client) =>
+      completeUpload({ client, path: { upload_id: ticket.data.upload_id }, body: {} }),
+    );
+    return done?.data ? ticket.data.upload_id : null;
+  };
+
   const submit = async () => {
     const deposit = f.deposit ? rupeesToPaise(f.deposit) : 0;
     if (
@@ -221,8 +267,18 @@ export default function MoveIn() {
       !MASKED.test(f.idMasked.trim().toUpperCase())
     )
       return setError(errorMessage(locale, "validation_failed"));
+    const onPaper = paper && !verified;
+    if (onPaper && !form) return setError(tr("oc.mi.paperNeeded"));
     setBusy(true);
     setError(null);
+    let formId: string | null = null;
+    if (onPaper && form) {
+      formId = await uploadForm(form);
+      if (!formId) {
+        setBusy(false);
+        return setError(errorMessage(locale, "generic"));
+      }
+    }
     const r = await withAuth((client) =>
       moveIn({
         client,
@@ -230,7 +286,9 @@ export default function MoveIn() {
           bed_id: chosen?.bedId ?? bedId,
           booking_id: chosen?.id ?? null,
           rent_paise: f.rent ? rupeesToPaise(f.rent) : null,
-          consent_challenge_id: challenge,
+          consent_challenge_id: verified ? challenge : null,
+          consent_upload_id: formId,
+          language: lang,
           resident: {
             full_name: f.name.trim(),
             phone: e164(phone),
@@ -242,7 +300,7 @@ export default function MoveIn() {
             employer_or_institute: f.employer.trim() || null,
             emergency_contact_name: f.emergencyName.trim(),
             emergency_contact_phone: e164(f.emergencyPhone),
-            consent_given: true,
+            consent_given: verified || onPaper,
           },
           ...(deposit ? { deposit_paise: deposit } : {}),
           deposit_paid: f.paid,
@@ -345,10 +403,45 @@ export default function MoveIn() {
             />
           ))}
         </View>
-        {!challenge && (
-          <Button label={tr("oc.mi.sendCode")} onPress={() => void sendCode()} disabled={busy} />
+        {!verified && (
+          <>
+            <Chip
+              label={tr("oc.mi.paper")}
+              selected={paper}
+              onPress={() => setPaper(!paper)}
+              testID="consent-paper"
+            />
+            {paper ? (
+              <>
+                <Txt size="small" tone="muted">
+                  {tr("oc.mi.paperHelp")}
+                </Txt>
+                <Button
+                  label={form ? `✓ ${tr("oc.res.uploaded")}` : tr("oc.mi.paperPhoto")}
+                  kind="secondary"
+                  onPress={() => void pickForm()}
+                  disabled={busy}
+                />
+              </>
+            ) : (
+              <Note>{tr("oc.mi.inviteNote")}</Note>
+            )}
+          </>
         )}
-        {challenge && !verified && (
+        {mobileLogin && !paper && !challenge && (
+          <>
+            <Txt size="small" tone="muted">
+              {tr("oc.mi.orCode")}
+            </Txt>
+            <Button
+              label={tr("oc.mi.sendCode")}
+              kind="secondary"
+              onPress={() => void sendCode()}
+              disabled={busy}
+            />
+          </>
+        )}
+        {mobileLogin && !paper && challenge && !verified && (
           <>
             <Txt size="small" tone="muted">
               {tr("oc.mi.codeSent")}
@@ -366,123 +459,121 @@ export default function MoveIn() {
         {verified && <Txt tone="primary">{tr("oc.mi.verified")}</Txt>}
       </View>
 
-      {verified && (
-        <>
-          <View style={s.panel}>
-            <Txt weight="semibold">{tr("oc.mi.step2")}</Txt>
-            <Field
-              label={tr("oc.mi.name")}
-              value={f.name}
-              onChange={(v) => set("name", v)}
-              maxLength={120}
-            />
-            <Txt size="small" weight="medium" tone="secondary">
-              {tr("oc.mi.gender")}
-            </Txt>
-            <View style={s.rowWrap}>
-              {GENDERS.map((g) => (
-                <Chip
-                  key={g}
-                  label={tr(`sex.${g}`)}
-                  selected={f.gender === g}
-                  onPress={() => set("gender", g)}
-                />
-              ))}
-            </View>
-            <Txt size="small" weight="medium" tone="secondary">
-              {tr("oc.mi.idType")}
-            </Txt>
-            <View style={s.rowWrap}>
-              {IDS.map((k) => (
-                <Chip
-                  key={k}
-                  label={tr(`doc.${k === "aadhaar" ? "aadhaar_masked" : k}` as MessageKey)}
-                  selected={f.idType === k}
-                  onPress={() => set("idType", k)}
-                />
-              ))}
-            </View>
-            <Field
-              label={tr("oc.mi.idMasked")}
-              value={f.idMasked}
-              onChange={(v) => set("idMasked", v)}
-              help={tr("oc.mi.idMaskedHelp")}
-              maxLength={20}
-            />
-            <Field
-              label={tr("oc.mi.address")}
-              value={f.address}
-              onChange={(v) => set("address", v)}
-              multiline
-            />
-            <Field
-              label={tr("oc.res.work")}
-              value={f.occupation}
-              onChange={(v) => set("occupation", v)}
-            />
-            <Field
-              label={tr("app.employer")}
-              value={f.employer}
-              onChange={(v) => set("employer", v)}
-            />
-            <Field
-              label={tr("oc.mi.emergencyName")}
-              value={f.emergencyName}
-              onChange={(v) => set("emergencyName", v)}
-            />
-            <Field
-              label={tr("oc.mi.emergencyPhone")}
-              value={f.emergencyPhone}
-              onChange={(v) => set("emergencyPhone", v)}
-              keyboardType="phone-pad"
-              maxLength={14}
-            />
-          </View>
-          <View style={s.panel}>
-            <Txt weight="semibold">{tr("oc.mi.step3")}</Txt>
-            <Field
-              label={tr("oc.mi.rent")}
-              value={f.rent}
-              onChange={(v) => set("rent", v)}
-              keyboardType="decimal-pad"
-              placeholder={bedOpt ? String(bedOpt.rentPaise / 100) : ""}
-            />
-            <Field
-              label={tr("oc.mi.deposit")}
-              value={f.deposit}
-              onChange={(v) => set("deposit", v)}
-              keyboardType="decimal-pad"
-              help={tr("app.depositHelp")}
-            />
-            <Chip
-              label={tr("oc.mi.depositPaid")}
-              selected={f.paid}
-              onPress={() => set("paid", !f.paid)}
-            />
-            {f.paid && (
-              <View style={s.rowWrap}>
-                {METHODS.map((m) => (
-                  <Chip
-                    key={m}
-                    label={tr(`method.${m}`)}
-                    selected={f.method === m}
-                    onPress={() => set("method", m)}
-                  />
-                ))}
-              </View>
-            )}
-            {f.paid && (
-              <Field
-                label={tr("oc.mi.ref")}
-                value={f.ref}
-                onChange={(v) => set("ref", v)}
-                maxLength={80}
+      <>
+        <View style={s.panel}>
+          <Txt weight="semibold">{tr("oc.mi.step2")}</Txt>
+          <Field
+            label={tr("oc.mi.name")}
+            value={f.name}
+            onChange={(v) => set("name", v)}
+            maxLength={120}
+          />
+          <Txt size="small" weight="medium" tone="secondary">
+            {tr("oc.mi.gender")}
+          </Txt>
+          <View style={s.rowWrap}>
+            {GENDERS.map((g) => (
+              <Chip
+                key={g}
+                label={tr(`sex.${g}`)}
+                selected={f.gender === g}
+                onPress={() => set("gender", g)}
               />
-            )}
+            ))}
           </View>
-          <Button label={tr("oc.mi.submit")} onPress={() => void submit()} disabled={busy} />
-        </>
-      )}
+          <Txt size="small" weight="medium" tone="secondary">
+            {tr("oc.mi.idType")}
+          </Txt>
+          <View style={s.rowWrap}>
+            {IDS.map((k) => (
+              <Chip
+                key={k}
+                label={tr(`doc.${k === "aadhaar" ? "aadhaar_masked" : k}` as MessageKey)}
+                selected={f.idType === k}
+                onPress={() => set("idType", k)}
+              />
+            ))}
+          </View>
+          <Field
+            label={tr("oc.mi.idMasked")}
+            value={f.idMasked}
+            onChange={(v) => set("idMasked", v)}
+            help={tr("oc.mi.idMaskedHelp")}
+            maxLength={20}
+          />
+          <Field
+            label={tr("oc.mi.address")}
+            value={f.address}
+            onChange={(v) => set("address", v)}
+            multiline
+          />
+          <Field
+            label={tr("oc.res.work")}
+            value={f.occupation}
+            onChange={(v) => set("occupation", v)}
+          />
+          <Field
+            label={tr("app.employer")}
+            value={f.employer}
+            onChange={(v) => set("employer", v)}
+          />
+          <Field
+            label={tr("oc.mi.emergencyName")}
+            value={f.emergencyName}
+            onChange={(v) => set("emergencyName", v)}
+          />
+          <Field
+            label={tr("oc.mi.emergencyPhone")}
+            value={f.emergencyPhone}
+            onChange={(v) => set("emergencyPhone", v)}
+            keyboardType="phone-pad"
+            maxLength={14}
+          />
+        </View>
+        <View style={s.panel}>
+          <Txt weight="semibold">{tr("oc.mi.step3")}</Txt>
+          <Field
+            label={tr("oc.mi.rent")}
+            value={f.rent}
+            onChange={(v) => set("rent", v)}
+            keyboardType="decimal-pad"
+            placeholder={bedOpt ? String(bedOpt.rentPaise / 100) : ""}
+          />
+          <Field
+            label={tr("oc.mi.deposit")}
+            value={f.deposit}
+            onChange={(v) => set("deposit", v)}
+            keyboardType="decimal-pad"
+            help={tr("app.depositHelp")}
+          />
+          <Chip
+            label={tr("oc.mi.depositPaid")}
+            selected={f.paid}
+            onPress={() => set("paid", !f.paid)}
+          />
+          {f.paid && (
+            <View style={s.rowWrap}>
+              {METHODS.map((m) => (
+                <Chip
+                  key={m}
+                  label={tr(`method.${m}`)}
+                  selected={f.method === m}
+                  onPress={() => set("method", m)}
+                />
+              ))}
+            </View>
+          )}
+          {f.paid && (
+            <Field
+              label={tr("oc.mi.ref")}
+              value={f.ref}
+              onChange={(v) => set("ref", v)}
+              maxLength={80}
+            />
+          )}
+        </View>
+        <Button label={tr("oc.mi.submit")} onPress={() => void submit()} disabled={busy} />
+      </>
       {error && <Note tone="danger">{error}</Note>}
     </Screen>
   );

@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3491 to review
+## UI strings (packages/i18n/src/te.ts): 3510 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -340,7 +340,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `app.features` | What the app does | యాప్ ఏం చేస్తుంది | |
 | `app.f.beds` | See every bed and who is in it, and mark beds available. | ప్రతి బెడ్, అందులో ఎవరున్నారో చూడండి; బెడ్లను ఖాళీగా గుర్తించండి. | |
 | `app.f.requests` | Answer visit and booking requests as they come in. | సందర్శన, బుకింగ్ అభ్యర్థనలకు వచ్చిన వెంటనే స్పందించండి. | |
-| `app.f.movein` | Move residents in with their consent code, at the front desk. | ఫ్రంట్ డెస్క్ వద్దే అంగీకార కోడ్‌తో నివాసితులను చేర్చండి. | |
+| `app.f.movein` | Move residents in at the front desk; they agree to the privacy notice on their invite link or on paper. | ఫ్రంట్ డెస్క్ వద్దే నివాసితులను చేర్చండి; వారు ఆహ్వాన లింక్‌లో లేదా కాగితంపై గోప్యతా నోటీసుకు అంగీకరిస్తారు. | |
 | `app.f.rent` | Record rent and send reminders. | అద్దెను నమోదు చేయండి, రిమైండర్లు పంపండి. | |
 | `app.f.offline` | Keeps working offline and syncs when you are back online. | ఆఫ్‌లైన్‌లోనూ పనిచేస్తుంది, ఆన్‌లైన్ రాగానే సింక్ అవుతుంది. | |
 | `app.shotAlt` | The NivasGo app: {name} | NivasGo యాప్: {name} | |
@@ -417,7 +417,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `help.a.bed-statuses.title` | What do the bed statuses mean? | బెడ్ స్థితులకు అర్థం ఏమిటి? | |
 | `help.a.bed-statuses.summary` | Each bed is Available, Held for booking, Occupied, On notice or Repair, based on your own records. | ప్రతి బెడ్ మీ రికార్డుల ఆధారంగా ఖాళీ, బుకింగ్ కోసం ఉంచబడింది, నిండింది, నోటీసులో ఉంది లేదా మరమ్మతులో ఉంది అని చూపుతుంది. | |
 | `help.a.move-in-a-resident.title` | How do I move in a resident? | నివాసిని ఎలా చేర్చాలి? | |
-| `help.a.move-in-a-resident.summary` | Choose the bed, confirm the resident's consent with a code sent to their phone, add their details, then rent and deposit. | బెడ్ ఎంచుకుని, నివాసి ఫోన్‌కు వచ్చే కోడ్‌తో వారి సమ్మతి నిర్ధారించి, వారి వివరాలు, అద్దె, డిపాజిట్ జోడించండి. | |
+| `help.a.move-in-a-resident.summary` | Choose the bed, add the resident's details, then rent and deposit. Record their consent on a signed paper form, or send the app invite after move-in so they agree on the link. | బెడ్ ఎంచుకుని, నివాసి వివరాలు, అద్దె, డిపాజిట్ జోడించండి. వారి సమ్మతిని సంతకం చేసిన కాగితం ఫారంతో నమోదు చేయండి, లేదా చేరిక తర్వాత యాప్ ఆహ్వానం పంపండి, వారు లింక్‌లో అంగీకరిస్తారు. | |
 | `help.a.collect-rent.title` | How do I collect rent? | అద్దె ఎలా వసూలు చేయాలి? | |
 | `help.a.collect-rent.summary` | Add the month's rent, send pay links by SMS or WhatsApp, and record cash or UPI payments by hand. Every payment gets a receipt. | నెల అద్దె జోడించి, SMS లేదా WhatsAppలో చెల్లింపు లింక్‌లు పంపండి, నగదు లేదా UPI చెల్లింపులు చేతితో నమోదు చేయండి. ప్రతి చెల్లింపుకు రసీదు వస్తుంది. | |
 | `help.a.move-out-and-deposit.title` | How do I move out a resident and settle the deposit? | నివాసి వెళ్లిపోవడం, డిపాజిట్ సెటిల్‌మెంట్ ఎలా చేయాలి? | |
@@ -1126,6 +1126,13 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.res.consent` | Consent | సమ్మతి | |
 | `oc.res.consentOtp` | Confirmed by code on {date} (notice {version}) | {date}న కోడ్‌తో నిర్ధారించారు (నోటీసు {version}) | |
 | `oc.res.consentLegacy` | Recorded on {date} (before code confirmation) | {date}న నమోదు (కోడ్ నిర్ధారణకు ముందు) | |
+| `oc.res.consentPaper` | Signed on paper, recorded on {date} (notice {version}) | కాగితంపై సంతకం, {date}న నమోదు (నోటీసు {version}) | |
+| `oc.res.consentInvite` | Agreed on the app invite on {date} (notice {version}) | {date}న యాప్ ఆహ్వానంలో అంగీకరించారు (నోటీసు {version}) | |
+| `oc.res.consentPending` | Pending: the resident hasn't agreed to the privacy notice yet. Send the app invite (they agree on the link) or record a signed paper form. | పెండింగ్: నివాసి ఇంకా గోప్యతా నోటీసుకు అంగీకరించలేదు. యాప్ ఆహ్వానం పంపండి (లింక్‌లో అంగీకరిస్తారు) లేదా సంతకం చేసిన కాగితం ఫారం నమోదు చేయండి. | |
+| `oc.res.consentPendingPill` | Consent pending: send the invite | సమ్మతి పెండింగ్: ఆహ్వానం పంపండి | |
+| `oc.res.viewForm` | View signed form | సంతకం చేసిన ఫారం చూడండి | |
+| `oc.res.recordPaper` | Record consent given on paper | కాగితంపై ఇచ్చిన సమ్మతిని నమోదు చేయండి | |
+| `oc.res.paperSaved` | ✓ Paper consent recorded | ✓ కాగితం సమ్మతి నమోదైంది | |
 | `oc.res.idDocs` | ID documents | గుర్తింపు పత్రాలు | |
 | `oc.res.noIdDocs` | No ID document uploaded yet. | ఇంకా గుర్తింపు పత్రం అప్‌లోడ్ చేయలేదు. | |
 | `oc.res.uploadId` | Upload ID document | గుర్తింపు పత్రం అప్‌లోడ్ చేయండి | |
@@ -1154,6 +1161,12 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.mi.code` | Code from the resident | నివాసి చెప్పిన కోడ్ | |
 | `oc.mi.verify` | Confirm code | కోడ్ నిర్ధారించండి | |
 | `oc.mi.verified` | ✓ Consent confirmed | ✓ సమ్మతి నిర్ధారించబడింది | |
+| `oc.mi.paper` | Consent given on paper | కాగితంపై సమ్మతి ఇచ్చారు | |
+| `oc.mi.paperHelp` | The resident signed the printed privacy notice. Upload a clear photo of the signed form; it stays private. | నివాసి ముద్రించిన గోప్యతా నోటీసుపై సంతకం చేశారు. సంతకం చేసిన ఫారం స్పష్టమైన ఫోటో అప్‌లోడ్ చేయండి; అది ప్రైవేట్‌గానే ఉంటుంది. | |
+| `oc.mi.paperPhoto` | Photo of the signed form | సంతకం చేసిన ఫారం ఫోటో | |
+| `oc.mi.paperNeeded` | Upload the photo of the signed form, or untick "Consent given on paper". | సంతకం చేసిన ఫారం ఫోటో అప్‌లోడ్ చేయండి, లేదా "కాగితంపై సమ్మతి ఇచ్చారు" టిక్ తీసేయండి. | |
+| `oc.mi.inviteNote` | No paper form? Move them in now. Then send the app invite from the resident's page: they agree to the privacy notice on the link. | కాగితం ఫారం లేదా? ఇప్పుడే చేర్చండి. తర్వాత నివాసి పేజీ నుంచి యాప్ ఆహ్వానం పంపండి: వారు లింక్‌లో గోప్యతా నోటీసుకు అంగీకరిస్తారు. | |
+| `oc.mi.orCode` | Or confirm with a code sent to their phone | లేదా వారి ఫోన్‌కు పంపిన కోడ్‌తో నిర్ధారించండి | |
 | `oc.mi.step2` | 2. Resident details | 2. నివాసి వివరాలు | |
 | `oc.mi.name` | Full name | పూర్తి పేరు | |
 | `oc.mi.gender` | Gender | లింగం | |
@@ -1389,8 +1402,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `ob.goConsole` | Go to the owner console | యజమాని కన్సోల్‌కు వెళ్లండి | |
 | `ob.yourPg` | Your first property | మీ మొదటి ప్రాపర్టీ | |
 | `action.cancel` | Cancel | రద్దు చేయండి | |
-| `error.consent_required` | The resident must confirm consent with the code first. | ముందు నివాసి కోడ్‌తో సమ్మతి నిర్ధారించాలి. | |
+| `error.consent_required` | Upload the photo of the signed form (or confirm the code) to record consent now. | ఇప్పుడే సమ్మతి నమోదు చేయడానికి సంతకం చేసిన ఫారం ఫోటో అప్‌లోడ్ చేయండి (లేదా కోడ్ నిర్ధారించండి). | |
 | `error.consent_not_found` | This consent code request no longer exists. | ఈ సమ్మతి కోడ్ అభ్యర్థన ఇప్పుడు లేదు. | |
+| `error.consent_already_given` | This resident's consent is already recorded. | ఈ నివాసి సమ్మతి ఇప్పటికే నమోదైంది. | |
 | `error.room_not_found` | This room no longer exists. | ఈ గది ఇప్పుడు లేదు. | |
 | `error.stay_not_found` | This stay no longer exists. | ఈ నివాసం ఇప్పుడు లేదు. | |
 | `error.gender_policy_mismatch` | This property's policy does not allow this resident. | ఈ ప్రాపర్టీ నియమం ఈ నివాసిని అనుమతించదు. | |
@@ -2218,7 +2232,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `legal.terms.s10.h` | Law and changes | చట్టం మరియు మార్పులు | |
 | `legal.terms.s10.p` | These terms are governed by the laws of India, and the courts at Hyderabad have jurisdiction. When we change these terms we show the new version and its date here and ask you to accept it before you continue. | ఈ నిబంధనలకు భారత చట్టాలు వర్తిస్తాయి, హైదరాబాద్ న్యాయస్థానాలకు అధికార పరిధి ఉంటుంది. ఈ నిబంధనలు మార్చినప్పుడు కొత్త వెర్షన్‌ను తేదీతో ఇక్కడ చూపి, కొనసాగే ముందు మీ అంగీకారం అడుగుతాము. | |
 | `legal.privacy.s1.h` | What we collect | మేము ఏమి సేకరిస్తాము | |
-| `legal.privacy.s1.p` | Your mobile number and name; your email if you add it; for requests to book, the occupation and employer you choose to share. Owners add their residents' details at move-in: name, mobile, address, emergency contact and a masked ID number (never a full Aadhaar number), with the resident's consent by a code sent to their own phone. We also keep records of payments, requests, reviews and actions taken in NivasGo. | మీ మొబైల్ నంబర్ మరియు పేరు; మీరు జోడిస్తే మీ ఇమెయిల్; బుకింగ్ అభ్యర్థనల కోసం మీరు పంచుకోవాలనుకునే వృత్తి మరియు సంస్థ. చేరిక సమయంలో యజమానులు నివాసితుల వివరాలు జోడిస్తారు: పేరు, మొబైల్, చిరునామా, అత్యవసర సంప్రదింపు మరియు మాస్క్ చేసిన ID నంబర్ (పూర్తి ఆధార్ నంబర్ ఎప్పుడూ కాదు), నివాసి స్వంత ఫోన్‌కు పంపిన కోడ్‌తో వారి సమ్మతితో. చెల్లింపులు, అభ్యర్థనలు, సమీక్షలు మరియు NivasGoలో తీసుకున్న చర్యల రికార్డులు కూడా ఉంచుతాము. | |
+| `legal.privacy.s1.p` | Your mobile number and name; your email if you add it; for requests to book, the occupation and employer you choose to share. Owners add their residents' details at move-in: name, mobile, address, emergency contact and a masked ID number (never a full Aadhaar number), with the resident's consent, given on their invite link, on a signed paper form or by a code sent to their own phone. We also keep records of payments, requests, reviews and actions taken in NivasGo. | మీ మొబైల్ నంబర్ మరియు పేరు; మీరు జోడిస్తే మీ ఇమెయిల్; బుకింగ్ అభ్యర్థనల కోసం మీరు పంచుకోవాలనుకునే వృత్తి మరియు సంస్థ. చేరిక సమయంలో యజమానులు నివాసితుల వివరాలు జోడిస్తారు: పేరు, మొబైల్, చిరునామా, అత్యవసర సంప్రదింపు మరియు మాస్క్ చేసిన ID నంబర్ (పూర్తి ఆధార్ నంబర్ ఎప్పుడూ కాదు), నివాసి సమ్మతితో, అది వారి ఆహ్వాన లింక్‌లో, సంతకం చేసిన కాగితం ఫారంపై లేదా వారి స్వంత ఫోన్‌కు పంపిన కోడ్‌తో ఇస్తారు. చెల్లింపులు, అభ్యర్థనలు, సమీక్షలు మరియు NivasGoలో తీసుకున్న చర్యల రికార్డులు కూడా ఉంచుతాము. | |
 | `legal.privacy.s2.h` | Why we use it | ఎందుకు ఉపయోగిస్తాము | |
 | `legal.privacy.s2.p` | To run your account and log you in; to show listings and handle visits, requests to book, payments and receipts; to help owners keep the records the law requires; to send you the messages you need (SMS, WhatsApp, email, app alerts); to keep NivasGo safe and prevent fraud. We do not sell your data and we do not use it for advertising. | మీ ఖాతాను నడపడానికి, లాగిన్ చేయడానికి; జాబితాలు చూపడానికి, సందర్శనలు, బుకింగ్ అభ్యర్థనలు, చెల్లింపులు మరియు రసీదులు నిర్వహించడానికి; చట్టం కోరే రికార్డులు ఉంచడంలో యజమానులకు సహాయపడటానికి; మీకు అవసరమైన సందేశాలు (SMS, WhatsApp, ఇమెయిల్, యాప్ అలర్ట్‌లు) పంపడానికి; NivasGoను సురక్షితంగా ఉంచి మోసాలను నివారించడానికి. మీ డేటాను మేము అమ్మము, ప్రకటనల కోసం వాడము. | |
 | `legal.privacy.s3.h` | Consent | సమ్మతి | |
@@ -3491,6 +3505,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `invite.page.doneTeam` | You can now work in the {property} console as {role}. | మీరు ఇప్పుడు {property} కన్సోల్‌లో {role}గా పని చేయవచ్చు. | |
 | `invite.page.openStay` | See my stay | నా నివాసం చూడండి | |
 | `invite.page.openConsole` | Open the console | కన్సోల్ తెరవండి | |
+| `invite.page.noticeTitle` | Before you join: your privacy | చేరే ముందు: మీ గోప్యత | |
+| `invite.page.notice` | {property} added your details to NivasGo when you moved in: your name, mobile, permanent address, emergency contact and a masked ID number (never your full Aadhaar number). The owner and their wardens use them to run your stay and keep the resident register the law requires. We do not sell your data or use it for advertising. You can see, correct or ask us to delete your data from Account. | మీరు చేరినప్పుడు {property} మీ వివరాలను NivasGoలో జోడించింది: మీ పేరు, మొబైల్, శాశ్వత చిరునామా, అత్యవసర సంప్రదింపు మరియు మాస్క్ చేసిన ID నంబర్ (పూర్తి ఆధార్ నంబర్ ఎప్పుడూ కాదు). యజమాని మరియు వారి వార్డెన్లు మీ నివాసాన్ని నడపడానికి, చట్టం కోరే నివాసుల రిజిస్టర్ ఉంచడానికి వాటిని ఉపయోగిస్తారు. మేము మీ డేటాను అమ్మము, ప్రకటనలకు ఉపయోగించము. ఖాతా నుంచి మీ డేటాను చూడవచ్చు, సరిచేయవచ్చు లేదా తొలగించమని అడగవచ్చు. | |
+| `invite.page.noticeLink` | Read the full privacy policy | పూర్తి గోప్యతా విధానం చదవండి | |
+| `invite.page.agree` | I agree to NivasGo's privacy notice | NivasGo గోప్యతా నోటీసుకు నేను అంగీకరిస్తున్నాను | |
 | `error.invite_not_found` | This invite link doesn't work: it was used, replaced or has expired. Ask the owner for a new one. | ఈ ఆహ్వాన లింక్ పనిచేయదు: ఇప్పటికే వాడారు, కొత్తది వచ్చింది లేదా గడువు ముగిసింది. యజమానిని కొత్తది అడగండి. | |
 | `error.invite_needs_email_account` | Add an email and a password to your account first, then accept the invite. | ముందు మీ ఖాతాకు ఈమెయిల్, పాస్‌వర్డ్ జోడించి, తర్వాత ఆహ్వానాన్ని అంగీకరించండి. | |
 | `error.invite_resident_taken` | Another account already holds this resident's details. Ask the owner for help. | ఈ నివాసి వివరాలు ఇప్పటికే మరో ఖాతాలో ఉన్నాయి. యజమాని సహాయం అడగండి. | |
@@ -3499,6 +3517,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.resident_not_linked` | No app account is linked to this resident. | ఈ నివాసికి ఏ యాప్ ఖాతా లింక్ అయి లేదు. | |
 | `error.invite_works_here` | This account works for this property's owner, so it can't take a resident's invite. Log in with the resident's own account. | ఈ ఖాతా ఈ ప్రాపర్టీ యజమాని వద్ద పని చేస్తోంది, కాబట్టి నివాసి ఆహ్వానాన్ని తీసుకోలేదు. నివాసి సొంత ఖాతాతో లాగిన్ అవ్వండి. | |
 | `error.invite_conflict` | Another invite was made at the same moment. Try again. | అదే సమయంలో మరో ఆహ్వానం చేశారు. మళ్లీ ప్రయత్నించండి. | |
+| `error.invite_consent_required` | Tick "I agree" to accept the invite. | ఆహ్వానాన్ని అంగీకరించడానికి "నేను అంగీకరిస్తున్నాను" టిక్ చేయండి. | |
 | `error.team_invite_required` | Add wardens and staff with an invite link. | వార్డెన్‌లు, సిబ్బందిని ఆహ్వాన లింక్‌తో జోడించండి. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 13 to review
