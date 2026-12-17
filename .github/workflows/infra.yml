@@ -13,6 +13,8 @@ name: Infra (AWS)
 #   ses-request    ask for SES production access (transactional, under 1,000 a day)
 #   status         name servers, deploy role, SES identity and access, pending e-mail confirmations (counts only)
 #   qa-seed        load the demo data on the QA box (a no-op once it exists; never PROD), prints the seed summary
+#   qa-accounts    verify Srini's QA accounts (signed up first) and grant admin + owner: secret QA_ACCOUNTS =
+#                  "<admin email>,<owner email>,<tenant email>"; prints counts only (apps/api/scripts/qa_accounts.py)
 #   qa-test-emails SES sandbox: verify each address in the QA_TEST_EMAILS secret (AWS mails each one a link) and make
 #                  them QA's message allowlist (/nivasgo/qa/NOTIFY_ALLOWLIST_EMAILS); addresses are never printed
 
@@ -35,6 +37,7 @@ on:
             status,
             qa-seed,
             qa-test-emails,
+            qa-accounts,
           ]
 
 concurrency:
@@ -67,12 +70,12 @@ jobs:
           role-session-name: infra-${{ github.run_id }}
 
       - uses: hashicorp/setup-terraform@v3
-        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-test-emails'
+        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-test-emails' && inputs.task != 'qa-accounts'
         with:
           terraform_version: "~1.14.0"
           terraform_wrapper: false
       - name: Terraform init
-        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-test-emails'
+        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-test-emails' && inputs.task != 'qa-accounts'
         run: |
           account=$(aws sts get-caller-identity --query Account --output text)
           for stack in shared qa; do
@@ -240,3 +243,42 @@ jobs:
             --value "file://$f" >/dev/null
           rm -f "$f"
           echo "NOTIFY_ALLOWLIST_EMAILS: $n addresses (applies at the next QA deploy)"
+
+      - name: QA accounts (verify + grant on the QA box through SSM; addresses never printed)
+        if: inputs.task == 'qa-accounts'
+        env:
+          QA_ACCOUNTS: ${{ secrets.QA_ACCOUNTS }}
+        run: |
+          IFS=, read -r admin owner tenant <<<"$(printf %s "$QA_ACCOUNTS" | tr -d ' ')"
+          if [ -z "$admin" ] || [ -z "$owner" ] || [ -z "$tenant" ]; then
+            echo "::error::Set QA_ACCOUNTS on the infra environment: admin,owner,tenant e-mails"; exit 1
+          fi
+          ids=$(aws ec2 describe-instances --filters "Name=tag:nivasgo:env,Values=qa" "Name=tag:nivasgo:role,Values=app" \
+            "Name=instance-state-name,Values=running" --query 'Reservations[].Instances[].InstanceId' --output text)
+          read -r -a instances <<<"$ids"
+          [ "${#instances[@]}" -eq 1 ] || { echo "::error::expected one running QA instance, found ${#instances[@]}"; exit 1; }
+          python3 - "$admin" "$owner" "$tenant" >"$RUNNER_TEMP/acc.json" <<'PY'
+          import json, shlex, sys
+          a, o, t = (shlex.quote(x) for x in sys.argv[1:4])
+          run = ("cd /opt/nivasgo/current && IMAGE_TAG=$(basename \"$(readlink -f .)\") "
+                 "REGISTRY_PREFIX=\"$NIVASGO_ECR_REGISTRY/\" NIVASGO_ENV_FILE=/opt/nivasgo/.env docker compose -p nivasgo "
+                 "-f docker-compose.yml -f compose.qa.yml --env-file /opt/nivasgo/.env --profile tools run --rm --no-deps "
+                 f"seed python -m scripts.qa_accounts --admin {a} --owner {o} --tenant {t} 2>&1 | grep -E '^qa_accounts|^[a-z ]+:'")
+          print(json.dumps({"commands": ["set -u", "set -a; . /etc/nivasgo/instance.env; set +a",
+                                         "[ \"$NIVASGO_ENV\" = qa ] || { echo not a QA box; exit 1; }", run],
+                            "executionTimeout": ["600"]}))
+          PY
+          cid=$(aws ssm send-command --instance-ids "${instances[0]}" --document-name AWS-RunShellScript \
+            --comment "qa-accounts (infra run ${GITHUB_RUN_ID})" --parameters "file://$RUNNER_TEMP/acc.json" \
+            --query Command.CommandId --output text)
+          rm -f "$RUNNER_TEMP/acc.json"
+          status=Pending
+          for _ in $(seq 1 40); do
+            sleep 15
+            status=$(aws ssm get-command-invocation --command-id "$cid" --instance-id "${instances[0]}" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in Pending | InProgress | Delayed) continue ;; *) break ;; esac
+          done
+          aws ssm get-command-invocation --command-id "$cid" --instance-id "${instances[0]}" \
+            --query StandardOutputContent --output text | grep -vE '@' || true
+          [ "$status" = Success ] || { echo "::error::qa-accounts ended with status $status"; exit 1; }
