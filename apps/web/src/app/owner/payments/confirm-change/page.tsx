@@ -25,7 +25,9 @@ export default async function ConfirmChangePage({
 }) {
   const locale = await getLocale();
   const token = (await searchParams).token ?? "";
-  const ctx = await ownerContext(`/owner/payments/confirm-change?token=${encodeURIComponent(token)}`);
+  const ctx = await ownerContext(
+    `/owner/payments/confirm-change?token=${encodeURIComponent(token)}`,
+  );
   if (!ctx.isOwner) redirect("/owner/payments");
   const p = ctx.property;
   const client = await sessionClient(WEB_SESSION);

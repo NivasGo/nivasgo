@@ -16,6 +16,9 @@ import { btn } from "@/components/owner/ui";
  * While SMS codes are off (mobileLogin false) the owner asks for a confirm link to their verified email instead and
  * confirms on the page it opens (/owner/payments/confirm-change), signed in as themselves.
  */
+// The Telugu label takes two lines at 360-390 px: the button grows instead of clipping it (still 44 px at least).
+const wrapping = btn.primary.replace("h-11", "min-h-11 py-2 text-center");
+
 export function OnlineChangeCard({
   locale,
   change,
@@ -90,7 +93,7 @@ export function OnlineChangeCard({
               {t(locale, "uo.ps.change.confirm")}
             </button>
           ) : (
-            <button type="button" className={btn.primary} disabled={pending} onClick={emailLink}>
+            <button type="button" className={wrapping} disabled={pending} onClick={emailLink}>
               {t(locale, linkSent ? "uo.ps.change.emailAgain" : "uo.ps.change.emailLink")}
             </button>
           )}
