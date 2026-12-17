@@ -4,6 +4,7 @@ from datetime import date, timedelta
 
 import psycopg
 import pytest
+from psycopg.rows import dict_row
 
 from app.config import settings
 from tests.conftest import completed_upload, resident
@@ -136,6 +137,7 @@ def test_the_database_refuses_consent_without_its_proof(client, db, world, girls
         ("UPDATE residents SET consent_method = 'otp', consent_at = now() WHERE id = %s",
          "consent_given_has_version_and_time"),
         ("UPDATE residents SET consent_at = now() WHERE id = %s", "consent_given_has_version_and_time"),
+        ("UPDATE residents SET consent_version = 'v' WHERE id = %s", "consent_given_has_version_and_time"),
         ("UPDATE residents SET consent_method = 'nod', consent_version = 'v', consent_at = now() WHERE id = %s",
          "residents_consent_method_check"),
     ]
@@ -195,3 +197,23 @@ def test_a_booking_resident_on_the_app_can_still_be_asked_on_an_invite(client, d
     assert consent_row(db, stay["id"])[0] == "invite_link"
     # Consented and on the app: no more invites.
     assert client.post(f"/v1/stays/{stay['id']}/resident-invite", headers=h).json()["code"] == "resident_on_app"
+
+
+def test_retention_deletes_the_signed_form_with_the_register_data(client, db, world, girls_pg, monkeypatch):
+    """The form carries the name and signature: anonymising the resident deletes it too (audited)."""
+    from app import retention
+
+    upload = form(db, world, girls_pg["property"]["id"])
+    stay = move_in(client, world["owner"]["h"], girls_pg["r101"]["beds"][0]["id"], upload=upload).json()
+    db.execute("UPDATE stays SET move_out_date = %s, closed_at = now() WHERE id = %s",
+               (date.today() - timedelta(days=2), stay["id"]))
+    deleted = []
+    monkeypatch.setattr(retention, "_delete_object", deleted.append)
+    monkeypatch.setattr(settings, "resident_register_retention_days", 1)
+    with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
+        assert retention.anonymize_expired_residents(conn) == 1
+        conn.commit()
+    assert len(deleted) == 1
+    assert db.execute("SELECT status FROM uploads WHERE id = %s", (upload,)).fetchone()[0] == "deleted"
+    assert audits(db, "file.deleted")[-1] == {"purpose": "consent_form", "reason": "retention",
+                                              "resident_id": stay["resident_id"]}

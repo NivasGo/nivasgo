@@ -38,4 +38,8 @@ uploads a photo of the signed form (private docs bucket); never blocks move-in."
   invite or the owner records the paper form.
 - A pending resident's data is held under the owner's legitimate use (the register the law requires) until they
   agree; the badge keeps the gap visible.
-- Signed forms are kept like the consent record itself (no retention deletion yet; see the PR for the open question).
+- Signed forms are deleted with the resident's register data when it is anonymised after the retention period.
+- Invite-link consent rests on who holds the link: whoever opens it, signed in with any email account, agrees "as the
+  resident". The owner shares it with the resident (wa.me or QR); the audit row records which account agreed. A paper
+  form or (after DLT) a code to the resident's own phone is stronger proof.
+- A paper form uploaded but never attached to a move-in stays in the docs bucket until a cleanup job exists (follow-up).

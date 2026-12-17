@@ -25,7 +25,7 @@ ALTER TABLE residents
     -- Given consent says which notice and when; pending has neither.
     ADD CONSTRAINT consent_given_has_version_and_time
         CHECK ((consent_method = 'pending') = (consent_at IS NULL)
-               AND (consent_method = 'pending' OR consent_version IS NOT NULL)),
+               AND (consent_method = 'pending') = (consent_version IS NULL)),
     -- Paper consent needs the photo of the signed form; only paper consent has one.
     ADD CONSTRAINT paper_consent_has_document
         CHECK ((consent_method = 'paper') = (consent_upload_id IS NOT NULL));

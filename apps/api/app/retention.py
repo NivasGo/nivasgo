@@ -69,6 +69,15 @@ def anonymize_expired_residents(conn: psycopg.Connection) -> int:
                    employer_or_institute = NULL, emergency_contact_name = '[deleted]',
                    emergency_contact_phone = '[deleted]', anonymized_at = now()
                WHERE id = %s""", (r["id"],))
+        # The signed paper consent form carries the name and signature: it goes with the rest (ADR 0037).
+        form = conn.execute("""SELECT u.id, u.object_key FROM residents res JOIN uploads u ON u.id = res.consent_upload_id
+                               WHERE res.id = %s AND u.status <> 'deleted'""", (r["id"],)).fetchone()
+        if form:
+            _delete_object(form["object_key"])
+            conn.execute("""UPDATE uploads SET status = 'deleted', deleted_at = now(), delete_reason = 'retention'
+                            WHERE id = %s""", (form["id"],))
+            audit(conn, None, "file.deleted", "upload", str(form["id"]),
+                  {"purpose": "consent_form", "reason": "retention", "resident_id": str(r["id"])})
         audit(conn, None, "resident.anonymized", "resident", str(r["id"]),
               {"reason": "retention", "retention_days": settings.resident_register_retention_days})
     return len(rows)
