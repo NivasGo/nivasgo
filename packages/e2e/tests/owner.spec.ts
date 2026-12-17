@@ -1,5 +1,8 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, codeFromMailpit, randomPhone } from "../stack";
+import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, randomPhone } from "../stack";
+import { t } from "@nivasgo/i18n";
 import { en, logIn, openOwnerPage, useEnglish, screenshot } from "./helpers";
 
 // Phase 5: the owner console. Uses the seeded owner (+91 90000 10001) and their first PG.
@@ -94,25 +97,35 @@ test("dashboard, bed map, compliance and reports load for the owner", async ({ b
   expect(download.suggestedFilename()).toMatch(/\.pdf$/);
 });
 
-test("rooms, move-in with the resident's consent code, then move-out with a deduction", async ({
+/** A stand-in for the photo of a signed consent form (any real JPEG: the API checks and re-encodes it). */
+const formPhoto = () =>
+  readFileSync(
+    fileURLToPath(new URL("../../../docs/design/photos/building-windows.jpg", import.meta.url)),
+  );
+
+test("rooms, move-in with consent given on paper, then move-out with a deduction", async ({
   browser,
 }) => {
   const page = await personPage(browser, SEED_OWNER_PHONE);
   const room = await addRoom(page);
   await shot(page, "rooms");
 
-  // Move-in: the code goes to the resident's own phone, never to the owner.
+  // Move-in: SMS is off (no consent code), so the owner ticks "Consent given on paper" and uploads the signed form.
   await page.goto(`${WEB_URL}/owner/move-in`);
   const bedSelect = page.getByLabel(en("oc.mi.bed"));
   const option = bedSelect.locator("option", { hasText: en("oc.room", { label: `${room} A` }) });
   await bedSelect.selectOption((await option.getAttribute("value"))!);
   const resident = randomPhone();
   await page.getByLabel(en("login.phone")).fill(resident.slice(3));
-  const since = new Date();
-  await page.getByRole("button", { name: en("oc.mi.sendCode") }).click();
-  const code = await codeFromMailpit("resident.consent_code", resident, since);
-  await page.getByLabel(en("oc.mi.code")).fill(code); // the sixth digit confirms it
-  await expect(page.getByText(en("oc.mi.verified"))).toBeVisible();
+  await expect(page.getByRole("button", { name: en("oc.mi.sendCode") })).toHaveCount(0);
+  await expect(page.getByText(en("oc.mi.inviteNote"))).toBeVisible();
+  await page.getByLabel(en("oc.mi.paper")).check();
+  await page.getByLabel(en("oc.mi.paperPhoto")).setInputFiles({
+    name: "signed-form.jpg",
+    mimeType: "image/jpeg",
+    buffer: formPhoto(),
+  });
+  await expect(page.getByText(`✓ ${en("oc.res.uploaded")}`)).toBeVisible();
 
   await page.getByLabel(en("oc.mi.name")).fill("E2E Sravani Reddy");
   await page.getByLabel(en("oc.mi.gender")).selectOption("female");
@@ -128,6 +141,8 @@ test("rooms, move-in with the resident's consent code, then move-out with a dedu
   const residentUrl = page.url();
   await expect(page.getByText(en("oc.res.logged"))).toBeVisible();
   await expect(page.getByText(`${en("id.aadhaar")} · XXXX-XXXX-4321`)).toBeVisible();
+  await expect(page.getByText(/^Signed on paper, recorded on /)).toBeVisible();
+  await expect(page.getByRole("link", { name: en("oc.res.viewForm") })).toBeVisible();
 
   // Move-out: a deduction with its reason, the rest refunded.
   await page.getByRole("link", { name: en("oc.action.moveOut") }).click();
@@ -155,6 +170,58 @@ test("rooms, move-in with the resident's consent code, then move-out with a dedu
     settlement.getByRole("link", { name: en("oc.set.pdfEn") }).click(),
   ]);
   expect(statement.suggestedFilename()).toMatch(/^settlement-MI-.*\.pdf$/);
+});
+
+test("move-in with no consent yet: the stay is made, consent pending on the list and panel (390, en and te)", async ({
+  browser,
+}) => {
+  const page = await personPage(browser, SEED_OWNER_PHONE, { width: 390, height: 844 });
+  const consentShot = (name: string) => screenshot(page, "consent", name, { fullPage: true });
+  const room = await addRoom(page);
+  await page.goto(`${WEB_URL}/owner/move-in`, { waitUntil: "networkidle" });
+  const bedSelect = page.getByLabel(en("oc.mi.bed"));
+  const option = bedSelect.locator("option", { hasText: en("oc.room", { label: `${room} A` }) });
+  await bedSelect.selectOption((await option.getAttribute("value"))!);
+  // SMS is off: no code step; the note says the invite link asks for consent.
+  await expect(page.getByRole("button", { name: en("oc.mi.sendCode") })).toHaveCount(0);
+  await expect(page.getByText(en("oc.mi.inviteNote"))).toBeVisible();
+  await consentShot("390-en-move-in-invite-note");
+  await page.getByLabel(en("oc.mi.paper")).check();
+  await expect(page.getByLabel(en("oc.mi.paperPhoto"))).toBeVisible();
+  await page.getByText(en("oc.mi.paper")).scrollIntoViewIfNeeded();
+  await consentShot("390-en-move-in-paper");
+  await page.getByLabel(en("oc.mi.paper")).uncheck();
+
+  const resident = randomPhone();
+  await page.getByLabel(en("login.phone")).fill(resident.slice(3));
+  await page.getByLabel(en("oc.mi.name")).fill("E2E Pending Consent");
+  await page.getByLabel(en("oc.mi.gender")).selectOption("female");
+  await page.getByLabel(en("oc.mi.idMasked")).fill("XXXX-XXXX-8765");
+  await page.getByLabel(en("oc.mi.address")).fill("2-7, Station Road, Tenali");
+  await page.getByLabel(en("oc.mi.emergencyName")).fill("Padma");
+  await page.getByLabel(en("oc.mi.emergencyPhone")).fill("9000448765");
+  await page.getByRole("button", { name: en("oc.mi.submit") }).click();
+  await expect(page).toHaveURL(/\/owner\/residents\?stay=/);
+  const pending = page.getByTestId("consent-pending");
+  await expect(pending).toContainText(en("oc.res.consentPendingPill"));
+  await expect(page.getByTestId("invite-to-app")).toBeVisible();
+  await pending.scrollIntoViewIfNeeded();
+  await consentShot("390-en-resident-consent-pending");
+
+  // Telugu: the same screens.
+  await page.context().addCookies([{ name: "nivasgo-locale", value: "te", url: WEB_URL }]);
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.getByTestId("consent-pending")).toContainText(
+    t("te", "oc.res.consentPendingPill"),
+  );
+  await page.getByTestId("consent-pending").scrollIntoViewIfNeeded();
+  await consentShot("390-te-resident-consent-pending");
+  await page.goto(`${WEB_URL}/owner/move-in`, { waitUntil: "networkidle" });
+  await expect(page.getByText(t("te", "oc.mi.inviteNote"))).toBeVisible();
+  await consentShot("390-te-move-in-invite-note");
+  await page.getByLabel(t("te", "oc.mi.paper")).check();
+  await page.getByText(t("te", "oc.mi.paper")).scrollIntoViewIfNeeded();
+  await consentShot("390-te-move-in-paper");
 });
 
 test("one tap says beds are up to date; the listing editor lists transit points to confirm or hide", async ({

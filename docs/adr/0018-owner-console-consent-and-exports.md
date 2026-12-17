@@ -1,6 +1,7 @@
 # 0018 — Owner console: resident consent by code, exports and team visibility
 
-**Status:** Proposed (2026-12-02), part of the phase 5 PR labelled `needs-srini-review`.
+**Status:** Proposed (2026-12-02), part of the phase 5 PR labelled `needs-srini-review`. Amended by
+[0037](0037-move-in-consent-without-sms.md): the code is used only while SMS is on; a move-in never waits for consent.
 
 ## Context
 
