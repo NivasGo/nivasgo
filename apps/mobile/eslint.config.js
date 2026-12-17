@@ -16,6 +16,7 @@ module.exports = defineConfig([
         API_URL: "readonly",
         MAILPIT_URL: "readonly",
         SHOT_PREFIX: "readonly",
+        DEMO_PASSWORD: "readonly",
       },
     },
   },
