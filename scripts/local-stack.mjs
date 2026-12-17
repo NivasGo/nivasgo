@@ -295,7 +295,7 @@ async function up(phoneMode) {
     `  Admins +919000019999, +919000019995 · Support +919000019994 · Finance +919000019993`,
     process.env.NIVASGO_LOCAL_TOTP_REQUIRED === "true"
       ? `Admin-console roles add an authenticator app on first login. Payments use the simulated gateway.`
-      : `Authenticator off (QA): admin roles need only the code. Payments use the simulated gateway.`,
+      : `Authenticator off (QA): admin roles need only email + password. Payments use the simulated gateway.`,
     `Checklist: docs/runbooks/local-verify.md`,
     `Docker disk: ${diskUse()}`,
     `Stop: pnpm local:down (keeps data; --wipe deletes it).`,

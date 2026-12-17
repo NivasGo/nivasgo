@@ -58,7 +58,7 @@ for (const lang of LANGS) {
     await page.locator("main fieldset button").first().click(); // the tenant choice
     await page.locator("input[autocomplete=name]").fill("Sravya Shot");
     await page.locator("input[type=email]").fill(address);
-    await page.locator("input[type=tel]").fill(randomPhone().slice(3));
+    await page.locator("input[autocomplete=tel-national]").fill(randomPhone().slice(3));
     await page.locator("input[type=password]").fill(demoPassword());
     await page.locator("main input[type=checkbox]").check();
     await shot(page, "signup-tenant", lang);
@@ -79,7 +79,7 @@ for (const lang of LANGS) {
     await page.goto(`${WEB_URL}/owner/signup`);
     await page.locator("input[autocomplete=name]").fill("Ramesh Shot");
     await page.locator("input[type=email]").fill(email(lang, "owner"));
-    await page.locator("input[type=tel]").fill(randomPhone().slice(3));
+    await page.locator("input[autocomplete=tel-national]").fill(randomPhone().slice(3));
     await page.locator("input[type=password]").fill(demoPassword());
     await page.locator("input[autocomplete=organization]").fill("Sri Lakshmi Residency");
     await page.locator("main input[type=checkbox]").check();
@@ -92,11 +92,11 @@ for (const lang of LANGS) {
     await page.goto(`${WEB_URL}/search?city=hyderabad&q=sri%20sai%20ladies`);
     await page.locator("main article h2 a", { hasText: PG }).first().click();
     await page.locator('a[href*="/request?type=visit"]').first().click();
-    await page.locator("main form button[type=button]").nth(1).click(); // Continue as guest
-    await page.locator("[role=group] button").first().click(); // the first time
+    await page.locator("main section button[type=button]").first().click(); // Continue as guest
+    await page.locator("main").getByRole("group").nth(1).getByRole("button").first().click(); // the first time
     await page.locator("input[autocomplete=name]").fill("Anjali Shot");
     await page.locator("input[type=email]").fill(address);
-    await page.locator("input[type=tel]").fill(randomPhone().slice(3));
+    await page.locator("input[autocomplete=tel-national]").fill(randomPhone().slice(3));
     await page.locator("main input[type=checkbox]").last().check();
     await shot(page, "guest-details", lang);
     const since = new Date();
