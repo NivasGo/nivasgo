@@ -204,7 +204,7 @@ test("listing editor saves details and shows approved photos", async ({ browser 
   await shot(page, "listing-editor");
 });
 
-test("team: the owner adds staff, sees only the last 4 digits, and removes them with a reason", async ({
+test("team: the owner invites staff by name and mobile, sees only the last 4 digits, and revokes the link", async ({
   browser,
 }) => {
   const page = await personPage(browser, SEED_OWNER_PHONE);
@@ -213,21 +213,20 @@ test("team: the owner adds staff, sees only the last 4 digits, and removes them 
   await expect(page).toHaveURL(/\/owner\/staff/);
   const logins = page.locator("#logins");
   const phone = randomPhone();
+  // A new warden or staff member joins with a one-time invite link (ADR 0036 §7), not by their typed mobile.
+  await logins.getByLabel(en("invite.team.name"), { exact: true }).fill("Ramu E2E");
   await logins.getByLabel(en("login.phone")).fill(phone.slice(3));
   await logins.getByRole("radio", { name: new RegExp(en("role.staff")) }).check();
-  await logins.getByRole("button", { name: en("oc.team.add") }).click();
-  await expect(page.getByText(en("oc.team.added"))).toBeVisible();
-  const row = logins.locator("li", {
-    hasText: en("oc.team.phoneEnds", { digits: phone.slice(-4) }),
-  });
-  await expect(row).toBeVisible();
+  await logins.getByTestId("team-invite").click();
+  await expect(page.getByTestId("invite-sheet")).toBeVisible();
+  await page.getByRole("button", { name: en("invite.done") }).click();
+  const row = logins.getByTestId("team-invites").locator("li", { hasText: "Ramu E2E" });
+  await expect(row).toContainText(en("oc.team.phoneEnds", { digits: phone.slice(-4) }));
   await expect(page.getByText(phone.slice(3))).toHaveCount(0); // never the full number
   await shot(page, "team");
 
-  await row.getByRole("button", { name: en("oc.team.remove") }).click();
-  await row.getByLabel(en("oc.team.reason")).fill("Left the job");
-  await row.getByRole("button", { name: en("oc.team.remove") }).click();
-  await expect(page.getByText(en("oc.team.removed"))).toBeVisible();
+  await row.getByRole("button", { name: en("invite.revoke") }).click();
+  await expect(page.getByText(en("invite.revoked"))).toBeVisible();
   await expect(row).toHaveCount(0);
 });
 
