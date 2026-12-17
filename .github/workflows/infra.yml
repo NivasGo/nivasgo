@@ -184,7 +184,7 @@ jobs:
           [ "${#instances[@]}" -eq 1 ] || { echo "::error::expected one running QA instance, found ${#instances[@]}"; exit 1; }
           cat > "$RUNNER_TEMP/seed.json" <<'JSON'
           {"commands": [
-            "set -uo pipefail",
+            "set -u",
             "set -a; . /etc/nivasgo/instance.env; set +a",
             "[ \"$NIVASGO_ENV\" = qa ] || { echo not a QA box; exit 1; }",
             "cd /opt/nivasgo/current",
