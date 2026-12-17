@@ -57564,7 +57564,7 @@
           "client"
         ],
         "title": "PasswordLoginIn",
-        "description": "Mobile + password (the Mobile tab) or a verified email + password (the Email tab)."
+        "description": "Email + password (any account), or mobile + password while MOBILE_LOGIN_ENABLED is on."
       },
       "PayIn": {
         "properties": {

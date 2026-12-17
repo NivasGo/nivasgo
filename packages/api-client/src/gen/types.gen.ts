@@ -7155,7 +7155,7 @@ export type PasswordIn = {
 /**
  * PasswordLoginIn
  *
- * Mobile + password (the Mobile tab) or a verified email + password (the Email tab).
+ * Email + password (any account), or mobile + password while MOBILE_LOGIN_ENABLED is on.
  */
 export type PasswordLoginIn = {
     /**
