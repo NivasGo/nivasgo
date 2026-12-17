@@ -23,12 +23,13 @@ from uuid import UUID
 import psycopg
 from psycopg.types.json import Json
 
-from app import clock
+from app import clock, datefmt
 from app import requests as rq
 from app.config import settings
 from app.errors import ApiError
 from app.integrations import payments as gw
 from app.money import rupees
+from app.notifications.catalog import RECEIPT_TEXT
 from app.notifications.service import notify
 from app.resident_accounts import email_resident
 
@@ -600,7 +601,11 @@ def confirm_payment(conn, order: dict) -> str:
 
 def _send_receipt(conn, order: dict) -> None:
     row = conn.execute(
-        """SELECT res.id AS resident_id, res.phone, res.language, p.name AS property, d.number
+        """SELECT res.id AS resident_id, res.phone, res.language, res.full_name, p.name AS property, d.number,
+                  d.seller_legal_name, le.stay_id,
+                  (SELECT max(due.period) FROM ledger_entries due
+                   WHERE due.stay_id = le.stay_id AND due.entry_type = 'rent_due'
+                     AND due.period <= (le.created_at AT TIME ZONE 'Asia/Kolkata')::date) AS rent_period
            FROM ledger_entries le JOIN ledger_documents d ON d.ledger_entry_id = le.id
            JOIN stays s ON s.id = le.stay_id JOIN residents res ON res.id = s.resident_id
            JOIN properties p ON p.id = %s
@@ -610,7 +615,26 @@ def _send_receipt(conn, order: dict) -> None:
         variables = {"amount": rupees(order["amount_paise"]), "property": row["property"], "number": row["number"]}
         notify(conn, event_key="payment.receipt", channels=["sms_dlt", "whatsapp"], language=row["language"],
                variables=variables, to_phone=row["phone"], dedupe_key=f"receipt:{order['id']}")
-        email_resident(conn, row["resident_id"], "payment.receipt", variables, dedupe=f"receipt:{order['id']}:email")
+        email_resident(conn, row["resident_id"], "payment.receipt", lambda lang: _receipt_email(conn, order, row, lang),
+                       dedupe=f"receipt:{order['id']}:email")
+
+
+def _receipt_email(conn, order: dict, row: dict, language: str) -> dict:
+    """The emailed receipt: date paid, who paid whom, for what, how, the PY- reference and the receipt number."""
+    words = RECEIPT_TEXT.get(language, RECEIPT_TEXT["en"])
+    paid_at = order["paid_at"] or clock.now(conn)
+    if order["purpose"] == "rent":
+        month = row["rent_period"] or paid_at.astimezone(datefmt.IST).date()
+        purpose = words["rent"].format(month=datefmt.month(month, language))
+    else:
+        purpose = words["deposit"]
+    method = "upi" if order["payment_method"] != "gateway" else (order["method"] or "other")
+    payee = row["seller_legal_name"] or row["property"]
+    if payee != row["property"]:
+        payee = f"{payee} ({row['property']})"
+    return {"amount": rupees(order["amount_paise"]), "date": datefmt.full_day(paid_at, language),
+            "payer": row["full_name"], "payee": payee, "purpose": purpose, "method": words.get(method, words["other"]),
+            "ref": order["ref"], "number": row["number"]}
 
 
 # --- refunds -------------------------------------------------------------------------------------
@@ -1003,7 +1027,7 @@ def token_hash(token: str) -> str:
 
 
 def create_link(conn: psycopg.Connection, *, stay_id: UUID, purpose: Literal["rent", "deposit"],
-                amount_paise: int, actor_id: UUID) -> tuple[dict, str]:
+                amount_paise: int, actor_id: UUID | None) -> tuple[dict, str]:
     """A new pay link for this stay; earlier active links for the same purpose are cancelled."""
     conn.execute("UPDATE payment_links SET status = 'cancelled' WHERE stay_id = %s AND purpose = %s "
                  "AND status = 'active'", (stay_id, purpose))

@@ -289,8 +289,8 @@ export const updateMe = <ThrowOnError extends boolean = false>(options: Options<
 /**
  * Send Contact Code
  *
- * Add or change your mobile number or email: a code goes to the new one (an email also gets a verify
- * link). Nothing changes until it is verified. Same response whether or not someone else uses it.
+ * Add or change your mobile number or email: a code goes to a new mobile; a new email gets a verify link
+ * (no code). Nothing changes until it is verified. Same response whether or not someone else uses it.
  * Changing the mobile, replacing a verified email, or setting your first password with a new email needs
  * a recent "Confirm it's you" (403 reauth_required). A new mobile needs mobile login on (403 mobile_login_off).
  */
@@ -307,9 +307,9 @@ export const sendContactCode = <ThrowOnError extends boolean = false>(options: O
 /**
  * Verify Contact
  *
- * Confirms the new mobile number or email with its code. A change (not a first email) needs a recent
- * "Confirm it's you", ends every other session, tells the old one and is audited. 409 if another account
- * already has it.
+ * Confirms the new mobile number with its code (an email is verified by the link it gets, POST
+ * /auth/email/verify-link: 422 email_verify_by_link here). Needs a recent "Confirm it's you"; ends every other
+ * session, tells the old number and is audited. 409 if another account already has it.
  */
 export const verifyContact = <ThrowOnError extends boolean = false>(options: Options<VerifyContactData, ThrowOnError>): RequestResult<VerifyContactResponses, VerifyContactErrors, ThrowOnError> => (options.client ?? client).post<VerifyContactResponses, VerifyContactErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

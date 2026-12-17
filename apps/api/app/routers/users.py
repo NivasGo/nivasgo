@@ -95,8 +95,8 @@ class ContactVerifyIn(_OneIdentifier):
 @router.post("/me/contact/code", status_code=202, response_model=OtpRequested)
 def send_contact_code(body: ContactCodeIn, request: Request, user: CurrentUser = Depends(require_authenticated),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Add or change your mobile number or email: a code goes to the new one (an email also gets a verify
-    link). Nothing changes until it is verified. Same response whether or not someone else uses it.
+    """Add or change your mobile number or email: a code goes to a new mobile; a new email gets a verify link
+    (no code). Nothing changes until it is verified. Same response whether or not someone else uses it.
     Changing the mobile, replacing a verified email, or setting your first password with a new email needs
     a recent "Confirm it's you" (403 reauth_required). A new mobile needs mobile login on (403 mobile_login_off)."""
     ident = body.ident
@@ -123,22 +123,16 @@ def send_contact_code(body: ContactCodeIn, request: Request, user: CurrentUser =
 @router.post("/me/contact/verify", response_model=Me)
 def verify_contact(body: ContactVerifyIn, request: Request, user: CurrentUser = Depends(require_authenticated),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    """Confirms the new mobile number or email with its code. A change (not a first email) needs a recent
-    "Confirm it's you", ends every other session, tells the old one and is audited. 409 if another account
-    already has it."""
+    """Confirms the new mobile number with its code (an email is verified by the link it gets, POST
+    /auth/email/verify-link: 422 email_verify_by_link here). Needs a recent "Confirm it's you"; ends every other
+    session, tells the old number and is audited. 409 if another account already has it."""
     ident = body.ident
-    if ident.kind == "phone":
-        otp.require_mobile_login(user.client)
-    replacing = ident.kind == "phone" or conn.execute(
-        "SELECT email_verified_at IS NOT NULL AND email <> %s AS r FROM users WHERE id = %s",
-        (ident.value, user.id)).fetchone()["r"]
-    if replacing:
-        reauth.require_recent(conn, user)
-    otp.verify_code(conn, ident, body.code, client_ip(request), purpose="contact", user_id=user.id)
     if ident.kind == "email":
-        accounts.confirm_email(conn, user.id, ident.value, via="code", keep_session=user.session_id)
-    else:
-        accounts.change_phone(conn, user.id, ident.value, keep_session=user.session_id)
+        raise ApiError(422, "email_verify_by_link")
+    otp.require_mobile_login(user.client)
+    reauth.require_recent(conn, user)
+    otp.verify_code(conn, ident, body.code, client_ip(request), purpose="contact", user_id=user.id)
+    accounts.change_phone(conn, user.id, ident.value, keep_session=user.session_id)
     return build_me(conn, user.id, user.session_id)
 
 

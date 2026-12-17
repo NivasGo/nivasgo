@@ -636,16 +636,16 @@ def test_an_officer_cannot_move_to_a_non_government_email(client, db, zone):
     r = client.post("/v1/me/contact/code", headers=with_pw["h"], json={"email": "c.rao@cyberabad.tspolice.gov.in"})
     assert r.status_code == 202
 
-    # The code step checks too: a code sent before the person became an officer cannot finish the change.
+    # The link step checks too: a link sent before the person became an officer cannot finish the change.
     later = make_user(db, "+919000200032", "SI D. Rao", [("tenant", None)], email="d.rao@tspolice.gov.in",
                       password="Long enough passphrase 1")
     assert client.post("/v1/me/contact/code", headers=later["h"], json={"email": "d.rao@gmail.com"}
                        ).status_code == 202
-    code = db.execute("""SELECT variables->>'code' FROM notifications_outbox WHERE to_address = 'd.rao@gmail.com'
+    link = db.execute("""SELECT variables->>'link' FROM notifications_outbox WHERE to_address = 'd.rao@gmail.com'
                          ORDER BY id DESC LIMIT 1""").fetchone()[0]
     db.execute("""INSERT INTO role_grants (user_id, role, authority_org_id, verification_note)
                   VALUES (%s, 'authority_user', %s, 'Letter from the SHO, ref TEST/2')""",
                (later["id"], zone["a"]["id"]))
-    r = client.post("/v1/me/contact/verify", headers=later["h"], json={"email": "d.rao@gmail.com", "code": code})
+    r = client.post("/v1/auth/email/verify-link", json={"token": link.split("token=", 1)[1]})
     assert r.status_code == 409 and r.json()["code"] == "authority_email_required"
     assert db.execute("SELECT email FROM users WHERE id = %s", (later["id"],)).fetchone()[0] == "d.rao@tspolice.gov.in"

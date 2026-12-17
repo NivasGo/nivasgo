@@ -1,13 +1,23 @@
 # QA emails: exact subject + body (en + te)
 
-Rendered from `app/notifications/catalog.py` with sample values; links masked (`XXXXXXXX`).
+Rendered with the worker's own steps (`notify` → `drain` → layout) from `app/notifications/catalog.py`, sample values; links and references masked (`XXXXXXXX`). The HTML files are the same email as it shows in a mail app.
 
 ## 01-verify-email · `account.verify_email` · en
 
 **Subject:** Verify your email for NivasGo
 
 ```text
-Verify this email for your NivasGo account: enter XXXXXX (valid 10 minutes) or open https://qa.nivasgo.com/…/XXXXXXXX (valid 24 hours). If you did not sign up to NivasGo or add this email, do not open the link; ignore this email.
+Hi,
+
+Please confirm that this is your email address for NivasGo.
+
+The button works once, for 24 hours. If you didn't sign up to NivasGo, ignore this email.
+
+Verify email: https://qa.nivasgo.com/…/XXXXXXXX
+
+--
+You got this email because of your NivasGo account or a request you made on NivasGo. Replies to this address are not read.
+Need help? Contact us: https://qa.nivasgo.com/contact
 ```
 
 ## 01-verify-email · `account.verify_email` · te
@@ -15,7 +25,17 @@ Verify this email for your NivasGo account: enter XXXXXX (valid 10 minutes) or o
 **Subject:** NivasGo కోసం మీ ఇమెయిల్‌ను ధృవీకరించండి
 
 ```text
-మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను ధృవీకరించండి: XXXXXX నమోదు చేయండి (10 నిమిషాలు చెల్లుతుంది) లేదా https://qa.nivasgo.com/…/XXXXXXXX తెరవండి (24 గంటలు చెల్లుతుంది). మీరు NivasGoలో సైన్ అప్ చేయకపోతే లేదా ఈ ఇమెయిల్‌ను జోడించకపోతే, లింక్ తెరవకండి; ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.
+నమస్తే,
+
+ఇది NivasGo కోసం మీ ఇమెయిల్ చిరునామా అని నిర్ధారించండి.
+
+ఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు NivasGoలో సైన్ అప్ చేయకపోతే, ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.
+
+ఇమెయిల్ ధృవీకరించండి: https://qa.nivasgo.com/…/XXXXXXXX
+
+--
+మీ NivasGo ఖాతా లేదా NivasGoలో మీరు చేసిన అభ్యర్థన వల్ల ఈ ఇమెయిల్ వచ్చింది. ఈ చిరునామాకు జవాబులు చేరవు.
+సహాయం కావాలా? మమ్మల్ని సంప్రదించండి: https://qa.nivasgo.com/contact
 ```
 
 ## 02-password-reset · `account.password_reset` · en
@@ -23,7 +43,17 @@ Verify this email for your NivasGo account: enter XXXXXX (valid 10 minutes) or o
 **Subject:** Reset your NivasGo password
 
 ```text
-Reset your NivasGo password: https://qa.nivasgo.com/…/XXXXXXXX (valid 30 minutes, once). If you did not ask for it, ignore this email; your password stays the same.
+Hi Srinivas,
+
+We got a request to reset your NivasGo password.
+
+The button works once, for 30 minutes. If you didn't ask for this, ignore this email; your password stays the same.
+
+Reset password: https://qa.nivasgo.com/…/XXXXXXXX
+
+--
+You got this email because of your NivasGo account or a request you made on NivasGo. Replies to this address are not read.
+Need help? Contact us: https://qa.nivasgo.com/contact
 ```
 
 ## 02-password-reset · `account.password_reset` · te
@@ -31,117 +61,265 @@ Reset your NivasGo password: https://qa.nivasgo.com/…/XXXXXXXX (valid 30 minut
 **Subject:** మీ NivasGo పాస్‌వర్డ్ రీసెట్ చేయండి
 
 ```text
-మీ NivasGo పాస్‌వర్డ్ రీసెట్ చేయండి: https://qa.nivasgo.com/…/XXXXXXXX (30 నిమిషాలు, ఒక్కసారి చెల్లుతుంది). మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు; మీ పాస్‌వర్డ్ మారదు.
+నమస్తే Srinivas,
+
+మీ NivasGo పాస్‌వర్డ్ రీసెట్ చేయమని మాకు అభ్యర్థన వచ్చింది.
+
+ఈ బటన్ 30 నిమిషాల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు; మీ పాస్‌వర్డ్ మారదు.
+
+పాస్‌వర్డ్ రీసెట్ చేయండి: https://qa.nivasgo.com/…/XXXXXXXX
+
+--
+మీ NivasGo ఖాతా లేదా NivasGoలో మీరు చేసిన అభ్యర్థన వల్ల ఈ ఇమెయిల్ వచ్చింది. ఈ చిరునామాకు జవాబులు చేరవు.
+సహాయం కావాలా? మమ్మల్ని సంప్రదించండి: https://qa.nivasgo.com/contact
 ```
 
 ## 03-visit-requested · `visit.requested` · en
 
-**Subject:** NivasGo: New visit request
-
-```text
-NivasGo: Srinivas wants to visit Sri Sai Girls PG on Sat, 20 Dec, 6:00 PM. Confirm or suggest another time in the NivasGo app.
-```
-
-## 03-visit-requested · `visit.requested` · te
-
-**Subject:** NivasGo: కొత్త సందర్శన అభ్యర్థన
-
-```text
-NivasGo: Srinivas Sat, 20 Dec, 6:00 PMన Sri Sai Girls PGను చూడాలనుకుంటున్నారు. NivasGo యాప్‌లో నిర్ధారించండి లేదా వేరే సమయం సూచించండి.
-```
-
-## 04-visit-confirmed · `visit.confirmed` · en
-
-**Subject:** NivasGo: Your visit is confirmed
-
-```text
-NivasGo: Your visit to Sri Sai Girls PG is confirmed for Sat, 20 Dec, 6:00 PM. Address: Plot 12, Road 3, Madhapur (demo). Phone: +91 90000 00102. Details: https://qa.nivasgo.com/…/XXXXXXXX
-```
-
-## 04-visit-confirmed · `visit.confirmed` · te
-
-**Subject:** NivasGo: మీ సందర్శన నిర్ధారించబడింది
-
-```text
-NivasGo: Sri Sai Girls PG సందర్శన Sat, 20 Dec, 6:00 PMకి నిర్ధారించబడింది. చిరునామా: Plot 12, Road 3, Madhapur (demo). ఫోన్: +91 90000 00102. వివరాలు: https://qa.nivasgo.com/…/XXXXXXXX
-```
-
-## 05-booking-requested · `booking.requested` · en
-
-**Subject:** NivasGo: New request to book
-
-```text
-NivasGo: Srinivas sent a request to book Sri Sai Girls PG: Room 101, move-in Thu, 1 Jan. Accept or decline in NivasGo.
-```
-
-## 05-booking-requested · `booking.requested` · te
-
-**Subject:** NivasGo: కొత్త బుకింగ్ అభ్యర్థన
-
-```text
-NivasGo: Sri Sai Girls PGలో బుక్ చేయడానికి Srinivas అభ్యర్థన పంపారు: Room 101, చేరిక Thu, 1 Jan. NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి.
-```
-
-## 06-booking-accepted · `booking.accepted` · en
-
-**Subject:** NivasGo: Payment due: your bed is held
-
-```text
-NivasGo: Sri Sai Girls PG accepted your request and is holding a bed. Pay the ₹9,000 booking amount by Sat, 20 Dec, 6:00 PM to confirm. Details: https://qa.nivasgo.com/…/XXXXXXXX
-```
-
-## 06-booking-accepted · `booking.accepted` · te
-
-**Subject:** NivasGo: చెల్లింపు బాకీ: మీ బెడ్ ఉంచబడింది
-
-```text
-NivasGo: Sri Sai Girls PG మీ అభ్యర్థనను అంగీకరించి బెడ్ ఉంచారు. నిర్ధారించడానికి Sat, 20 Dec, 6:00 PM లోపు ₹9,000 బుకింగ్ మొత్తం చెల్లించండి. వివరాలు: https://qa.nivasgo.com/…/XXXXXXXX
-```
-
-## 07-rent-due · `rent.due` · en
-
-**Subject:** NivasGo: Rent due on Thu, 1 Jan
+**Subject:** New visit request
 
 ```text
 Hi Srinivas,
 
-Your rent of ₹9,000 at Sri Sai Girls PG is due on Thu, 1 Jan.
+Priya wants to visit Sri Sai Girls PG.
 
-Please pay the owner by UPI or cash, or in the NivasGo app. If you have already paid, you can ignore this email.
+When: Sun, 20 Dec, 6:00 PM
+
+Confirm the time or suggest another one in NivasGo.
+
+See the request: https://qa.nivasgo.com/…/XXXXXXXX
+
+--
+You got this email because of your NivasGo account or a request you made on NivasGo. Replies to this address are not read.
+Need help? Contact us: https://qa.nivasgo.com/contact
 ```
 
-## 07-rent-due · `rent.due` · te
+## 03-visit-requested · `visit.requested` · te
 
-**Subject:** NivasGo: అద్దె చెల్లించాల్సిన తేదీ Thu, 1 Jan
+**Subject:** కొత్త సందర్శన అభ్యర్థన
 
 ```text
 నమస్తే Srinivas,
 
-Sri Sai Girls PGలో మీ అద్దె ₹9,000. చెల్లించాల్సిన తేదీ: Thu, 1 Jan.
+Priya Sri Sai Girls PG చూడాలనుకుంటున్నారు.
 
-దయచేసి యజమానికి UPI లేదా నగదుతో, లేదా NivasGo యాప్‌లో చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.
+సమయం: 20 డిసెం, ఆది, 6:00 PM
+
+NivasGoలో సమయాన్ని నిర్ధారించండి లేదా వేరే సమయం సూచించండి.
+
+అభ్యర్థన చూడండి: https://qa.nivasgo.com/…/XXXXXXXX
+
+--
+మీ NivasGo ఖాతా లేదా NivasGoలో మీరు చేసిన అభ్యర్థన వల్ల ఈ ఇమెయిల్ వచ్చింది. ఈ చిరునామాకు జవాబులు చేరవు.
+సహాయం కావాలా? మమ్మల్ని సంప్రదించండి: https://qa.nivasgo.com/contact
+```
+
+## 04-visit-confirmed · `visit.confirmed` · en
+
+**Subject:** Your visit is confirmed
+
+```text
+Hi Priya,
+
+Your visit to Sri Sai Girls PG is confirmed.
+
+When: Sun, 20 Dec, 6:00 PM
+Address: Plot 12, Road 3, Madhapur (demo)
+Phone: +91 90000 00102
+
+See visit details: https://qa.nivasgo.com/…/XXXXXXXX
+
+--
+You got this email because of your NivasGo account or a request you made on NivasGo. Replies to this address are not read.
+Need help? Contact us: https://qa.nivasgo.com/contact
+```
+
+## 04-visit-confirmed · `visit.confirmed` · te
+
+**Subject:** మీ సందర్శన నిర్ధారించబడింది
+
+```text
+నమస్తే Priya,
+
+Sri Sai Girls PG సందర్శన నిర్ధారించబడింది.
+
+సమయం: 20 డిసెం, ఆది, 6:00 PM
+చిరునామా: Plot 12, Road 3, Madhapur (demo)
+ఫోన్: +91 90000 00102
+
+సందర్శన వివరాలు చూడండి: https://qa.nivasgo.com/…/XXXXXXXX
+
+--
+మీ NivasGo ఖాతా లేదా NivasGoలో మీరు చేసిన అభ్యర్థన వల్ల ఈ ఇమెయిల్ వచ్చింది. ఈ చిరునామాకు జవాబులు చేరవు.
+సహాయం కావాలా? మమ్మల్ని సంప్రదించండి: https://qa.nivasgo.com/contact
+```
+
+## 05-booking-requested · `booking.requested` · en
+
+**Subject:** New request to book
+
+```text
+Hi Srinivas,
+
+Priya sent a request to book Sri Sai Girls PG.
+
+Room: Room 101
+Move-in: Fri, 1 Jan
+
+Accept or decline it in NivasGo.
+
+Accept: https://qa.nivasgo.com/…/XXXXXXXX
+Decline: https://qa.nivasgo.com/…/XXXXXXXX
+
+--
+You got this email because of your NivasGo account or a request you made on NivasGo. Replies to this address are not read.
+Need help? Contact us: https://qa.nivasgo.com/contact
+```
+
+## 05-booking-requested · `booking.requested` · te
+
+**Subject:** కొత్త బుకింగ్ అభ్యర్థన
+
+```text
+నమస్తే Srinivas,
+
+Sri Sai Girls PGలో బుక్ చేయడానికి Priya అభ్యర్థన పంపారు.
+
+గది: Room 101
+చేరిక: 1 జన, శుక్ర
+
+NivasGoలో అంగీకరించండి లేదా తిరస్కరించండి.
+
+అంగీకరించండి: https://qa.nivasgo.com/…/XXXXXXXX
+తిరస్కరించండి: https://qa.nivasgo.com/…/XXXXXXXX
+
+--
+మీ NivasGo ఖాతా లేదా NivasGoలో మీరు చేసిన అభ్యర్థన వల్ల ఈ ఇమెయిల్ వచ్చింది. ఈ చిరునామాకు జవాబులు చేరవు.
+సహాయం కావాలా? మమ్మల్ని సంప్రదించండి: https://qa.nivasgo.com/contact
+```
+
+## 06-booking-accepted · `booking.accepted` · en
+
+**Subject:** Payment due: your bed is held
+
+```text
+Hi Priya,
+
+Sri Sai Girls PG accepted your request to book and is holding a bed for you.
+
+Booking amount: ₹9,000
+Pay by: Sun, 20 Dec, 6:00 PM
+
+Pay the booking amount by then to confirm your bed.
+
+Pay booking amount: https://qa.nivasgo.com/…/XXXXXXXX
+
+--
+You got this email because of your NivasGo account or a request you made on NivasGo. Replies to this address are not read.
+Need help? Contact us: https://qa.nivasgo.com/contact
+```
+
+## 06-booking-accepted · `booking.accepted` · te
+
+**Subject:** చెల్లింపు బాకీ: మీ బెడ్ ఉంచబడింది
+
+```text
+నమస్తే Priya,
+
+Sri Sai Girls PG మీ బుకింగ్ అభ్యర్థనను అంగీకరించి మీ కోసం బెడ్ ఉంచారు.
+
+బుకింగ్ మొత్తం: ₹9,000
+చెల్లించాల్సిన గడువు: 20 డిసెం, ఆది, 6:00 PM
+
+మీ బెడ్ నిర్ధారించడానికి ఆ లోపు బుకింగ్ మొత్తం చెల్లించండి.
+
+బుకింగ్ మొత్తం చెల్లించండి: https://qa.nivasgo.com/…/XXXXXXXX
+
+--
+మీ NivasGo ఖాతా లేదా NivasGoలో మీరు చేసిన అభ్యర్థన వల్ల ఈ ఇమెయిల్ వచ్చింది. ఈ చిరునామాకు జవాబులు చేరవు.
+సహాయం కావాలా? మమ్మల్ని సంప్రదించండి: https://qa.nivasgo.com/contact
+```
+
+## 07-rent-due · `rent.due` · en
+
+**Subject:** Rent due on Fri, 1 Jan
+
+```text
+Hi Priya,
+
+Your rent of ₹9,000 at Sri Sai Girls PG is due on Fri, 1 Jan.
+
+Rent period: Fri, 1 Jan – Sun, 31 Jan
+
+If you have already paid, ignore this email.
+
+Pay rent: https://qa.nivasgo.com/…/XXXXXXXX
+
+--
+You got this email because of your NivasGo account or a request you made on NivasGo. Replies to this address are not read.
+Need help? Contact us: https://qa.nivasgo.com/contact
+```
+
+## 07-rent-due · `rent.due` · te
+
+**Subject:** అద్దె చెల్లించాల్సిన తేదీ 1 జన, శుక్ర
+
+```text
+నమస్తే Priya,
+
+Sri Sai Girls PGలో మీ అద్దె ₹9,000. చెల్లించాల్సిన తేదీ: 1 జన, శుక్ర.
+
+అద్దె కాలం: 1 జన, శుక్ర – 31 జన, ఆది
+
+ఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.
+
+అద్దె చెల్లించండి: https://qa.nivasgo.com/…/XXXXXXXX
+
+--
+మీ NivasGo ఖాతా లేదా NivasGoలో మీరు చేసిన అభ్యర్థన వల్ల ఈ ఇమెయిల్ వచ్చింది. ఈ చిరునామాకు జవాబులు చేరవు.
+సహాయం కావాలా? మమ్మల్ని సంప్రదించండి: https://qa.nivasgo.com/contact
 ```
 
 ## 08-payment-received-receipt · `payment.receipt` · en
 
-**Subject:** NivasGo: Payment received, receipt RCT/2026-27/00001
+**Subject:** Payment received: receipt RCT/2026-27/00001
 
 ```text
-₹9,000 was received for Sri Sai Girls PG.
+Hi Priya,
 
+We have received your payment of ₹9,000. Thank you.
+
+Date paid: 1 Jan 2027
+Paid by: Priya Reddy
+Paid to: Sri Sai Hostels (Sri Sai Girls PG)
+For: Rent for January 2027
+Method: UPI
+Reference: PY-XXXXXX
 Receipt number: RCT/2026-27/00001
 
-Thank you for paying on NivasGo.
+--
+You got this email because of your NivasGo account or a request you made on NivasGo. Replies to this address are not read.
+Need help? Contact us: https://qa.nivasgo.com/contact
 ```
 
 ## 08-payment-received-receipt · `payment.receipt` · te
 
-**Subject:** NivasGo: చెల్లింపు అందింది, రసీదు RCT/2026-27/00001
+**Subject:** చెల్లింపు అందింది: రసీదు RCT/2026-27/00001
 
 ```text
-Sri Sai Girls PG కోసం ₹9,000 అందింది.
+నమస్తే Priya,
 
+మీ ₹9,000 చెల్లింపు అందింది. ధన్యవాదాలు.
+
+చెల్లించిన తేదీ: 1 జన 2027
+చెల్లించినవారు: Priya Reddy
+ఎవరికి: Sri Sai Hostels (Sri Sai Girls PG)
+దేనికి: జనవరి 2027 అద్దె
+పద్ధతి: UPI
+రిఫరెన్స్: PY-XXXXXX
 రసీదు సంఖ్య: RCT/2026-27/00001
 
-NivasGoలో చెల్లించినందుకు ధన్యవాదాలు.
+--
+మీ NivasGo ఖాతా లేదా NivasGoలో మీరు చేసిన అభ్యర్థన వల్ల ఈ ఇమెయిల్ వచ్చింది. ఈ చిరునామాకు జవాబులు చేరవు.
+సహాయం కావాలా? మమ్మల్ని సంప్రదించండి: https://qa.nivasgo.com/contact
 ```
