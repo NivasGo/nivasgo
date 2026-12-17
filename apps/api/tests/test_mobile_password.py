@@ -1,9 +1,15 @@
 """Password login on mobile (docs/adr/0022, amended 2026-12-05): mobile + password logs in with no SMS; codes
 only for the first check of a number, a reset and a fallback; the set-a-password prompt; the new-device notice
 by email/push; the admin SMS counter."""
+import pytest
+
 from tests.conftest import make_user
 from tests.test_accounts import PASSWORD, audits, bearer, request, stale, verify
 from tests.test_auth import latest_code
+
+# The SMS ways in are tested with mobile login on (MOBILE_LOGIN_ENABLED, docs/adr/0036 §2); off is tested in
+# tests/test_email_signup.py.
+pytestmark = pytest.mark.usefixtures("mobile_login_on")
 
 PHONE = "+919000945678"
 
@@ -190,8 +196,12 @@ def test_platform_roles_still_need_totp_after_a_mobile_password(client, db, monk
     from app.config import settings
 
     monkeypatch.setattr(settings, "totp_required", True)
-    admin = make_user(db, PHONE, "Admin", [("platform_admin", None)], password=PASSWORD)
-    r = phone_login(client, client="admin")
+    admin = make_user(db, PHONE, "Admin", [("platform_admin", None)], password=PASSWORD,
+                      email="admin@example.com")
+    # The admin console never signs in by mobile, flag or not (docs/adr/0036 section 3): email + password.
+    assert phone_login(client, client="admin").json()["code"] == "mobile_login_off"
+    r = client.post("/v1/auth/password/login",
+                    json={"email": "admin@example.com", "password": PASSWORD, "client": "admin"})
     assert r.status_code == 200
     assert r.json()["me"]["mfa"]["required"] is True and r.json()["me"]["mfa"]["satisfied"] is False
     assert client.get("/v1/admin/sms-usage", headers=bearer(r.json())).status_code == 403

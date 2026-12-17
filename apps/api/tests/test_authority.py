@@ -17,6 +17,10 @@ from app.pdf_text import label
 from tests.conftest import TEST_DSN, make_user
 from tests.test_stays_and_vacancy import move_in
 
+# The SMS ways in are tested with mobile login on (MOBILE_LOGIN_ENABLED, docs/adr/0036 §2); off is tested in
+# tests/test_email_signup.py.
+pytestmark = pytest.mark.usefixtures("mobile_login_on")
+
 OFFICER_A = "+919000600001"
 OFFICER_B = "+919000600002"
 
@@ -52,7 +56,8 @@ def zone(client, db, world, girls_pg):
         "officer_a": make_user(db, OFFICER_A, "Inspector A. Rao", [("authority_user", a["id"])], mfa=True),
         "officer_b": make_user(db, OFFICER_B, "SI B. Devi", [("authority_user", b["id"])], mfa=True),
         "admin1": world["admin"],
-        "admin2": make_user(db, "+919000200005", "Second Officer", [("platform_admin", None)], mfa=True),
+        "admin2": make_user(db, "+919000200005", "Second Officer", [("platform_admin", None)], mfa=True,
+                            email=False),
     }
 
 

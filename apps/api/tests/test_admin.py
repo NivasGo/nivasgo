@@ -168,8 +168,9 @@ def test_templates_integrations_and_test_send(client, db, world):
     r = client.post("/v1/admin/integrations/test", headers=admin, json={"channel": "sms"})
     assert r.status_code == 200 and r.json() == {"queued": 1, "to": "••••0004"}
     assert outbox(db, "integration.test")[0][0] == "+919000200004"  # only ever the admin's own phone
+    db.execute("UPDATE users SET email = NULL, email_verified_at = NULL WHERE phone = '+919000200004'")
     assert client.post("/v1/admin/integrations/test", headers=admin,
-                       json={"channel": "email"}).json()["code"] == "test_send_unavailable"
+                       json={"channel": "email"}).json()["code"] == "test_send_unavailable"  # no email to send to
 
 
 def test_feature_flags_pause_features(client, db, world, pg):

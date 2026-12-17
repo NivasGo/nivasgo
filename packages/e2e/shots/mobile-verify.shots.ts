@@ -3,7 +3,7 @@ import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { generate } from "otplib";
-import { loginWithOtp as loginRaw } from "../tests/helpers";
+import { logIn as loginRaw } from "../tests/helpers";
 import { t, type MessageKey } from "@nivasgo/i18n";
 
 // Mobile verification of the photo-editor work (#169-#172) on a phone-width browser, 360 and 390, en and te:
@@ -154,7 +154,7 @@ async function png(page: Page, w: number, h: number, hue: number): Promise<Buffe
 }
 
 /** The local stack limits login codes per number: clear the counters (local database only) before each login. */
-function loginWithOtp(page: Page, base: string, phone: string): Promise<void> {
+function logIn(page: Page, base: string, phone: string): Promise<void> {
   execFileSync(
     "docker",
     [
@@ -182,7 +182,7 @@ for (const w of WIDTHS) {
     test(`owner ${tag}`, async ({ browser }) => {
       test.skip(!run("owner"));
       const { page, context } = await open(browser, w);
-      await loginWithOtp(page, WEB, OWNER);
+      await logIn(page, WEB, OWNER);
       await setLocale(context, loc);
 
       await page.goto(`${WEB}/owner`, { waitUntil: "networkidle" });
@@ -280,7 +280,7 @@ for (const w of WIDTHS) {
     test(`owner add photos ${tag}`, async ({ browser }) => {
       test.skip(!run("add"));
       const { page, context } = await open(browser, w);
-      await loginWithOtp(page, WEB, OWNER);
+      await logIn(page, WEB, OWNER);
       await setLocale(context, loc);
       await page.goto(`${WEB}/owner/listing`, { waitUntil: "networkidle" });
       await settle(page);
@@ -325,7 +325,7 @@ test("re-edit and admin approval", async ({ browser }) => {
   const w = 390;
   const loc: Loc = "en";
   const { page, context } = await open(browser, w);
-  await loginWithOtp(page, WEB, OWNER);
+  await logIn(page, WEB, OWNER);
   await page.goto(`${WEB}/owner/listing/check-crops`, { waitUntil: "networkidle" });
   await page
     .locator("main li")
@@ -351,7 +351,7 @@ test("re-edit and admin approval", async ({ browser }) => {
   await ctx.addCookies([{ name: "nivasgo-locale", value: "en", url: ADMIN }]);
   const ap = await ctx.newPage();
   ap.setDefaultTimeout(30_000);
-  await loginWithOtp(ap, ADMIN, ADMIN_PHONE);
+  await logIn(ap, ADMIN, ADMIN_PHONE);
   await ap.waitForURL((u) => !u.pathname.endsWith("/login"), { timeout: 30_000 });
   appendFileSync(
     AUDIT,
@@ -427,7 +427,7 @@ test("tenant shortlist and bookings", async ({ browser }) => {
     for (const loc of LOCALES) {
       const tag = `${loc}-${w}`;
       const { page, context } = await open(browser, w);
-      await loginWithOtp(page, WEB, TENANT);
+      await logIn(page, WEB, TENANT);
       await setLocale(context, loc);
       await page.goto(`${WEB}/search?city=hyderabad`, { waitUntil: "networkidle" });
       // Save one listing first, so the shortlist shows a 4:3 card. aria-label is "Add <name> to shortlist".

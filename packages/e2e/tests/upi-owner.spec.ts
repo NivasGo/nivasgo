@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, compose } from "../stack";
-import { en, expectNoRawIds, loginWithOtp, openOwnerPage, useEnglish } from "./helpers";
+import { en, expectNoRawIds, logIn, openOwnerPage, useEnglish } from "./helpers";
 import { acceptedBooking, api, newestOrder, ownerReceived, tenantCancels } from "./upi-helpers";
 
 // UPI PR 5: the owner's Pay by UPI screens. Today lists payments the tenant says are paid; Received is one tap and Not
@@ -86,7 +86,7 @@ async function ownerPage(browser: Browser, viewport = PHONE): Promise<Page> {
   await useEnglish(context);
   const page = await context.newPage();
   clearRateLimits();
-  await loginWithOtp(page, WEB_URL, SEED_OWNER_PHONE);
+  await logIn(page, WEB_URL, SEED_OWNER_PHONE);
   await expect(page).not.toHaveURL(/\/login/);
   return page;
 }

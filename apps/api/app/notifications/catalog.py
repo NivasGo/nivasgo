@@ -42,14 +42,19 @@ PASSWORD_RESET_EN = "Reset your NivasGo password: {link} (valid 30 minutes, once
 PASSWORD_RESET_TE = "మీ NivasGo పాస్‌వర్డ్ రీసెట్ చేయండి: {link} (30 నిమిషాలు, ఒక్కసారి చెల్లుతుంది). మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు; మీ పాస్‌వర్డ్ మారదు."
 PASSWORD_CHANGED_EN = "NivasGo: The password on your account was changed and other devices were logged out. If you did not do this, reset it or contact NivasGo support at once."
 PASSWORD_CHANGED_TE = "NivasGo: మీ ఖాతా పాస్‌వర్డ్ మార్చబడింది, ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. మీరు చేయకపోతే వెంటనే రీసెట్ చేయండి లేదా NivasGo సహాయాన్ని సంప్రదించండి."
-LOGIN_COOLDOWN_EN = "There were 5 wrong passwords for your NivasGo account, so email login is paused for 15 minutes. You can still log in with a code to your mobile. If it wasn't you, reset your password: {link}"
-LOGIN_COOLDOWN_TE = "మీ NivasGo ఖాతాకు 5 సార్లు తప్పు పాస్‌వర్డ్ వచ్చింది, కాబట్టి ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది. మీ మొబైల్‌కు కోడ్‌తో ఇప్పటికీ లాగిన్ అవ్వవచ్చు. అది మీరు కాకపోతే పాస్‌వర్డ్ రీసెట్ చేయండి: {link}"
-VERIFY_EMAIL_EN = "Verify this email for your NivasGo account: enter {code} (valid 10 minutes) or open {link} (valid 24 hours). If you did not ask for it, ignore this email."
-VERIFY_EMAIL_TE = "మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను ధృవీకరించండి: {code} నమోదు చేయండి (10 నిమిషాలు చెల్లుతుంది) లేదా {link} తెరవండి (24 గంటలు చెల్లుతుంది). మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
+LOGIN_COOLDOWN_EN = "There were 5 wrong passwords for your NivasGo account, so email login is paused for 15 minutes. If it wasn't you, reset your password: {link}"
+LOGIN_COOLDOWN_TE = "మీ NivasGo ఖాతాకు 5 సార్లు తప్పు పాస్‌వర్డ్ వచ్చింది, కాబట్టి ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది. అది మీరు కాకపోతే పాస్‌వర్డ్ రీసెట్ చేయండి: {link}"
+VERIFY_EMAIL_EN = "Verify this email for your NivasGo account: enter {code} (valid 10 minutes) or open {link} (valid 24 hours). If you did not sign up to NivasGo or add this email, do not open the link; ignore this email."
+VERIFY_EMAIL_TE = "మీ NivasGo ఖాతా కోసం ఈ ఇమెయిల్‌ను ధృవీకరించండి: {code} నమోదు చేయండి (10 నిమిషాలు చెల్లుతుంది) లేదా {link} తెరవండి (24 గంటలు చెల్లుతుంది). మీరు NivasGoలో సైన్ అప్ చేయకపోతే లేదా ఈ ఇమెయిల్‌ను జోడించకపోతే, లింక్ తెరవకండి; ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
 EMAIL_CHANGED_EN = "The email on your NivasGo account was changed. If you did not do this, contact NivasGo support at once."
 EMAIL_CHANGED_TE = "మీ NivasGo ఖాతాలోని ఇమెయిల్ మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి."
 PHONE_CHANGED_EN = "NivasGo: The mobile number on your account was changed to one ending {last4}. If you did not do this, contact NivasGo support at once."
 PHONE_CHANGED_TE = "NivasGo: మీ ఖాతాలోని మొబైల్ నంబర్ {last4}తో ముగిసే నంబర్‌కు మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి."
+# Guest requests (docs/adr/0036 §6): nothing reaches the owner until the guest opens this link.
+GUEST_VISIT_EN = "Confirm your visit request for {property} on NivasGo: {link} (valid 24 hours, once). The owner sees it only after you confirm. If you did not ask for it, ignore this email."
+GUEST_VISIT_TE = "NivasGoలో {property} చూడటానికి మీ అభ్యర్థనను నిర్ధారించండి: {link} (24 గంటలు, ఒక్కసారి చెల్లుతుంది). మీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
+GUEST_BOOKING_EN = "Confirm your request to book at {property} on NivasGo: {link} (valid 24 hours, once). The owner sees it only after you confirm. If you did not ask for it, ignore this email."
+GUEST_BOOKING_TE = "NivasGoలో {property}లో బుక్ చేయడానికి మీ అభ్యర్థనను నిర్ధారించండి: {link} (24 గంటలు, ఒక్కసారి చెల్లుతుంది). మీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు."
 # WhatsApp authentication templates have fixed, Meta-supplied wording.
 WA_OTP_EN = "{code} is your verification code. For your security, do not share this code."
 WA_OTP_TE = "{code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు."
@@ -84,6 +89,14 @@ CATALOG: list[TemplateDef] = [
                 subject="Verify your email for NivasGo", priority="urgent", sensitive=True),
     TemplateDef("account.verify_email", "email_ses", "te", VERIFY_EMAIL_TE, "security", ("code", "link"),
                 subject="NivasGo కోసం మీ ఇమెయిల్‌ను ధృవీకరించండి", priority="urgent", sensitive=True),
+    TemplateDef("guest.visit_confirm", "email_ses", "en", GUEST_VISIT_EN, "security", ("property", "link"),
+                subject="Confirm your visit request", priority="urgent", sensitive=True),
+    TemplateDef("guest.visit_confirm", "email_ses", "te", GUEST_VISIT_TE, "security", ("property", "link"),
+                subject="మీ సందర్శన అభ్యర్థనను నిర్ధారించండి", priority="urgent", sensitive=True),
+    TemplateDef("guest.booking_confirm", "email_ses", "en", GUEST_BOOKING_EN, "security", ("property", "link"),
+                subject="Confirm your request to book", priority="urgent", sensitive=True),
+    TemplateDef("guest.booking_confirm", "email_ses", "te", GUEST_BOOKING_TE, "security", ("property", "link"),
+                subject="బుక్ చేయడానికి మీ అభ్యర్థనను నిర్ధారించండి", priority="urgent", sensitive=True),
     # Sent to the OLD address or number after a change, so a takeover does not go unnoticed.
     TemplateDef("account.email_changed", "email_ses", "en", EMAIL_CHANGED_EN, "security", (),
                 subject="Your NivasGo email was changed", priority="urgent"),

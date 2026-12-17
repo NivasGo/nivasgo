@@ -18,7 +18,13 @@ type Pending = {
  * may confirm) opens it with the code only. Resolves with the action's final result, or null if the person
  * closed the dialog.
  */
-export function useReauth(opts: { locale: Locale; phone: string; hasPassword: boolean }): {
+export function useReauth(opts: {
+  locale: Locale;
+  phone: string;
+  hasPassword: boolean;
+  /** MOBILE_LOGIN_ENABLED: a code to the mobile is offered too (docs/adr/0036 §2). */
+  mobileLogin?: boolean;
+}): {
   run: (action: () => Promise<Result>) => Promise<Result | null>;
   dialog: ReactNode;
 } {
@@ -56,17 +62,20 @@ function ConfirmItsYou({
   locale,
   phone,
   hasPassword,
+  mobileLogin = false,
   onConfirmed,
   onCancel,
 }: {
   locale: Locale;
   phone: string;
   hasPassword: boolean;
+  mobileLogin?: boolean;
   onConfirmed: () => Promise<void>;
   onCancel: () => void;
 }) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
+  // No password (or a change only a code may confirm): the code. The API answers mobile_login_off while SMS is off.
   const [useCode, setUseCode] = useState(!hasPassword);
   const [password, setPassword] = useState("");
   const [codeSent, setCodeSent] = useState(false);
@@ -152,7 +161,7 @@ function ConfirmItsYou({
                 {t(locale, "login.sendOtp")}
               </button>
             ))}
-          {hasPassword && (
+          {hasPassword && mobileLogin && (
             <button
               type="button"
               className={`${ui.link} self-start`}

@@ -117,6 +117,11 @@ jobs:
           # Read only: CI's e2e job writes this cache.
           cache-from: type=gha,scope=api-dev
 
+      - name: A demo password for this run (docs/adr/0036; masked, never stored)
+        run: |
+          p="Ng-$(openssl rand -hex 8)-Test"
+          echo "::add-mask::$p"
+          echo "SEED_DEMO_PASSWORD=$p" >> "$GITHUB_ENV"
       - name: Start the stack (Postgres/PostGIS, MinIO, Mailpit, API, worker) and seed, as ci.yml's e2e job
         # No --build: the image above is the one compose would build (same context and build argument).
         run: |

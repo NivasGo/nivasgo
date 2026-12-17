@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { t } from "@nivasgo/i18n";
 import { expect, test } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL } from "../stack";
-import { loginWithOtp } from "../tests/helpers";
+import { logIn } from "../tests/helpers";
 import { useRateLimitReset } from "../tests/upi-helpers";
 
 // Rent day (docs/adr/0035) as built, on the running local stack (`pnpm local:up`): the owner's "When rent is due"
@@ -28,7 +28,7 @@ test("owner chooses when rent is due", async ({ browser }) => {
   mkdirSync(outDir, { recursive: true });
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
-  await loginWithOtp(page, WEB_URL, SEED_OWNER_PHONE);
+  await logIn(page, WEB_URL, SEED_OWNER_PHONE);
   for (const lang of ["en", "te"] as const) {
     await ctx.addCookies([{ name: "nivasgo-locale", value: lang, url: WEB_URL }]);
     for (const w of [390, 1366]) {

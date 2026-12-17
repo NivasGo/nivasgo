@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { WEB_URL, otpFromMailpit, randomPhone } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish, acceptRequestToBook } from "../tests/helpers";
+import { en, logIn, openOwnerPage, useEnglish, acceptRequestToBook } from "../tests/helpers";
 
 // Visual QA: the real flows as a person clicks them, on a phone (390×844), a screenshot after every step
 // into docs/qa/<QA_DATE>/flow-<n>-<step>.png. Not a test: nothing here asserts what a screen should say;
@@ -90,7 +90,7 @@ test("flow 2-5: tenant signs up and requests to book; owner accepts; tenant pays
   const phone = randomPhone();
   await tenant.goto(`${WEB_URL}/signup`);
   await step(tenant, "tenant-signup");
-  await loginWithOtp(tenant, WEB_URL, phone, { name: "Priya QA" });
+  await logIn(tenant, WEB_URL, phone, { name: "Priya QA" });
   await tenant.waitForURL((u) => !u.pathname.endsWith("/login"));
   await step(tenant, "tenant-after-signup");
   await openListing(tenant);
@@ -109,7 +109,7 @@ test("flow 2-5: tenant signs up and requests to book; owner accepts; tenant pays
   await step(tenant, "tenant-request-sent");
 
   const owner = await person(browser, 1366, 768);
-  await loginWithOtp(owner, WEB_URL, OWNER);
+  await logIn(owner, WEB_URL, OWNER);
   await owner.waitForURL((u) => !u.pathname.endsWith("/login"));
   await openOwnerPage(owner, "/owner/requests", PG);
   await step(owner, "owner-requests");

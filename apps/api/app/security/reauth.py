@@ -7,7 +7,8 @@ proved its user again in the last 10 minutes:
 
 - the current password, or
 - a 6-digit code sent to the account's CURRENT mobile (purpose 'reauth', bound to the user; a code sent
-  to any other number, or for another purpose, never counts).
+  to any other number, or for another purpose, never counts). Only while MOBILE_LOGIN_ENABLED, and never from
+  the admin console (docs/adr/0036 §2-3).
 
 Logging in counts as proving it (`auth_sessions.reauth_at` is set when a session starts). Without a
 recent proof the API answers 403 `reauth_required`; the apps then show "Confirm it's you" and retry.
@@ -41,7 +42,9 @@ def require_recent(conn: psycopg.Connection, user: CurrentUser, *, by_code: bool
 
 
 def send_code(conn: psycopg.Connection, user: CurrentUser, ip: str) -> None:
-    """A code to the account's own, current mobile. The number is never taken from the request."""
+    """A code to the account's own, current mobile. The number is never taken from the request. Only while mobile
+    login is on (403 mobile_login_off otherwise, and always from the admin console): a password still works."""
+    otp.require_mobile_login(user.client)
     otp.request_code(conn, Identifier("phone", user.phone), ip, user.language, purpose="reauth", user_id=user.id)
 
 
@@ -52,6 +55,8 @@ def confirm(conn: psycopg.Connection, user: CurrentUser, ip: str, *, password: s
     method: Literal["password", "phone_code"] = "password" if password else "phone_code"
     if not password and not phone_code:
         raise ApiError(422, "reauth_required")
+    if not password:
+        otp.require_mobile_login(user.client)
     ratelimit.hit(conn, "reauth_user", str(user.id), ATTEMPTS_PER_USER)
     ratelimit.hit(conn, "reauth_ip", ip, settings.otp_verify_per_ip)
     try:

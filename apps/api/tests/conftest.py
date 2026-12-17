@@ -113,6 +113,21 @@ class _Client(TestClient):
         return super().post(url, *args, **kwargs)
 
 
+@pytest.fixture(autouse=True)
+def real_sms_provider(monkeypatch):
+    """Tests run with the "log" SMS adapter but are written for a real provider's order (SMS -> WhatsApp ->
+    email). The email-first order without one (app.requests.sms_available) has its own test."""
+    from app import requests as rq
+
+    monkeypatch.setattr(rq, "sms_available", lambda: True)
+
+
+@pytest.fixture()
+def mobile_login_on(monkeypatch):
+    """MOBILE_LOGIN_ENABLED=true for tests of the SMS ways in (off by default, docs/adr/0036 §2)."""
+    monkeypatch.setattr(settings, "mobile_login_enabled", True)
+
+
 @pytest.fixture()
 def client(db):
     with _Client(app) as c:
@@ -121,13 +136,16 @@ def client(db):
 
 def make_user(db, phone, name=None, grants=(), *, client="web", mfa=False, email=None, password=None,
               phone_verified=True):
-    """A user with role grants and a live session. grants: [(role, operator_id | None), ...]. Owners get a
-    verified email unless one is given (email=False: none), since a listing needs one to go live. The mobile
-    counts as proven by a code (an account from before ADR 0036) unless phone_verified=False."""
+    """A user with role grants and a live session. grants: [(role, operator_id | None), ...]. Everyone gets a
+    verified email unless one is given (email=False: none): it is how people sign in, requests to owners and
+    publishing a listing need it verified (docs/adr/0036). The mobile counts as proven by a code (an account from
+    before ADR 0036) unless phone_verified=False."""
     if email is None and any(r == "owner" for r, _ in grants):
         email = f"owner{phone[-6:]}@example.com"
     if email is None and any(r == "authority_user" for r, _ in grants):  # officers need a government email
         email = f"officer{phone[-6:]}@police.example.gov.in"
+    if email is None:  # email is how everyone signs in, and requests need it verified (docs/adr/0036)
+        email = f"user{phone[1:]}@example.com"
     uid = db.execute(
         """INSERT INTO users (phone, name, email, email_verified_at, terms_version, terms_accepted_at,
                               privacy_version, privacy_accepted_at, phone_verified_at)
@@ -159,7 +177,9 @@ def unlimited_plan(db, operator_id) -> None:
 
 
 def _user(db, operator_id, role, phone, name):
-    return make_user(db, phone, name, [(role, operator_id)], mfa=role == "platform_admin")
+    # Wardens and staff in the world have no email (the notice tests rely on it: push or SMS instead).
+    return make_user(db, phone, name, [(role, operator_id)], mfa=role == "platform_admin",
+                     email=False if role in ("warden", "staff") else None)
 
 
 @pytest.fixture()

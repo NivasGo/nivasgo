@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { ADMIN_URL, WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Follow-up 9 (2026-12-06): dates are typed and shown as DD/MM/YYYY (en-IN) on every form, whatever the browser's
 // language. Owner: New task (due date), the money book's date range, Add expense (date), an impossible date's
@@ -57,7 +57,7 @@ test("owner date fields at 390 and 1366, an impossible date, Telugu at 390", asy
   browser,
 }) => {
   const page = await person(browser, 1366);
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
     // New task: the due date defaults to today as DD/MM/YYYY; type another one.
@@ -105,7 +105,7 @@ test("owner date fields at 390 and 1366, an impossible date, Telugu at 390", asy
 for (const width of WIDTHS) {
   test(`admin Price check date at ${width}`, async ({ browser }) => {
     const page = await person(browser, width);
-    await loginWithOtp(page, ADMIN_URL, ADMIN);
+    await logIn(page, ADMIN_URL, ADMIN);
     await page.waitForURL(/\/dashboard/);
     await page.goto(`${ADMIN_URL}/pricing/check?q=Krishna`);
     await page.getByRole("link", { name: "Krishna Residency Group" }).click();

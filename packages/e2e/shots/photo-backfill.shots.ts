@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { loginWithOtp } from "../tests/helpers";
+import { logIn } from "../tests/helpers";
 
 // Photo backfill (photo editor PR 5): search and a listing before and after `python -m jobs.photo_backfill` at 390
 // and 1366; after it, also the owner's Today prompt "We fitted your photos" and Check crops, en + te. Evidence
@@ -65,7 +65,7 @@ if (PHASE === "after") {
     test(`owner Today prompt and Check crops ${locale}`, async ({ browser }) => {
       const page = await open(browser, 1366, locale);
       await page.context().addCookies([{ name: "nivasgo-locale", value: "en", url: WEB }]);
-      await loginWithOtp(page, WEB, OWNER);
+      await logIn(page, WEB, OWNER);
       await page.context().addCookies([{ name: "nivasgo-locale", value: locale, url: WEB }]);
       for (const w of SIZES) {
         await page.setViewportSize({ width: w, height: w < 768 ? 844 : 768 });

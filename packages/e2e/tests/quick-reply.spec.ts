@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, compose, randomPhone } from "../stack";
-import { en, expectNoRawIds, loginWithOtp, useEnglish } from "./helpers";
+import { en, expectNoRawIds, logIn, useEnglish } from "./helpers";
 
 // Accept / Decline in the owner's WhatsApp or email never act (Srini, 2026-12-08; ADR 0017): they open the console
 // at that request. On a 390 phone, logged out: Accept → owner login → back at the request with the Accept sheet
@@ -58,7 +58,7 @@ async function phonePage(browser: Browser): Promise<Page> {
 async function requestToBook(browser: Browser): Promise<string> {
   const tenant = await phonePage(browser);
   clearRateLimits();
-  await loginWithOtp(tenant, WEB_URL, randomPhone(), { name: `Qr${Date.now() % 100000} E2E` });
+  await logIn(tenant, WEB_URL, randomPhone(), { name: `Qr${Date.now() % 100000} E2E` });
   await expect(tenant).not.toHaveURL(/\/login/);
   await tenant.goto(`${WEB_URL}/search?city=hyderabad&q=sri%20sai%20ladies`);
   await tenant.locator("main article h2 a", { hasText: PG }).first().click();
@@ -91,7 +91,7 @@ test("390: Accept in the message → login → the request with the sheet open; 
   await expect(owner).toHaveURL(/\/owner\/login\?next=/);
   expect(booking(ref)).toEqual({ status: "requested", holds: 0 });
   clearRateLimits();
-  await loginWithOtp(owner, WEB_URL, SEED_OWNER_PHONE, { keepUrl: true });
+  await logIn(owner, WEB_URL, SEED_OWNER_PHONE, { keepUrl: true });
   await expect(owner).toHaveURL(/\/owner\/requests\?booking=/);
   const sheet = owner.getByRole("dialog", { name: en("accept.title") });
   await expect(sheet).toBeVisible();
@@ -153,7 +153,7 @@ test("390: a request link opened while signed in as a tenant → owner login wit
     // Signed in as a tenant (not the owner): owner login, keeping the link, and the line saying who should log in.
     const page = await phonePage(browser);
     clearRateLimits();
-    await loginWithOtp(page, WEB_URL, randomPhone(), { name: `Qt${Date.now() % 100000} E2E` });
+    await logIn(page, WEB_URL, randomPhone(), { name: `Qt${Date.now() % 100000} E2E` });
     await expect(page).not.toHaveURL(/\/login/);
     await page.goto(link);
     await expect(page).toHaveURL(/\/owner\/login\?next=.*&as=owner/);
@@ -165,7 +165,7 @@ test("390: a request link opened while signed in as a tenant → owner login wit
 
     // The owner logs in here: back at that request with the Accept sheet open; still nothing accepted.
     clearRateLimits();
-    await loginWithOtp(page, WEB_URL, SEED_OWNER_PHONE, { keepUrl: true });
+    await logIn(page, WEB_URL, SEED_OWNER_PHONE, { keepUrl: true });
     await expect(page).toHaveURL(/\/owner\/requests\?booking=/);
     await expect(page.getByTestId("request-focus")).toContainText(ref);
     await expect(page.getByRole("dialog", { name: en("accept.title") })).toBeVisible();

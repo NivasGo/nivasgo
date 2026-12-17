@@ -5,7 +5,7 @@ import { formatPaise, t } from "@nivasgo/i18n";
 import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import { SEED_OWNER_PHONE, WEB_URL } from "../stack";
-import { loginWithOtp, useEnglish } from "../tests/helpers";
+import { logIn, useEnglish } from "../tests/helpers";
 import {
   acceptedBooking,
   api,
@@ -91,7 +91,7 @@ async function personPage(browser: Browser, phone: string, width: number, lang: 
   await useEnglish(context);
   const page = await context.newPage();
   sql("DELETE FROM rate_limit_events");
-  await loginWithOtp(page, WEB_URL, phone);
+  await logIn(page, WEB_URL, phone);
   await expect(page).not.toHaveURL(/\/login/);
   await context.addCookies([{ name: "nivasgo-locale", value: lang, url: WEB_URL }]);
   return { page, context };
@@ -224,7 +224,7 @@ test("admin: Overdue refunds, then Clear (360, 390; en, te)", async ({ browser }
   const ap = await ctx.newPage();
   try {
     sql("DELETE FROM rate_limit_events");
-    await loginWithOtp(ap, ADMIN, "+919000019999");
+    await logIn(ap, ADMIN, "+919000019999");
     await ap.waitForURL((u) => !u.pathname.endsWith("/login"), { timeout: 30_000 });
     if (ap.url().includes("/mfa/enroll")) {
       await ap.getByRole("button", { name: t("en", "mfa.start") }).click();

@@ -1,17 +1,17 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import {
+  bootstrapAccount,
   ADMIN_URL,
   SEED_OWNER_PHONE,
   WEB_URL,
   clearRateLimits,
-  compose,
   randomPhone,
 } from "../stack";
 import {
   en,
   expectNoRawIds,
-  loginWithOtp,
+  logIn,
   openOwnerPage,
   useEnglish,
   acceptRequestToBook,
@@ -41,28 +41,16 @@ async function newPage(browser: Browser, viewport = { width: 1280, height: 900 }
 async function personPage(browser: Browser, phone: string, name?: string): Promise<Page> {
   const page = await newPage(browser);
   if (phone === SEED_OWNER_PHONE) clearRateLimits();
-  await loginWithOtp(page, WEB_URL, phone, { name });
+  await logIn(page, WEB_URL, phone, { name });
   await expect(page).not.toHaveURL(/\/login/);
   return page;
 }
 
 async function platformAdmin(browser: Browser): Promise<Page> {
   const phone = randomPhone();
-  compose(
-    "api",
-    "python",
-    "-m",
-    "scripts.bootstrap",
-    "--admin",
-    "--owner",
-    "E2E Refs Admin",
-    "--phone",
-    phone,
-    "--language",
-    "en",
-  );
+  bootstrapAccount("--admin", "--owner", "E2E Refs Admin", "--phone", phone, "--language", "en");
   const page = await newPage(browser);
-  await loginWithOtp(page, ADMIN_URL, phone);
+  await logIn(page, ADMIN_URL, phone);
   await page.getByRole("button", { name: en("mfa.start") }).click();
   const secret = (await page.locator("code").first().innerText()).replace(/\s/g, "");
   await page.getByLabel(en("login.code")).fill(await generate({ secret }));

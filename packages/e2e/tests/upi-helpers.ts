@@ -1,10 +1,17 @@
-import { API_URL, SEED_OWNER_PHONE, clearRateLimits, otpFromMailpit, randomPhone } from "../stack";
+import {
+  API_URL,
+  SEED_OWNER_PHONE,
+  clearRateLimits,
+  existingAccounts,
+  randomPhone,
+} from "../stack";
+import { demoPassword, emailFor, verifyEmail } from "./helpers";
 
 // Pay by UPI, the tenant's side (UPI PR 4): the owner's answers and the setup go through the API, so the specs and
 // the screenshot walk look only at what the tenant sees. Seed (apps/api/scripts/seed.py): Sri Sai Hostels (owner
 // Ramesh K.) has the active, fictional UPI ID ramesh.demo@nivasgo and booking amounts by UPI allowed.
 
-/** Clears OTP rate limits before a login; the screenshot walk points it at the local stack's database instead. */
+/** Clears rate limits before a login; the screenshot walk points it at the local stack's database instead. */
 let resetRateLimits: () => void = clearRateLimits;
 export function useRateLimitReset(fn: () => void): void {
   resetRateLimits = fn;
@@ -33,25 +40,41 @@ export async function api<T>(
   return (await r.json()) as T;
 }
 
-/** Logs in by code through the API (a new number signs up with `name`) and returns the access token. */
+/**
+ * Logs in through the API with email + password and returns the access token (docs/adr/0036). With `name`, a new
+ * number signs up by email first and opens its verify link (so it may request to book).
+ */
 export async function apiLogin(phone: string, name?: string): Promise<string> {
   resetRateLimits();
-  const since = new Date();
-  await api("POST", "/v1/auth/otp/request", undefined, { phone });
-  const code = await otpFromMailpit(phone, since);
-  const r = await api<{ auth: { access_token: string } }>(
-    "POST",
-    "/v1/auth/otp/verify",
-    undefined,
-    {
-      phone,
-      code,
-      client: "web",
-      accept_terms: true,
-      ...(name ? { profile: { name, purpose: "signup" } } : {}),
-    },
-  );
-  return r.auth.access_token;
+  const email = emailFor(phone);
+  if (name) {
+    const since = new Date();
+    const r = await api<{ auth: { access_token: string } | null }>(
+      "POST",
+      "/v1/auth/signup",
+      undefined,
+      {
+        name,
+        email,
+        phone,
+        password: demoPassword(),
+        accept_terms: true,
+        language: "en",
+        client: "web",
+      },
+    );
+    if (!r.auth)
+      throw new Error(`Sign-up did not sign in (does ${email} have an account already?)`);
+    existingAccounts.add(phone); // the browser logs this one in; it never signs up again
+    await verifyEmail(email, since);
+    return r.auth.access_token;
+  }
+  const r = await api<{ access_token: string }>("POST", "/v1/auth/password/login", undefined, {
+    email,
+    password: demoPassword(),
+    client: "web",
+  });
+  return r.access_token;
 }
 
 type MapRoom = {

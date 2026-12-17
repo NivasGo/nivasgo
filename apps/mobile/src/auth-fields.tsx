@@ -63,6 +63,7 @@ export function EmailInput(p: {
     <Field
       label={p.label ?? "auth.emailLabel"}
       keyboardType="email-address"
+      testID="email-input"
       autoComplete="email"
       autoCapitalize="none"
       maxLength={254}
@@ -264,6 +265,7 @@ export function PasswordInput(p: {
       <Field
         label={p.label ?? "password"}
         secureTextEntry
+        testID="password-input"
         autoCapitalize="none"
         autoComplete={p.isNew ? "new-password" : "current-password"}
         textContentType={p.isNew ? "newPassword" : "password"}

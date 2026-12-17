@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { t } from "@nivasgo/i18n";
 import { test, type Browser, type Locator, type Page } from "@playwright/test";
 import { ADMIN_URL, WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Owner navigation check (CLAUDE.md "Definition of done"; Srini, 2026-12-07). Against the running local stack
 // (`pnpm local:up`), as the seed owner of Ashoka Men's PG: from Today, count the taps to Record rent, Add expense,
@@ -180,7 +180,7 @@ let ownerPage: Page | undefined;
 async function ownerLogin(browser: Browser): Promise<Page> {
   if (ownerPage) return ownerPage;
   const page = await person(browser);
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   await page.waitForURL(/\/owner/);
   await chooseProperty(page);
   ownerPage = page;
@@ -321,7 +321,7 @@ test("nav screenshots: owner (English and Telugu), warden, staff, admin", async 
   await language(owner, "en");
 
   const warden = await person(browser);
-  await loginWithOtp(warden, WEB_URL, WARDEN);
+  await logIn(warden, WEB_URL, WARDEN);
   await warden.waitForURL(/\/owner/);
   await chooseProperty(warden);
   await warden.setViewportSize(SIZES[0]);
@@ -334,7 +334,7 @@ test("nav screenshots: owner (English and Telugu), warden, staff, admin", async 
   await shot(warden, "warden-today-en");
 
   const staff = await person(browser);
-  await loginWithOtp(staff, WEB_URL, STAFF);
+  await logIn(staff, WEB_URL, STAFF);
   await staff.waitForURL(/\/owner/);
   await staff.setViewportSize(SIZES[0]);
   await staff.goto(`${WEB_URL}/owner/beds`);
@@ -344,7 +344,7 @@ test("nav screenshots: owner (English and Telugu), warden, staff, admin", async 
   await shot(staff, "staff-tasks-te");
 
   const admin = await person(browser);
-  await loginWithOtp(admin, ADMIN_URL, ADMIN);
+  await logIn(admin, ADMIN_URL, ADMIN);
   await admin.waitForURL(/\/dashboard/);
   for (const lang of ["en", "te"] as const) {
     await language(admin, lang);

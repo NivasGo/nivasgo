@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { t } from "@nivasgo/i18n";
 import { expect, test } from "@playwright/test";
 import { WEB_URL } from "../stack";
-import { loginWithOtp, useEnglish } from "../tests/helpers";
+import { logIn, useEnglish } from "../tests/helpers";
 import { acceptedBooking, useRateLimitReset } from "../tests/upi-helpers";
 
 // ADR 0034 D7: a booking amount is paid online only within 30 days of the move-in. A tenant whose accepted booking
@@ -48,7 +48,7 @@ for (const { width, lang } of COMBOS) {
       await useEnglish(context);
       const page = await context.newPage();
       sql("DELETE FROM rate_limit_events");
-      await loginWithOtp(page, WEB_URL, s.phone);
+      await logIn(page, WEB_URL, s.phone);
       await context.addCookies([{ name: "nivasgo-locale", value: lang, url: WEB_URL }]);
       await page.goto(`${WEB_URL}/payment/choose?booking=${s.bookingRef}`, {
         waitUntil: "networkidle",

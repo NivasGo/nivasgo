@@ -5,9 +5,12 @@
 // Docker services keep running after Ctrl+C; stop them with `pnpm dev:down`.
 // The mobile app is separate: `pnpm dev:mobile` (Expo needs an interactive terminal for its QR code).
 import { spawn, spawnSync } from "node:child_process";
+import { useDemoPassword } from "./demo-password.mjs";
 
 const compose = ["compose", "-f", "infra/docker-compose.yml"];
 const env = process.env;
+// Demo accounts sign in with email + this password (docs/adr/0036); the seed reads SEED_DEMO_PASSWORD.
+const passwordFile = useDemoPassword();
 const port = (name, fallback) => env[name] ?? fallback;
 
 function run(cmd, args, label) {
@@ -48,6 +51,7 @@ NivasGo is up:
   Mailpit    http://localhost:${port("NIVASGO_MAIL_UI_PORT", 8125)}
   MinIO      http://localhost:${port("NIVASGO_S3_CONSOLE_PORT", 9101)}   (nivasgo / nivasgo-dev-secret)
   Postgres   localhost:${port("NIVASGO_DB_PORT", 5442)}             (postgres / postgres, db nivasgo)
+Demo logins: the emails the seed printed above; password: ${passwordFile}
 Mobile: pnpm dev:mobile   ·   Stop Docker services: pnpm dev:down
 `);
 

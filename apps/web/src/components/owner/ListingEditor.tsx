@@ -16,6 +16,7 @@ import { AddPhotos, EditPhotoButton } from "@/components/owner/PhotoActions";
 import { Alert, Card, PrefixedInput, btn, input } from "@/components/owner/ui";
 import { KINDS, type Kind } from "@/lib/kinds";
 import { photoSrcSet } from "@/lib/photo-sizes";
+import { ResendLink } from "@/components/auth/VerifyEmailBanner";
 
 const AMENITIES = [
   "wifi",
@@ -865,6 +866,7 @@ function PublishButton({
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [unverified, setUnverified] = useState(false);
   const [pending, start] = useTransition();
   const MISSING: Record<string, MessageKey> = {
     missing_rooms: "oc.le.missing.rooms",
@@ -881,8 +883,10 @@ function PublishButton({
         onClick={() =>
           start(async () => {
             setError(null);
+            setUnverified(false);
             const r = await ownerOp({ op: "publish", propertyId, listed: !listed });
             if (r.ok) router.refresh();
+            else if (r.code === "email_not_verified") setUnverified(true);
             else
               setError(
                 MISSING[r.code] ? t(locale, MISSING[r.code]!) : errorMessage(locale, r.code),
@@ -896,6 +900,12 @@ function PublishButton({
         <p role="alert" className="text-small text-danger">
           {error}
         </p>
+      )}
+      {unverified && (
+        <div role="alert" className="flex flex-col gap-1 text-small text-danger">
+          <p>{errorMessage(locale, "email_not_verified")}</p>
+          <ResendLink locale={locale} />
+        </div>
       )}
     </>
   );

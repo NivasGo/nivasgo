@@ -33,8 +33,10 @@ adb reverse tcp:9100 tcp:9100
 
 status=0
 # The exit status is kept (not hidden) and returned after the output is redacted.
+# DEMO_PASSWORD: the seed's demo password for this run only (mobile-device.yml makes a fresh, masked one).
 maestro test apps/mobile/.maestro \
   -e SHOT_PREFIX="$PREFIX" \
+  -e DEMO_PASSWORD="${SEED_DEMO_PASSWORD:?SEED_DEMO_PASSWORD is not set}" \
   --format junit --output "$OUT/report.xml" \
   --test-output-dir "$OUT" \
   --debug-output "$OUT/debug" 2>&1 | redact || status=$?

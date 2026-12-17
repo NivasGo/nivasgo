@@ -1,5 +1,6 @@
 import { listCities } from "@nivasgo/api-client";
 import { PasswordPrompt } from "@/components/auth/PasswordPrompt";
+import { VerifyEmailBanner } from "@/components/auth/VerifyEmailBanner";
 import { t, type Locale } from "@nivasgo/i18n";
 import { WEB_SESSION, currentUser } from "@nivasgo/web-session";
 import Link from "next/link";
@@ -161,7 +162,12 @@ export async function SiteHeader({
           </div>
         </div>
       </HeaderFrame>
-      {passwordPrompt && user?.password_prompt && (
+      {passwordPrompt && user && !user.email_verified && user.email && (
+        <div className="page relative z-10 py-4">
+          <VerifyEmailBanner locale={locale} email={user.email} />
+        </div>
+      )}
+      {passwordPrompt && user?.email_verified && user.password_prompt && (
         <div className="page relative z-10 py-4">
           <PasswordPrompt locale={locale} />
         </div>

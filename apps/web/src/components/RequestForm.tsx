@@ -18,8 +18,15 @@ import {
   sendRescheduleRequest,
   sendVisitRequest,
 } from "@/app/listing/[slug]/request/actions";
-import { guestRequestAction, sendCodeAction } from "@/app/login/actions";
-import { GuestChoice, GuestDetails, emptyGuest, type Guest } from "@/components/auth/GuestDetails";
+import { guestRequestAction } from "@/app/login/actions";
+import {
+  GuestCheckEmail,
+  GuestChoice,
+  GuestDetails,
+  emptyGuest,
+  type Guest,
+} from "@/components/auth/GuestDetails";
+import { ResendLink } from "@/components/auth/VerifyEmailBanner";
 import { FieldError, TermsField } from "@/components/auth/fields";
 import { roomTypeText } from "@/components/room-text";
 import { DateField } from "@/components/DateField";
@@ -59,9 +66,12 @@ export function RequestForm(p: Props) {
   }, [locale, tab]);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  // Guest: details + code on this screen; the request is sent and the guest stays signed in.
+  // Guest: details on this screen; the request waits for the link emailed to them (docs/adr/0036 §6).
   const [asGuest, setAsGuest] = useState(false);
   const [guest, setGuest] = useState<Guest>(emptyGuest);
+  const [guestSent, setGuestSent] = useState<string | null>(null);
+  // The signed-in account's email isn't verified yet: the reason, with Resend link.
+  const [unverified, setUnverified] = useState(false);
   // Consent errors show beside their box (next to the button), not in the note at the bottom.
   const [consentError, setConsentError] = useState<string | null>(null);
   const [termsError, setTermsError] = useState<string | null>(null);
@@ -105,7 +115,7 @@ export function RequestForm(p: Props) {
   /** Bookings & visits, with this request's summary at the top. */
   const done = (ref: string) => router.push(`/bookings?sent=1&ref=${encodeURIComponent(ref)}`);
 
-  /** A guest's request: first the code to their mobile, then verify + send in one step. */
+  /** A guest's request: held until they open the link emailed to them. */
   const sendAsGuest = async (request: { visit: VisitIn } | { booking: BookingIn }) => {
     if (guest.name.trim().length < 2 || !guest.email.trim() || !guest.phone.trim()) {
       setError(errorMessage(locale, "validation_failed"));
@@ -115,15 +125,8 @@ export function RequestForm(p: Props) {
       setTermsError(errorMessage(locale, "terms_not_accepted"));
       return;
     }
-    if (!guest.codeSent) {
-      const r = await sendCodeAction(guest.phone, locale);
-      if (r.ok) setGuest({ ...guest, codeSent: true });
-      else setError(errorMessage(locale, r.code, r.retryAfter));
-      return;
-    }
     const r = await guestRequestAction({
       phone: guest.phone,
-      code: guest.code,
       name: guest.name,
       email: guest.email,
       acceptTerms: guest.terms,
@@ -131,31 +134,28 @@ export function RequestForm(p: Props) {
       request,
     });
     if (r.ok) {
-      done(r.ref);
-      router.refresh(); // the header now shows the signed-in guest
+      setGuestSent(guest.email.trim());
       return;
-    }
-    if (r.signedIn) {
-      // The code was used up signing them in: a retry (e.g. a later move-in date) goes as the signed-in account.
-      setAsGuest(false);
-      router.refresh();
     }
     setError(
       "booking" in request
         ? bookingRequestError(locale, r.code, request.booking.move_in_date)
-        : errorMessage(locale, r.code),
+        : errorMessage(locale, r.code, r.retryAfter),
     );
   };
   const fail = (code: string) =>
-    code === "unauthenticated"
-      ? router.push(
-          `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`,
-        )
-      : setError(errorMessage(locale, code));
+    code === "email_not_verified"
+      ? setUnverified(true)
+      : code === "unauthenticated"
+        ? router.push(
+            `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`,
+          )
+        : setError(errorMessage(locale, code));
 
   const submitVisit = () =>
     start(async () => {
       setError(null);
+      setUnverified(false);
       setTermsError(null);
       if (!slot) {
         setError(tr("visit.pickTime"));
@@ -187,6 +187,7 @@ export function RequestForm(p: Props) {
   const submitBooking = () =>
     start(async () => {
       setError(null);
+      setUnverified(false);
       setConsentError(null);
       setTermsError(null);
       if (!chosen) return;
@@ -241,21 +242,13 @@ export function RequestForm(p: Props) {
     `min-h-11 rounded-control border px-3 ${on ? "border-ink bg-surface-subtle font-semibold text-ink-hover" : "border-line-input bg-surface"}`;
   const input = "h-11 rounded-control border border-line-input bg-surface px-3";
 
+  if (guestSent) return <GuestCheckEmail locale={locale} email={guestSent} />;
   if (p.guest && !asGuest) {
     return (
       <GuestChoice locale={locale} loginHref={p.guest.loginHref} onGuest={() => setAsGuest(true)} />
     );
   }
-  const guestBlock = asGuest && (
-    <GuestDetails
-      locale={locale}
-      guest={guest}
-      onChange={setGuest}
-      onChangeNumber={() => setGuest({ ...guest, codeSent: false, code: "" })}
-    />
-  );
-  // While a guest waits for the code, the button sends it; then it verifies and sends the request.
-  const guestNeedsCode = asGuest && !guest.codeSent;
+  const guestBlock = asGuest && <GuestDetails locale={locale} guest={guest} onChange={setGuest} />;
   // A guest's Terms box sits right above the button, with its error beside it.
   const termsBlock = asGuest && (
     <TermsField
@@ -407,18 +400,14 @@ export function RequestForm(p: Props) {
               {termsBlock}
               <button
                 type="submit"
-                disabled={
-                  pending || !slot || (asGuest && guest.codeSent && guest.code.length !== 6)
-                }
+                disabled={pending || !slot}
                 className="h-11 rounded-chip bg-ink px-5 font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover"
               >
-                {guestNeedsCode && slot
-                  ? tr("login.sendOtp")
-                  : slot
-                    ? tr("visit.submit", {
-                        when: `${formatDate(locale, new Date(slot))}, ${formatTime(new Date(slot))}`,
-                      })
-                    : tr("visit.pickTime")}
+                {slot
+                  ? tr("visit.submit", {
+                      when: `${formatDate(locale, new Date(slot))}, ${formatTime(new Date(slot))}`,
+                    })
+                  : tr("visit.pickTime")}
               </button>
             </>
           )}
@@ -550,10 +539,10 @@ export function RequestForm(p: Props) {
           {termsBlock}
           <button
             type="submit"
-            disabled={pending || (asGuest && guest.codeSent && guest.code.length !== 6)}
+            disabled={pending}
             className="h-11 rounded-chip bg-ink px-5 font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover"
           >
-            {guestNeedsCode ? tr("login.sendOtp") : tr("requestToBook")}
+            {tr("requestToBook")}
           </button>
         </form>
       )}
@@ -561,6 +550,15 @@ export function RequestForm(p: Props) {
         <p role="alert" className="rounded-control bg-warn-bg px-3 py-2 text-warn-text">
           {error}
         </p>
+      )}
+      {unverified && (
+        <div
+          role="alert"
+          className="flex flex-col gap-2 rounded-control bg-warn-bg px-3 py-2 text-warn-text"
+        >
+          <p>{errorMessage(locale, "email_not_verified")}</p>
+          <ResendLink locale={locale} />
+        </div>
       )}
     </div>
   );

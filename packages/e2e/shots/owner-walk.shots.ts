@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test, type Browser, type Locator, type Page } from "@playwright/test";
 import { ADMIN_URL, WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Owner walk fixes (Srini, 2026-12-07, items 3-5): Remind on WhatsApp (Residents cards, Today's "hasn't paid"
 // rows), the owner log in / sign-up picture, and the loss wording of Income & expenses. Real captures of the
@@ -72,7 +72,7 @@ async function owner(browser: Browser): Promise<Page> {
   const context = await browser.newContext({ viewport: LAPTOP });
   await useEnglish(context);
   const page = await context.newPage();
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
   await page.waitForURL(/\/owner/);
   await page.goto(`${WEB_URL}/owner`);
   const switcher = page.getByLabel(en("oc.switchProperty"));

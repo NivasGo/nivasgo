@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { generate } from "otplib";
-import { ADMIN_URL, WEB_URL, compose, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish, screenshot } from "./helpers";
+import { bootstrapAccount, ADMIN_URL, WEB_URL, compose, randomPhone } from "../stack";
+import { apiSignUp, en, logIn, useEnglish, screenshot } from "./helpers";
 
 // Phase 9 (docs/adr/0023): a platform admin sets up a police organisation and an officer; the officer
 // sees compliance for their zone (no resident data), asks for one hostel's register with a legal
@@ -26,14 +26,15 @@ async function newPage(browser: Browser, viewport = { width: 1280, height: 900 }
 const sql = (q: string) =>
   compose("db", "psql", "-U", "postgres", "-d", "nivasgo", "-qtAc", q).trim();
 
-/** OTP login, then TOTP enrolment (first login); lands where the console sends this person. */
+/** Email + password, then TOTP enrolment (first login); lands where the console sends this person. */
 async function consoleLogin(
   browser: Browser,
   phone: string,
   viewport?: { width: number; height: number },
+  email?: string,
 ) {
   const page = await newPage(browser, viewport);
-  await loginWithOtp(page, ADMIN_URL, phone);
+  await logIn(page, ADMIN_URL, phone, { email });
   await page.getByRole("button", { name: en("mfa.start") }).click();
   const secret = (await page.locator("code").first().innerText()).replace(/\s/g, "");
   await page.getByLabel(en("login.code")).fill(await generate({ secret }));
@@ -43,19 +44,7 @@ async function consoleLogin(
 
 async function platformAdmin(browser: Browser, name: string) {
   const phone = randomPhone();
-  compose(
-    "api",
-    "python",
-    "-m",
-    "scripts.bootstrap",
-    "--admin",
-    "--owner",
-    name,
-    "--phone",
-    phone,
-    "--language",
-    "en",
-  );
+  bootstrapAccount("--admin", "--owner", name, "--phone", phone, "--language", "en");
   const page = await consoleLogin(browser, phone);
   await expect(page).toHaveURL(`${ADMIN_URL}/dashboard`);
   return page;
@@ -79,8 +68,8 @@ test("authority: zone compliance without resident data; register request with tw
   // An officer signs in first and verifies an official email (gov.in / nic.in); the admin then records
   // how the officer was verified.
   const officerPhone = randomPhone();
-  sql(`INSERT INTO users (phone, email, email_verified_at)
-       VALUES ('${officerPhone}', 'e2e-${officerPhone.slice(-6)}@police.example.gov.in', now())`);
+  const officerEmail = `e2e-${officerPhone.slice(-6)}@police.example.gov.in`;
+  await apiSignUp(officerPhone, officerEmail, "E2E Officer");
   await card.getByLabel(en("authp.officerPhone")).fill(officerPhone.slice(3));
   await card.getByLabel(en("authp.verificationNote")).fill("Letter from the SHO, ref E2E/1");
   await card.getByRole("button", { name: en("authp.addOfficer") }).click();
@@ -88,7 +77,7 @@ test("authority: zone compliance without resident data; register request with tw
   await shot(admin, "admin-authority-orgs");
 
   // 2. The officer: authority portal only, compliance for the zone, no resident data.
-  const officer = await consoleLogin(browser, officerPhone);
+  const officer = await consoleLogin(browser, officerPhone, undefined, officerEmail);
   await expect(officer).toHaveURL(`${ADMIN_URL}/authority`);
   await expect(officer.getByRole("heading", { name: en("authp.homeTitle") })).toBeVisible();
   const nav = officer.getByRole("navigation", { name: en("admin.nav.label") });

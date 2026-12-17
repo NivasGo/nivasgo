@@ -269,6 +269,11 @@ class Settings:
     # (development, test, staging): seeded admin/support/finance/police logins then work with a password or
     # mobile code alone and the admin console shows "Authenticator off (QA)". Production refuses false.
     totp_required: bool = field(default_factory=lambda: _bool("TOTP_REQUIRED", True))
+    # Everything that needs an SMS (docs/adr/0036 §2): mobile login (code and mobile + password), mobile sign-up, the
+    # phone password reset, "Confirm it's you" by SMS code and guest SMS codes. Off until DLT is approved: the API
+    # answers 403 mobile_login_off and web and app hide those screens (GET /v1/auth/options). The admin console never
+    # signs in by mobile, whatever this says.
+    mobile_login_enabled: bool = field(default_factory=lambda: _bool("MOBILE_LOGIN_ENABLED", False))
     booking_refund_on_tenant_cancel: str = field(
         default_factory=lambda: _env("BOOKING_REFUND_ON_TENANT_CANCEL", "full"))
 
@@ -433,4 +438,6 @@ def check_production_settings(s: Settings = settings) -> list[str]:
         problems.append("No .env file in production: secrets come from AWS Secrets Manager / SSM")
     if not s.web_base_url.startswith("https://"):
         problems.append("WEB_BASE_URL must be the https:// address of the web app")
+    if os.environ.get("SEED_DEMO_PASSWORD"):
+        problems.append("SEED_DEMO_PASSWORD must not be set in production (local and CI demo accounts only)")
     return problems

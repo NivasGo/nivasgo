@@ -1,5 +1,6 @@
 import { apiLanguage } from "@nivasgo/i18n";
 import {
+  authOptions,
   createApiClient,
   finishSignup,
   logout as apiLogout,
@@ -9,12 +10,18 @@ import {
   problemCode,
   reauthenticate,
   refresh,
+  requestBookingAsGuest,
   requestOtp,
+  requestVisitAsGuest,
+  resendVerifyLink as resendVerifyLinkApi,
   retryAfter,
   sendReauthCode as sendReauthCodeApi,
+  signUp as signUpApi,
   verifyOtp,
+  type BookingIn,
   type Client,
   type Me,
+  type VisitIn,
 } from "@nivasgo/api-client";
 import type { Locale } from "@nivasgo/i18n";
 import * as SecureStore from "expo-secure-store";
@@ -65,6 +72,24 @@ export type Finish = { token: string };
 type Session = {
   user: Me | null;
   ready: boolean;
+  /** MOBILE_LOGIN_ENABLED (GET /v1/auth/options): mobile login, mobile sign-up and SMS codes are on. Off (the
+   * default, and until the API answers) the app offers email + password only (docs/adr/0036 §2). */
+  mobileLogin: boolean;
+  /**
+   * Sign up by email (docs/adr/0036 §4). A new account is signed in at once; an email that already has one is
+   * told by email instead and nobody is signed in. The screen says "Check your email" either way.
+   */
+  signUp: (input: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+    acceptTerms: boolean;
+    language: Locale;
+    businessName?: string;
+  }) => Promise<Failure | null>;
+  /** "Resend link": a new verify link to the signed-in account's email (3 per 15 minutes). */
+  resendVerifyLink: () => Promise<Failure | null>;
   /** A code to a mobile; the same answer whether or not an account exists. */
   requestCode: (phone: string, language: Locale) => Promise<Failure | null>;
   /** null: logged in. { finish }: no account yet, go to "Finish creating your account". */
@@ -89,19 +114,12 @@ type Session = {
     language: Locale;
   }) => Promise<Failure | null>;
   /**
-   * A guest's request: verify the mobile (creating or reusing its account) and send the request with that
-   * session, which is kept: the guest stays signed in (docs/adr/0022, amended 2026-12-05).
+   * A guest's request (docs/adr/0036 §6): it waits until the guest opens the link emailed to them; nobody is
+   * signed in. The same answer whether or not the email has an account.
    */
   guestRequest: (
-    input: {
-      phone: string;
-      code: string;
-      name: string;
-      email: string;
-      acceptTerms: boolean;
-      language: Locale;
-    },
-    send: (client: Client) => Promise<{ data?: unknown; error?: unknown }>,
+    input: { phone: string; name: string; email: string; acceptTerms: boolean; language: Locale },
+    request: { visit: VisitIn } | { booking: BookingIn },
   ) => Promise<Failure | null>;
   logout: () => Promise<void>;
   /** "Confirm it's you" (docs/adr/0022): a code to the account's own mobile (never another number). */
@@ -127,6 +145,12 @@ const anonymous = () => createApiClient(API_URL);
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
+  const [mobileLogin, setMobileLogin] = useState(false);
+  useEffect(() => {
+    authOptions({ client: anonymous() })
+      .then(({ data }) => setMobileLogin(data?.mobile_login === true))
+      .catch(() => undefined); // offline: email + password only
+  }, []);
   const [operatorId, setOperatorId] = useState<string | null>(null);
   const accessToken = useRef<string | null>(null);
   const refreshing = useRef<Promise<string | "offline" | null> | null>(null);
@@ -259,6 +283,31 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       user,
       ready,
+      mobileLogin,
+      async signUp(input) {
+        const { data, error } = await signUpApi({
+          client: anonymous(),
+          headers: await deviceHeader(),
+          body: {
+            name: input.name,
+            email: input.email.trim().toLowerCase(),
+            phone: input.phone,
+            password: input.password,
+            accept_terms: input.acceptTerms,
+            language: apiLanguage(input.language),
+            client: "mobile",
+            business_name: input.businessName?.trim() || null,
+          },
+        });
+        if (!data) return { code: problemCode(error), retryAfter: retryAfter(error) };
+        if (data.auth) await adopt(data.auth);
+        return null;
+      },
+      async resendVerifyLink() {
+        const r = await withAuth((client) => resendVerifyLinkApi({ client }));
+        if (!r) return { code: "unauthenticated" };
+        return r.error ? { code: problemCode(r.error), retryAfter: retryAfter(r.error) } : null;
+      },
       async requestCode(phone, language) {
         const { error } = await requestOtp({
           client: anonymous(),
@@ -324,24 +373,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         await adopt(data);
         return null;
       },
-      async guestRequest(input, send) {
-        const { data, error } = await verifyOtp({
-          client: anonymous(),
-          headers: await deviceHeader(),
-          body: {
-            phone: input.phone,
-            code: input.code,
-            client: "mobile",
-            accept_terms: input.acceptTerms,
-            language: apiLanguage(input.language),
-            profile: { name: input.name, email: input.email, purpose: "guest" },
-          },
-        });
-        if (!data?.auth) return { code: data ? "generic" : problemCode(error) };
-        const client = createApiClient(API_URL, undefined, data.auth.access_token);
-        const sent = await send(client);
-        await adopt(data.auth); // signed in either way: the mobile was just proved
-        return sent.error ? { code: problemCode(sent.error) } : null;
+      async guestRequest(input, request) {
+        const guest = {
+          name: input.name,
+          email: input.email.trim().toLowerCase(),
+          phone: input.phone,
+          accept_terms: input.acceptTerms,
+          language: apiLanguage(input.language),
+        };
+        const client = anonymous();
+        const sent =
+          "visit" in request
+            ? await requestVisitAsGuest({ client, body: { ...request.visit, guest } })
+            : await requestBookingAsGuest({ client, body: { ...request.booking, guest } });
+        return sent.error
+          ? { code: problemCode(sent.error), retryAfter: retryAfter(sent.error) }
+          : null;
       },
       withAuth,
       operatorId,
@@ -398,7 +445,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setUser(null);
       },
     }),
-    [user, ready, adopt, withAuth, operatorId, setMe],
+    [user, ready, mobileLogin, adopt, withAuth, operatorId, setMe],
   );
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

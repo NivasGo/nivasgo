@@ -25,6 +25,9 @@ x-api-env: &api-env
   # Email goes to Mailpit locally (AWS SES ap-south-1 in production)
   SMTP_HOST: mailpit
   SMTP_PORT: "1025"
+  # SMS ways in (mobile login, mobile sign-up, SMS codes) stay off until DLT is approved (docs/adr/0036 §2).
+  # Try them locally with $env:NIVASGO_MOBILE_LOGIN = "true"; pnpm dev.
+  MOBILE_LOGIN_ENABLED: ${NIVASGO_MOBILE_LOGIN:-false}
   # Bind mounts from Windows/OneDrive do not deliver file events into WSL2; poll instead.
   WATCHFILES_FORCE_POLLING: "true"
 
@@ -117,6 +120,9 @@ services:
       # The seed uploads through presigned URLs from inside Docker, so sign for the internal host.
       S3_PUBLIC_ENDPOINT_URL: http://minio:9000
       SEED_PHOTOS_DIR: /photos
+      # Demo accounts' password (local: .local/test-passwords.txt via scripts/dev.mjs and local-test.mjs; CI: generated
+      # per run). Never committed, never printed.
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-}
     command: ["python", "-m", "scripts.seed"]
     volumes:
       - ../apps/api:/srv

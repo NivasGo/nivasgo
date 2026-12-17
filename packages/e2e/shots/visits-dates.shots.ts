@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { t } from "@nivasgo/i18n";
-import { loginWithOtp } from "../tests/helpers";
+import { logIn } from "../tests/helpers";
 
 // Schedule visit from an owner account and dates in Telugu (owner Plan & billing, admin audit log), web at 360.
 // Evidence only, CI never runs it. Against the local stack (`pnpm local:up`):
@@ -35,7 +35,7 @@ test("owner schedules a visit at own and another property; Plan & billing in Tel
 }) => {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 800 } });
   const page = await ctx.newPage();
-  await loginWithOtp(page, WEB, OWNER);
+  await logIn(page, WEB, OWNER);
   await ctx.addCookies([{ name: "nivasgo-locale", value: "te", url: WEB }]);
 
   await scheduleVisit(page, OWN);
@@ -60,7 +60,7 @@ test("owner schedules a visit at own and another property; Plan & billing in Tel
 test("admin audit log dates in Telugu at 360", async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 800 } });
   const page = await ctx.newPage();
-  await loginWithOtp(page, ADMIN, "+919000019999");
+  await logIn(page, ADMIN, "+919000019999");
   await page.waitForURL((u) => !u.pathname.endsWith("/login"), { timeout: 30_000 });
   await ctx.addCookies([{ name: "nivasgo-admin-locale", value: "te", url: ADMIN }]);
   await page.goto(`${ADMIN}/audit`, { waitUntil: "networkidle" });

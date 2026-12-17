@@ -3,8 +3,8 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { generate } from "otplib";
-import { ADMIN_URL, MAILPIT_URL, WEB_URL, randomPhone } from "../stack";
-import { en, loginWithOtp } from "../tests/helpers";
+import { bootstrapAccount, ADMIN_URL, MAILPIT_URL, WEB_URL, randomPhone } from "../stack";
+import { en, logIn } from "../tests/helpers";
 
 // Evidence screenshots (docs/PLAYBOOK.md H1) for the 2026-12-05 accounts and login fixes, against the local
 // stack from `pnpm local:up`. Not a test suite; someone looks at every file.
@@ -115,18 +115,7 @@ test("owner console: Set password stays in the console; notices arrive by email"
   // catches every email locally).
   const phone = randomPhone();
   const email = `owner${phone.slice(-4)}@example.com`;
-  compose(
-    "api",
-    "python",
-    "-m",
-    "scripts.bootstrap",
-    "--owner",
-    "QA Owner",
-    "--phone",
-    phone,
-    "--language",
-    "en",
-  );
+  bootstrapAccount("--owner", "QA Owner", "--phone", phone, "--language", "en");
   compose(
     "postgres",
     "psql",
@@ -140,7 +129,7 @@ test("owner console: Set password stays in the console; notices arrive by email"
 
   const page = await newPage(browser, 390, 844);
   await page.goto(`${WEB_URL}/owner/login`);
-  await loginWithOtp(page, WEB_URL, phone, { keepUrl: true });
+  await logIn(page, WEB_URL, phone, { keepUrl: true });
   await page.waitForURL((u) => u.pathname.startsWith("/owner") && !u.pathname.endsWith("/login"));
   await page.goto(`${WEB_URL}/owner`);
   const prompt = page.getByRole("complementary", { name: en("prompt.password.title") });
@@ -199,19 +188,7 @@ test("admin console in English although Telugu was picked on the public site", a
   browser,
 }) => {
   const phone = randomPhone();
-  compose(
-    "api",
-    "python",
-    "-m",
-    "scripts.bootstrap",
-    "--admin",
-    "--owner",
-    "QA Admin",
-    "--phone",
-    phone,
-    "--language",
-    "en",
-  );
+  bootstrapAccount("--admin", "--owner", "QA Admin", "--phone", phone, "--language", "en");
   for (const [w, h] of SIZES) {
     const context = await browser.newContext({ viewport: { width: w, height: h } });
     // Telugu on the public site; cookies ignore ports, so locally the console sees this cookie too.
@@ -224,7 +201,7 @@ test("admin console in English although Telugu was picked on the public site", a
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await shoot(page, "admin-login");
     if (w === 1366) {
-      await loginWithOtp(page, ADMIN_URL, phone, { keepUrl: true });
+      await logIn(page, ADMIN_URL, phone, { keepUrl: true });
       await page.waitForURL((u) => /\/(mfa\/enroll|dashboard)$/.test(u.pathname));
       if (page.url().endsWith("/mfa/enroll")) {
         await page.getByRole("button", { name: en("mfa.start") }).click();

@@ -27,7 +27,17 @@ DLT registration is not approved yet, so QA has no SMS, nobody can sign in there
    "Property name or legal name", used as the business name when they list their first property. The account
    signs in at once.
    - Sign-up with an email that already has an account answers exactly as a new sign-up does and emails that
-     address "You already have an account" (no account fishing).
+     address "You already have an account".
+   - Trade-off, stated plainly: because a new account signs in at once, the person signing up learns that the
+     address had no account (an existing one gets "check your email" instead). Sign-up can therefore be used to
+     test whether an address is registered. We accept that for a simpler first run (Srini's spec, 17 Dec 2026)
+     and limit it with the per-IP and per-email sign-up limits. Turnstile is wired only on the web's public forms
+     today; adding it to sign-up needs a widget in the app too, so it is a follow-up, not part of this change.
+   - Anyone can type any address at sign-up, so an unverified email proves nothing: no role is granted to such an
+     account (`scripts/bootstrap.py` refuses), and when a guest-request link later proves that inbox, the inbox
+     takes the account over as in a password reset (password cleared, every session ended, the typed mobile no
+     longer counts, a set-password link emailed; audited `account.claimed_by_inbox`). The verify-email message
+     tells anyone who did not sign up not to open the link.
 5. **Email verification by link:** single use, 32 random bytes, only a SHA-256 stored, 24 h, "Resend link"
    (rate-limited). Until verified a person can sign in and browse, but a tenant cannot Request to book or
    Schedule visit and an owner cannot publish a property; the API answers `email_not_verified` and the screen

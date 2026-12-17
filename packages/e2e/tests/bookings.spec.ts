@@ -1,13 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, randomPhone } from "../stack";
-import {
-  en,
-  loginWithOtp,
-  openOwnerPage,
-  useEnglish,
-  screenshot,
-  acceptRequestToBook,
-} from "./helpers";
+import { en, logIn, openOwnerPage, useEnglish, screenshot, acceptRequestToBook } from "./helpers";
 
 const PG = "Sri Sai Ladies Hostel";
 
@@ -33,7 +26,7 @@ async function personPage(
   const page = await context.newPage();
   // Every login: the suite sends more codes than the per-IP hourly limit allows (local and CI only).
   clearRateLimits();
-  await loginWithOtp(page, WEB_URL, phone, { name });
+  await logIn(page, WEB_URL, phone, { name });
   await expect(page).not.toHaveURL(/\/login/);
   return page;
 }

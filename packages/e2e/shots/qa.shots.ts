@@ -5,7 +5,7 @@ import { t } from "@nivasgo/i18n";
 import { test, type Browser, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import { ADMIN_URL, WEB_URL, randomPhone } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Visual QA set (CLAUDE.md: a report says what was seen on screen, at which sizes, with the paths): each
 // page at six viewports, full page, PNG, into docs/qa/<QA_DATE>/<prefix>-<page>-<w>x<h>.png. Someone looks
@@ -134,7 +134,7 @@ test("qa owner console", async ({ browser }) => {
   ].filter((s) => want(s.name));
   test.skip(screens.length === 0);
   const page = await newPage(browser, 1366, 768);
-  await loginWithOtp(page, WEB_URL, "+919000010001");
+  await logIn(page, WEB_URL, "+919000010001");
   await page.waitForURL((u) => !u.pathname.endsWith("/login"));
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height });
@@ -164,7 +164,7 @@ test("qa admin console", async ({ browser }) => {
     { encoding: "utf8" },
   );
   const page = await newPage(browser, 1366, 768);
-  await loginWithOtp(page, ADMIN_URL, phone);
+  await logIn(page, ADMIN_URL, phone);
   await page.waitForURL((u) => /\/(mfa\/enroll|dashboard)$/.test(u.pathname));
   if (page.url().endsWith("/mfa/enroll")) {
     await page.getByRole("button", { name: en("mfa.start") }).click();

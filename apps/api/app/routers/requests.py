@@ -12,7 +12,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app import clock
+from app import accounts, clock
 from app import payments as pay
 from app import requests as rq
 from app.auth import CurrentUser, audit, require, require_authenticated
@@ -170,8 +170,10 @@ def _tenant_visit(conn, v: dict) -> dict:
 def request_visit(body: VisitIn, user: CurrentUser = Depends(require_authenticated),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Schedule visit. At most 5 open requests per person; one open visit per PG. Any signed-in account may ask,
-    the same rule as request to book (Srini, 2026-12-11), except at its own property: 403 own_property_visit."""
+    the same rule as request to book (Srini, 2026-12-11), except at its own property: 403 own_property_visit.
+    403 email_not_verified until the account's email is verified (docs/adr/0036 §5)."""
     require_flag(conn, "bookings.requests")
+    accounts.require_verified_email(conn, user.id)
     v = rq.request_visit(conn, user, rq.VisitRequest(body.property_id, body.slot_at, body.mode, body.note))
     return _tenant_visit(conn, v)
 
@@ -316,8 +318,10 @@ def _tenant_booking(conn, b: dict) -> dict:
 def request_booking(body: BookingIn, user: CurrentUser = Depends(require_authenticated),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Request to book. No payment now; the owner has a set time to accept or decline. Any signed-in account may
-    ask (Srini, 2026-12-11), except at its own property: 403 own_property_booking."""
+    ask (Srini, 2026-12-11), except at its own property: 403 own_property_booking. 403 email_not_verified until the
+    account's email is verified (docs/adr/0036 §5)."""
     require_flag(conn, "bookings.requests")
+    accounts.require_verified_email(conn, user.id)
     if not body.share_consent:
         raise ApiError(422, "consent_to_share_required")
     name = (user.name or "").strip()

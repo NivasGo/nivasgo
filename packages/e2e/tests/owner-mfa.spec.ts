@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { generate } from "otplib";
 import { WEB_URL, clearRateLimits, messageFromMailpit } from "../stack";
-import { cookieNamed, en, loginWithOtp, useEnglish } from "./helpers";
+import { cookieNamed, en, logIn, useEnglish } from "./helpers";
 
 // Owners: an optional authenticator app from Account, then required on owner screens after each login, and a
 // "New device logged in" notice. Uses the third seeded owner (no other spec logs in as them) and removes the
@@ -16,7 +16,7 @@ test("owner: add an authenticator, log in on a new device, verify, remove it", a
   const first = await browser.newContext();
   await useEnglish(first);
   const page = await first.newPage();
-  await loginWithOtp(page, WEB_URL, OWNER);
+  await logIn(page, WEB_URL, OWNER);
 
   // The device id is an httpOnly cookie (never visible to page scripts), kept for about 400 days.
   const device = cookieNamed(await first.cookies(WEB_URL), "ng_dev");
@@ -40,7 +40,7 @@ test("owner: add an authenticator, log in on a new device, verify, remove it", a
   const other = await second.newPage();
   const since = new Date();
   clearRateLimits();
-  await loginWithOtp(other, WEB_URL, OWNER);
+  await logIn(other, WEB_URL, OWNER);
   await other.goto(`${WEB_URL}/owner`);
   await expect(other).toHaveURL(/\/owner\/verify/);
   await expect(other.getByText(en("owner.verify.help"))).toBeVisible();

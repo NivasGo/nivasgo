@@ -8,12 +8,14 @@
 //
 // Rules (docs/PLAYBOOK.md 6, 18): every wait has a limit and says what it saw when it gives up; if a service
 // won't come up it stops, prints that service's last 50 log lines and says so in one line. No silent retries.
-// Demo logins are written to .local/nivasgo-logins.txt (git-ignored), never into the repo.
+// Demo logins (emails) are written to .local/nivasgo-logins.txt (git-ignored), never into the repo. Their password is
+// in the main checkout's .local/demo-password.txt (scripts/demo-password.mjs) and is never printed.
 import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { networkInterfaces } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { useDemoPassword } from "./demo-password.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const COMPOSE = ["compose", "-f", "infra/docker-compose.railway.yml"];
@@ -30,7 +32,7 @@ const PORTS = {
   s3: port("NIVASGO_LOCAL_S3_PORT", 9200),
   s3console: port("NIVASGO_LOCAL_S3_CONSOLE_PORT", 9201),
 };
-// Demo people from apps/api/scripts/seed.py (fictional numbers; codes arrive in Mailpit).
+// Demo people from apps/api/scripts/seed.py (fictional numbers). They log in with demo<number>@example.com.
 const LOGINS = [
   ["Tenant", "+919000019997", "web or the app, tenant mode"],
   ["Owner", "+919000010001", "web /owner and the app: Sri Sai Hostels (Ramesh K.)"],
@@ -202,6 +204,7 @@ function diskUse() {
 }
 
 async function up(phoneMode) {
+  const demoPasswordFile = useDemoPassword(); // SEED_DEMO_PASSWORD for the seed (process.env reaches Docker)
   const { host, why } = publicHost(phoneMode);
   const lan = host === "localhost" ? null : host;
   const env = { LOCAL_PUBLIC_HOST: host };
@@ -261,12 +264,16 @@ async function up(phoneMode) {
     loginsPath,
     [
       "NivasGo local stack: demo logins (fictional numbers; local only, never commit this file).",
-      `Codes: open Mailpit http://localhost:${PORTS.mail} — email codes, and SMS/WhatsApp codes (mirrored to dev-inbox).`,
+      `Log in with the email below and the password in ${demoPasswordFile} (docs/adr/0036).`,
+      `Emails (verify and reset links): open Mailpit http://localhost:${PORTS.mail}.`,
       process.env.NIVASGO_LOCAL_TOTP_REQUIRED === "true"
         ? "Admin console roles also need an authenticator app (TOTP): it asks you to add one on first login."
-        : "Authenticator is OFF (QA): admin console roles log in with the mobile code alone.",
+        : "Authenticator is OFF (QA): admin console roles log in with email + password alone.",
       "",
-      ...LOGINS.map(([who, phone, where]) => `${who.padEnd(17)} ${phone}   ${where}`),
+      ...LOGINS.map(
+        ([who, phone, where]) =>
+          `${who.padEnd(17)} ${phone === "+919000019996" ? "inspector@demo-police.example.gov.in" : `demo${phone.slice(3)}@example.com`}   ${where}`,
+      ),
       "",
     ].join("\n"),
   );
@@ -288,7 +295,7 @@ async function up(phoneMode) {
     `  Admins +919000019999, +919000019995 · Support +919000019994 · Finance +919000019993`,
     process.env.NIVASGO_LOCAL_TOTP_REQUIRED === "true"
       ? `Admin-console roles add an authenticator app on first login. Payments use the simulated gateway.`
-      : `Authenticator off (QA): admin roles need only the code. Payments use the simulated gateway.`,
+      : `Authenticator off (QA): admin roles need only email + password. Payments use the simulated gateway.`,
     `Checklist: docs/runbooks/local-verify.md`,
     `Docker disk: ${diskUse()}`,
     `Stop: pnpm local:down (keeps data; --wipe deletes it).`,

@@ -25,12 +25,15 @@ export function ContactDetails({
   email,
   emailVerified,
   hasPassword,
+  mobileLogin = false,
 }: {
   locale: Locale;
   phone: string;
   email: string | null;
   emailVerified: boolean;
   hasPassword: boolean;
+  /** MOBILE_LOGIN_ENABLED: the mobile can be changed (with a code to the new number). */
+  mobileLogin?: boolean;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<"phone" | "email" | null>(null);
@@ -41,7 +44,7 @@ export function ContactDetails({
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [pending, start] = useTransition();
-  const reauth = useReauth({ locale, phone, hasPassword });
+  const reauth = useReauth({ locale, phone, hasPassword, mobileLogin });
 
   const open = (kind: "phone" | "email", initial = "") => {
     setEditing(kind);
@@ -82,13 +85,15 @@ export function ContactDetails({
             <dt className="text-small text-ink-muted">{t(locale, "auth.mobile")}</dt>
             <dd>{phone}</dd>
           </div>
-          <button
-            type="button"
-            className={`${ui.secondary} sm:w-auto`}
-            onClick={() => open("phone")}
-          >
-            {t(locale, "account.change")}
-          </button>
+          {mobileLogin && (
+            <button
+              type="button"
+              className={`${ui.secondary} sm:w-auto`}
+              onClick={() => open("phone")}
+            >
+              {t(locale, "account.change")}
+            </button>
+          )}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>

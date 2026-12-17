@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import { t } from "@nivasgo/i18n";
-import { loginWithOtp } from "../tests/helpers";
+import { logIn } from "../tests/helpers";
 
 // Admin photo queue with a re-edited photo (badge, reason, live vs new version) at 360, 390 and 1366, en + te.
 // Set REEDIT=1 to first save a re-edit as the owner (the login code is limited to 3 per 15 min).
@@ -28,7 +28,7 @@ test("re-edit, then the moderator compares", async ({ browser }) => {
     await o.addCookies([{ name: "nivasgo-locale", value: "en", url: WEB }]);
     const op = await o.newPage();
     op.setDefaultTimeout(30_000);
-    await loginWithOtp(op, WEB, "+919000010001");
+    await logIn(op, WEB, "+919000010001");
     await op.goto(`${WEB}/owner/listing/check-crops`, { waitUntil: "networkidle" });
     await op
       .locator("main li")
@@ -49,7 +49,7 @@ test("re-edit, then the moderator compares", async ({ browser }) => {
   await ctx.addCookies([{ name: "nivasgo-admin-locale", value: "en", url: ADMIN }]);
   const ap = await ctx.newPage();
   ap.setDefaultTimeout(30_000);
-  await loginWithOtp(ap, ADMIN, "+919000019999");
+  await logIn(ap, ADMIN, "+919000019999");
   await ap.waitForURL((u) => !u.pathname.endsWith("/login"), { timeout: 30_000 });
   if (ap.url().includes("/mfa/enroll")) {
     await ap.getByRole("button", { name: t(loc0, "mfa.start") }).click();

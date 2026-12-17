@@ -5,14 +5,14 @@ import { t } from "@nivasgo/i18n";
 import { test, type Browser, type Page } from "@playwright/test";
 import { generate } from "otplib";
 import {
+  bootstrapAccount,
   ADMIN_URL,
   WEB_URL,
   clearRateLimits,
-  compose,
   otpFromMailpit,
   randomPhone,
 } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Owner Pay by UPI screens and the admin UPI ID check (UPI PR 5), on the standard local stack (`pnpm dev`).
 // Seeds fictional payments (upi-owner-seed.sql), then walks Today, Payments to confirm, Record rent, Payment settings
@@ -113,7 +113,7 @@ async function ownerPage(browser: Browser): Promise<Page> {
   if (owner) return owner;
   clearRateLimits();
   owner = await person(browser);
-  await loginWithOtp(owner, WEB_URL, OWNER);
+  await logIn(owner, WEB_URL, OWNER);
   await owner.waitForURL(/\/owner/);
   await chooseProperty(owner);
   return owner;
@@ -231,20 +231,8 @@ test("admin: UPI ID check next to documents, booking amounts by UPI", async ({ b
   const admin = await person(browser);
   // A fresh platform admin through the onboarding script (the demo admin stays as it is), enrolled with TOTP.
   const adminPhone = randomPhone();
-  compose(
-    "api",
-    "python",
-    "-m",
-    "scripts.bootstrap",
-    "--admin",
-    "--owner",
-    "E2E Admin",
-    "--phone",
-    adminPhone,
-    "--language",
-    "en",
-  );
-  await loginWithOtp(admin, ADMIN_URL, adminPhone);
+  bootstrapAccount("--admin", "--owner", "E2E Admin", "--phone", adminPhone, "--language", "en");
+  await logIn(admin, ADMIN_URL, adminPhone);
   await admin.waitForURL(/\/mfa\/enroll/);
   await admin.getByRole("button", { name: en("mfa.start") }).click();
   const secret = (await admin.locator("code").first().innerText()).replace(/\s/g, "");

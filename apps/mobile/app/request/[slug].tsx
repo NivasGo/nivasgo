@@ -6,7 +6,6 @@ import {
   updateMe,
   visitSlots,
   type BookingIn,
-  type Client,
   type VisitIn,
 } from "@nivasgo/api-client";
 import {
@@ -22,7 +21,8 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { CodeInput, EmailInput, Field, MobileInput, TermsSwitch } from "@/auth-fields";
+import { EmailInput, Field, MobileInput, TermsSwitch } from "@/auth-fields";
+import { ResendLink } from "@/VerifyBanner";
 import { publicApi, useApi } from "@/data";
 import { useLocale } from "@/locale";
 import { roomKey } from "@/search-core";
@@ -34,7 +34,7 @@ const istDay = (iso: string) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(iso));
 
 // Schedule visit / Request to book (docs/design/screens/tenant/Request.dc.html). Not logged in: "Log in"
-// or "Continue as guest" (name, mobile, email; the mobile's code on this screen; then signed in).
+// or "Continue as guest" (name, email, mobile; the request waits for the link emailed to them, ADR 0036).
 export default function RequestScreen() {
   const {
     slug,
@@ -42,7 +42,7 @@ export default function RequestScreen() {
     room: roomParam,
   } = useLocalSearchParams<{ slug: string; type?: string; room?: string }>();
   const { locale, tr } = useLocale();
-  const { user, withAuth, requestCode, guestRequest } = useSession();
+  const { user, withAuth, guestRequest } = useSession();
   const listing = useApi(() => getListing({ client: publicApi, path: { slug } }), `l:${slug}`);
   const slotsQ = useApi(() => visitSlots({ client: publicApi, path: { slug } }), `s:${slug}`);
   const open = useApi(
@@ -66,14 +66,24 @@ export default function RequestScreen() {
   const [consent, setConsent] = useState(false);
   const [now] = useState(() => Date.now()); // fixed when the screen opens
   const [asGuest, setAsGuest] = useState(false);
-  const [g, setG] = useState({
-    name: "",
-    phone: "",
-    email: "",
-    code: "",
-    terms: false,
-    sent: false,
-  });
+  const [g, setG] = useState({ name: "", phone: "", email: "", terms: false });
+  // A guest's request waits for the link emailed to them (docs/adr/0036 §6): this says so.
+  const [guestSent, setGuestSent] = useState<string | null>(null);
+  // The signed-in account's email isn't verified yet: the reason, with Resend link.
+  const [unverified, setUnverified] = useState(false);
+  if (guestSent) {
+    return (
+      <SafeAreaView style={s.screen}>
+        <View style={s.pad} accessibilityLiveRegion="polite">
+          <Txt weight="bold" size="h3" accessibilityRole="header">
+            {tr("signup.checkEmail")}
+          </Txt>
+          <Txt>{tr("guest.checkEmailText", { email: guestSent })}</Txt>
+          <Button label={tr("signup.continue")} onPress={() => router.back()} />
+        </View>
+      </SafeAreaView>
+    );
+  }
   if (!user && !asGuest) {
     return (
       <SafeAreaView style={s.screen}>
@@ -109,7 +119,7 @@ export default function RequestScreen() {
 
   const done = () => router.replace("/bookings");
 
-  /** Guest: first the code to the mobile, then verify + send the request (and stay signed in). */
+  /** Guest: the request waits until they open the link emailed to them. */
   const submitAsGuest = async (request: { visit: VisitIn } | { booking: BookingIn }) => {
     if (g.name.trim().length < 2 || g.phone.length !== 10 || !g.email.trim()) {
       return setError(errorMessage(locale, "validation_failed"));
@@ -117,37 +127,24 @@ export default function RequestScreen() {
     if (!g.terms) return setError(errorMessage(locale, "terms_not_accepted"));
     setBusy(true);
     setError(null);
-    const phone = `+91${g.phone}`;
-    if (!g.sent) {
-      const r = await requestCode(phone, locale);
-      setBusy(false);
-      if (r) setError(errorMessage(locale, r.code, r.retryAfter));
-      else setG({ ...g, sent: true });
-      return;
-    }
-    const send = (client: Client) =>
-      "visit" in request
-        ? requestVisit({ client, body: request.visit })
-        : requestBooking({ client, body: request.booking });
     const r = await guestRequest(
       {
-        phone,
-        code: g.code,
+        phone: `+91${g.phone}`,
         name: g.name.trim(),
         email: g.email.trim(),
         acceptTerms: g.terms,
         language: locale,
       },
-      send,
+      request,
     );
     setBusy(false);
     if (r)
       setError(
         "booking" in request
           ? bookingRequestError(locale, r.code, request.booking.move_in_date)
-          : errorMessage(locale, r.code),
+          : errorMessage(locale, r.code, r.retryAfter),
       );
-    else done(); // signed in now: Bookings & visits shows the request
+    else setGuestSent(g.email.trim());
   };
 
   const submit = async () => {
@@ -230,6 +227,7 @@ export default function RequestScreen() {
       }
     }
     setBusy(false);
+    setUnverified(code === "email_not_verified");
     if (code) setError(bookingRequestError(locale, code, moveInIso));
     else done();
   };
@@ -404,21 +402,9 @@ export default function RequestScreen() {
               onChangeText={(name) => setG({ ...g, name })}
               maxLength={80}
             />
-            <MobileInput
-              value={g.phone}
-              onChange={(phone) => setG({ ...g, phone })}
-              editable={!g.sent}
-            />
             <EmailInput value={g.email} onChange={(email) => setG({ ...g, email })} />
+            <MobileInput value={g.phone} onChange={(phone) => setG({ ...g, phone })} />
             <TermsSwitch value={g.terms} onChange={(terms) => setG({ ...g, terms })} />
-            {g.sent && (
-              <>
-                <Txt size="small" tone="muted">
-                  {tr("login.codeSent", { phone: `+91 ${g.phone}` })}
-                </Txt>
-                <CodeInput value={g.code} onChange={(code) => setG({ ...g, code })} />
-              </>
-            )}
           </View>
         )}
         {user && !user.name && (
@@ -438,23 +424,20 @@ export default function RequestScreen() {
             {error}
           </Txt>
         )}
+        {unverified && <ResendLink />}
         <Button
           label={
-            !user && !g.sent
-              ? tr("login.sendOtp")
-              : tab === "visit"
-                ? slot
-                  ? tr("visit.submit", {
-                      when: `${formatDate(locale, new Date(slot))}, ${formatTime(new Date(slot))}`,
-                    })
-                  : tr("visit.pickTime")
-                : tr("requestToBook")
+            tab === "visit"
+              ? slot
+                ? tr("visit.submit", {
+                    when: `${formatDate(locale, new Date(slot))}, ${formatTime(new Date(slot))}`,
+                  })
+                : tr("visit.pickTime")
+              : tr("requestToBook")
           }
           onPress={submit}
           testID="request-submit"
-          disabled={
-            busy || (tab === "visit" ? !slot : !chosen) || (!user && g.sent && g.code.length !== 6)
-          }
+          disabled={busy || (tab === "visit" ? !slot : !chosen)}
         />
       </ScrollView>
     </SafeAreaView>

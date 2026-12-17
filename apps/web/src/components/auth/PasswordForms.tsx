@@ -26,18 +26,20 @@ import {
 } from "@/components/auth/fields";
 
 /**
- * "Forgot password?": Mobile (a reset code to the mobile, then a new password, and you're logged in) or
- * Email (a link). The same answer whether or not there's an account.
+ * "Forgot password?": Email (a link), or, only while mobile login is on (docs/adr/0036 §2), Mobile (a reset code to
+ * the mobile, then a new password, and you're logged in). The same answer whether or not there's an account.
  */
 export function ForgotPasswordForm({
   locale,
-  via = "phone",
+  via = "email",
+  mobileLogin = false,
 }: {
   locale: Locale;
   via?: "phone" | "email";
+  mobileLogin?: boolean;
 }) {
   const router = useRouter();
-  const [channel, setChannel] = useState<"phone" | "email">(via);
+  const [channel, setChannel] = useState<"phone" | "email">(mobileLogin ? via : "email");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
@@ -88,7 +90,7 @@ export function ForgotPasswordForm({
         });
       }}
     >
-      {!sent && (
+      {!sent && mobileLogin && (
         <ChannelChoice
           locale={locale}
           value={channel}

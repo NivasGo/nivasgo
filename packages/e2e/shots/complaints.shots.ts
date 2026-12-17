@@ -1,6 +1,6 @@
 import { test, type Browser, type Page } from "@playwright/test";
 import { WEB_URL } from "../stack";
-import { en, loginWithOtp, useEnglish } from "../tests/helpers";
+import { en, logIn, useEnglish } from "../tests/helpers";
 
 // Complaints screens (docs/adr/0032 §4) at 390 and 1366 for the QA report: the owner's open and resolved lists,
 // one complaint with its timeline, assign and repair cost, Telugu at 390 (the open-complaints card is on Today: today.shots.ts); the resident's
@@ -60,7 +60,7 @@ test.describe.configure({ mode: "serial" });
 for (const width of WIDTHS) {
   test(`owner complaints at ${width}`, async ({ browser }) => {
     const page = await person(browser, width);
-    await loginWithOtp(page, WEB_URL, OWNER);
+    await logIn(page, WEB_URL, OWNER);
     await ashoka(page);
     await shot(page, "complaints-open");
     await page.goto(`${WEB_URL}/owner/complaints?state=done`);
@@ -98,7 +98,7 @@ for (const width of WIDTHS) {
   test(`resident complaints at ${width}`, async ({ browser }) => {
     test.skip(!RESIDENT, "set RESIDENT_PHONE");
     const page = await person(browser, width);
-    await loginWithOtp(page, WEB_URL, RESIDENT);
+    await logIn(page, WEB_URL, RESIDENT);
     await page.goto(`${WEB_URL}/complaints`);
     await shot(page, "resident-complaints");
     if (width === 390) {

@@ -113,20 +113,24 @@ Set `EAS_PROJECT_ID` (from expo.dev) in `apps/mobile/.env` for push tokens. Then
 
 ## 5. Logging in and trying the flows
 
-Nothing is sent to real phones or inboxes. In development every SMS/WhatsApp message (including OTP
-codes) is copied into **Mailpit**: http://localhost:8125 (subject `[DEV sms_dlt] auth.otp to ...`).
-Emails go to Mailpit directly. The worker log shows metadata only, never codes.
+Nothing is sent to real phones or inboxes. Emails (verify links, reset links) go to **Mailpit**:
+http://localhost:8125. In development any SMS/WhatsApp message is copied there too. The worker log shows
+metadata only, never codes or links.
 
-The seed prints the demo numbers (all fictional):
+Everyone logs in with **email + password** (docs/adr/0036). Mobile login and SMS codes are off
+(`MOBILE_LOGIN_ENABLED=false`); set `NIVASGO_MOBILE_LOGIN=true` before `pnpm dev` to try them. The demo accounts'
+password is generated once into the main checkout's git-ignored `.local/demo-password.txt` (by
+`scripts/demo-password.mjs`, used by `pnpm dev` and the e2e runner) and never printed. The seed prints the demo
+emails (all fictional):
 
-| Phone           | Who                         | Try                                                      |
-| --------------- | --------------------------- | -------------------------------------------------------- |
-| +91 90000 10001 | Owner, Sri Sai Hostels      | Web http://localhost:3100/login → /owner, upload a photo |
-| +91 90000 19998 | Warden, Sri Sai Hostels     | Web /owner (can upload, cannot manage the team)          |
-| +91 90000 19997 | Tenant                      | Web or mobile                                            |
-| +91 90000 19999 | Demo Admin (platform_admin) | Admin http://localhost:3101 → OTP → TOTP                 |
+| Email                      | Who                         | Try                                                      |
+| -------------------------- | --------------------------- | -------------------------------------------------------- |
+| demo9000010001@example.com | Owner, Sri Sai Hostels      | Web http://localhost:3100/login → /owner, upload a photo |
+| demo9000019998@example.com | Warden, Sri Sai Hostels     | Web /owner (can upload, cannot manage the team)          |
+| demo9000019997@example.com | Tenant                      | Web or mobile                                            |
+| demo9000019999@example.com | Demo Admin (platform_admin) | Admin http://localhost:3101 → password → TOTP            |
 
-- **Web:** enter the number (without +91), open Mailpit, type the 6-digit code, tick the terms box.
+- **Web:** enter the email and the demo password. A new sign-up gets a verify link in Mailpit.
 - **Admin:** the first login asks you to enrol TOTP: scan the QR with any authenticator app (Google
   Authenticator, Microsoft Authenticator, 1Password, Aegis…), enter its code, and save the recovery
   codes. Later logins ask for the authenticator code. 30 minutes idle = logged out.
@@ -165,9 +169,9 @@ pnpm e2e                                              # in another terminal
 
 What it checks:
 
-- **Web:** a new number logs in with OTP (code read from Mailpit's API) and becomes a tenant; the
-  seeded owner lands on /owner with properties and loaded photos; logout clears the session.
-- **Admin:** a fresh platform admin logs in with OTP, enrols TOTP (codes generated in the test with
+- **Web:** a new tenant signs up by email (verify link read from Mailpit's API); the seeded owner logs in
+  with email + password and lands on /owner with properties and loaded photos; logout clears the session.
+- **Admin:** a fresh platform admin logs in with email + password, enrols TOTP (codes generated in the test with
   otplib), saves 10 recovery codes and reaches the dashboard.
 - **Cookies:** `ng_*` on web are httpOnly, Secure, SameSite=Lax; `nga_*` on admin are httpOnly,
   Secure, SameSite=Strict, and are not sent to the web app.

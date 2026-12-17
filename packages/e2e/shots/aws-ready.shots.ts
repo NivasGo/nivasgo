@@ -3,7 +3,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { MAILPIT_URL, WEB_URL } from "../stack";
-import { en, loginWithOtp, openOwnerPage, useEnglish } from "../tests/helpers";
+import { en, logIn, openOwnerPage, useEnglish } from "../tests/helpers";
 
 // Walk of the containerised app behind Caddy (docs/adr/0033, deploy/compose.local.yml): tenant search, listing with
 // photos, schedule visit; owner photo + document upload, resized copies, document via presigned URL; messages in
@@ -115,7 +115,7 @@ test("tenant and owner walk behind Caddy", async ({ browser }) => {
   // Tenant: log in with a code, schedule a visit.
   await tenant.setViewportSize(SIZES[2]);
   const phone = TENANT;
-  await loginWithOtp(tenant, WEB_URL, phone, { name: "Walk Tenant" });
+  await logIn(tenant, WEB_URL, phone, { name: "Walk Tenant" });
   await tenant.goBack().catch(() => undefined);
   await tenant.goto(`${WEB_URL}/search?city=hyderabad&q=sri%20sai%20ladies`);
   await tenant.locator("main article h2 a", { hasText: PG }).first().click();
@@ -145,7 +145,7 @@ test("tenant and owner walk behind Caddy", async ({ browser }) => {
   await useEnglish(ownerCtx);
   const owner = await ownerCtx.newPage();
   watch(owner);
-  await loginWithOtp(owner, WEB_URL, OWNER);
+  await logIn(owner, WEB_URL, OWNER);
   await expect(owner).not.toHaveURL(/\/login/);
   await openOwnerPage(owner, "/owner/listing", PG);
   const before = Number(sql("SELECT count(*) FROM photos"));
