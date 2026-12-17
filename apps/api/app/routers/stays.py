@@ -254,6 +254,12 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require("residents.manag
          challenge["language"] if challenge["language"] in ("en", "te") else "te"),
     ).fetchone()
 
+    if booking is not None:
+        # The tenant who booked holds the resident record (ADR 0036 §8): their stay shows without an invite. A record
+        # already linked to another account keeps that link.
+        conn.execute("UPDATE residents SET user_id = %s WHERE id = %s AND user_id IS NULL",
+                     (booking["tenant_user_id"], resident["id"]))
+
     stay = conn.execute(
         """INSERT INTO stays (bed_id, resident_id, move_in_date, rent_paise, deposit_paise, created_by, booking_id)
            VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING *""",

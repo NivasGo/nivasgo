@@ -18,7 +18,7 @@ import psycopg
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field, field_validator
 
-from app import book
+from app import book, resident_accounts
 from app.auth import CurrentUser, active_operator, audit, load_property, load_stay, require
 from app.config import settings
 from app.db import get_conn
@@ -152,7 +152,7 @@ class ReopenIn(BaseModel):
 
 _SELECT = """
     SELECT c.*, p.name AS property_name, p.operator_id, r.label AS room, b.label AS bed,
-           split_part(res.full_name, ' ', 1) AS first_name, res.phone AS resident_phone,
+           split_part(res.full_name, ' ', 1) AS first_name, res.id AS resident_id,
            u.name AS assignee_name,
            (SELECT g.role::text FROM role_grants g
             WHERE g.user_id = c.assignee_id AND g.operator_id = p.operator_id AND g.revoked_at IS NULL
@@ -242,9 +242,8 @@ def _tell_team(conn, row: dict) -> None:
 
 
 def _tell_resident(conn, row: dict, status: str, event_no: int) -> None:
-    """A change the resident should know about: to their account (the verified mobile on the stay)."""
-    who = conn.execute("""SELECT id, language, email, email_verified_at FROM users
-                          WHERE phone = %s AND active""", (row["resident_phone"],)).fetchone()
+    """A change the resident should know about: to their account (ADR 0036 §8: invite-linked or verified mobile)."""
+    who = resident_accounts.account_of(conn, row["resident_id"])
     if not who:
         return
     lang = who["language"] if who["language"] in ("en", "te") else "en"
@@ -294,24 +293,24 @@ def _create(conn, user: CurrentUser, stay: dict, body: ComplaintIn, via: str, by
 # --- resident ---------------------------------------------------------------------------------------------------
 
 def _current_stay(conn, user: CurrentUser) -> dict | None:
-    """The caller's current stay: their verified mobile is the resident's phone (as reviews do)."""
+    """The caller's current stay as a resident (ADR 0036 §8, app/resident_accounts.py)."""
     return conn.execute(
         """SELECT s.id, r.property_id, p.name AS property_name FROM stays s
            JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
            JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id
-           WHERE res.phone = %s AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
+           WHERE """ + resident_accounts.mine() + """ AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
              AND s.move_in_date <= (now() AT TIME ZONE 'Asia/Kolkata')::date
-           ORDER BY s.move_in_date DESC LIMIT 1""", (user.phone,)).fetchone()
+           ORDER BY s.move_in_date DESC LIMIT 1""", (user.id,)).fetchone()
 
 
-_MINE = " WHERE res.phone = %s AND res.anonymized_at IS NULL"
+_MINE = " WHERE " + resident_accounts.mine() + " AND res.anonymized_at IS NULL"
 
 
 @me_router.get("", response_model=MyComplaints)
 def my_complaints(user: CurrentUser = Depends(require("complaints.raise")),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Your complaints (newest first, the last 50) and whether you can raise one now."""
-    rows = conn.execute(_SELECT + _MINE + " ORDER BY c.created_at DESC LIMIT 50", (user.phone,)).fetchall()
+    rows = conn.execute(_SELECT + _MINE + " ORDER BY c.created_at DESC LIMIT 50", (user.id,)).fetchall()
     stay = _current_stay(conn, user)
     return {"items": [_out(conn, r, view="resident") for r in rows], "can_raise": stay is not None,
             "property_name": stay["property_name"] if stay else None}
@@ -320,7 +319,7 @@ def my_complaints(user: CurrentUser = Depends(require("complaints.raise")),
 @me_router.get("/{complaint_id}", response_model=Complaint)
 def my_complaint(complaint_id: UUID, user: CurrentUser = Depends(require("complaints.raise")),
                  conn: psycopg.Connection = Depends(get_conn, scope="function")):
-    row = conn.execute(_SELECT + _MINE + " AND c.id = %s", (user.phone, complaint_id)).fetchone()
+    row = conn.execute(_SELECT + _MINE + " AND c.id = %s", (user.id, complaint_id)).fetchone()
     if not row:
         raise ApiError(404, "complaint_not_found")
     return _out(conn, row, view="resident", events=True)
@@ -341,7 +340,7 @@ def raise_complaint(body: ComplaintIn, user: CurrentUser = Depends(require("comp
 def reopen_complaint(complaint_id: UUID, body: ReopenIn, user: CurrentUser = Depends(require("complaints.raise")),
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Not fixed after all: within 7 days of it being resolved."""
-    row = conn.execute(_SELECT + _MINE + " AND c.id = %s FOR UPDATE OF c", (user.phone, complaint_id)).fetchone()
+    row = conn.execute(_SELECT + _MINE + " AND c.id = %s FOR UPDATE OF c", (user.id, complaint_id)).fetchone()
     if not row:
         raise ApiError(404, "complaint_not_found")
     if not _out(conn, row, view="resident")["can_reopen"]:

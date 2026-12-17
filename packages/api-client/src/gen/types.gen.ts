@@ -4146,6 +4146,91 @@ export type IntegrationStatus = {
 };
 
 /**
+ * InviteAccepted
+ */
+export type InviteAccepted = {
+    /**
+     * Kind
+     */
+    kind: 'resident' | 'team';
+    /**
+     * Role
+     */
+    role?: 'warden' | 'staff' | null;
+    /**
+     * Property Name
+     */
+    property_name?: string | null;
+};
+
+/**
+ * InviteCreated
+ *
+ * The link is shown once: NivasGo keeps only a hash and can never show it again.
+ */
+export type InviteCreated = {
+    /**
+     * Url
+     *
+     * https://<site>/i/<token>; share it only with the person it is for
+     */
+    url: string;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+};
+
+/**
+ * InvitePreview
+ *
+ * What the link page may show: never a name, a phone or an id. Unknown, expired, used and revoked links all
+ * answer {"status": "unavailable"} with nothing else, so a link can't be probed.
+ */
+export type InvitePreview = {
+    /**
+     * Status
+     */
+    status: 'active' | 'unavailable';
+    /**
+     * Kind
+     */
+    kind?: 'resident' | 'team' | null;
+    /**
+     * Role
+     */
+    role?: 'warden' | 'staff' | null;
+    /**
+     * Property Name
+     *
+     * The property's public name
+     */
+    property_name?: string | null;
+    /**
+     * Expires At
+     */
+    expires_at?: string | null;
+};
+
+/**
+ * InviteState
+ */
+export type InviteState = {
+    /**
+     * Status
+     */
+    status: 'invited' | 'expired';
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+};
+
+/**
  * LastCctvCheck
  */
 export type LastCctvCheck = {
@@ -10128,6 +10213,27 @@ export type ResidentIn = {
 };
 
 /**
+ * ResidentInvite
+ *
+ * Whether the resident uses the app, and their live invite (no link: it is shown only when made).
+ */
+export type ResidentInvite = {
+    /**
+     * On App
+     *
+     * An account holds this resident record (invite accepted, or a verified mobile from before invites)
+     */
+    on_app: boolean;
+    /**
+     * Linked
+     *
+     * An account holds it through an invite (or the booking it moved in from): Unlink from app can undo that
+     */
+    linked: boolean;
+    invite: InviteState | null;
+};
+
+/**
  * ResidentPage
  */
 export type ResidentPage = {
@@ -12145,6 +12251,83 @@ export type TaskUpdateIn = {
      * Repeat
      */
     repeat?: 'none' | 'daily' | 'weekly' | 'monthly' | null;
+};
+
+/**
+ * TeamInvite
+ */
+export type TeamInvite = {
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Role
+     */
+    role: 'warden' | 'staff';
+    /**
+     * Phone Last4
+     */
+    phone_last4: string;
+    /**
+     * Status
+     */
+    status: 'invited' | 'expired' | 'revoked';
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+};
+
+/**
+ * TeamInviteCreated
+ */
+export type TeamInviteCreated = {
+    /**
+     * Url
+     *
+     * https://<site>/i/<token>; share it only with the person it is for
+     */
+    url: string;
+    /**
+     * Expires At
+     */
+    expires_at: string;
+    invite: TeamInvite;
+};
+
+/**
+ * TeamInviteIn
+ */
+export type TeamInviteIn = {
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Phone
+     *
+     * Their mobile, as a contact (not used to sign in)
+     */
+    phone: string;
+    /**
+     * Role
+     */
+    role: 'warden' | 'staff';
+    /**
+     * Staff Member Id
+     *
+     * The person on the payroll (Staff) this login is for, if any: linked when they accept
+     */
+    staff_member_id?: string | null;
 };
 
 /**
@@ -34043,6 +34226,540 @@ export type ClearRefundEscalationResponses = {
 };
 
 export type ClearRefundEscalationResponse = ClearRefundEscalationResponses[keyof ClearRefundEscalationResponses];
+
+export type GetResidentInviteData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Stay Id
+         */
+        stay_id: string;
+    };
+    query?: never;
+    url: '/v1/stays/{stay_id}/resident-invite';
+};
+
+export type GetResidentInviteErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetResidentInviteError = GetResidentInviteErrors[keyof GetResidentInviteErrors];
+
+export type GetResidentInviteResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResidentInvite;
+};
+
+export type GetResidentInviteResponse = GetResidentInviteResponses[keyof GetResidentInviteResponses];
+
+export type CreateResidentInviteData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Stay Id
+         */
+        stay_id: string;
+    };
+    query?: never;
+    url: '/v1/stays/{stay_id}/resident-invite';
+};
+
+export type CreateResidentInviteErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CreateResidentInviteError = CreateResidentInviteErrors[keyof CreateResidentInviteErrors];
+
+export type CreateResidentInviteResponses = {
+    /**
+     * Successful Response
+     */
+    201: InviteCreated;
+};
+
+export type CreateResidentInviteResponse = CreateResidentInviteResponses[keyof CreateResidentInviteResponses];
+
+export type RevokeResidentInviteData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Stay Id
+         */
+        stay_id: string;
+    };
+    query?: never;
+    url: '/v1/stays/{stay_id}/resident-invite/revoke';
+};
+
+export type RevokeResidentInviteErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RevokeResidentInviteError = RevokeResidentInviteErrors[keyof RevokeResidentInviteErrors];
+
+export type RevokeResidentInviteResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResidentInvite;
+};
+
+export type RevokeResidentInviteResponse = RevokeResidentInviteResponses[keyof RevokeResidentInviteResponses];
+
+export type UnlinkResidentData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Stay Id
+         */
+        stay_id: string;
+    };
+    query?: never;
+    url: '/v1/stays/{stay_id}/resident-invite/unlink';
+};
+
+export type UnlinkResidentErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type UnlinkResidentError = UnlinkResidentErrors[keyof UnlinkResidentErrors];
+
+export type UnlinkResidentResponses = {
+    /**
+     * Successful Response
+     */
+    200: ResidentInvite;
+};
+
+export type UnlinkResidentResponse = UnlinkResidentResponses[keyof UnlinkResidentResponses];
+
+export type ListTeamInvitesData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/team-invites';
+};
+
+export type ListTeamInvitesErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ListTeamInvitesError = ListTeamInvitesErrors[keyof ListTeamInvitesErrors];
+
+export type ListTeamInvitesResponses = {
+    /**
+     * Response List Team Invites
+     *
+     * Successful Response
+     */
+    200: Array<TeamInvite>;
+};
+
+export type ListTeamInvitesResponse = ListTeamInvitesResponses[keyof ListTeamInvitesResponses];
+
+export type CreateTeamInviteData = {
+    body: TeamInviteIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/team-invites';
+};
+
+export type CreateTeamInviteErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type CreateTeamInviteError = CreateTeamInviteErrors[keyof CreateTeamInviteErrors];
+
+export type CreateTeamInviteResponses = {
+    /**
+     * Successful Response
+     */
+    201: TeamInviteCreated;
+};
+
+export type CreateTeamInviteResponse = CreateTeamInviteResponses[keyof CreateTeamInviteResponses];
+
+export type RevokeTeamInviteData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Invite Id
+         */
+        invite_id: string;
+    };
+    query?: never;
+    url: '/v1/team-invites/{invite_id}/revoke';
+};
+
+export type RevokeTeamInviteErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RevokeTeamInviteError = RevokeTeamInviteErrors[keyof RevokeTeamInviteErrors];
+
+export type RevokeTeamInviteResponses = {
+    /**
+     * Successful Response
+     */
+    200: TeamInvite;
+};
+
+export type RevokeTeamInviteResponse = RevokeTeamInviteResponses[keyof RevokeTeamInviteResponses];
+
+export type GetInviteLinkData = {
+    body?: never;
+    path: {
+        /**
+         * Token
+         */
+        token: string;
+    };
+    query?: never;
+    url: '/v1/invite-links/{token}';
+};
+
+export type GetInviteLinkErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type GetInviteLinkError = GetInviteLinkErrors[keyof GetInviteLinkErrors];
+
+export type GetInviteLinkResponses = {
+    /**
+     * Successful Response
+     */
+    200: InvitePreview;
+};
+
+export type GetInviteLinkResponse = GetInviteLinkResponses[keyof GetInviteLinkResponses];
+
+export type AcceptInviteData = {
+    body?: never;
+    path: {
+        /**
+         * Token
+         */
+        token: string;
+    };
+    query?: never;
+    url: '/v1/invite-links/{token}/accept';
+};
+
+export type AcceptInviteErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type AcceptInviteError = AcceptInviteErrors[keyof AcceptInviteErrors];
+
+export type AcceptInviteResponses = {
+    /**
+     * Successful Response
+     */
+    200: InviteAccepted;
+};
+
+export type AcceptInviteResponse = AcceptInviteResponses[keyof AcceptInviteResponses];
 
 export type HealthData = {
     body?: never;

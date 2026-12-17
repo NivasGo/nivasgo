@@ -337,6 +337,9 @@ def make_user(conn, phone: str, name: str, language: str, grants: list[tuple[str
            VALUES (%s, %s, %s, %s, CASE WHEN %s THEN now() END, %s, now(), %s, now()) RETURNING id""",
         (phone, name, language, email, email is not None, settings.terms_version,
          settings.privacy_notice_version)).fetchone()["id"]
+    # Demo accounts stand for people who proved their mobile with a code before ADR 0036, so the demo tenant's
+    # resident record is theirs (app/resident_accounts.py).
+    conn.execute("UPDATE users SET phone_verified_at = now() WHERE id = %s", (uid,))
     for role, operator_id in grants:
         conn.execute("INSERT INTO role_grants (user_id, role, operator_id) VALUES (%s, %s, %s)",
                      (uid, role, operator_id))

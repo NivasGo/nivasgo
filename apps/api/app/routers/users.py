@@ -7,7 +7,7 @@ import psycopg
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
-from app import accounts, plan_limits
+from app import accounts
 from app import authority as au
 from app import permissions as perm
 from app.auth import (
@@ -315,15 +315,16 @@ def _may_manage(user: CurrentUser, role: str, operator_id: UUID | None) -> bool:
 @router.post("/role-grants", status_code=201, response_model=RoleGrant)
 def create_role_grant(body: GrantIn, user: CurrentUser = Depends(require("team.manage")),
                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Platform admins grant any role to an account found by its mobile. Owners add wardens and staff with an
+    invite link instead (POST /team-invites, ADR 0036 §7): 409 team_invite_required."""
     if not _may_manage(user, body.role, body.operator_id):
         raise ApiError(403, "forbidden")
+    if user.scope == perm.OPERATOR:
+        raise ApiError(409, "team_invite_required")
     if (body.role in OPERATOR_ROLES) != (body.operator_id is not None) or \
             (perm.ROLES[body.role].scope == perm.AUTHORITY) != (body.authority_org_id is not None):
         raise ApiError(422, "grant_invalid")
     officer = perm.ROLES[body.role].scope == perm.AUTHORITY
-    if body.role in perm.OPERATOR_GRANTABLE and user.scope == perm.OPERATOR:
-        # A warden or staff login counts against the plan (docs/adr/0031 §11). Platform admins may still add one.
-        plan_limits.check_addition(conn, body.operator_id, "team")
     note = " ".join((body.verification_note or "").split()) or None
     if officer:
         # docs/adr/0023: an officer already has an account with a verified government email, and we record

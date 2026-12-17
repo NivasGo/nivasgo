@@ -37,6 +37,8 @@ const config: NextConfig = {
       },
       // Pay links carry their token in the path (/pay/<token>, /pay/<token>/upi).
       { source: "/pay/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+      // Invite links too (/i/<token>; docs/adr/0036 §7).
+      { source: "/i/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
       // The public brand files (the email header logo) are meant to be shown in email clients on other
       // origins. Only /brand/*; everything else stays same-origin.
       {

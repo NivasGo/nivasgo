@@ -80,6 +80,9 @@ test("a resident reviews the stay, a moderator publishes it, the owner replies",
   const tenant = await newPage(browser, { width: 390, height: 844 });
   await loginWithOtp(tenant, WEB_URL, phone, { name: "Harika E2E" }); // as on the resident record
   await expect(tenant).not.toHaveURL(/\/login/);
+  // The sign-in code proved this mobile, so the resident record is theirs (ADR 0036 §8). Recording that at code
+  // sign-in belongs to the email sign-in change (ADR 0036 §1); until it lands, the test records it.
+  sql(`UPDATE users SET phone_verified_at = now() WHERE phone = '${phone}'`);
   await tenant.goto(`${WEB_URL}/reviews`);
   await expect(tenant.getByText(PG)).toBeVisible();
   await tenant

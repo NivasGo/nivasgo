@@ -3782,6 +3782,70 @@ export const en = {
   "upay.loginUpi.note": "No fee. The UPI ID shows after you log in.",
   "upay.or": "or",
   "upay.starting": "One moment…",
+  // Invite links (docs/adr/0036 §7): the owner shares a one-time link from their own WhatsApp.
+  "invite.action": "Invite to app",
+  "invite.title": "Invite {name} to the app",
+  "invite.help.resident":
+    "{name} opens this link or scans the QR code, then signs up with an email and password. They will see their stay, rent and receipts in the app.",
+  "invite.help.team":
+    "{name} opens this link or scans the QR code, then signs up with an email and password. They get {role} access to your property.",
+  "invite.once": "Works once. Copy or share it now: this link is shown only once.",
+  "invite.validTill": "Valid till {date}",
+  "invite.qrAlt": "QR code of the invite link",
+  "invite.copy": "Copy link",
+  "invite.copied": "Link copied",
+  "invite.whatsapp": "Share on WhatsApp",
+  "invite.messageLanguage": "Message language",
+  "invite.whatsappHelp": "Opens your own WhatsApp with the message ready. NivasGo sends nothing.",
+  "invite.revoke": "Revoke link",
+  "invite.revoked": "Link revoked. It no longer works.",
+  "invite.newLink": "Make a new link",
+  "invite.newLinkHelp": "A new link stops the old one working.",
+  "invite.done": "Done",
+  "invite.onApp": "On the app",
+  "invite.unlink": "Unlink from app",
+  "invite.unlinkHelp":
+    "If the wrong person accepted the invite: they lose this stay on their account, and you can send a new link.",
+  "invite.unlinked": "Unlinked. You can send a new invite.",
+  "invite.invited": "Invited · link valid till {date}",
+  "invite.expired": "Invite expired. Make a new link.",
+  "invite.share.resident":
+    "Hi {name}, this is {property}. Join NivasGo to see your stay, rent and receipts: {link} (works once, valid till {date})",
+  "invite.share.team":
+    "Hi {name}, this is {property}. Join NivasGo as {role}: {link} (works once, valid till {date})",
+  "invite.team.name": "Name",
+  "invite.team.waiting": "Waiting to join",
+  "invite.team.help":
+    "Add a warden or staff member by name and mobile. You get a one-time link to share on your WhatsApp; they set their own email and password from it.",
+  "invite.page.title": "You're invited to NivasGo",
+  "invite.page.resident":
+    "{property} invited you to see your stay on NivasGo: rent, receipts and complaints.",
+  "invite.page.team": "{property} invited you to join their team on NivasGo as {role}.",
+  "invite.page.propertyFallback": "Your property",
+  "invite.page.how": "Sign up or log in with your email and password, then accept the invite.",
+  "invite.page.accept": "Accept invite",
+  "invite.page.signedInAs": "You're logged in as {name}.",
+  "invite.page.goneTitle": "This invite link doesn't work",
+  "invite.page.goneBody":
+    "It may have been used, replaced by a newer link or expired. Ask the property owner for a new link.",
+  "invite.page.doneTitle": "You're in",
+  "invite.page.doneResident": "Your stay at {property} is now on your NivasGo account.",
+  "invite.page.doneTeam": "You can now work in the {property} console as {role}.",
+  "invite.page.openStay": "See my stay",
+  "invite.page.openConsole": "Open the console",
+  "error.invite_not_found":
+    "This invite link doesn't work: it was used, replaced or has expired. Ask the owner for a new one.",
+  "error.invite_needs_email_account":
+    "Add an email and a password to your account first, then accept the invite.",
+  "error.invite_resident_taken":
+    "Another account already holds this resident's details. Ask the owner for help.",
+  "error.invite_already_on_team": "This account already works for this owner.",
+  "error.resident_on_app": "This resident already joined the app.",
+  "error.resident_not_linked": "No app account is linked to this resident.",
+  "error.invite_works_here":
+    "This account works for this property's owner, so it can't take a resident's invite. Log in with the resident's own account.",
+  "error.invite_conflict": "Another invite was made at the same moment. Try again.",
+  "error.team_invite_required": "Add wardens and staff with an invite link.",
 } as const;
 
 export type MessageKey = keyof typeof en;

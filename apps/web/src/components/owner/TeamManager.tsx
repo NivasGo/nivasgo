@@ -1,29 +1,38 @@
 "use client";
 
-import type { RoleGrant } from "@nivasgo/api-client";
-import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import type { RoleGrant, TeamInvite } from "@nivasgo/api-client";
+import { errorMessage, formatDayMonth, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ownerOp } from "@/app/owner/actions";
+import { makeTeamInvite, stopTeamInvite } from "@/app/owner/invite-actions";
+import { InviteSheet, type OpenInvite } from "@/components/owner/InviteSheet";
 import { PlanLimitRefusal, planLimitKey } from "@/components/owner/PlanLimit";
 import { Alert, Card, PrefixedInput, btn, input } from "@/components/owner/ui";
 
 /** Wardens and staff logins for one operator (docs/design/screens/owner/Team.dc.html), on Staff & logins. Owner
- *  only. */
+ *  only. A new warden or staff member is added by name + mobile and joins with a one-time invite link (docs/adr/0036
+ *  §7): they show as Invited until they accept. */
 export function TeamManager({
   locale,
   operatorId,
   grants,
+  invites,
+  property,
   myUserId,
 }: {
   locale: Locale;
   operatorId: string;
   grants: RoleGrant[];
+  invites: TeamInvite[];
+  property: string;
   myUserId: string;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const router = useRouter();
+  const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [open, setOpen] = useState<(OpenInvite & { id: string }) | null>(null);
   const [role, setRole] = useState<"warden" | "staff">("warden");
   const [removing, setRemoving] = useState<string | null>(null);
   const [reason, setReason] = useState("");
@@ -119,26 +128,92 @@ export function TeamManager({
             </li>
           ))}
         </ul>
+        {invites.length > 0 && (
+          <div className="flex flex-col gap-1" data-testid="team-invites">
+            <b>{tr("invite.team.waiting")}</b>
+            <ul className="flex flex-col divide-y divide-line">
+              {invites.map((i) => (
+                <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span>
+                    <b>{i.name}</b>
+                    <span className="block text-small text-ink-muted">
+                      {tr(`role.${i.role}`)} · {tr("oc.team.phoneEnds", { digits: i.phone_last4 })}
+                    </span>
+                    <span
+                      className={`block text-small ${i.status === "expired" ? "text-warn-text" : "text-ink-muted"}`}
+                    >
+                      {i.status === "expired"
+                        ? tr("invite.expired")
+                        : tr("invite.invited", { date: formatDayMonth(locale, i.expires_at) })}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    disabled={pending}
+                    className={btn.secondary}
+                    onClick={() =>
+                      start(async () => {
+                        const r = await stopTeamInvite(operatorId, i.id);
+                        setMsg(
+                          r.ok
+                            ? { ok: true, text: tr("invite.revoked") }
+                            : { ok: false, text: errorMessage(locale, r.code) },
+                        );
+                        router.refresh();
+                      })
+                    }
+                  >
+                    {tr("invite.revoke")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </Card>
       <Card title={tr("oc.team.add")}>
         <form
           className="flex flex-col gap-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (!phoneOk) return;
+            if (!phoneOk || !name.trim()) return;
             start(async () => {
               setMsg(null);
               setRefused(null);
-              const r = await ownerOp({ op: "grant", phone: `+91${digits}`, role, operatorId });
+              const r = await makeTeamInvite(operatorId, {
+                name: name.trim(),
+                phone: `+91${digits}`,
+                role,
+              });
               if (r.ok) {
+                setOpen({
+                  kind: "team",
+                  name: r.data.invite.name,
+                  property,
+                  role,
+                  id: r.data.invite.id,
+                  url: r.data.url,
+                  expiresAt: r.data.expiresAt,
+                });
+                setName("");
                 setPhone("");
-                setMsg({ ok: true, text: tr("oc.team.added") });
                 router.refresh();
               } else if (planLimitKey(r.code)) setRefused({ code: r.code, counts: r.counts });
               else setMsg({ ok: false, text: errorMessage(locale, r.code) });
             });
           }}
         >
+          <p className="text-small text-ink-muted">{tr("invite.team.help")}</p>
+          <label className="flex flex-col gap-1">
+            <span className="font-medium">{tr("invite.team.name")}</span>
+            <input
+              value={name}
+              maxLength={80}
+              autoComplete="off"
+              onChange={(e) => setName(e.target.value)}
+              className={input}
+            />
+          </label>
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("login.phone")}</span>
             <PrefixedInput
@@ -170,16 +245,29 @@ export function TeamManager({
           </fieldset>
           <button
             type="submit"
-            disabled={pending || !phoneOk}
+            disabled={pending || !phoneOk || !name.trim()}
             className={`${btn.primary} self-start`}
+            data-testid="team-invite"
           >
-            {tr("oc.team.add")}
+            {tr("invite.action")}
           </button>
           {refused && (
             <PlanLimitRefusal locale={locale} code={refused.code} counts={refused.counts} isOwner />
           )}
         </form>
       </Card>
+      {open && (
+        <InviteSheet
+          invite={open}
+          locale={locale}
+          onRevoke={async () => {
+            const r = await stopTeamInvite(operatorId, open.id);
+            router.refresh();
+            return r.ok;
+          }}
+          onClose={() => setOpen(null)}
+        />
+      )}
     </div>
   );
 }

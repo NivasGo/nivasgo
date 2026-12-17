@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3418 to review
+## UI strings (packages/i18n/src/te.ts): 3469 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3427,6 +3427,57 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.loginUpi.note` | No fee. The UPI ID shows after you log in. | ఫీజు లేదు. లాగిన్ అయిన తర్వాత UPI ID కనిపిస్తుంది. | |
 | `upay.or` | or | లేదా | |
 | `upay.starting` | One moment… | ఒక్క క్షణం… | |
+| `invite.action` | Invite to app | యాప్‌కు ఆహ్వానించండి | |
+| `invite.title` | Invite {name} to the app | {name}‌ను యాప్‌కు ఆహ్వానించండి | |
+| `invite.help.resident` | {name} opens this link or scans the QR code, then signs up with an email and password. They will see their stay, rent and receipts in the app. | {name} ఈ లింక్‌ను తెరిచి లేదా QR కోడ్‌ను స్కాన్ చేసి, ఈమెయిల్, పాస్‌వర్డ్‌తో సైన్ అప్ చేయాలి. యాప్‌లో వారి నివాసం, అద్దె, రసీదులు కనిపిస్తాయి. | |
+| `invite.help.team` | {name} opens this link or scans the QR code, then signs up with an email and password. They get {role} access to your property. | {name} ఈ లింక్‌ను తెరిచి లేదా QR కోడ్‌ను స్కాన్ చేసి, ఈమెయిల్, పాస్‌వర్డ్‌తో సైన్ అప్ చేయాలి. వారికి మీ ప్రాపర్టీలో {role} అనుమతి వస్తుంది. | |
+| `invite.once` | Works once. Copy or share it now: this link is shown only once. | ఒక్కసారే పనిచేస్తుంది. ఇప్పుడే కాపీ చేయండి లేదా పంపండి: ఈ లింక్ ఒక్కసారే కనిపిస్తుంది. | |
+| `invite.validTill` | Valid till {date} | {date} వరకు చెల్లుతుంది | |
+| `invite.qrAlt` | QR code of the invite link | ఆహ్వాన లింక్ QR కోడ్ | |
+| `invite.copy` | Copy link | లింక్ కాపీ చేయండి | |
+| `invite.copied` | Link copied | లింక్ కాపీ అయింది | |
+| `invite.whatsapp` | Share on WhatsApp | WhatsAppలో పంపండి | |
+| `invite.messageLanguage` | Message language | సందేశం భాష | |
+| `invite.whatsappHelp` | Opens your own WhatsApp with the message ready. NivasGo sends nothing. | మీ సొంత WhatsApp సందేశం సిద్ధంగా తెరుచుకుంటుంది. NivasGo ఏమీ పంపదు. | |
+| `invite.revoke` | Revoke link | లింక్ రద్దు చేయండి | |
+| `invite.revoked` | Link revoked. It no longer works. | లింక్ రద్దు అయింది. ఇక పనిచేయదు. | |
+| `invite.newLink` | Make a new link | కొత్త లింక్ చేయండి | |
+| `invite.newLinkHelp` | A new link stops the old one working. | కొత్త లింక్ చేస్తే పాత లింక్ పనిచేయదు. | |
+| `invite.done` | Done | పూర్తయింది | |
+| `invite.onApp` | On the app | యాప్‌లో ఉన్నారు | |
+| `invite.unlink` | Unlink from app | యాప్ నుండి వేరు చేయండి | |
+| `invite.unlinkHelp` | If the wrong person accepted the invite: they lose this stay on their account, and you can send a new link. | తప్పు వ్యక్తి ఆహ్వానాన్ని అంగీకరిస్తే: వారి ఖాతా నుండి ఈ నివాసం తొలగిపోతుంది, మీరు కొత్త లింక్ పంపవచ్చు. | |
+| `invite.unlinked` | Unlinked. You can send a new invite. | వేరు చేశాం. మీరు కొత్త ఆహ్వానం పంపవచ్చు. | |
+| `invite.invited` | Invited · link valid till {date} | ఆహ్వానించాం · లింక్ {date} వరకు చెల్లుతుంది | |
+| `invite.expired` | Invite expired. Make a new link. | ఆహ్వానం గడువు ముగిసింది. కొత్త లింక్ చేయండి. | |
+| `invite.share.resident` | Hi {name}, this is {property}. Join NivasGo to see your stay, rent and receipts: {link} (works once, valid till {date}) | నమస్తే {name}, ఇది {property}. మీ నివాసం, అద్దె, రసీదులు చూడటానికి NivasGoలో చేరండి: {link} (ఒక్కసారే పనిచేస్తుంది, {date} వరకు చెల్లుతుంది) | |
+| `invite.share.team` | Hi {name}, this is {property}. Join NivasGo as {role}: {link} (works once, valid till {date}) | నమస్తే {name}, ఇది {property}. {role}గా NivasGoలో చేరండి: {link} (ఒక్కసారే పనిచేస్తుంది, {date} వరకు చెల్లుతుంది) | |
+| `invite.team.name` | Name | పేరు | |
+| `invite.team.waiting` | Waiting to join | చేరడానికి వేచి ఉన్నారు | |
+| `invite.team.help` | Add a warden or staff member by name and mobile. You get a one-time link to share on your WhatsApp; they set their own email and password from it. | వార్డెన్ లేదా సిబ్బందిని పేరు, మొబైల్‌తో జోడించండి. మీ WhatsAppలో పంపడానికి ఒక్కసారి పనిచేసే లింక్ వస్తుంది; దానితో వారు తమ సొంత ఈమెయిల్, పాస్‌వర్డ్ పెట్టుకుంటారు. | |
+| `invite.page.title` | You're invited to NivasGo | మిమ్మల్ని NivasGoకు ఆహ్వానించారు | |
+| `invite.page.resident` | {property} invited you to see your stay on NivasGo: rent, receipts and complaints. | {property} మీ నివాసాన్ని NivasGoలో చూడటానికి ఆహ్వానించింది: అద్దె, రసీదులు, ఫిర్యాదులు. | |
+| `invite.page.team` | {property} invited you to join their team on NivasGo as {role}. | {property} మిమ్మల్ని NivasGoలో {role}గా తమ బృందంలో చేరమని ఆహ్వానించింది. | |
+| `invite.page.propertyFallback` | Your property | మీ ప్రాపర్టీ | |
+| `invite.page.how` | Sign up or log in with your email and password, then accept the invite. | మీ ఈమెయిల్, పాస్‌వర్డ్‌తో సైన్ అప్ లేదా లాగిన్ అయి, ఆహ్వానాన్ని అంగీకరించండి. | |
+| `invite.page.accept` | Accept invite | ఆహ్వానాన్ని అంగీకరించండి | |
+| `invite.page.signedInAs` | You're logged in as {name}. | మీరు {name}గా లాగిన్ అయ్యారు. | |
+| `invite.page.goneTitle` | This invite link doesn't work | ఈ ఆహ్వాన లింక్ పనిచేయడం లేదు | |
+| `invite.page.goneBody` | It may have been used, replaced by a newer link or expired. Ask the property owner for a new link. | ఇది ఇప్పటికే వాడి ఉండవచ్చు, కొత్త లింక్ వచ్చి ఉండవచ్చు లేదా గడువు ముగిసి ఉండవచ్చు. ప్రాపర్టీ యజమానిని కొత్త లింక్ అడగండి. | |
+| `invite.page.doneTitle` | You're in | మీరు చేరారు | |
+| `invite.page.doneResident` | Your stay at {property} is now on your NivasGo account. | {property}లో మీ నివాసం ఇప్పుడు మీ NivasGo ఖాతాలో ఉంది. | |
+| `invite.page.doneTeam` | You can now work in the {property} console as {role}. | మీరు ఇప్పుడు {property} కన్సోల్‌లో {role}గా పని చేయవచ్చు. | |
+| `invite.page.openStay` | See my stay | నా నివాసం చూడండి | |
+| `invite.page.openConsole` | Open the console | కన్సోల్ తెరవండి | |
+| `error.invite_not_found` | This invite link doesn't work: it was used, replaced or has expired. Ask the owner for a new one. | ఈ ఆహ్వాన లింక్ పనిచేయదు: ఇప్పటికే వాడారు, కొత్తది వచ్చింది లేదా గడువు ముగిసింది. యజమానిని కొత్తది అడగండి. | |
+| `error.invite_needs_email_account` | Add an email and a password to your account first, then accept the invite. | ముందు మీ ఖాతాకు ఈమెయిల్, పాస్‌వర్డ్ జోడించి, తర్వాత ఆహ్వానాన్ని అంగీకరించండి. | |
+| `error.invite_resident_taken` | Another account already holds this resident's details. Ask the owner for help. | ఈ నివాసి వివరాలు ఇప్పటికే మరో ఖాతాలో ఉన్నాయి. యజమాని సహాయం అడగండి. | |
+| `error.invite_already_on_team` | This account already works for this owner. | ఈ ఖాతా ఇప్పటికే ఈ యజమాని వద్ద పని చేస్తోంది. | |
+| `error.resident_on_app` | This resident already joined the app. | ఈ నివాసి ఇప్పటికే యాప్‌లో చేరారు. | |
+| `error.resident_not_linked` | No app account is linked to this resident. | ఈ నివాసికి ఏ యాప్ ఖాతా లింక్ అయి లేదు. | |
+| `error.invite_works_here` | This account works for this property's owner, so it can't take a resident's invite. Log in with the resident's own account. | ఈ ఖాతా ఈ ప్రాపర్టీ యజమాని వద్ద పని చేస్తోంది, కాబట్టి నివాసి ఆహ్వానాన్ని తీసుకోలేదు. నివాసి సొంత ఖాతాతో లాగిన్ అవ్వండి. | |
+| `error.invite_conflict` | Another invite was made at the same moment. Try again. | అదే సమయంలో మరో ఆహ్వానం చేశారు. మళ్లీ ప్రయత్నించండి. | |
+| `error.team_invite_required` | Add wardens and staff with an invite link. | వార్డెన్‌లు, సిబ్బందిని ఆహ్వాన లింక్‌తో జోడించండి. | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 13 to review
 
