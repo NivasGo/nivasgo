@@ -198,7 +198,7 @@ def _tell_tenants(conn: psycopg.Connection, operator_id: UUID, property_ids: lis
                                 dedupe=f"upi-changed:{tag}:{b['id']}")
         if rent_upi:
             for r in conn.execute(
-                    """SELECT res.phone, res.language FROM stays s JOIN residents res ON res.id = s.resident_id
+                    """SELECT res.id, res.phone, res.language FROM stays s JOIN residents res ON res.id = s.resident_id
                        JOIN beds b ON b.id = s.bed_id JOIN rooms rm ON rm.id = b.room_id
                        JOIN stay_balances sb ON sb.stay_id = s.id
                        WHERE rm.property_id = %s AND s.move_out_date IS NULL AND res.anonymized_at IS NULL
@@ -209,6 +209,9 @@ def _tell_tenants(conn: psycopg.Connection, operator_id: UUID, property_ids: lis
                 notify(conn, event_key="upi.changed", channels=["sms_dlt", "whatsapp"], language=r["language"],
                        variables={"property": prop, "link": settings.web_base_url}, to_phone=r["phone"],
                        dedupe_key=f"upi-changed:{tag}:{pid}:{r['phone']}")
+                resident_accounts.email_resident(conn, r["id"], "upi.changed",
+                                                 {"property": prop, "link": settings.web_base_url},
+                                                 dedupe=f"upi-changed:{tag}:{pid}:{r['phone']}:email")
 
 
 def payees_for_tenant(conn: psycopg.Connection, user_id: UUID) -> list[dict]:

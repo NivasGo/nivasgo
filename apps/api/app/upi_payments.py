@@ -28,6 +28,7 @@ from app.config import settings
 from app.errors import ApiError
 from app.money import rupees
 from app.notifications.service import notify
+from app.resident_accounts import email_resident
 
 # The same thing to pay: the booking (booking amount), else the stay and payment type. Fixed text, values as parameters.
 _SAME_THING = """((%(b)s::uuid IS NOT NULL AND booking_id = %(b)s)
@@ -200,13 +201,15 @@ def mark_not_received(conn: psycopg.Connection, order: dict, actor_id: UUID, *, 
                     dedupe=f"upi-not-received:{order['id']}")
     if order["payer_user_id"] is None and order["stay_id"]:
         # Paid from a pay link by a resident with no NivasGo account: told on the mobile the owner recorded.
-        res = conn.execute("""SELECT res.phone, res.language FROM stays s JOIN residents res ON res.id = s.resident_id
+        res = conn.execute("""SELECT res.id, res.phone, res.language FROM stays s
+                              JOIN residents res ON res.id = s.resident_id
                               WHERE s.id = %s""", (order["stay_id"],)).fetchone()
         lang = res["language"] or "en"
+        variables = {"property": prop["name"], "amount": rupees(order["amount_paise"]), "ref": order["ref"],
+                     "reason": not_received_text(order, lang), "link": link}
         notify(conn, event_key="upi.not_received", channels=["sms_dlt", "whatsapp"], language=lang,
-               variables={"property": prop["name"], "amount": rupees(order["amount_paise"]), "ref": order["ref"],
-                          "reason": not_received_text(order, lang), "link": link},
-               to_phone=res["phone"], dedupe_key=f"upi-not-received:{order['id']}")
+               variables=variables, to_phone=res["phone"], dedupe_key=f"upi-not-received:{order['id']}")
+        email_resident(conn, res["id"], "upi.not_received", variables, dedupe=f"upi-not-received:{order['id']}:email")
     return order
 
 

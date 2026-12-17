@@ -8,7 +8,7 @@ Sign-in, sign-up, verify, reset and guest requests already moved to email (ADR 0
 | Rent due, payment receipt, refund to a resident | SMS/WhatsApp to resident phone | **Fixed** (#241): email to the invite-linked, verified account | — |
 | Move-in consent (`/v1/owner/move-in/consent`) | 6-digit SMS code to the resident | **Blocked**: owner can't move anyone in on QA | Needs Srini's decision (DPDP consent method): consent via the invite link, or an owner-recorded paper consent |
 | Payout account change "confirm it's you" | SMS code to owner | Blocked | Move to an emailed link (same as password reset); auth change, own PR |
-| UPI "not received" / UPI changed notices to resident | SMS/WhatsApp only | Not delivered | Email copy via `email_resident()` (small, next PR) |
+| UPI "not received" / UPI changed notices to a resident without the request account | SMS/WhatsApp only | **Fixed** (#241): email to the linked, verified account | — |
 | Mobile number change (`account.phone_changed`) | SMS | Not delivered | Hidden while `MOBILE_LOGIN_ENABLED=false`; no change needed |
 | Support acknowledgement (`support.ack` sms) | SMS | Email template exists and is used | — |
 | WhatsApp bot replies | WhatsApp Cloud API | Off on QA | Needs WhatsApp Business approval |
