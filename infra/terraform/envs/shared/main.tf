@@ -7,7 +7,7 @@
 #   GitHub     the OIDC identity provider for token.actions.githubusercontent.com (the deploy roles are per
 #              environment, in modules/deploy-role). An AWS account holds one provider per URL, so in an account
 #              shared with other products set create_github_oidc_provider = false: the existing one is looked up.
-#   Budgets    monthly cost budgets at USD 40 and 60, e-mailed to budget_email, counting only costs tagged
+#   Budgets    monthly cost budget at USD 10 (16 Dec 2026), e-mailed to budget_email, counting only costs tagged
 #              Project=nivasgo (the cost allocation tag must be activated in Billing; docs/deploy/README.md)
 #
 # Applied only by .github/workflows/infra.yml (Srini OK'd QA, 14 Dec 2026). By hand, init with the state bucket (README):
