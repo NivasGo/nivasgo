@@ -4122,6 +4122,16 @@ export type GuestDetails = {
      * Language
      */
     language?: 'en' | 'te';
+    /**
+     * Client
+     */
+    client?: 'web' | 'mobile';
+    /**
+     * Turnstile Token
+     *
+     * Cloudflare Turnstile token; required from web and admin
+     */
+    turnstile_token?: string | null;
 };
 
 /**
@@ -7265,6 +7275,12 @@ export type PasswordLoginIn = {
      * Client
      */
     client: 'web' | 'admin' | 'mobile';
+    /**
+     * Turnstile Token
+     *
+     * Cloudflare Turnstile token; required from web and admin
+     */
+    turnstile_token?: string | null;
 };
 
 /**
@@ -11442,6 +11458,12 @@ export type SignupIn = {
      * Client
      */
     client: 'web' | 'mobile';
+    /**
+     * Turnstile Token
+     *
+     * Cloudflare Turnstile token; required from web and admin
+     */
+    turnstile_token?: string | null;
     /**
      * Business Name
      *

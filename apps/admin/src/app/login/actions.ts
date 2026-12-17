@@ -34,7 +34,11 @@ function nextFor(mfa: MfaState): string {
  * Email + password, the admin console's only way in (docs/adr/0036 §3). The API answers the same 401 login_failed
  * for any wrong part, and 403 forbidden for an account without a platform or authority role. Never logged.
  */
-export async function passwordLoginAction(email: string, password: string): Promise<ActionResult> {
+export async function passwordLoginAction(
+  email: string,
+  password: string,
+  turnstileToken: string | null,
+): Promise<ActionResult> {
   const e = email.trim().toLowerCase();
   if (!/^[^@\s]{1,64}@[^@\s]+\.[^@\s]{2,}$/.test(e) || !password) {
     return { ok: false, code: "login_failed" };
@@ -42,7 +46,7 @@ export async function passwordLoginAction(email: string, password: string): Prom
   const { data, error } = await passwordLogin({
     client: await apiClient(),
     headers: { "x-device-id": await deviceId(ADMIN_SESSION) },
-    body: { email: e, password, client: "admin" },
+    body: { email: e, password, client: "admin", turnstile_token: turnstileToken },
   });
   if (!data) return { ok: false, code: problemCode(error), retryAfter: retryAfter(error) };
   await storeSession(ADMIN_SESSION, data);

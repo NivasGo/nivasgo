@@ -131,6 +131,7 @@ export async function verifyCodeAction(input: {
 export async function passwordLoginAction(
   id: { phone: string } | { email: string },
   password: string,
+  turnstileToken: string | null,
 ): Promise<ActionResult> {
   const phone = "phone" in id ? normalizePhone(id.phone) : null;
   const email = "email" in id ? cleanEmail(id.email) : null;
@@ -140,7 +141,7 @@ export async function passwordLoginAction(
   const { data, error } = await passwordLogin({
     client: await api(),
     headers: await device(),
-    body: { ...ident, password, client: "web" },
+    body: { ...ident, password, client: "web", turnstile_token: turnstileToken },
   });
   if (!data) return fail(error);
   await storeSession(WEB_SESSION, data);
@@ -160,6 +161,7 @@ export async function signUpAction(input: {
   acceptTerms: boolean;
   language: Locale;
   businessName?: string;
+  turnstileToken: string | null;
 }): Promise<ActionResult> {
   const phone = normalizePhone(input.phone);
   const email = cleanEmail(input.email);
@@ -176,6 +178,7 @@ export async function signUpAction(input: {
       accept_terms: input.acceptTerms,
       language: apiLanguage(input.language),
       client: "web",
+      turnstile_token: input.turnstileToken,
       business_name: input.businessName?.trim() || null,
     },
   });
@@ -282,6 +285,7 @@ export async function guestRequestAction(input: {
   acceptTerms: boolean;
   language: Locale;
   request: { visit: VisitIn } | { booking: BookingIn };
+  turnstileToken: string | null;
 }): Promise<ActionResult> {
   const phone = normalizePhone(input.phone);
   const email = cleanEmail(input.email);
@@ -294,6 +298,7 @@ export async function guestRequestAction(input: {
     phone,
     accept_terms: input.acceptTerms,
     language: apiLanguage(input.language),
+    turnstile_token: input.turnstileToken,
   };
   const client = await api();
   const sent =

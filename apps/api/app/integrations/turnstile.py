@@ -1,6 +1,7 @@
 """Cloudflare Turnstile: a bot check on the forms anyone can send without an account (Contact us, the grievance
-form, the owner-app waitlist). The browser gets a token from the widget (site key, TURNSTILE_SITE_KEY on the
-web app); the API checks it with Cloudflare (secret, TURNSTILE_SECRET_KEY) before storing anything.
+form, the owner-app waitlist) and on sign-up, password login and guest requests (check_auth). The browser gets a
+token from the widget (site key, TURNSTILE_SITE_KEY on the web and admin apps); the API checks it with Cloudflare
+(secret, TURNSTILE_SECRET_KEY) before storing anything.
 
 Dev and CI use Cloudflare's documented test keys (the "always passes" pair by default); production refuses
 them at startup (app/config.py). Health goes to integration_events as codes only; the token, the visitor's IP
@@ -46,3 +47,11 @@ def check(token: str | None, ip: str) -> None:
     health.record("turnstile", adapter, True)
     if not result.get("success"):
         raise ApiError(400, "captcha_failed")
+
+
+def check_auth(token: str | None, ip: str, client: str) -> None:
+    """The check on sign-up, password login and guest requests (TURNSTILE_AUTH). The web site and admin console
+    send the widget's token; the phone app has no widget and is exempt (its own limits per IP and per account
+    still apply)."""
+    if settings.turnstile_auth and client != "mobile":
+        check(token, ip)

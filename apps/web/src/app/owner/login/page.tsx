@@ -4,6 +4,7 @@ import { AuthShell, safeNext, withNext } from "@/components/auth/AuthShell";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { mobileLoginEnabled } from "@/lib/auth-options";
 import { getLocale } from "@/lib/locale";
+import { turnstileSiteKey } from "@/lib/turnstile";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -34,7 +35,13 @@ export default async function OwnerLoginPage({
           {t(locale, "login.asOwnerForRequest")}
         </p>
       )}
-      <LoginForm locale={locale} next={next} audience="owner" mobileLogin={mobileLogin} />
+      <LoginForm
+        locale={locale}
+        next={next}
+        audience="owner"
+        mobileLogin={mobileLogin}
+        siteKey={turnstileSiteKey()}
+      />
     </AuthShell>
   );
 }

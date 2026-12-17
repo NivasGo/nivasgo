@@ -24,6 +24,7 @@ from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
 from app.flags import require_flag
+from app.integrations import turnstile
 from app.notifications import notify
 from app.routers.auth import EMAIL_PATTERN, Phone
 from app.routers.requests import BookingIn, VisitIn
@@ -42,6 +43,9 @@ class GuestDetails(BaseModel):
     phone: str = Phone
     accept_terms: bool = Field(description="Must be true: accepts the current terms of use and privacy notice")
     language: Literal["en", "te"] = "en"
+    client: Literal["web", "mobile"] = "web"
+    turnstile_token: str | None = Field(default=None, max_length=2048,
+                                        description="Cloudflare Turnstile token; required from web and admin")
 
 
 class GuestVisitIn(VisitIn):
@@ -79,6 +83,7 @@ def _hold(conn: psycopg.Connection, kind: str, property_id, guest: GuestDetails,
           ip: str) -> GuestRequestHeld:
     if not guest.accept_terms:
         raise ApiError(422, "terms_not_accepted")
+    turnstile.check_auth(guest.turnstile_token, ip, guest.client)
     email = guest.email.strip().lower()
     name = " ".join(guest.name.split())
     if len(name) < 2:

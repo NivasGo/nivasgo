@@ -49,10 +49,10 @@ describe("content security policy", () => {
     expect(contentSecurityPolicy(base)).not.toContain("?x=1");
   });
 
-  it("admin has no gateways, no maps and no frames", () => {
+  it("admin has no gateways and no maps; its only frame is Turnstile on login", () => {
     const csp = contentSecurityPolicy({ ...base, app: "admin" });
     const d = directives(csp);
-    expect(d.get("frame-src")).toEqual(["'none'"]);
+    expect(d.get("frame-src")).toEqual(["https://challenges.cloudflare.com"]);
     expect(csp).not.toContain("razorpay");
     expect(csp).not.toContain("olamaps");
     expect(d.get("form-action")).toEqual(["'self'"]);

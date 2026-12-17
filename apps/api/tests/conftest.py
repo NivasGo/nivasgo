@@ -122,6 +122,13 @@ def real_sms_provider(monkeypatch):
     monkeypatch.setattr(rq, "sms_available", lambda: True)
 
 
+@pytest.fixture(autouse=True)
+def turnstile_auth_off(monkeypatch):
+    """Sign-up, login and guest requests skip Turnstile in tests (TURNSTILE_AUTH); test_turnstile_auth.py turns
+    it on."""
+    monkeypatch.setattr(settings, "turnstile_auth", False)
+
+
 @pytest.fixture()
 def mobile_login_on(monkeypatch):
     """MOBILE_LOGIN_ENABLED=true for tests of the SMS ways in (off by default, docs/adr/0036 §2)."""
