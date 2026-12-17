@@ -10,7 +10,6 @@ import {
   confirmVacancy,
   createPaymentLink,
   createProperty,
-  createRoleGrant,
   createRoom,
   createUpload,
   deletePhoto,
@@ -205,7 +204,6 @@ export type OwnerOp =
       };
     }
   | { op: "cctv"; propertyId: string; total: number; working: number; uploadId: string }
-  | { op: "grant"; phone: string; role: "warden" | "staff"; operatorId: string }
   | { op: "revoke"; grantId: string; reason: string }
   | { op: "send_link"; stayId: string; purpose: "rent" | "deposit" }
   | {
@@ -315,12 +313,6 @@ export async function ownerOp(a: OwnerOp): Promise<OpResult> {
         client: c,
         path: { property_id: a.propertyId },
         body: { cameras_total: a.total, cameras_working: a.working, upload_id: a.uploadId },
-      });
-      break;
-    case "grant":
-      r = await createRoleGrant({
-        client: c,
-        body: { phone: a.phone, role: a.role, operator_id: a.operatorId },
       });
       break;
     case "send_link":

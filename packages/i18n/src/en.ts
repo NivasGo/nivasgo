@@ -3814,7 +3814,8 @@ export const en = {
   "invite.team.help":
     "Add a warden or staff member by name and mobile. You get a one-time link to share on your WhatsApp; they set their own email and password from it.",
   "invite.page.title": "You're invited to NivasGo",
-  "invite.page.resident": "{property} invited you to see your stay on NivasGo: rent, receipts and complaints.",
+  "invite.page.resident":
+    "{property} invited you to see your stay on NivasGo: rent, receipts and complaints.",
   "invite.page.team": "{property} invited you to join their team on NivasGo as {role}.",
   "invite.page.propertyFallback": "Your property",
   "invite.page.how": "Sign up or log in with your email and password, then accept the invite.",
@@ -3830,8 +3831,10 @@ export const en = {
   "invite.page.openConsole": "Open the console",
   "error.invite_not_found":
     "This invite link doesn't work: it was used, replaced or has expired. Ask the owner for a new one.",
-  "error.invite_needs_email_account": "Add an email and a password to your account first, then accept the invite.",
-  "error.invite_resident_taken": "Another account already holds this resident's details. Ask the owner for help.",
+  "error.invite_needs_email_account":
+    "Add an email and a password to your account first, then accept the invite.",
+  "error.invite_resident_taken":
+    "Another account already holds this resident's details. Ask the owner for help.",
   "error.invite_already_on_team": "This account already works for this owner.",
   "error.resident_on_app": "This resident already joined the app.",
   "error.team_invite_required": "Add wardens and staff with an invite link.",

@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useState, useTransition } from "react";
 import { ownerOp } from "@/app/owner/actions";
 import { FileUpload } from "@/components/owner/FileUpload";
+import { ResidentInvite } from "@/components/owner/ResidentInvite";
 import { btn } from "@/components/owner/ui";
 
 const KINDS = ["aadhaar_masked", "passport", "voter_id", "driving_licence", "pan"] as const;
@@ -115,7 +116,16 @@ function Settlement({
 }
 
 /** Resident record (reads are audited by the API), police verification, masked ID upload. */
-export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale }) {
+export function ResidentPanel({
+  d,
+  locale,
+  property,
+}: {
+  d: ResidentDetail;
+  locale: Locale;
+  /** The property's name, for the invite message. */
+  property: string;
+}) {
   const router = useRouter();
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const [kind, setKind] = useState<(typeof KINDS)[number]>("aadhaar_masked");
@@ -145,6 +155,9 @@ export function ResidentPanel({ d, locale }: { d: ResidentDetail; locale: Locale
           · <span className="tabular-nums">{r.stay_ref}</span>
         </div>
       </div>
+      {!r.move_out_date && (
+        <ResidentInvite stayId={r.stay_id} name={r.full_name} property={property} locale={locale} />
+      )}
       {d.settlement && <Settlement s={d.settlement} stayId={r.stay_id} locale={locale} />}
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {row(tr("oc.col.phone"), r.phone)}

@@ -1,4 +1,10 @@
-import { listExpenseClaims, listRoleGrants, listStaff, listStaffLogins } from "@nivasgo/api-client";
+import {
+  listExpenseClaims,
+  listRoleGrants,
+  listStaff,
+  listStaffLogins,
+  listTeamInvites,
+} from "@nivasgo/api-client";
 import { errorMessage, formatPaise, t, type MessageKey } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
@@ -42,14 +48,21 @@ export default async function StaffPage({
   const operatorId = p?.operator_id ?? "";
   const headers = operatorId ? { "x-operator-id": operatorId } : undefined;
   const client = await sessionClient(WEB_SESSION);
-  const [staff, waiting, logins, grants] = p
+  const [staff, waiting, logins, grants, invites] = p
     ? await Promise.all([
         listStaff({ client, headers, query: all ? {} : { property_id: p.id } }),
         listExpenseClaims({ client, headers, query: { status: "submitted", limit: 100 } }),
         listStaffLogins({ client, headers }),
         listRoleGrants({ client, headers }),
+        listTeamInvites({ client, headers }),
       ])
-    : [{ data: undefined }, { data: undefined }, { data: undefined }, { data: undefined }];
+    : [
+        { data: undefined },
+        { data: undefined },
+        { data: undefined },
+        { data: undefined },
+        { data: undefined },
+      ];
   const error = sp.error && /^[a-z_]{2,40}$/.test(sp.error) ? sp.error : null;
 
   return (
@@ -216,6 +229,8 @@ export default async function StaffPage({
             locale={locale}
             operatorId={operatorId}
             grants={grants.data}
+            invites={invites.data ?? []}
+            property={p?.name ?? ""}
             myUserId={ctx.user.id}
           />
         )}
