@@ -9,3 +9,5 @@ dist/
 packages/i18n/REVIEW-te.md
 # Copied word for word from BhojanGo (NivasGo notes added); kept unformatted so it diffs against the source.
 docs/PLAYBOOK.md
+# Rendered emails kept byte-for-byte as sent (QA review copies)
+docs/qa/**/*.html
