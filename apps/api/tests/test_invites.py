@@ -1,7 +1,7 @@
 """Invite links and resident ownership (docs/adr/0036 §7, §8)."""
 import json
-import secrets
 import logging
+import secrets
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 
