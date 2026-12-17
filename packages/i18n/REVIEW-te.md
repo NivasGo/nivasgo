@@ -2974,7 +2974,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.tab.residents` | Residents | నివాసులు | |
 | `oc.nav.staffLogins` | Staff & logins | సిబ్బంది & లాగిన్‌లు | |
 | `staff.logins` | Logins | లాగిన్‌లు | |
-| `staff.loginsHelp` | Who may open this console: wardens and staff log in with their own mobile number. | ఈ కన్సోల్‌ను ఎవరు తెరవవచ్చు: వార్డెన్‌లు, సిబ్బంది తమ సొంత మొబైల్ నంబర్‌తో లాగిన్ అవుతారు. | |
+| `staff.loginsHelp` | Who may open this console: wardens and staff log in with their own email and password, set from their invite link. | ఈ కన్సోల్‌ను ఎవరు తెరవవచ్చు: వార్డెన్‌లు, సిబ్బంది ఆహ్వాన లింక్ నుండి పెట్టుకున్న తమ సొంత ఇమెయిల్, పాస్‌వర్డ్‌తో లాగిన్ అవుతారు. | |
 | `oc.badge.waiting` | {count} waiting | {count} వేచి ఉన్నాయి | |
 | `oc.res.search` | Search by name, room or phone | పేరు, గది లేదా ఫోన్‌తో వెతకండి | |
 | `oc.res.noMatch` | No resident matches your search. | మీరు వెతికిన దానికి సరిపోయే నివాసి లేరు. | |

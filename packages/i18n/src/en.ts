@@ -3281,7 +3281,7 @@ export const en = {
   "oc.nav.staffLogins": "Staff & logins",
   "staff.logins": "Logins",
   "staff.loginsHelp":
-    "Who may open this console: wardens and staff log in with their own mobile number.",
+    "Who may open this console: wardens and staff log in with their own email and password, set from their invite link.",
   "oc.badge.waiting": "{count} waiting",
   "oc.res.search": "Search by name, room or phone",
   "oc.res.noMatch": "No resident matches your search.",
