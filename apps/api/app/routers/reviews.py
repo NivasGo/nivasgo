@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 
 from app import requests as rq
+from app import resident_accounts
 from app.auth import CurrentUser, audit, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
@@ -64,7 +65,7 @@ _ELIGIBLE = """
            p.food_included, res.full_name, res.occupation
     FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
     JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id
-    WHERE res.phone = %(phone)s AND res.anonymized_at IS NULL
+    WHERE """ + resident_accounts.mine(param="%(me)s") + """ AND res.anonymized_at IS NULL
       AND (s.move_out_date IS NOT NULL OR s.move_in_date <= current_date - %(min_days)s)
       AND (s.move_out_date IS NULL OR s.move_out_date >= current_date - %(window)s)
       AND NOT EXISTS (SELECT 1 FROM reviews rv WHERE rv.stay_id = s.id)
@@ -73,7 +74,7 @@ _ELIGIBLE = """
 
 def _eligible(conn, user: CurrentUser, stay_id: UUID | None = None) -> list[dict]:
     sql = _ELIGIBLE + (" AND s.id = %(stay)s" if stay_id else "") + " ORDER BY s.move_in_date DESC"
-    return conn.execute(sql, {"phone": user.phone, "min_days": MIN_DAYS, "window": WINDOW_AFTER_MOVE_OUT.days,
+    return conn.execute(sql, {"me": user.id, "min_days": MIN_DAYS, "window": WINDOW_AFTER_MOVE_OUT.days,
                               "stay": stay_id}).fetchall()
 
 

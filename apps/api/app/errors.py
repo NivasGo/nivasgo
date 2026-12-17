@@ -191,6 +191,13 @@ ERROR_CODES: dict[str, str] = {
     "plan_limit_properties": "The plan allows no more properties (`counts`: limit, current). Upgrade to add one.",
     "plan_limit_beds": "The plan allows no more beds (`counts`: limit, current). Upgrade to add more.",
     "plan_limit_team": "The plan allows no more warden or staff logins (`counts`: limit, current). Upgrade to add one.",
+    # invite links (docs/adr/0036 §7)
+    "invite_not_found": "This invite link is not valid: unknown, already used, revoked or expired.",
+    "invite_needs_email_account": "Accepting an invite needs an account with an email and a password.",
+    "invite_resident_taken": "Another account already holds this resident's record.",
+    "invite_already_on_team": "This account already works for this owner.",
+    "resident_on_app": "The resident already joined the app with an invite.",
+    "team_invite_required": "Owners add wardens and staff with an invite link (POST /team-invites).",
     "price_check_place_mismatch": "The city must be in the state, and the locality in the city.",
     "billing_invoice_due": "A bill is due: pay it before changing the plan.",
     "pricing_rule_not_found": "No such pricing rule.",

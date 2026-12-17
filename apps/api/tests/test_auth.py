@@ -311,24 +311,26 @@ def test_privileged_session_lifetime_is_short():
 
 
 # --- grants ---------------------------------------------------------------------------------------
-def test_owner_grants_and_revokes_staff_with_audit(client, db, world):
+def test_owner_revokes_staff_with_audit_and_adds_team_only_by_invite(client, db, world):
     h = world["owner"]["h"]
-    g = client.post("/v1/role-grants", headers=h, json={
+    # Owners add wardens and staff with an invite link (ADR 0036 §7), never a grant keyed by a typed mobile.
+    r = client.post("/v1/role-grants", headers=h, json={
         "phone": "+919000200044", "role": "warden", "operator_id": str(world["operator_id"])})
-    assert g.status_code == 201
+    assert r.status_code == 409 and r.json()["code"] == "team_invite_required"
+    grant_id = str(db.execute("SELECT id FROM role_grants WHERE user_id = %s", (world["warden"]["id"],)).fetchone()[0])
     team = client.get("/v1/role-grants", headers=h).json()
-    mine = next(x for x in team if x["id"] == g.json()["id"])
-    assert mine["phone_last4"] == "0044" and "phone" not in mine
+    mine = next(x for x in team if x["id"] == grant_id)
+    assert mine["phone_last4"] == world["warden"]["phone"][-4:] and "phone" not in mine
     assert all(x["operator_id"] == str(world["operator_id"]) for x in team)
     assert client.post("/v1/role-grants", headers=h, json={
         "phone": "+919000200044", "role": "platform_admin"}).status_code == 403
     other_op = db.execute("SELECT id FROM operators WHERE name = 'Other PG'").fetchone()[0]
     assert client.post("/v1/role-grants", headers=h, json={
         "phone": "+919000200044", "role": "staff", "operator_id": str(other_op)}).status_code == 403
-    r = client.post(f"/v1/role-grants/{g.json()['id']}/revoke", headers=h, json={"reason": "Left the job"})
+    r = client.post(f"/v1/role-grants/{grant_id}/revoke", headers=h, json={"reason": "Left the job"})
     assert r.status_code == 200 and r.json()["revoked_at"]
     actions = [a[0] for a in db.execute("SELECT action FROM audit_log WHERE entity = 'role_grant' ORDER BY id")]
-    assert actions == ["role_grant.create", "role_grant.revoke"]
+    assert actions == ["role_grant.revoke"]
 
 
 def test_db_enforces_role_scope(db, world):

@@ -125,9 +125,10 @@ def create_support_ticket(body: TicketIn, request: Request, user: CurrentUser | 
     if body.email:
         notify(conn, event_key="support.ack", channels=["email_ses"], language=language, variables={"ref": ref},
                to_email=body.email, dedupe_key=f"support_ack:{ref}")
-    elif user is not None and user.phone:  # the account's own mobile, verified at login
+    elif user is not None and (own := conn.execute(  # the account's own mobile, only once proven by a code
+            "SELECT phone FROM users WHERE id = %s AND phone_verified_at IS NOT NULL", (user.id,)).fetchone()):
         notify(conn, event_key="support.ack", channels=["sms_dlt"], language=language, variables={"ref": ref},
-               to_phone=user.phone, user_id=user.id, dedupe_key=f"support_ack:{ref}")
+               to_phone=own["phone"], user_id=user.id, dedupe_key=f"support_ack:{ref}")
     return {"ref": ref}
 
 

@@ -85,7 +85,7 @@ def test_team_logins_count_against_the_plan(client, db, world):
     op = str(world["operator_id"])
     set_plan(db, world["operator_id"], "basic")  # 2 warden/staff logins: the world has a warden and a staff
     h = world["owner"]["h"]
-    r = client.post("/v1/role-grants", headers=h, json={"phone": "+919000200044", "role": "staff", "operator_id": op})
+    r = client.post("/v1/team-invites", headers=h, json={"name": "Ravi", "phone": "+919000200044", "role": "staff"})
     assert r.status_code == 409 and r.json()["code"] == "plan_limit_team"
     assert r.json()["counts"] == {"limit": 2, "current": 2}
     # A platform admin can still add one (support), and the owner can once someone leaves.
@@ -96,8 +96,8 @@ def test_team_logins_count_against_the_plan(client, db, world):
         if g["role"] in ("staff", "warden") and g["phone_last4"] in ("0003", "0045"):
             assert client.post(f"/v1/role-grants/{g['id']}/revoke", headers=h,
                                json={"reason": "Left the job"}).status_code == 200
-    assert client.post("/v1/role-grants", headers=h,
-                       json={"phone": "+919000200044", "role": "staff", "operator_id": op}).status_code == 201
+    assert client.post("/v1/team-invites", headers=h,
+                       json={"name": "Ravi", "phone": "+919000200044", "role": "staff"}).status_code == 201
 
 
 def test_already_over_gets_30_days_then_only_additions_are_refused(client, db, world):
@@ -166,8 +166,7 @@ def test_notice_clears_when_back_within_the_limit_or_on_a_bigger_plan(client, db
                (world["warden"]["id"], op, world["staff"]["id"], op))
     state = limits(client, h)["team"]
     assert state["over"] and state["blocked"] and state["blocked_from"] is None
-    r = client.post("/v1/role-grants", headers=h, json={"phone": "+919000200044", "role": "staff",
-                                                         "operator_id": str(op)})
+    r = client.post("/v1/team-invites", headers=h, json={"name": "Ravi", "phone": "+919000200044", "role": "staff"})
     assert r.json()["code"] == "plan_limit_team" and r.json()["counts"] == {"limit": 1, "current": 2}
 
 

@@ -21,7 +21,7 @@ from uuid import UUID, uuid4
 import psycopg
 
 from app import permissions as perm
-from app import photo_edits, storage
+from app import photo_edits, resident_accounts, storage
 from app.auth import CurrentUser, audit, authorize, load_property
 from app.config import settings
 from app.errors import ApiError
@@ -82,13 +82,13 @@ ID_DOC_KINDS = ("passport", "voter_id", "driving_licence", "pan", "aadhaar_maske
 
 
 def current_stay_property(conn, user: CurrentUser) -> dict | None:
-    """The property of the caller's current stay: their verified mobile is the resident's phone on it."""
+    """The property of the caller's current stay as a resident (ADR 0036 §8, app/resident_accounts.py)."""
     return conn.execute(
         """SELECT r.property_id, p.operator_id FROM stays s JOIN residents res ON res.id = s.resident_id
            JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id
-           WHERE res.phone = %s AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
+           WHERE """ + resident_accounts.mine() + """ AND res.anonymized_at IS NULL AND s.move_out_date IS NULL
              AND s.move_in_date <= (now() AT TIME ZONE 'Asia/Kolkata')::date
-           ORDER BY s.move_in_date DESC LIMIT 1""", (user.phone,)).fetchone()
+           ORDER BY s.move_in_date DESC LIMIT 1""", (user.id,)).fetchone()
 
 
 def _target_operator(conn, user: CurrentUser, rule: PurposeRule, property_id, resident_id) -> UUID | None:

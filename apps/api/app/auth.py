@@ -223,7 +223,7 @@ def authorize(user: CurrentUser, permission: str, x_operator_id: UUID | None = N
 
 @dataclass(frozen=True)
 class ScopedParam:
-    sql: str            # returns who owns the id (operator, user or authority org), one column
+    sql: str            # returns who owns the id (operator, user or authority org), one column (or a list of them)
     not_found: str      # the error code the handler itself answers with
     entity: str
     id_type: type = UUID
@@ -276,6 +276,8 @@ SCOPED_PARAMS: dict[tuple[str, str], ScopedParam] = {
         "review_not_found", "review"),
     (OPERATOR, "challenge_id"): ScopedParam("SELECT operator_id FROM consent_challenges WHERE id = %s",
                                             "consent_not_found", "consent_challenge"),
+    (OPERATOR, "invite_id"): ScopedParam("SELECT operator_id FROM invites WHERE id = %s", "invite_not_found",
+                                         "invite"),
     (OPERATOR, "grant_id"): ScopedParam("SELECT operator_id FROM role_grants WHERE id = %s", "not_found",
                                         "role_grant"),
     (OPERATOR, "task_id"): ScopedParam(
@@ -294,10 +296,10 @@ SCOPED_PARAMS: dict[tuple[str, str], ScopedParam] = {
                                     "waitlist_entry"),
     (SELF, "place_id"): ScopedParam("SELECT user_id FROM saved_places WHERE id = %s", "not_found",
                                     "saved_place"),
-    # A resident's complaint: the account whose verified mobile is the resident's phone on that stay.
+    # A resident's complaint: the accounts the resident on that stay belongs to (ADR 0036 §8, resident_accounts).
     (SELF, "complaint_id"): ScopedParam(
-        """SELECT u.id FROM complaints x JOIN stays s ON s.id = x.stay_id JOIN residents r ON r.id = s.resident_id
-           LEFT JOIN users u ON u.phone = r.phone WHERE x.id = %s""", "complaint_not_found", "complaint"),
+        """SELECT array(SELECT ra.user_id FROM resident_accounts ra WHERE ra.resident_id = s.resident_id)
+           FROM complaints x JOIN stays s ON s.id = x.stay_id WHERE x.id = %s""", "complaint_not_found", "complaint"),
     (AUTHORITY, "request_id"): ScopedParam("SELECT org_id FROM authority_requests WHERE id = %s",
                                            "authority_request_not_found", "authority_request"),
 }
@@ -318,8 +320,9 @@ def check_path_scope(conn: psycopg.Connection, user: CurrentUser, path_params: d
         if row is None:
             continue
         owner = next(iter(row.values())) if isinstance(row, dict) else row[0]
+        owners = owner if isinstance(owner, list) else [owner]
         allowed = {OPERATOR: user.operator_ids, AUTHORITY: user.org_ids, SELF: {user.id}}[user.scope]
-        if owner not in allowed:
+        if not any(o in allowed for o in owners):
             if user.scope == AUTHORITY:
                 security_event("authority_access_denied", user_id=user.id, reason="other_organisation")
             elif user.scope == OPERATOR:
