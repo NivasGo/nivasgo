@@ -15,6 +15,7 @@ import {
   openOwnerPage,
   useEnglish,
   acceptRequestToBook,
+  confirmWomenOnly,
 } from "./helpers";
 
 // Readable references (SaaradhiGo lessons, item 3): people see BK-/PY-/RF- references, and no screen they
@@ -72,6 +73,7 @@ test("people see readable references, never raw ids, from request to refund", as
     .click();
   await tenant.getByLabel(en("book.occupation")).fill("Designer");
   await tenant.getByLabel(en("book.consent")).check();
+  await confirmWomenOnly(tenant);
   await tenant
     .locator("form")
     .getByRole("button", { name: en("requestToBook") })

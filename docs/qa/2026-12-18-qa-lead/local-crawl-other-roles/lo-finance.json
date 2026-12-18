@@ -1,406 +1,406 @@
 [
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "LOGIN",
-  "final": "/dashboard"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/dashboard",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo admin console"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/verification",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo admin console"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/listings",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo admin console"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/photos",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo admin console"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/users",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo admin console"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/bookings",
-  "status": 200,
-  "final": "/bookings",
-  "h1": "Bookings & disputes"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/support",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo admin console"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/finance",
-  "status": 200,
-  "final": "/finance",
-  "h1": "Finance & payouts"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/pricing",
-  "status": 200,
-  "final": "/pricing",
-  "h1": "Owner pricing"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/reviews",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo admin console"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/flags",
-  "status": 200,
-  "final": "/flags",
-  "h1": "Feature switches"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/integrations",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo admin console"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/templates",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo admin console"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/sms-usage",
-  "status": 200,
-  "final": "/sms-usage",
-  "h1": "SMS sent per day"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/audit",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo admin console"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/authority-orgs",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo admin console"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/authority-requests",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo admin console"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/authority",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo admin console"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/authority/requests",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo admin console"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/bookings?view=disputes",
-  "status": 200,
-  "final": "/bookings?view=disputes",
-  "h1": "Bookings & disputes"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/finance?view=controls",
-  "status": 200,
-  "final": "/finance?view=controls",
-  "h1": "Finance & payouts"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/finance?view=accounts",
-  "status": 200,
-  "final": "/finance?view=accounts",
-  "h1": "Finance & payouts"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/finance?view=fee",
-  "status": 200,
-  "final": "/finance?view=fee",
-  "h1": "Finance & payouts"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/pricing?view=categories",
-  "status": 200,
-  "final": "/pricing?view=categories",
-  "h1": "Owner pricing"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/pricing/rules",
-  "status": 200,
-  "final": "/pricing/rules",
-  "h1": "Owner pricing"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/pricing/check",
-  "status": 200,
-  "final": "/pricing/check",
-  "h1": "Owner pricing"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/pricing/rules?status=draft",
-  "status": 200,
-  "final": "/pricing/rules?status=draft",
-  "h1": "Owner pricing"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/pricing/rules?status=active",
-  "status": 200,
-  "final": "/pricing/rules?status=active",
-  "h1": "Owner pricing"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/pricing/rules?status=ended",
-  "status": 200,
-  "final": "/pricing/rules?status=ended",
-  "h1": "Owner pricing"
- },
- {
-  "persona": "lo-finance",
-  "lang": "en",
-  "url": "/pricing/rules/f41112b7-d67d-47ce-ad68-649874e86ab6",
-  "status": 200,
-  "final": "/pricing/rules/f41112b7-d67d-47ce-ad68-649874e86ab6",
-  "h1": "Vijayawada: first 3 months free"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "LOGIN",
-  "final": "/dashboard"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/dashboard",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo అడ్మిన్ కన్సోల్"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/verification",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo అడ్మిన్ కన్సోల్"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/listings",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo అడ్మిన్ కన్సోల్"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/photos",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo అడ్మిన్ కన్సోల్"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/users",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo అడ్మిన్ కన్సోల్"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/bookings",
-  "status": 200,
-  "final": "/bookings",
-  "h1": "బుకింగ్‌లు & వివాదాలు"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/support",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo అడ్మిన్ కన్సోల్"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/finance",
-  "status": 200,
-  "final": "/finance",
-  "h1": "ఆర్థికం & చెల్లింపులు"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/pricing",
-  "status": 200,
-  "final": "/pricing",
-  "h1": "యజమాని ధరలు"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/reviews",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo అడ్మిన్ కన్సోల్"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/flags",
-  "status": 200,
-  "final": "/flags",
-  "h1": "ఫీచర్ స్విచ్‌లు"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/integrations",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo అడ్మిన్ కన్సోల్"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/templates",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo అడ్మిన్ కన్సోల్"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/sms-usage",
-  "status": 200,
-  "final": "/sms-usage",
-  "h1": "రోజువారీ పంపిన SMSలు"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/audit",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo అడ్మిన్ కన్సోల్"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/authority-orgs",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo అడ్మిన్ కన్సోల్"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/authority-requests",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo అడ్మిన్ కన్సోల్"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/authority",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo అడ్మిన్ కన్సోల్"
- },
- {
-  "persona": "lo-finance",
-  "lang": "te",
-  "url": "/authority/requests",
-  "status": 200,
-  "final": "/dashboard",
-  "h1": "NivasGo అడ్మిన్ కన్సోల్"
- }
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "LOGIN",
+    "final": "/dashboard"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/dashboard",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/verification",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/listings",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/photos",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/users",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/bookings",
+    "status": 200,
+    "final": "/bookings",
+    "h1": "Bookings & disputes"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/support",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/finance",
+    "status": 200,
+    "final": "/finance",
+    "h1": "Finance & payouts"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/pricing",
+    "status": 200,
+    "final": "/pricing",
+    "h1": "Owner pricing"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/reviews",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/flags",
+    "status": 200,
+    "final": "/flags",
+    "h1": "Feature switches"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/integrations",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/templates",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/sms-usage",
+    "status": 200,
+    "final": "/sms-usage",
+    "h1": "SMS sent per day"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/audit",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/authority-orgs",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/authority-requests",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/authority",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/authority/requests",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/bookings?view=disputes",
+    "status": 200,
+    "final": "/bookings?view=disputes",
+    "h1": "Bookings & disputes"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/finance?view=controls",
+    "status": 200,
+    "final": "/finance?view=controls",
+    "h1": "Finance & payouts"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/finance?view=accounts",
+    "status": 200,
+    "final": "/finance?view=accounts",
+    "h1": "Finance & payouts"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/finance?view=fee",
+    "status": 200,
+    "final": "/finance?view=fee",
+    "h1": "Finance & payouts"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/pricing?view=categories",
+    "status": 200,
+    "final": "/pricing?view=categories",
+    "h1": "Owner pricing"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/pricing/rules",
+    "status": 200,
+    "final": "/pricing/rules",
+    "h1": "Owner pricing"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/pricing/check",
+    "status": 200,
+    "final": "/pricing/check",
+    "h1": "Owner pricing"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/pricing/rules?status=draft",
+    "status": 200,
+    "final": "/pricing/rules?status=draft",
+    "h1": "Owner pricing"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/pricing/rules?status=active",
+    "status": 200,
+    "final": "/pricing/rules?status=active",
+    "h1": "Owner pricing"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/pricing/rules?status=ended",
+    "status": 200,
+    "final": "/pricing/rules?status=ended",
+    "h1": "Owner pricing"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "en",
+    "url": "/pricing/rules/f41112b7-d67d-47ce-ad68-649874e86ab6",
+    "status": 200,
+    "final": "/pricing/rules/f41112b7-d67d-47ce-ad68-649874e86ab6",
+    "h1": "Vijayawada: first 3 months free"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "LOGIN",
+    "final": "/dashboard"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/dashboard",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/verification",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/listings",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/photos",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/users",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/bookings",
+    "status": 200,
+    "final": "/bookings",
+    "h1": "బుకింగ్‌లు & వివాదాలు"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/support",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/finance",
+    "status": 200,
+    "final": "/finance",
+    "h1": "ఆర్థికం & చెల్లింపులు"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/pricing",
+    "status": 200,
+    "final": "/pricing",
+    "h1": "యజమాని ధరలు"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/reviews",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/flags",
+    "status": 200,
+    "final": "/flags",
+    "h1": "ఫీచర్ స్విచ్‌లు"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/integrations",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/templates",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/sms-usage",
+    "status": 200,
+    "final": "/sms-usage",
+    "h1": "రోజువారీ పంపిన SMSలు"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/audit",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/authority-orgs",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/authority-requests",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/authority",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-finance",
+    "lang": "te",
+    "url": "/authority/requests",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  }
 ]

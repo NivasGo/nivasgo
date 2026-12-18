@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, compose, randomPhone } from "../stack";
-import { en, logIn, openOwnerPage, useEnglish } from "./helpers";
+import { en, logIn, openOwnerPage, useEnglish, confirmWomenOnly } from "./helpers";
 
 // Accept always opens the sheet first (Srini, 2026-12-08): on a 390 phone, Accept on Today shows the sheet and
 // nothing is accepted or held until "Accept & hold" is tapped; then the toast, and the request is accepted with
@@ -58,6 +58,7 @@ test("390: Accept on Today opens the sheet; nothing is accepted until Accept & h
   await expect(tenant).toHaveURL(/\/request\?type=book/);
   await tenant.getByLabel(en("book.occupation")).fill("Student");
   await tenant.getByLabel(en("book.consent")).check();
+  await confirmWomenOnly(tenant);
   await tenant
     .locator("form")
     .getByRole("button", { name: en("requestToBook") })

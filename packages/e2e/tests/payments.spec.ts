@@ -14,6 +14,7 @@ import {
   useEnglish,
   screenshot,
   acceptRequestToBook,
+  confirmWomenOnly,
 } from "./helpers";
 
 // Phase 6: online payments through the simulated gateway (the same webhook path as Razorpay/Cashfree).
@@ -60,6 +61,7 @@ test("booking amount: the tenant pays online and the booking is confirmed by the
     .click();
   await tenant.getByLabel(en("book.occupation")).fill("Analyst");
   await tenant.getByLabel(en("book.consent")).check();
+  await confirmWomenOnly(tenant);
   await tenant
     .locator("form")
     .getByRole("button", { name: en("requestToBook") })
@@ -120,6 +122,7 @@ test("the tenant cancels a paid booking: a reason they pick, then the amount and
     .first()
     .click();
   await tenant.getByLabel(en("book.consent")).check();
+  await confirmWomenOnly(tenant);
   await tenant
     .locator("form")
     .getByRole("button", { name: en("requestToBook") })
@@ -182,6 +185,7 @@ test("a failed payment takes nothing and can be tried again", async ({ browser }
     .first()
     .click();
   await tenant.getByLabel(en("book.consent")).check();
+  await confirmWomenOnly(tenant);
   await tenant
     .locator("form")
     .getByRole("button", { name: en("requestToBook") })

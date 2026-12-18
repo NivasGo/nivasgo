@@ -1,734 +1,734 @@
 [
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "LOGIN",
-  "final": "/owner"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner",
-  "status": 200,
-  "final": "/owner",
-  "h1": "Good evening, Srinivas"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/residents",
-  "status": 200,
-  "final": "/owner/residents",
-  "h1": "Residents"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/rooms",
-  "status": 200,
-  "final": "/owner/rooms",
-  "h1": "Rooms & rent"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/requests",
-  "status": 200,
-  "final": "/owner/requests",
-  "h1": "Requests"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/payments",
-  "status": 200,
-  "final": "/owner/payments",
-  "h1": "Payments"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/money",
-  "status": 200,
-  "final": "/owner/money",
-  "h1": "Money"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book",
-  "status": 200,
-  "final": "/owner/book",
-  "h1": "Income & expenses"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/more",
-  "status": 200,
-  "final": "/owner/more",
-  "h1": "More"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/team",
-  "status": 200,
-  "final": "/owner/staff",
-  "h1": "Staff & logins"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/staff",
-  "status": 200,
-  "final": "/owner/staff",
-  "h1": "Staff & logins"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/tasks",
-  "status": 200,
-  "final": "/owner/tasks",
-  "h1": "Tasks"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/complaints",
-  "status": 200,
-  "final": "/owner/complaints",
-  "h1": "Complaints"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/compliance",
-  "status": 200,
-  "final": "/owner/compliance",
-  "h1": "Compliance"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/listing",
-  "status": 200,
-  "final": "/owner/listing",
-  "h1": "Listing · Ashoka Men's PG"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/reports",
-  "status": 200,
-  "final": "/owner/reports",
-  "h1": "Reports"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/billing",
-  "status": 200,
-  "final": "/owner/billing",
-  "h1": "Plan & billing"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/account",
-  "status": 200,
-  "final": "/owner/account",
-  "h1": "Account"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/payments/settings",
-  "status": 200,
-  "final": "/owner/payments/settings",
-  "h1": "Payment settings"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/reviews",
-  "status": 200,
-  "final": "/owner/reviews",
-  "h1": "Reviews"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/beds",
-  "status": 200,
-  "final": "/owner/beds",
-  "h1": "Bed map"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/payments/upi",
-  "status": 200,
-  "final": "/owner/payments/upi",
-  "h1": "Payments to confirm"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/properties/new",
-  "status": 200,
-  "final": "/owner/properties/new",
-  "h1": "Add a property"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/add?direction=out",
-  "status": 200,
-  "final": "/owner/book/add?direction=out",
-  "h1": "Add expense"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/listing/check-crops",
-  "status": 200,
-  "final": "/owner/listing/check-crops",
-  "h1": "Check crops"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/complaints/ba531eb6-a482-41bf-9723-6dc755b50543",
-  "status": 200,
-  "final": "/owner/complaints/ba531eb6-a482-41bf-9723-6dc755b50543",
-  "h1": "Internet · Room 102, bed A · Mahesh"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/cash",
-  "status": 200,
-  "final": "/owner/book/cash",
-  "h1": "Cash & bank"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/claims",
-  "status": 200,
-  "final": "/owner/book/claims",
-  "h1": "Expense claims"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/move-in",
-  "status": 200,
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/259?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/258?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/256?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/254?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/253?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/251?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/249?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/248?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/246?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/244?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/242?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/240?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/239?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/237?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/235?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/234?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/232?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/230?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/229?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/227?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/documents/225?language=en",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/move-in",
-  "h1": "Move in a resident"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/deposits",
-  "status": 200,
-  "final": "/owner/book/deposits",
-  "h1": "Deposits held"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/bills",
-  "status": 200,
-  "final": "/owner/book/bills",
-  "h1": "Bills to pay"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/categories",
-  "status": 200,
-  "final": "/owner/book/categories",
-  "h1": "Categories"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/reports",
-  "status": 200,
-  "final": "/owner/book/reports",
-  "h1": "Reports"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/entries/7420276d-c7e0-44d2-8ad5-3806b455b8df",
-  "status": 200,
-  "final": "/owner/book/entries/7420276d-c7e0-44d2-8ad5-3806b455b8df",
-  "h1": "Entry MB-2E9VDZ"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/staff/875f7b29-273c-4032-85c7-84da1d18427d",
-  "status": 200,
-  "final": "/owner/staff/875f7b29-273c-4032-85c7-84da1d18427d",
-  "h1": "Demo Warden"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/tasks?view=today",
-  "status": 200,
-  "final": "/owner/tasks?view=today",
-  "h1": "Tasks"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/tasks?view=upcoming",
-  "status": 200,
-  "final": "/owner/tasks?view=upcoming",
-  "h1": "Tasks"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/tasks?view=done",
-  "status": 200,
-  "final": "/owner/tasks?view=done",
-  "h1": "Tasks"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/claims?status=submitted",
-  "status": 200,
-  "final": "/owner/book/claims?status=submitted",
-  "h1": "Expense claims"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/claims?status=submitted&all=1",
-  "status": 200,
-  "final": "/owner/book/claims?status=submitted&all=1",
-  "h1": "Expense claims"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/claims?status=approved",
-  "status": 200,
-  "final": "/owner/book/claims?status=approved",
-  "h1": "Expense claims"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/claims?status=rejected",
-  "status": 200,
-  "final": "/owner/book/claims?status=rejected",
-  "h1": "Expense claims"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/claims?status=all",
-  "status": 200,
-  "final": "/owner/book/claims?status=all",
-  "h1": "Expense claims"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/reports/export?kind=pdf&start=2026-12-01&end=2026-12-18&language=en&property=22925183-8228-455e-8a36-0089b1afced2&operator=50d6e070-213c-4321-8d5c-2dab290e4636",
-  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
-  "final": "/owner/book/claims?status=all",
-  "h1": "Expense claims"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/claims?all=1&status=submitted",
-  "status": 200,
-  "final": "/owner/book/claims?all=1&status=submitted",
-  "h1": "Expense claims"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/claims?all=1&status=approved",
-  "status": 200,
-  "final": "/owner/book/claims?all=1&status=approved",
-  "h1": "Expense claims"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/claims?all=1&status=rejected",
-  "status": 200,
-  "final": "/owner/book/claims?all=1&status=rejected",
-  "h1": "Expense claims"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/claims?all=1&status=all",
-  "status": 200,
-  "final": "/owner/book/claims?all=1&status=all",
-  "h1": "Expense claims"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/claims?status=approved&all=1",
-  "status": 200,
-  "final": "/owner/book/claims?status=approved&all=1",
-  "h1": "Expense claims"
- },
- {
-  "persona": "qa-owner",
-  "lang": "en",
-  "url": "/owner/book/claims?status=rejected&all=1",
-  "status": 200,
-  "final": "/owner/book/claims?status=rejected&all=1",
-  "h1": "Expense claims"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "LOGIN",
-  "final": "/owner"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner",
-  "status": 200,
-  "final": "/owner",
-  "h1": "శుభ సాయంత్రం, Srinivas గారు"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/residents",
-  "status": 200,
-  "final": "/owner/residents",
-  "h1": "నివాసితులు"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/rooms",
-  "status": 200,
-  "final": "/owner/rooms",
-  "h1": "గదులు & అద్దె"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/requests",
-  "status": 200,
-  "final": "/owner/requests",
-  "h1": "అభ్యర్థనలు"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/payments",
-  "status": 200,
-  "final": "/owner/payments",
-  "h1": "చెల్లింపులు"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/money",
-  "status": 200,
-  "final": "/owner/money",
-  "h1": "డబ్బు"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/book",
-  "status": 200,
-  "final": "/owner/book",
-  "h1": "ఆదాయం & ఖర్చులు"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/more",
-  "status": 200,
-  "final": "/owner/more",
-  "h1": "మరిన్ని"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/team",
-  "status": 200,
-  "final": "/owner/staff",
-  "h1": "సిబ్బంది & లాగిన్‌లు"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/staff",
-  "status": 200,
-  "final": "/owner/staff",
-  "h1": "సిబ్బంది & లాగిన్‌లు"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/tasks",
-  "status": 200,
-  "final": "/owner/tasks",
-  "h1": "పనులు"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/complaints",
-  "status": 200,
-  "final": "/owner/complaints",
-  "h1": "ఫిర్యాదులు"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/compliance",
-  "status": 200,
-  "final": "/owner/compliance",
-  "h1": "నిబంధనల పత్రాలు"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/listing",
-  "status": 200,
-  "final": "/owner/listing",
-  "h1": "లిస్టింగ్ · Ashoka Men's PG"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/reports",
-  "status": 200,
-  "final": "/owner/reports",
-  "h1": "నివేదికలు"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/billing",
-  "status": 200,
-  "final": "/owner/billing",
-  "h1": "ప్లాన్ & బిల్లింగ్"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/account",
-  "status": 200,
-  "final": "/owner/account",
-  "h1": "ఖాతా"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/payments/settings",
-  "status": 200,
-  "final": "/owner/payments/settings",
-  "h1": "చెల్లింపు సెట్టింగ్‌లు"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/reviews",
-  "status": 200,
-  "final": "/owner/reviews",
-  "h1": "సమీక్షలు"
- },
- {
-  "persona": "qa-owner",
-  "lang": "te",
-  "url": "/owner/beds",
-  "status": 200,
-  "final": "/owner/beds",
-  "h1": "బెడ్ మ్యాప్"
- }
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "LOGIN",
+    "final": "/owner"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner",
+    "status": 200,
+    "final": "/owner",
+    "h1": "Good evening, Srinivas"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/residents",
+    "status": 200,
+    "final": "/owner/residents",
+    "h1": "Residents"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/rooms",
+    "status": 200,
+    "final": "/owner/rooms",
+    "h1": "Rooms & rent"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/requests",
+    "status": 200,
+    "final": "/owner/requests",
+    "h1": "Requests"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/payments",
+    "status": 200,
+    "final": "/owner/payments",
+    "h1": "Payments"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/money",
+    "status": 200,
+    "final": "/owner/money",
+    "h1": "Money"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book",
+    "status": 200,
+    "final": "/owner/book",
+    "h1": "Income & expenses"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/more",
+    "status": 200,
+    "final": "/owner/more",
+    "h1": "More"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/team",
+    "status": 200,
+    "final": "/owner/staff",
+    "h1": "Staff & logins"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/staff",
+    "status": 200,
+    "final": "/owner/staff",
+    "h1": "Staff & logins"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/tasks",
+    "status": 200,
+    "final": "/owner/tasks",
+    "h1": "Tasks"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/complaints",
+    "status": 200,
+    "final": "/owner/complaints",
+    "h1": "Complaints"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/compliance",
+    "status": 200,
+    "final": "/owner/compliance",
+    "h1": "Compliance"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/listing",
+    "status": 200,
+    "final": "/owner/listing",
+    "h1": "Listing · Ashoka Men's PG"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/reports",
+    "status": 200,
+    "final": "/owner/reports",
+    "h1": "Reports"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/billing",
+    "status": 200,
+    "final": "/owner/billing",
+    "h1": "Plan & billing"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/account",
+    "status": 200,
+    "final": "/owner/account",
+    "h1": "Account"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/payments/settings",
+    "status": 200,
+    "final": "/owner/payments/settings",
+    "h1": "Payment settings"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/reviews",
+    "status": 200,
+    "final": "/owner/reviews",
+    "h1": "Reviews"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/beds",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/payments/upi",
+    "status": 200,
+    "final": "/owner/payments/upi",
+    "h1": "Payments to confirm"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/properties/new",
+    "status": 200,
+    "final": "/owner/properties/new",
+    "h1": "Add a property"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/add?direction=out",
+    "status": 200,
+    "final": "/owner/book/add?direction=out",
+    "h1": "Add expense"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/listing/check-crops",
+    "status": 200,
+    "final": "/owner/listing/check-crops",
+    "h1": "Check crops"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/complaints/ba531eb6-a482-41bf-9723-6dc755b50543",
+    "status": 200,
+    "final": "/owner/complaints/ba531eb6-a482-41bf-9723-6dc755b50543",
+    "h1": "Internet · Room 102, bed A · Mahesh"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/cash",
+    "status": 200,
+    "final": "/owner/book/cash",
+    "h1": "Cash & bank"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/claims",
+    "status": 200,
+    "final": "/owner/book/claims",
+    "h1": "Expense claims"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/move-in",
+    "status": 200,
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/259?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/258?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/256?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/254?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/253?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/251?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/249?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/248?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/246?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/244?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/242?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/240?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/239?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/237?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/235?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/234?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/232?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/230?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/229?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/227?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/documents/225?language=en",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/move-in",
+    "h1": "Move in a resident"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/deposits",
+    "status": 200,
+    "final": "/owner/book/deposits",
+    "h1": "Deposits held"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/bills",
+    "status": 200,
+    "final": "/owner/book/bills",
+    "h1": "Bills to pay"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/categories",
+    "status": 200,
+    "final": "/owner/book/categories",
+    "h1": "Categories"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/reports",
+    "status": 200,
+    "final": "/owner/book/reports",
+    "h1": "Reports"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/entries/7420276d-c7e0-44d2-8ad5-3806b455b8df",
+    "status": 200,
+    "final": "/owner/book/entries/7420276d-c7e0-44d2-8ad5-3806b455b8df",
+    "h1": "Entry MB-2E9VDZ"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/staff/875f7b29-273c-4032-85c7-84da1d18427d",
+    "status": 200,
+    "final": "/owner/staff/875f7b29-273c-4032-85c7-84da1d18427d",
+    "h1": "Demo Warden"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/tasks?view=today",
+    "status": 200,
+    "final": "/owner/tasks?view=today",
+    "h1": "Tasks"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/tasks?view=upcoming",
+    "status": 200,
+    "final": "/owner/tasks?view=upcoming",
+    "h1": "Tasks"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/tasks?view=done",
+    "status": 200,
+    "final": "/owner/tasks?view=done",
+    "h1": "Tasks"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/claims?status=submitted",
+    "status": 200,
+    "final": "/owner/book/claims?status=submitted",
+    "h1": "Expense claims"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/claims?status=submitted&all=1",
+    "status": 200,
+    "final": "/owner/book/claims?status=submitted&all=1",
+    "h1": "Expense claims"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/claims?status=approved",
+    "status": 200,
+    "final": "/owner/book/claims?status=approved",
+    "h1": "Expense claims"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/claims?status=rejected",
+    "status": 200,
+    "final": "/owner/book/claims?status=rejected",
+    "h1": "Expense claims"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/claims?status=all",
+    "status": 200,
+    "final": "/owner/book/claims?status=all",
+    "h1": "Expense claims"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/reports/export?kind=pdf&start=2026-12-01&end=2026-12-18&language=en&property=22925183-8228-455e-8a36-0089b1afced2&operator=50d6e070-213c-4321-8d5c-2dab290e4636",
+    "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"https://qa.niva",
+    "final": "/owner/book/claims?status=all",
+    "h1": "Expense claims"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/claims?all=1&status=submitted",
+    "status": 200,
+    "final": "/owner/book/claims?all=1&status=submitted",
+    "h1": "Expense claims"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/claims?all=1&status=approved",
+    "status": 200,
+    "final": "/owner/book/claims?all=1&status=approved",
+    "h1": "Expense claims"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/claims?all=1&status=rejected",
+    "status": 200,
+    "final": "/owner/book/claims?all=1&status=rejected",
+    "h1": "Expense claims"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/claims?all=1&status=all",
+    "status": 200,
+    "final": "/owner/book/claims?all=1&status=all",
+    "h1": "Expense claims"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/claims?status=approved&all=1",
+    "status": 200,
+    "final": "/owner/book/claims?status=approved&all=1",
+    "h1": "Expense claims"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "en",
+    "url": "/owner/book/claims?status=rejected&all=1",
+    "status": 200,
+    "final": "/owner/book/claims?status=rejected&all=1",
+    "h1": "Expense claims"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "LOGIN",
+    "final": "/owner"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner",
+    "status": 200,
+    "final": "/owner",
+    "h1": "శుభ సాయంత్రం, Srinivas గారు"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/residents",
+    "status": 200,
+    "final": "/owner/residents",
+    "h1": "నివాసితులు"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/rooms",
+    "status": 200,
+    "final": "/owner/rooms",
+    "h1": "గదులు & అద్దె"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/requests",
+    "status": 200,
+    "final": "/owner/requests",
+    "h1": "అభ్యర్థనలు"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/payments",
+    "status": 200,
+    "final": "/owner/payments",
+    "h1": "చెల్లింపులు"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/money",
+    "status": 200,
+    "final": "/owner/money",
+    "h1": "డబ్బు"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/book",
+    "status": 200,
+    "final": "/owner/book",
+    "h1": "ఆదాయం & ఖర్చులు"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/more",
+    "status": 200,
+    "final": "/owner/more",
+    "h1": "మరిన్ని"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/team",
+    "status": 200,
+    "final": "/owner/staff",
+    "h1": "సిబ్బంది & లాగిన్‌లు"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/staff",
+    "status": 200,
+    "final": "/owner/staff",
+    "h1": "సిబ్బంది & లాగిన్‌లు"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/tasks",
+    "status": 200,
+    "final": "/owner/tasks",
+    "h1": "పనులు"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/complaints",
+    "status": 200,
+    "final": "/owner/complaints",
+    "h1": "ఫిర్యాదులు"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/compliance",
+    "status": 200,
+    "final": "/owner/compliance",
+    "h1": "నిబంధనల పత్రాలు"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/listing",
+    "status": 200,
+    "final": "/owner/listing",
+    "h1": "లిస్టింగ్ · Ashoka Men's PG"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/reports",
+    "status": 200,
+    "final": "/owner/reports",
+    "h1": "నివేదికలు"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/billing",
+    "status": 200,
+    "final": "/owner/billing",
+    "h1": "ప్లాన్ & బిల్లింగ్"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/account",
+    "status": 200,
+    "final": "/owner/account",
+    "h1": "ఖాతా"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/payments/settings",
+    "status": 200,
+    "final": "/owner/payments/settings",
+    "h1": "చెల్లింపు సెట్టింగ్‌లు"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/reviews",
+    "status": 200,
+    "final": "/owner/reviews",
+    "h1": "సమీక్షలు"
+  },
+  {
+    "persona": "qa-owner",
+    "lang": "te",
+    "url": "/owner/beds",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  }
 ]

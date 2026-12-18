@@ -327,12 +327,13 @@ def _may_manage(user: CurrentUser, role: str, operator_id: UUID | None) -> bool:
     return user.scope == perm.OPERATOR and role in perm.OPERATOR_GRANTABLE and operator_id in user.operator_ids
 
 
-def _account_by_phone(conn: psycopg.Connection, phone: str, columns: str) -> dict | None:
+def _account_by_phone(conn: psycopg.Connection, phone: str) -> dict | None:
     """The account a grant by mobile goes to: the one that proved the number. Unverified copies are only contact
     numbers anyone can type in (sign-up, POST /me/contact/phone): one is used only when it is the only account with
     that number; several and none verified is 409 phone_ambiguous (find them by email)."""
-    rows = conn.execute(f"""SELECT {columns}, phone_verified_at IS NOT NULL AS proven FROM users WHERE phone = %s
-                            ORDER BY phone_verified_at IS NULL, created_at""", (phone,)).fetchall()
+    rows = conn.execute("""SELECT id, name, phone, email, email_verified_at, phone_verified_at IS NOT NULL AS proven
+                           FROM users WHERE phone = %s ORDER BY phone_verified_at IS NULL, created_at""",
+                        (phone,)).fetchall()
     if not rows:
         return None
     if not rows[0]["proven"] and len(rows) > 1:
@@ -360,12 +361,12 @@ def create_role_grant(body: GrantIn, user: CurrentUser = Depends(require("team.m
         if not note or len(note) < 5:
             raise ApiError(422, "authority_verification_note_required")
         org = au.load_org(conn, body.authority_org_id)
-        target = _account_by_phone(conn, body.phone, "id, name, phone, email, email_verified_at")
+        target = _account_by_phone(conn, body.phone)
         if not target or not target["email_verified_at"] or not au.is_government_email(target["email"]):
             raise ApiError(422, "authority_email_not_government")
     else:
         note = None
-        target = _account_by_phone(conn, body.phone, "id") or conn.execute(
+        target = _account_by_phone(conn, body.phone) or conn.execute(
             "INSERT INTO users (phone) VALUES (%s) RETURNING id", (body.phone,)).fetchone()
     # An officer is never also on the NivasGo team (the database refuses it too).
     clash = PLATFORM_ROLES if officer else (("authority_user",) if body.role in PLATFORM_ROLES else ())

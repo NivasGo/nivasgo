@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { MAILPIT_URL, WEB_URL, emailFromMailpit, randomPhone } from "../stack";
-import { en, useEnglish, screenshot } from "./helpers";
+import { en, useEnglish, screenshot, confirmWomenOnly } from "./helpers";
 
 // Accounts (docs/adr/0022, 0036): sign-up by email (signed in at once, verify link), guest requests held until the
 // emailed link, email + password login, forgot/reset by link, cool-down, sign-up with an email that has an
@@ -102,6 +102,7 @@ test("guest: schedule a visit without an account; nothing is sent until the emai
   await expect(page.getByLabel(en("login.code"))).toHaveCount(0); // and no code
   await page.getByLabel(en("login.acceptTerms")).check();
   const since = new Date();
+  await confirmWomenOnly(page);
   await page.locator("main form button[type=submit]").click();
   await expect(page.getByRole("heading", { name: en("signup.checkEmail") })).toBeVisible();
   await expect(page.getByText(en("guest.checkEmailText", { email }))).toBeVisible();

@@ -1,15 +1,9 @@
 [
- [
-  "PASS",
-  "tenant logs in on the web (Turnstile live)"
- ],
- [
-  "PASS",
-  "owner logs in on the web"
- ],
- [
-  "FAIL",
-  "tenant sends a Request to book at Sri Sai Ladies Hostel (consent required)",
-  "not sent: You already have an open request for this place."
- ]
+  ["PASS", "tenant logs in on the web (Turnstile live)"],
+  ["PASS", "owner logs in on the web"],
+  [
+    "FAIL",
+    "tenant sends a Request to book at Sri Sai Ladies Hostel (consent required)",
+    "not sent: You already have an open request for this place."
+  ]
 ]

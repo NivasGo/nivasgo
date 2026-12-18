@@ -1,31 +1,13 @@
 [
- [
-  "PASS",
-  "tenant logs in on the web (Turnstile live)"
- ],
- [
-  "PASS",
-  "owner logs in on the web"
- ],
- [
-  "PASS",
-  "tenant schedules a visit at Sri Sai Ladies Hostel"
- ],
- [
-  "PASS",
-  "owner sees the visit (no phone yet) and confirms it"
- ],
- [
-  "PASS",
-  "tenant sees the confirmed visit with the address"
- ],
- [
-  "PASS",
-  "tenant cancels the visit with a reason"
- ],
- [
-  "FAIL",
-  "owner accepts the tenant's Request to book and holds a bed",
-  "expect(locator).toBeVisible() failed"
- ]
+  ["PASS", "tenant logs in on the web (Turnstile live)"],
+  ["PASS", "owner logs in on the web"],
+  ["PASS", "tenant schedules a visit at Sri Sai Ladies Hostel"],
+  ["PASS", "owner sees the visit (no phone yet) and confirms it"],
+  ["PASS", "tenant sees the confirmed visit with the address"],
+  ["PASS", "tenant cancels the visit with a reason"],
+  [
+    "FAIL",
+    "owner accepts the tenant's Request to book and holds a bed",
+    "expect(locator).toBeVisible() failed"
+  ]
 ]
