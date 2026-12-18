@@ -32,7 +32,8 @@ const config: NextConfig = {
       // Pages opened from emailed one-time links: the token must never leak in a Referer header.
       // (Later rules win for the same header.)
       {
-        source: "/(reset-password|verify-email|guest/confirm)",
+        source:
+          "/(reset-password|verify-email|guest/confirm|owner/payments/confirm-change|owner/login)",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
       // Pay links carry their token in the path (/pay/<token>, /pay/<token>/upi).

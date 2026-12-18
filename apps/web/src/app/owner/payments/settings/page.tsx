@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { PaymentSettingsView } from "@/components/owner/upi/PaymentSettingsView";
 import { Alert, PageHeader } from "@/components/owner/ui";
+import { mobileLoginEnabled } from "@/lib/auth-options";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
 
@@ -39,6 +40,7 @@ export default async function PaymentSettingsPage() {
           operatorId={p.operator_id}
           phone={ctx.user.phone}
           hasPassword={ctx.user.has_password}
+          mobileLogin={await mobileLoginEnabled()}
         />
       )}
     </OwnerShell>

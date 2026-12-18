@@ -2791,6 +2791,30 @@ export type ComplianceStatus = {
 };
 
 /**
+ * ConfirmLinkIn
+ */
+export type ConfirmLinkIn = {
+    /**
+     * Token
+     *
+     * From the link emailed to you
+     */
+    token: string;
+};
+
+/**
+ * ConfirmLinkSent
+ */
+export type ConfirmLinkSent = {
+    /**
+     * Expires At
+     *
+     * The emailed link works until then (30 minutes, once)
+     */
+    expires_at: string;
+};
+
+/**
  * ConsentChallenge
  */
 export type ConsentChallenge = {
@@ -33459,6 +33483,125 @@ export type ConfirmOnlineAccountChangeResponses = {
 };
 
 export type ConfirmOnlineAccountChangeResponse = ConfirmOnlineAccountChangeResponses[keyof ConfirmOnlineAccountChangeResponses];
+
+export type EmailOnlineAccountChangeLinkData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Account Change Id
+         */
+        account_change_id: string;
+    };
+    query?: never;
+    url: '/v1/payment-settings/online-account-changes/{account_change_id}/email-link';
+};
+
+export type EmailOnlineAccountChangeLinkErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type EmailOnlineAccountChangeLinkError = EmailOnlineAccountChangeLinkErrors[keyof EmailOnlineAccountChangeLinkErrors];
+
+export type EmailOnlineAccountChangeLinkResponses = {
+    /**
+     * Successful Response
+     */
+    202: ConfirmLinkSent;
+};
+
+export type EmailOnlineAccountChangeLinkResponse = EmailOnlineAccountChangeLinkResponses[keyof EmailOnlineAccountChangeLinkResponses];
+
+export type ConfirmOnlineAccountChangeByEmailData = {
+    body: ConfirmLinkIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/payment-settings/online-account-changes/confirm-by-email';
+};
+
+export type ConfirmOnlineAccountChangeByEmailErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type ConfirmOnlineAccountChangeByEmailError = ConfirmOnlineAccountChangeByEmailErrors[keyof ConfirmOnlineAccountChangeByEmailErrors];
+
+export type ConfirmOnlineAccountChangeByEmailResponses = {
+    /**
+     * Successful Response
+     */
+    200: PaymentSettings;
+};
+
+export type ConfirmOnlineAccountChangeByEmailResponse = ConfirmOnlineAccountChangeByEmailResponses[keyof ConfirmOnlineAccountChangeByEmailResponses];
 
 export type UpiIdCheckQueueData = {
     body?: never;

@@ -1922,9 +1922,9 @@ export const en = {
   "admin.usr.requests": "Data requests",
   "admin.usr.req.requested": "Waiting",
   "admin.usr.req.closed": "Closed",
-  "admin.usr.phone": "Phone number (10 digits)",
-  "admin.usr.lookupHelp": "Exact number only. Every lookup is logged.",
-  "admin.usr.none": "No account with this number.",
+  "admin.usr.phone": "Mobile number (10 digits) or email",
+  "admin.usr.lookupHelp": "Exact number or email only. Every lookup is logged.",
+  "admin.usr.none": "No account with this number or email.",
   "admin.usr.noName": "No name given",
   "admin.usr.blocked": "Blocked",
   "admin.usr.erased": "Erased",
@@ -2078,7 +2078,11 @@ export const en = {
   "shortlist.deviceNote": "Shortlisted on this device. Log in to keep them in your account.",
   "oc.le.missing.ownerEmail":
     "Verify your email first (on the Account page). A listing goes live only when an owner's mobile and email are both verified.",
-  "error.link_invalid": "This link has expired or was already used. Ask for a new code.",
+  "error.link_invalid": "This link has expired or was already used. Ask for a new one.",
+  "error.password_changed_recently":
+    "Your password was changed in the last 24 hours. For your safety, confirm this payout account change after 24 hours.",
+  "error.link_other_account":
+    "This link was sent to another account. Log in as the person it was sent to, then open it again.",
   "error.signup_expired": "This took too long. Ask for a new code and start again.",
   "error.email_in_use": "Another account already uses this email.",
   "error.phone_in_use": "Another account already uses this mobile number.",
@@ -3606,7 +3610,7 @@ export const en = {
     "Clear it after you have checked with the owner and the tenant that the booking amount went back. The owner never recorded this refund, so clearing records it (RF-, recorded by NivasGo support) and tells the tenant.",
   "uo.ps.change.title": "NivasGo asked to change your online payment account",
   "uo.ps.change.text":
-    "New bank account {bank}, asked on {date}. Payments keep going to your current account until you confirm with a code to your mobile.",
+    "New bank account {bank}, asked on {date}. Payments keep going to your current account until you confirm.",
   "uo.ps.change.notYou": "Didn't expect this? Don't confirm, and call NivasGo support.",
   "uo.gateway.razorpay": "Razorpay",
   "uo.gateway.cashfree": "Cashfree",
@@ -3616,6 +3620,15 @@ export const en = {
   "uo.ps.change.call": "Call NivasGo support",
   "uo.ps.change.confirm": "Confirm with a code",
   "uo.ps.change.done": "Confirmed. Online payments now settle to the new account.",
+  "uo.ps.change.emailLink": "Email me a confirm link",
+  "uo.ps.change.emailAgain": "Send the link again",
+  "uo.ps.change.linkSent":
+    "We emailed a confirm link to your verified email. Open it within 30 minutes on a device where you are logged in to NivasGo.",
+  "uo.ps.cc.title": "Confirm the account change",
+  "uo.ps.cc.text":
+    "New bank account {bank}, asked on {date}. When you confirm, your online payments settle to this new account.",
+  "uo.ps.cc.confirm": "Confirm the change",
+  "uo.ps.cc.back": "Back to Payment settings",
   "uo.nav.confirm": "Payments to confirm",
   "uo.nav.settings": "Payment settings",
   "nyn.title": "Needs you now",
