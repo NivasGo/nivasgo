@@ -5,6 +5,7 @@ import {
   errorMessage,
   formatDayMonth,
   formatPaise,
+  localeNames,
   t,
   type Locale,
   type MessageKey,
@@ -227,6 +228,12 @@ export function ResidentPanel({
         )}
         {row(tr("oc.res.emergency"), `${d.emergency_contact_name} · ${d.emergency_contact_phone}`)}
         {!consentPending && row(tr("oc.res.consent"), consentText())}
+        {!consentPending &&
+          d.consent_language &&
+          row(
+            tr("oc.res.consentLanguage"),
+            localeNames[d.consent_language as Locale] ?? d.consent_language,
+          )}
       </dl>
       {d.consent_upload_id && (
         <a

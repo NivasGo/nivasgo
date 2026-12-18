@@ -16515,7 +16515,8 @@
             "schema": {
               "enum": [
                 "en",
-                "te"
+                "te",
+                "hi"
               ],
               "type": "string",
               "default": "en",
@@ -16785,7 +16786,8 @@
             "schema": {
               "enum": [
                 "en",
-                "te"
+                "te",
+                "hi"
               ],
               "type": "string",
               "default": "en",
@@ -17700,7 +17702,8 @@
             "schema": {
               "enum": [
                 "en",
-                "te"
+                "te",
+                "hi"
               ],
               "type": "string",
               "default": "en",
@@ -18244,7 +18247,8 @@
             "schema": {
               "enum": [
                 "en",
-                "te"
+                "te",
+                "hi"
               ],
               "type": "string",
               "default": "en",
@@ -53656,6 +53660,17 @@
             "title": "Agree To Privacy Notice",
             "description": "The resident agreed to the privacy notice on the link (needed when consent_needed)",
             "default": false
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "te",
+              "hi"
+            ],
+            "title": "Language",
+            "description": "The language the notice was shown in on the link",
+            "default": "en"
           }
         },
         "type": "object",
@@ -59270,6 +59285,23 @@
             "format": "uuid",
             "title": "Upload Id",
             "description": "Completed upload (purpose consent_form) of the signed form, for the stay's property"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "te",
+                  "hi"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language",
+            "description": "The language of the signed form; default: the resident's message language"
           }
         },
         "type": "object",
@@ -64829,13 +64861,31 @@
               }
             ],
             "title": "Consent At"
+          },
+          "consent_language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "te",
+                  "hi"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent Language",
+            "description": "The language the notice was shown in; null while pending or for consents recorded before this was stored"
           }
         },
         "type": "object",
         "required": [
           "consent_method",
           "consent_version",
-          "consent_at"
+          "consent_at",
+          "consent_language"
         ],
         "title": "ResidentConsent"
       },
@@ -64913,6 +64963,23 @@
               }
             ],
             "title": "Consent At"
+          },
+          "consent_language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "te",
+                  "hi"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent Language",
+            "description": "The language the notice was shown in (en/te/hi); null while pending or for older consents"
           },
           "consent_upload_id": {
             "anyOf": [

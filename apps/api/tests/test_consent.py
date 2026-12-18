@@ -90,7 +90,7 @@ def test_paper_consent_needs_the_signed_form_and_stores_it(client, db, world, gi
     assert db.execute("SELECT resident_id::text FROM uploads WHERE id = %s", (upload,)).fetchone()[0] == resident_id
     rec = audits(db, "consent.record")
     assert rec == [{"method": "paper", "notice_version": settings.privacy_notice_version, "stay_id": stay_id,
-                    "upload_id": upload}]
+                    "upload_id": upload, "language": "en"}]
     # One form, one resident.
     again = move_in(client, h, girls_pg["r101"]["beds"][1]["id"], phone="+919000400002", upload=upload)
     assert again.status_code == 409
@@ -169,7 +169,7 @@ def test_invite_link_asks_for_consent_and_records_it(client, db, world, girls_pg
     rec = db.execute("SELECT actor_id::text, entity_id, detail FROM audit_log WHERE action = 'consent.record'"
                      ).fetchone()
     assert rec == (str(me["id"]), stay["resident_id"],
-                   {"method": "invite_link", "notice_version": settings.privacy_notice_version})
+                   {"method": "invite_link", "notice_version": settings.privacy_notice_version, "language": "en"})
     assert audits(db, "invite.accept")[-1]["consent"] == "invite_link"
 
 
@@ -217,3 +217,62 @@ def test_retention_deletes_the_signed_form_with_the_register_data(client, db, wo
     assert db.execute("SELECT status FROM uploads WHERE id = %s", (upload,)).fetchone()[0] == "deleted"
     assert audits(db, "file.deleted")[-1] == {"purpose": "consent_form", "reason": "retention",
                                               "resident_id": stay["resident_id"]}
+
+
+def test_consent_can_be_asked_in_hindi_and_the_resident_keeps_hindi(client, db, world, girls_pg, mobile_login_on):
+    """Hindi is a third language for the privacy notice (draft, needs native + legal review). The consent version
+    and timestamp are recorded exactly as for English and Telugu; only the language set grew."""
+    h, pid = world["owner"]["h"], girls_pg["property"]["id"]
+    bed = girls_pg["r101"]["beds"][0]["id"]
+    c = client.post("/v1/move-in/consent", headers=h, json={"property_id": pid, "phone": PHONE, "language": "hi"})
+    assert c.status_code == 201, c.text
+    cid = c.json()["challenge_id"]
+    assert db.execute("SELECT language, notice_version FROM consent_challenges WHERE id = %s", (cid,)
+                      ).fetchone() == ("hi", settings.privacy_notice_version)
+    # The notice goes out in Hindi, on SMS and WhatsApp, with the privacy words of the wording table.
+    sent = db.execute("""SELECT o.language, t.body, o.variables FROM notifications_outbox o
+                         JOIN notification_templates t ON t.id = o.template_id
+                         WHERE o.event_key = 'resident.consent_code' ORDER BY o.id""").fetchall()
+    assert sent and all(lang == "hi" and "गोपनीयता सूचना" in body and "{code}" in body for lang, body, _ in sent)
+    code = sent[0][2]["code"]
+    assert client.post(f"/v1/move-in/consent/{cid}/verify", headers=h, json={"code": code}).json()["verified"] is True
+    stay = client.post("/v1/stays/move-in", headers=h, json={
+        "bed_id": bed, "resident": resident(phone=PHONE), "consent_challenge_id": cid, "language": "hi"})
+    assert stay.status_code == 201, stay.text
+    row = db.execute("""SELECT consent_method, consent_version, consent_at IS NOT NULL, language, consent_language
+                        FROM residents""").fetchone()
+    assert row == ("otp", settings.privacy_notice_version, True, "hi", "hi")
+    assert audits(db, "consent.record")[-1]["language"] == "hi"
+    # Another operator still cannot use or verify it.
+    assert client.post(f"/v1/move-in/consent/{cid}/verify", headers=world["other_owner"]["h"],
+                       json={"code": code}).status_code == 404
+
+
+def test_each_consent_stores_the_language_of_the_notice(client, db, world, girls_pg):
+    """Language (en/te/hi) next to version and timestamp, whichever way consent was given; shown on the resident
+    panel and in the audit row. Pending consent has none (the database refuses one)."""
+    h, pid = world["owner"]["h"], girls_pg["property"]["id"]
+    lang = lambda stay_id: db.execute(  # noqa: E731
+        "SELECT res.consent_language FROM stays s JOIN residents res ON res.id = s.resident_id WHERE s.id = %s",
+        (stay_id,)).fetchone()[0]
+    # Paper later, in Telugu.
+    stay = move_in(client, h, girls_pg["r101"]["beds"][0]["id"]).json()
+    assert lang(stay["id"]) is None
+    with pytest.raises(psycopg.errors.CheckViolation):
+        with db.transaction():
+            db.execute("UPDATE residents SET consent_language = 'en' WHERE id = %s", (stay["resident_id"],))
+    ok = client.post(f"/v1/stays/{stay['id']}/consent/paper", headers=h,
+                     json={"upload_id": form(db, world, pid), "language": "te"})
+    assert ok.status_code == 200, ok.text
+    assert ok.json()["consent_language"] == "te" and lang(stay["id"]) == "te"
+    assert audits(db, "consent.record")[-1]["language"] == "te"
+    detail = client.get(f"/v1/stays/{stay['id']}/resident", headers=h).json()
+    assert (detail["consent_version"], detail["consent_language"]) == (settings.privacy_notice_version, "te")
+    # On the invite link, in Hindi.
+    other = move_in(client, h, girls_pg["r101"]["beds"][1]["id"], phone="+919000400004").json()
+    token = token_of(invite_resident(client, h, other["id"])["url"])
+    me = account(db, "+919000400005", 5)
+    r = client.post(f"/v1/invite-links/{token}/accept", headers=me["h"],
+                    json={"agree_to_privacy_notice": True, "language": "hi"})
+    assert r.status_code == 200, r.text
+    assert lang(other["id"]) == "hi" and audits(db, "consent.record")[-1]["language"] == "hi"

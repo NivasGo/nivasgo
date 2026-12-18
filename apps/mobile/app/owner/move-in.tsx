@@ -7,7 +7,13 @@ import {
   startMoveInConsent,
   verifyMoveInConsent,
 } from "@nivasgo/api-client";
-import { noticeLanguage, errorMessage, formatPaise, type MessageKey } from "@nivasgo/i18n";
+import {
+  localeNames,
+  noticeLanguage,
+  errorMessage,
+  formatPaise,
+  type MessageKey,
+} from "@nivasgo/i18n";
 import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -64,7 +70,7 @@ export default function MoveIn() {
   const [bookingId, setBookingId] = useState<string | null>(null);
   const [bedId, setBedId] = useState<string>("");
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [lang, setLang] = useState<"en" | "te">(noticeLanguage(locale));
+  const [lang, setLang] = useState<"en" | "te" | "hi">(noticeLanguage(locale));
   const [phone, setPhone] = useState("");
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState("");
@@ -83,7 +89,7 @@ export default function MoveIn() {
     emergencyPhone: "",
     rent: "",
     deposit: "",
-    paid: true,
+    paid: false, // no money recorded unless the owner ticks "Deposit received now"
     method: "upi" as (typeof METHODS)[number],
     ref: "",
   });
@@ -394,13 +400,8 @@ export default function MoveIn() {
           {tr("oc.mi.language")}
         </Txt>
         <View style={s.rowWrap}>
-          {(["en", "te"] as const).map((l) => (
-            <Chip
-              key={l}
-              label={l === "en" ? "English" : "తెలుగు"}
-              selected={lang === l}
-              onPress={() => setLang(l)}
-            />
+          {(["en", "te", "hi"] as const).map((l) => (
+            <Chip key={l} label={localeNames[l]} selected={lang === l} onPress={() => setLang(l)} />
           ))}
         </View>
         {!verified && (

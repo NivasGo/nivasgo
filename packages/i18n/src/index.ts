@@ -28,11 +28,12 @@ export function apiLanguage(locale: Locale): ApiLanguage {
 }
 
 /**
- * The languages a resident can be asked to agree to the privacy notice in (move-in consent, ADR 0022): only the ones
- * the notice and the SMS exist in. A Hindi screen offers English (the notice has no Hindi text yet).
+ * The languages a resident can be asked to agree to the privacy notice in (move-in consent, ADR 0022): English,
+ * Telugu and Hindi (the Hindi notice is a draft until native and legal review, docs/legal/counsel-review.md). The
+ * consent code SMS has no registered Hindi text yet, so it goes in English until it does.
  */
-export function noticeLanguage(locale: Locale): "en" | "te" {
-  return locale === "te" ? "te" : "en";
+export function noticeLanguage(locale: Locale): "en" | "te" | "hi" {
+  return locale;
 }
 
 const dictionaries: Record<Locale, Record<MessageKey, string>> = { en, te, hi };

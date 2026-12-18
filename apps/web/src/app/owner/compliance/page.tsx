@@ -31,7 +31,7 @@ export default async function CompliancePage() {
   const { data } = p
     ? await compliance({ client: await sessionClient(WEB_SESSION), path: { property_id: p.id } })
     : { data: undefined };
-  const exportLink = (kind: string, language?: "te") =>
+  const exportLink = (kind: string, language?: "te" | "hi") =>
     `/owner/exports/${kind}?property=${p?.id ?? ""}${language ? `&language=${language}` : ""}`;
 
   return (
@@ -129,6 +129,14 @@ export default async function CompliancePage() {
                       className="flex min-h-11 items-center text-ink underline"
                     >
                       {t(locale, "oc.export.registerTe")}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={exportLink("resident-register.pdf", "hi")}
+                      className="flex min-h-11 items-center text-ink underline"
+                    >
+                      {t(locale, "oc.export.registerHi")}
                     </a>
                   </li>
                   <li>

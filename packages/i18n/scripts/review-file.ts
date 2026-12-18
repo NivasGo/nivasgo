@@ -105,6 +105,21 @@ export function renderHindiReviewFile(): string {
   const words = [...catalog.matchAll(/^\s{4}"([\w.]+)": "((?:[^"\\]|\\.)*)",$/gm)].map(
     ([, k, v]) => `| \`${k}\` | ${esc(v ?? "")} | draft, needs native review | |`,
   );
+  const pdfText = readFileSync(
+    new URL("../../../apps/api/app/pdf_text.py", import.meta.url),
+    "utf8",
+  );
+  const pdf = [...pdfText.matchAll(/^(\w+_HI) = "((?:[^"\\]|\\.)*)"/gm)].map(
+    ([, name, body]) => `| \`${name}\` | ${esc(body ?? "")} | draft, needs native review | |`,
+  );
+  const mainCatalog = readFileSync(
+    new URL("../../../apps/api/app/notifications/catalog.py", import.meta.url),
+    "utf8",
+  );
+  const sms = [...mainCatalog.matchAll(/^(\w+_HI) = "((?:[^"\\]|\\.)*)"/gm)].map(
+    ([, name, body]) =>
+      `| \`${name}\` | ${esc(body ?? "")} | draft, needs native + legal review | |`,
+  );
   return [
     "# Hindi strings to review",
     "",
@@ -130,6 +145,21 @@ export function renderHindiReviewFile(): string {
     "| Key | Hindi draft | Status | Corrected Hindi |",
     "|---|---|---|---|",
     ...words,
+    "",
+    `## Privacy notice in the consent code message (apps/api/app/notifications/catalog.py): ${sms.length} to review`,
+    "",
+    "SMS (DLT) and WhatsApp text, registered with the providers like the English and Telugu text before it",
+    "can be sent. Also listed in docs/legal/counsel-review.md.",
+    "",
+    "| Name | Hindi draft | Status | Corrected Hindi |",
+    "|---|---|---|---|",
+    ...sms,
+    "",
+    `## PDF labels (apps/api/app/pdf_text.py): ${pdf.length} to review`,
+    "",
+    "| Label | Hindi draft | Status | Corrected Hindi |",
+    "|---|---|---|---|",
+    ...pdf,
     "",
   ].join("\n");
 }

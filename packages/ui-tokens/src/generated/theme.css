@@ -1,6 +1,14 @@
 /* Generated from src/tokens.json by scripts/generate.mjs. Do not edit. */
 
 @font-face {
+  font-family: "Noto Sans Devanagari";
+  src: url("../../fonts/web/NotoSansDevanagari.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0900-097F;
+}
+@font-face {
   font-family: "Baloo 2";
   src: url("../../fonts/web/Baloo2.woff2") format("woff2");
   font-weight: 600 700;
@@ -13,7 +21,7 @@
   font-weight: 600 700;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0C00-0C7F, U+0951-0952, U+0964-0965, U+200C-200D, U+25CC;
+  unicode-range: U+0C00-0C7F, U+200C-200D, U+25CC;
 }
 @font-face {
   font-family: "Hind";
@@ -28,7 +36,7 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0C00-0C7F, U+0951-0952, U+0964-0965, U+200C-200D, U+25CC;
+  unicode-range: U+0C00-0C7F, U+200C-200D, U+25CC;
 }
 @font-face {
   font-family: "Hind";
@@ -43,7 +51,7 @@
   font-weight: 500;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0C00-0C7F, U+0951-0952, U+0964-0965, U+200C-200D, U+25CC;
+  unicode-range: U+0C00-0C7F, U+200C-200D, U+25CC;
 }
 @font-face {
   font-family: "Hind";
@@ -58,7 +66,7 @@
   font-weight: 600;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0C00-0C7F, U+0951-0952, U+0964-0965, U+200C-200D, U+25CC;
+  unicode-range: U+0C00-0C7F, U+200C-200D, U+25CC;
 }
 @font-face {
   font-family: "Hind";
@@ -73,7 +81,7 @@
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+0C00-0C7F, U+0951-0952, U+0964-0965, U+200C-200D, U+25CC;
+  unicode-range: U+0C00-0C7F, U+200C-200D, U+25CC;
 }
 
 @theme {
@@ -123,9 +131,9 @@
   --shadow-*: initial;
   --shadow-float: 0 14px 44px rgba(9, 16, 30, 0.16);
   --shadow-card: 0 18px 50px rgba(9, 16, 30, 0.16);
-  --font-heading: 'Baloo 2', 'Baloo Tammudu 2', system-ui, sans-serif;
-  --font-body: 'Hind', 'Hind Guntur', system-ui, sans-serif;
-  --font-sans: 'Hind', 'Hind Guntur', system-ui, sans-serif;
+  --font-heading: 'Baloo 2', 'Baloo Tammudu 2', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-body: 'Hind', 'Hind Guntur', 'Noto Sans Devanagari', system-ui, sans-serif;
+  --font-sans: 'Hind', 'Hind Guntur', 'Noto Sans Devanagari', system-ui, sans-serif;
   --text-*: initial;
   --text-lead: var(--nv-lead-size);
   --text-lead--line-height: 1.55;

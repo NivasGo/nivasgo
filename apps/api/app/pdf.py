@@ -1,4 +1,4 @@
-"""PDF rendering with WeasyPrint (Pango + HarfBuzz shape Telugu correctly; Noto fonts in the image).
+"""PDF rendering with WeasyPrint (Pango + HarfBuzz shape Telugu and Devanagari correctly; Noto fonts in the image).
 
 Documents are plain HTML tables with escaped values; nothing user-supplied is ever treated as markup.
 """
@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from app import datefmt
 from app.pdf_text import label
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -14,8 +15,8 @@ IST = ZoneInfo("Asia/Kolkata")
 CSS = """
 @page { size: A4 landscape; margin: 14mm 12mm 16mm;
         @bottom-left { content: element(footer); } @bottom-right { content: counter(page) " / " counter(pages);
-        font: 8pt 'Noto Sans', 'Noto Sans Telugu', sans-serif; color: #4C5666; } }
-body { font: 9pt/1.4 'Noto Sans', 'Noto Sans Telugu', sans-serif; color: #0E2236; }
+        font: 8pt 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif; color: #4C5666; } }
+body { font: 9pt/1.4 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif; color: #0E2236; }
 h1 { font-size: 15pt; margin: 0 0 2mm; }
 .sub { color: #4C5666; margin-bottom: 5mm; }
 table { width: 100%; border-collapse: collapse; }
@@ -71,7 +72,7 @@ def generated_line(language: str, who: str) -> str:
 
 DOC_CSS = """
 @page { size: A5; margin: 14mm 12mm; }
-body { font: 10pt/1.45 'Noto Sans', 'Noto Sans Telugu', sans-serif; color: #0E2236; }
+body { font: 10pt/1.45 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif; color: #0E2236; }
 h1 { font-size: 16pt; margin: 0 0 4mm; }
 h2 { font-size: 11pt; margin: 2mm 0 1mm; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
@@ -95,11 +96,11 @@ def document_pdf(row: dict, language: str) -> bytes:
     if row["kind"] == "invoice":
         period = row["period"]
         title = lbl("INVOICE_TITLE")
-        what = lbl("DOC_RENT_FOR").format(month=f"{period:%b %Y}" if period else "", **where)
+        what = lbl("DOC_RENT_FOR").format(month=datefmt.month(period, language) if period else "", **where)
     else:
         title = lbl("RECEIPT_TITLE")
         what = lbl("DOC_DEPOSIT_FOR" if row["entry_type"] == "deposit_received" else "DOC_PAYMENT_FOR").format(**where)
-    lines = [(lbl("DOC_NUMBER"), row["number"]), (lbl("DOC_DATE"), f"{issued.day} {issued:%b %Y}"),
+    lines = [(lbl("DOC_NUMBER"), row["number"]), (lbl("DOC_DATE"), datefmt.full_day(issued, language)),
              (lbl("DOC_FROM"), f"{row['seller_legal_name'] or row['property']}, {row['property']}")]
     if row["seller_gstin"]:
         lines.append((lbl("DOC_GSTIN"), row["seller_gstin"]))
@@ -131,7 +132,7 @@ def settlement_pdf(row: dict, language: str) -> bytes:
     from app.money import rupees
 
     lbl = lambda name: label(name, language)  # noqa: E731
-    day = lambda d: f"{d.day} {d:%b %Y}"  # noqa: E731
+    day = lambda d: datefmt.full_day(d, language)  # noqa: E731
     now = datetime.now(IST)
     head = [(lbl("DOC_DATE"), day(now)), (lbl("DOC_FROM"), row["property"]), (lbl("DOC_TO"), row["resident"]),
             (lbl("SET_STAY"), lbl("SET_STAY_LINE").format(room=row["room"], bed=row["bed"],

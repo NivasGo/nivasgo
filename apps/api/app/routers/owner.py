@@ -14,7 +14,7 @@ from fastapi.responses import Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app import accounts, book, clock, consent, flags, listings, payments, pdf, photo_edits, plan_limits
+from app import accounts, book, clock, consent, datefmt, flags, listings, payments, pdf, photo_edits, plan_limits
 from app import permissions as perm
 from app import requests as rq
 from app import upi_payments as upi
@@ -100,12 +100,16 @@ def verify_move_in_consent(challenge_id: UUID, body: ConsentCode,
 class PaperConsentIn(BaseModel):
     upload_id: UUID = Field(description="Completed upload (purpose consent_form) of the signed form, for the stay's "
                                         "property")
+    language: Language | None = Field(default=None, description="The language of the signed form; default: the "
+                                                                 "resident's message language")
 
 
 class ResidentConsent(BaseModel):
     consent_method: Literal["otp", "legacy", "paper", "invite_link", "pending"]
     consent_version: str | None
     consent_at: datetime | None
+    consent_language: Language | None = Field(description="The language the notice was shown in; null while pending "
+                                                           "or for consents recorded before this was stored")
 
 
 @router.post("/stays/{stay_id}/consent/paper", response_model=ResidentConsent)
@@ -114,13 +118,13 @@ def record_paper_consent(stay_id: UUID, body: PaperConsentIn, user: CurrentUser 
     """"Consent given on paper" after move-in, for a resident whose consent is pending: the photo of the signed form
     (private; read through GET /v1/files/{id}). 409 consent_already_given when consent is already recorded."""
     stay = load_stay(conn, user, stay_id)
-    res = conn.execute("SELECT id, anonymized_at FROM residents WHERE id = %s FOR UPDATE",
+    res = conn.execute("SELECT id, anonymized_at, language FROM residents WHERE id = %s FOR UPDATE",
                        (stay["resident_id"],)).fetchone()
     if res["anonymized_at"] is not None:
         raise ApiError(404, "stay_not_found")
     attach_check(conn, body.upload_id, "consent_form", stay["property_id"])
-    return consent.record(conn, res["id"], method="paper", actor_id=user.id, upload_id=body.upload_id,
-                          stay_id=stay_id)
+    return consent.record(conn, res["id"], method="paper", actor_id=user.id, language=body.language or res["language"],
+                          upload_id=body.upload_id, stay_id=stay_id)
 
 
 # --- notice ------------------------------------------------------------------------------------------
@@ -669,6 +673,9 @@ class ResidentDetail(BaseModel):
     emergency_contact_phone: str
     consent_version: str | None = Field(description="The privacy notice accepted; null while consent is pending")
     consent_at: datetime | None
+    consent_language: Language | None = Field(
+        default=None, description="The language the notice was shown in (en/te/hi); null while pending or for older "
+                                  "consents")
     consent_upload_id: UUID | None = Field(
         description="Paper consent: the signed form's photo, read through GET /v1/files/{id} (audited)")
     id_documents: list[IdDocument]
@@ -703,7 +710,7 @@ def resident_detail(stay_id: UUID, user: CurrentUser = Depends(require("resident
     return {"resident": row, "id_documents": docs, "settlement": settlement, "online_refund_max_paise": online_max,
             **{k: res[k] for k in ("gender", "id_masked", "permanent_address", "occupation", "employer_or_institute",
                                    "emergency_contact_name", "emergency_contact_phone", "consent_version",
-                                   "consent_at", "consent_upload_id")},
+                                   "consent_at", "consent_language", "consent_upload_id")},
             "id_type": str(res["id_type"])}
 
 
@@ -1515,7 +1522,7 @@ def _pdf_response(data: bytes, filename: str) -> Response:
 @router.get("/properties/{property_id}/exports/resident-register.pdf", response_class=Response,
             responses={200: {"description": "PDF (police register layout)",
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
-def resident_register_pdf(property_id: UUID, language: Literal["en", "te"] = "en",
+def resident_register_pdf(property_id: UUID, language: Language = "en",
                           user: CurrentUser = Depends(require("residents.read")),
                           conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Current residents, police-register layout, English or Telugu labels. Audited."""
@@ -1529,7 +1536,8 @@ def resident_register_pdf(property_id: UUID, language: Literal["en", "te"] = "en
         title=f"{label('REGISTER_TITLE', lang)} · {p['name']}", subtitle=p["address"], language=lang, columns=cols,
         rows=[[f"{r['room']} {r['bed']}", r["full_name"], r["phone"], r["gender"], f"{r['id_type']} {r['id_masked']}",
                r["permanent_address"], " · ".join(x for x in (r["occupation"], r["employer_or_institute"]) if x),
-               f"{r['emergency_contact_name']} {r['emergency_contact_phone']}", r["move_in_date"].strftime("%d %b %Y"),
+               f"{r['emergency_contact_name']} {r['emergency_contact_phone']}",
+               datefmt.full_day(r["move_in_date"], lang),
                label(_POLICE.get(r["police"], "POLICE_NOT_STARTED"), lang)] for r in rows],
         footer=pdf.generated_line(lang, user.name or user.phone))
     audit(conn, user.id, "export.resident_register", "property", str(property_id),
@@ -1570,7 +1578,7 @@ def rent_roll_csv(property_id: UUID, user: CurrentUser = Depends(require("report
 @router.get("/properties/{property_id}/exports/rent-roll.pdf", response_class=Response,
             responses={200: {"description": "PDF",
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
-def rent_roll_pdf(property_id: UUID, language: Literal["en", "te"] = "en",
+def rent_roll_pdf(property_id: UUID, language: Language = "en",
                   user: CurrentUser = Depends(require("reports.read")),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     p = load_property(conn, user, property_id)
@@ -1579,10 +1587,10 @@ def rent_roll_pdf(property_id: UUID, language: Literal["en", "te"] = "en",
     cols = [(label("COL_ROOM_BED", lang), False), (label("COL_NAME", lang), False), (label("COL_RENT", lang), True),
             (label("COL_PENDING", lang), True), (label("COL_DEPOSIT", lang), True), (label("COL_MOVE_IN", lang), False)]
     data = pdf.table_pdf(
-        title=f"{label('RENT_ROLL_TITLE', lang)} · {p['name']}", subtitle=_today().strftime("%d %b %Y"),
+        title=f"{label('RENT_ROLL_TITLE', lang)} · {p['name']}", subtitle=datefmt.full_day(_today(), lang),
         language=lang, columns=cols,
         rows=[[f"{r['room']} {r['bed']}", r["full_name"], fmt_paise(r["rent_paise"]), fmt_paise(r["pending"]),
-               fmt_paise(r["deposit"]), r["move_in_date"].strftime("%d %b %Y")] for r in rows],
+               fmt_paise(r["deposit"]), datefmt.full_day(r["move_in_date"], lang)] for r in rows],
         total=[label("TOTAL", lang), "", fmt_paise(sum(r["rent_paise"] for r in rows)),
                fmt_paise(sum(r["pending"] for r in rows)), fmt_paise(sum(r["deposit"] for r in rows)), ""],
         footer=pdf.generated_line(lang, user.name or user.phone))

@@ -4,7 +4,7 @@ import { tokens, type TextRole } from "@nivasgo/ui-tokens";
 export type Weight = "regular" | "medium" | "semibold" | "bold";
 
 // React Native needs one font file per weight (assets/fonts, loaded in app/_layout.tsx). Body text is
-// Hind, headings Baloo 2 (600, display 700); Telugu: Hind Guntur for everything, headings in its bold
+// Hind, headings Baloo 2 (600, display 700); Hindi: Noto Sans Devanagari for everything; Telugu: Hind Guntur for everything, headings in its bold
 // weights (Android drops the virama in Baloo Tammudu 2, docs/design/README.md "Type").
 const F = tokens.mobileFonts;
 const headingWeight = (t: (typeof tokens.type)[TextRole]) =>
@@ -39,6 +39,16 @@ export function font(locale: Locale, weight: Weight = "regular", role: TextRole 
       fontFamily: t.heading ? F.teluguHeading[headingWeight(t)] : F.telugu[w],
       fontSize: teSize,
       lineHeight: Math.ceil(teSize * (t.heading ? 1.35 : tokens.lineHeight.telugu)),
+    };
+  }
+  if (locale === "hi") {
+    // Devanagari matras need room too: Noto Sans Devanagari for body and headings, line height 1.6.
+    const hiSize = Math.max(TELUGU_MIN, size);
+    const w = "weight" in t ? "semibold" : weight;
+    return {
+      fontFamily: t.heading ? F.hindi[headingWeight(t)] : F.hindi[w],
+      fontSize: hiSize,
+      lineHeight: Math.ceil(hiSize * (t.heading ? 1.35 : tokens.lineHeight.hindi)),
     };
   }
   if (t.heading) {

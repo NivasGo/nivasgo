@@ -185,6 +185,7 @@ CATALOG: list[TemplateDef] = [
 # --- resident consent at move-in (phase 5): the code proves the notice reached the resident's phone.
 CONSENT_EN = "NivasGo: {code} is your code to agree to the privacy notice for your stay at {property}. The PG and NivasGo keep your name, phone, masked ID, address and emergency contact for the resident register required by police. Give this code only to the PG staff in front of you."
 CONSENT_TE = "NivasGo: {property}లో మీ నివాసం కోసం గోప్యతా నోటీసుకు అంగీకరించడానికి మీ కోడ్ {code}. పోలీసులు కోరే నివాసితుల రిజిస్టర్ కోసం PG మరియు NivasGo మీ పేరు, ఫోన్, మాస్క్ చేసిన ID, చిరునామా, అత్యవసర సంప్రదింపు వివరాలు ఉంచుతాయి. ఈ కోడ్‌ను మీ ముందున్న PG సిబ్బందికి మాత్రమే ఇవ్వండి."
+CONSENT_HI = "NivasGo: {property} में आपके निवास के लिए गोपनीयता सूचना से सहमत होने का आपका कोड {code} है। पुलिस के माँगे निवासी रजिस्टर के लिए प्रॉपर्टी और NivasGo आपका नाम, फ़ोन, मास्क किया गया ID, पता और आपातकालीन संपर्क रखते हैं। यह कोड केवल अपने सामने मौजूद प्रॉपर्टी के स्टाफ़ को ही दें।"  # draft, needs native + legal review
 CATALOG += [
     TemplateDef("resident.consent_code", "sms_dlt", "en", CONSENT_EN, "security", ("code", "property"),
                 f"{PLACEHOLDER}-DLT-CONSENT-EN", priority="urgent", sensitive=True),
@@ -193,6 +194,10 @@ CATALOG += [
     TemplateDef("resident.consent_code", "whatsapp", "en", CONSENT_EN, "security", ("code", "property"),
                 f"{PLACEHOLDER}_resident_consent_code", priority="urgent", sensitive=True),
     TemplateDef("resident.consent_code", "whatsapp", "te", CONSENT_TE, "security", ("code", "property"),
+                f"{PLACEHOLDER}_resident_consent_code", priority="urgent", sensitive=True),
+    TemplateDef("resident.consent_code", "sms_dlt", "hi", CONSENT_HI, "security", ("code", "property"),
+                f"{PLACEHOLDER}-DLT-CONSENT-HI", priority="urgent", sensitive=True),
+    TemplateDef("resident.consent_code", "whatsapp", "hi", CONSENT_HI, "security", ("code", "property"),
                 f"{PLACEHOLDER}_resident_consent_code", priority="urgent", sensitive=True),
 ]
 

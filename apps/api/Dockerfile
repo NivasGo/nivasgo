@@ -19,8 +19,8 @@ FROM python:3.12-slim AS runtime
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
-# PDFs (receipts, registers) are rendered with WeasyPrint: Pango + HarfBuzz shape Telugu correctly;
-# Noto fonts cover English and Telugu.
+# PDFs (receipts, registers) are rendered with WeasyPrint: Pango + HarfBuzz shape Telugu and Devanagari correctly;
+# Noto fonts (fonts-noto-core) cover English, Telugu and Devanagari (Hindi).
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-noto-core \
  && rm -rf /var/lib/apt/lists/* \

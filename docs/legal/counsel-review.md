@@ -46,3 +46,20 @@ Telugu: the same key, same meaning (in `packages/i18n/REVIEW-te.md`). The owner 
 - The "Summary in plain words" boxes at the top of each document (`legal.<doc>.summary.*`) are new. They
   restate the document and say the full text is what applies.
 - Grievance timelines (`legal.grievance.times`) are shown as "to confirm with counsel".
+
+## December 2026: privacy notice in Hindi (draft)
+
+Move-in consent can now be asked in Hindi (English, Telugu and Hindi). The Hindi text is a **draft that needs
+review by a native Hindi speaker and by counsel** before it is relied on. Consent version and timestamp rules
+are unchanged; only the language set grew. `PRIVACY_NOTICE_VERSION` stays unchanged: Srini's decision (18 Dec 2026) is that en, te and hi carry the same content, so one version covers all three. Each consent now also stores
+the language the notice was shown in (`residents.consent_language`, migration 087), next to version and timestamp,
+and the consent audit row carries it. Counsel to confirm this approach (one version, language recorded per
+consent).
+
+| Where                                                                        | What                                                                                        |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `CONSENT_HI` in `apps/api/app/notifications/catalog.py`                      | The notice summary sent with the consent code (SMS/WhatsApp; DLT/Meta registration pending) |
+| `invite.page.noticeTitle`, `invite.page.notice` in `packages/i18n/src/hi.ts` | The notice on the resident's invite page                                                    |
+| `legal.privacy.*` in `packages/i18n/src/hi.ts`                               | The full privacy policy page in Hindi                                                       |
+
+All are listed in `packages/i18n/REVIEW-hi.md` (status "draft, needs native review").

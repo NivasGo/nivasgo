@@ -110,15 +110,17 @@ describe("ui-tokens", () => {
   it("ships the font files and their OFL licences", () => {
     const web = ["Baloo2", "BalooTammudu2"];
     for (const w of [400, 500, 600, 700]) web.push(`Hind-${w}`, `HindGuntur-${w}`);
+    web.push("NotoSansDevanagari");
     for (const f of web) {
       expect(existsSync(new URL(`../fonts/web/${f}.woff2`, import.meta.url)), f).toBe(true);
     }
-    for (const f of ["baloo2", "balootammudu2", "hind", "hindguntur"]) {
+    for (const f of ["baloo2", "balootammudu2", "hind", "hindguntur", "notosansdevanagari"]) {
       expect(read(`../fonts/src/OFL-${f}.txt`)).toContain("SIL OPEN FONT LICENSE");
     }
     for (const name of [
       ...Object.values(tokens.mobileFonts.body),
       ...Object.values(tokens.mobileFonts.telugu),
+      ...Object.values(tokens.mobileFonts.hindi),
       ...Object.values(tokens.mobileFonts.heading),
       ...Object.values(tokens.mobileFonts.teluguHeading),
     ]) {

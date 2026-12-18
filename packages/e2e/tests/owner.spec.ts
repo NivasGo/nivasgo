@@ -135,6 +135,10 @@ test("rooms, move-in with consent given on paper, then move-out with a deduction
   await page.getByLabel(en("oc.mi.emergencyPhone")).fill("9000443210");
   // The deposit starts as the room's (one month's rent here), so "Deposit received now" never records ₹0.
   await expect(page.getByLabel(en("oc.mi.deposit"))).toHaveValue("9000");
+  // No money is recorded unless the owner ticks "Deposit received now" (unticked by default).
+  const depositNow = page.getByLabel(en("oc.mi.depositPaid"));
+  await expect(depositNow).not.toBeChecked();
+  await depositNow.check();
   await shot(page, "move-in");
   await page.getByRole("button", { name: en("oc.mi.submit") }).click();
   await expect(page).toHaveURL(/\/owner\/residents\?stay=/);

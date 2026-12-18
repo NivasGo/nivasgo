@@ -24,6 +24,7 @@ from app.auth import CurrentUser, active_operator, audit, client_ip, load_stay, 
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
+from app.languages import Language
 from app.security import ratelimit
 
 router = APIRouter(tags=["users"])
@@ -104,6 +105,7 @@ class InvitePreview(BaseModel):
 class InviteAcceptIn(BaseModel):
     agree_to_privacy_notice: bool = Field(
         default=False, description="The resident agreed to the privacy notice on the link (needed when consent_needed)")
+    language: Language = Field(default="en", description="The language the notice was shown in on the link")
 
 
 class InviteAccepted(BaseModel):
@@ -350,7 +352,8 @@ def accept_invite(token: str, request: Request, body: InviteAcceptIn | None = No
         conn.execute("UPDATE residents SET user_id = %s WHERE id = %s", (user.id, inv["resident_id"]))
         detail["resident_id"] = str(inv["resident_id"])
         if res["consent_method"] == "pending":
-            consent.record(conn, inv["resident_id"], method="invite_link", actor_id=user.id)
+            consent.record(conn, inv["resident_id"], method="invite_link", actor_id=user.id,
+                           language=body.language if body else "en")
             detail["consent"] = "invite_link"
     else:
         if conn.execute("SELECT 1 FROM role_grants WHERE user_id = %s AND operator_id = %s AND revoked_at IS NULL",

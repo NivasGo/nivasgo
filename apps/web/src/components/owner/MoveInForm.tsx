@@ -61,7 +61,7 @@ export function MoveInForm({
   );
   const bedOpt = beds.find((b) => b.bedId === (chosenBooking?.bedId ?? bed));
   const [phone, setPhone] = useState("");
-  const [lang, setLang] = useState<"en" | "te">(noticeLanguage(locale));
+  const [lang, setLang] = useState<"en" | "te" | "hi">(noticeLanguage(locale));
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [verified, setVerified] = useState(false);
@@ -82,7 +82,7 @@ export function MoveInForm({
   // Prefilled with the room's deposit (or the booking's), so "Deposit received now" never records ₹0 by accident.
   const rupees = (paise: number | null | undefined) => (paise == null ? "" : String(paise / 100));
   const [deposit, setDeposit] = useState(rupees(bedOpt?.depositPaise));
-  const [paid, setPaid] = useState(true);
+  const [paid, setPaid] = useState(false);
   const [method, setMethod] = useState<"upi" | "cash" | "bank" | "card">("upi");
   const [ref, setRef] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -243,12 +243,13 @@ export function MoveInForm({
             <span className="font-medium">{tr("oc.mi.language")}</span>
             <select
               value={lang}
-              onChange={(e) => setLang(e.target.value as "en" | "te")}
+              onChange={(e) => setLang(e.target.value as "en" | "te" | "hi")}
               className={input}
               disabled={verified}
             >
               <option value="te">తెలుగు</option>
               <option value="en">English</option>
+              <option value="hi">हिन्दी</option>
             </select>
           </label>
         </div>

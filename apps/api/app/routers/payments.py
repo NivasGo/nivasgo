@@ -19,6 +19,7 @@ from app.db import get_conn
 from app.errors import ApiError
 from app.flags import require_flag
 from app.integrations import payments as gw
+from app.languages import Language
 from app.money import rupees
 from app.notifications.service import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
@@ -160,7 +161,7 @@ def start_link_payment(token: str, conn: psycopg.Connection = Depends(get_conn, 
 @router.get("/pay/{token}/receipt.pdf", response_class=Response,
             responses={200: {"description": "Receipt (PDF)", "content": {"application/pdf": {
                 "schema": {"type": "string", "format": "binary"}}}}})
-def pay_link_receipt(token: str, language: Literal["en", "te"] = "en",
+def pay_link_receipt(token: str, language: Language = "en",
                      conn: psycopg.Connection = Depends(get_conn, scope="function")):
     link = pay.link_by_token(conn, token)
     entry = conn.execute("SELECT id FROM ledger_entries WHERE payment_order_id = %s AND entry_type <> 'reversal'",
@@ -295,7 +296,7 @@ def _document_response(conn, entry_id: int, language: str) -> Response:
 @router.get("/ledger/{entry_id}/document.pdf", response_class=Response,
             responses={200: {"description": "Invoice (rent charge) or receipt (payment), PDF",
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
-def ledger_document(entry_id: int, language: Literal["en", "te"] = "en",
+def ledger_document(entry_id: int, language: Language = "en",
                     user: CurrentUser = Depends(require("ledger.read")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     entry = conn.execute("SELECT stay_id FROM ledger_entries WHERE id = %s", (entry_id,)).fetchone()

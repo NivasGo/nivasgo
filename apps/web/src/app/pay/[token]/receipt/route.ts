@@ -5,7 +5,8 @@ import { NextResponse, type NextRequest } from "next/server";
 export async function GET(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) return new NextResponse(null, { status: 404 });
-  const language = req.nextUrl.searchParams.get("language") === "te" ? "te" : "en";
+  const asked = req.nextUrl.searchParams.get("language");
+  const language = asked === "te" || asked === "hi" ? asked : "en";
   const r = await fetch(`${apiUrl()}/v1/pay/${token}/receipt.pdf?language=${language}`, {
     headers: apiHeaders(),
     cache: "no-store",

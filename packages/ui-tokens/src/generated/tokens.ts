@@ -129,8 +129,8 @@ export const tokens = {
     }
   },
   "fontFamily": {
-    "heading": "'Baloo 2', 'Baloo Tammudu 2', system-ui, sans-serif",
-    "body": "'Hind', 'Hind Guntur', system-ui, sans-serif"
+    "heading": "'Baloo 2', 'Baloo Tammudu 2', 'Noto Sans Devanagari', system-ui, sans-serif",
+    "body": "'Hind', 'Hind Guntur', 'Noto Sans Devanagari', system-ui, sans-serif"
   },
   "mobileFonts": {
     "body": {
@@ -145,6 +145,12 @@ export const tokens = {
       "semibold": "HindGuntur-SemiBold",
       "bold": "HindGuntur-Bold"
     },
+    "hindi": {
+      "regular": "NotoSansDevanagari-Regular",
+      "medium": "NotoSansDevanagari-Medium",
+      "semibold": "NotoSansDevanagari-SemiBold",
+      "bold": "NotoSansDevanagari-Bold"
+    },
     "heading": {
       "semibold": "Baloo2-SemiBold",
       "bold": "Baloo2-Bold"
@@ -157,7 +163,8 @@ export const tokens = {
   "headingWeight": 600,
   "headingTracking": -0.01,
   "lineHeight": {
-    "telugu": 1.6
+    "telugu": 1.6,
+    "hindi": 1.6
   },
   "layout": {
     "gutterMobile": 20,

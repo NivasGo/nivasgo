@@ -74,3 +74,22 @@ def test_production_refuses_turnstile_auth_off():
     assert any("TURNSTILE_AUTH" in p for p in check_production_settings(off))
     on = Settings(app_env="production", turnstile_auth=True)
     assert not any("TURNSTILE_AUTH" in p for p in check_production_settings(on))
+
+
+def test_the_app_is_exempt_from_turnstile_but_not_from_rate_limits(client, db, pg, monkeypatch):  # noqa: F811
+    """QA accepts the app's Turnstile exemption (Srini, 18 Dec 2026) because the per-IP and per-account limits still
+    apply to app traffic: sign-up, password login and guest requests."""
+    monkeypatch.setattr(settings, "password_login_per_ip", (2, 3600))
+    for email in ("a@example.com", "b@example.com"):
+        assert login(client, "mobile", email=email).json()["code"] == "login_failed"
+    assert login(client, "mobile", email="c@example.com").json()["code"] == "rate_limited"
+
+    codes = [signup(client, email="burst@example.com", client="mobile").status_code for _ in range(4)]
+    assert codes[:3] == [200, 200, 200] and codes[3] == 429
+
+    monkeypatch.setattr(settings, "otp_request_per_ip", (2, 3600))
+    slot = slots(client, pg)[0]
+    sent = [client.post("/v1/guest/visits", json={"property_id": pg["id"], "slot_at": slot,
+                                                   "guest": GUEST | {"email": f"g{n}@example.com", "client": "mobile"}})
+            for n in range(3)]
+    assert [r.status_code for r in sent] == [202, 202, 429]
