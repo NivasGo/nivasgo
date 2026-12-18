@@ -90,7 +90,9 @@ def test_resident_invite_link_preview_accept_single_use_and_audit(client, db, wo
     preview = client.get(f"/v1/invite-links/{token}").json()
     assert preview["status"] == "active" and preview["kind"] == "resident"
     assert preview["property_name"] == "Sri Sai Ladies Hostel" and preview["role"] is None
-    assert set(preview) == {"status", "kind", "role", "property_name", "expires_at"}
+    assert set(preview) == {"status", "kind", "role", "property_name", "expires_at", "consent_needed",
+                            "notice_version"}
+    assert preview["consent_needed"] is False  # consented at move-in (test_consent.py: pending asks on the link)
     assert "Priya" not in json.dumps(preview) and RES_PHONE not in json.dumps(preview)
 
     who = account(db, "+919000400011", 11)
@@ -102,7 +104,8 @@ def test_resident_invite_link_preview_accept_single_use_and_audit(client, db, wo
     again = client.post(f"/v1/invite-links/{token}/accept", headers=account(db, "+919000400012", 12)["h"])
     assert again.status_code == 404 and again.json()["code"] == "invite_not_found"
     assert client.get(f"/v1/invite-links/{token}").json() == {"status": "unavailable", "kind": None, "role": None,
-                                                             "property_name": None, "expires_at": None}
+                                                             "property_name": None, "expires_at": None,
+                                                             "consent_needed": False, "notice_version": None}
     assert client.get(f"/v1/stays/{stay['id']}/resident-invite", headers=h).json() == {"on_app": True, "linked": True,
                                                                                       "invite": None}
     # Joined: no new invite for this resident.
@@ -213,7 +216,7 @@ def test_team_invite_accept_gives_the_role_and_links_the_staff_member(client, db
     token = token_of(made["url"])
     preview = client.get(f"/v1/invite-links/{token}").json()
     assert preview == {"status": "active", "kind": "team", "role": "staff", "property_name": "Sri Sai Ladies Hostel",
-                       "expires_at": preview["expires_at"]}
+                       "expires_at": preview["expires_at"], "consent_needed": False, "notice_version": None}
 
     ravi = account(db, "+919000400031", 31)
     ok = client.post(f"/v1/invite-links/{token}/accept", headers=ravi["h"])

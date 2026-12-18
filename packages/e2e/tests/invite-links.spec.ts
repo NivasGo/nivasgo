@@ -52,6 +52,10 @@ test("owner invites a resident; the resident signs up from the link and sees the
                     WHERE p.name = '${PG}' AND s.move_out_date IS NULL AND res.user_id IS NULL
                     ORDER BY res.full_name LIMIT 1`);
   expect(stay).toMatch(/^[0-9a-f-]{36}$/);
+  // Moved in without a code or a paper form (SMS is off): consent pending, so the link asks for it (migration 084).
+  sql(`UPDATE residents SET consent_method = 'pending', consent_version = NULL, consent_at = NULL,
+         consent_challenge_id = NULL, consent_upload_id = NULL
+       WHERE id = (SELECT resident_id FROM stays WHERE id = '${stay}')`);
 
   // 1. The owner: resident panel -> Invite to app -> the sheet (QR, Copy, Share on WhatsApp, valid till, Revoke).
   const owner = await newPage(browser);
@@ -95,10 +99,11 @@ test("owner invites a resident; the resident signs up from the link and sees the
   await owner.getByTestId("team-invites").scrollIntoViewIfNeeded();
   await shot(owner, "390-te-team-invited");
 
-  // 3. The resident opens the link signed out: the property's public name, Sign up / Log in.
+  // 3. The resident opens the link signed out: the property's public name, the privacy notice summary, Sign up / Log in.
   const tenant = await newPage(browser);
   await tenant.goto(`${WEB_URL}${path}`, { waitUntil: "networkidle" });
   await expect(tenant.getByText(PG).first()).toBeVisible();
+  await expect(tenant.getByTestId("invite-notice")).toContainText(en("invite.page.noticeTitle"));
   await expect(tenant.getByTestId("invite-signup")).toBeVisible();
   await shot(tenant, "390-en-invite-landing");
   await expectNoRawIds(tenant, "invite page");
@@ -124,6 +129,10 @@ test("owner invites a resident; the resident signs up from the link and sees the
   await tenant.getByRole("button", { name: en("signup.continue") }).click();
   await expect(tenant).toHaveURL(new RegExp(`${path}$`));
   await tenant.waitForLoadState("networkidle");
+  // An explicit "I agree" to the privacy notice before the stay is linked.
+  await expect(tenant.getByTestId("invite-accept")).toBeDisabled();
+  await tenant.getByTestId("invite-agree").check();
+  await shot(tenant, "390-en-invite-agree");
   await tenant.getByTestId("invite-accept").click();
   const done = tenant.getByTestId("invite-done");
   await expect(done).toContainText(en("invite.page.doneTitle"));
@@ -138,4 +147,8 @@ test("owner invites a resident; the resident signs up from the link and sees the
   await tenant.goto(`${WEB_URL}${path}`, { waitUntil: "networkidle" });
   await expect(tenant.getByTestId("invite-gone")).toBeVisible();
   expect(sql(`SELECT count(*) FROM audit_log WHERE action = 'invite.accept'`)).toBe("1");
+  expect(
+    sql(`SELECT consent_method || ' ' || (consent_at IS NOT NULL) FROM residents
+         WHERE id = (SELECT resident_id FROM stays WHERE id = '${stay}')`),
+  ).toBe("invite_link true");
 });

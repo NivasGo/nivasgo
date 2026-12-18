@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * The page the emailed confirm link opens (payout account change, migration 084). The owner must be signed in as
+ * The page the emailed confirm link opens (payout account change, migration 086). The owner must be signed in as
  * the owner the link was sent to: the API needs both this session and the link's token.
  */
 export default async function ConfirmChangePage({

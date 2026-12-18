@@ -13,14 +13,15 @@ import { loginHrefFor } from "@/links";
 import { useLocale } from "@/locale";
 import { Note, Screen } from "@/screen";
 import { useSession } from "@/session";
-import { Button, StateView, Txt } from "@/ui";
+import { Button, Chip, StateView, Txt } from "@/ui";
 
 const TOKEN = /^[A-Za-z0-9_-]{32,64}$/;
 
 /**
  * An invite link from WhatsApp or SMS (docs/adr/0036 §7): a resident joining the app for their stay, or a team
  * member joining a property. Anyone can read what the link is for; accepting needs a login (sign up or log in
- * here and come back). The token is never shown or logged.
+ * here and come back). The token is never shown or logged. A resident whose consent is pending reads the privacy
+ * notice summary and ticks "I agree" before accepting; accepting records it.
  */
 export default function InviteScreen() {
   const { token = "" } = useLocalSearchParams<{ token: string }>();
@@ -30,6 +31,7 @@ export default function InviteScreen() {
   const [done, setDone] = useState<InviteAccepted | null>(null);
   const [error, setError] = useState<string | null>(TOKEN.test(token) ? null : "invite_not_found");
   const [busy, setBusy] = useState(false);
+  const [agree, setAgree] = useState(false);
 
   const load = useCallback(async () => {
     if (!TOKEN.test(token)) return;
@@ -46,7 +48,9 @@ export default function InviteScreen() {
   const accept = async () => {
     setBusy(true);
     setError(null);
-    const r = await session.withAuth((client) => acceptInvite({ client, path: { token } }));
+    const r = await session.withAuth((client) =>
+      acceptInvite({ client, path: { token }, body: { agree_to_privacy_notice: agree } }),
+    );
     setBusy(false);
     if (!r?.data) return setError(r ? problemCode(r.error) : "network_error");
     setDone(r.data);
@@ -101,16 +105,30 @@ export default function InviteScreen() {
                   role: tr(`role.${preview.role}` as MessageKey),
                 })}
           </Txt>
+          {preview.consent_needed && (
+            <>
+              <Txt weight="bold">{tr("invite.page.noticeTitle")}</Txt>
+              <Txt>{tr("invite.page.notice", { property: property(preview.property_name) })}</Txt>
+            </>
+          )}
           <Txt tone="secondary">{tr("invite.page.how")}</Txt>
           {session.ready && session.user ? (
             <>
               <Txt>
                 {tr("invite.page.signedInAs", { name: session.user.name ?? session.user.phone })}
               </Txt>
+              {preview.consent_needed && (
+                <Chip
+                  label={tr("invite.page.agree")}
+                  selected={agree}
+                  onPress={() => setAgree(!agree)}
+                  testID="invite-agree"
+                />
+              )}
               <Button
                 label={tr("invite.page.accept")}
                 onPress={() => void accept()}
-                disabled={busy}
+                disabled={busy || (preview.consent_needed === true && !agree)}
                 testID="invite-accept"
               />
             </>

@@ -13052,6 +13052,144 @@
         }
       }
     },
+    "/v1/stays/{stay_id}/consent/paper": {
+      "post": {
+        "tags": [
+          "owner"
+        ],
+        "summary": "Record Paper Consent",
+        "description": "\"Consent given on paper\" after move-in, for a resident whose consent is pending: the photo of the signed form\n(private; read through GET /v1/files/{id}). 409 consent_already_given when consent is already recorded.",
+        "operationId": "record_paper_consent",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "stay_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Stay Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaperConsentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResidentConsent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/stays/{stay_id}/notice": {
       "post": {
         "tags": [
@@ -43879,7 +44017,7 @@
           "users"
         ],
         "summary": "Create Resident Invite",
-        "description": "\"Invite to app\": a one-time link for the resident (7 days). Any earlier invite for them stops working.\n409 resident_on_app when an account already accepted an invite for this resident.",
+        "description": "\"Invite to app\": a one-time link for the resident (7 days). Any earlier invite for them stops working.\n409 resident_on_app when an account already accepted an invite for this resident, unless their consent is still\npending (e.g. they moved in from a booking): the link then asks the same account for it.",
         "operationId": "create_resident_invite",
         "security": [
           {
@@ -44741,7 +44879,7 @@
           "users"
         ],
         "summary": "Accept Invite",
-        "description": "Accept the invite with the signed-in account (it needs an email and a password). A resident invite makes\nthe resident record this account's; a team invite gives the warden or staff role. Single use: 404\ninvite_not_found once used, revoked or expired (the same answer as an unknown link). 409\ninvite_resident_taken when another account already holds the resident record; 409 invite_already_on_team\nwhen this account already works for that operator.",
+        "description": "Accept the invite with the signed-in account (it needs an email and a password). A resident invite makes\nthe resident record this account's; a team invite gives the warden or staff role. Single use: 404\ninvite_not_found once used, revoked or expired (the same answer as an unknown link). 409\ninvite_resident_taken when another account already holds the resident record; 409 invite_already_on_team\nwhen this account already works for that operator. A resident whose consent is pending must agree to the privacy\nnotice (agree_to_privacy_notice; 422 invite_consent_required otherwise); that records their consent.",
         "operationId": "accept_invite",
         "security": [
           {
@@ -44759,6 +44897,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/InviteAcceptIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -53468,6 +53623,18 @@
         ],
         "title": "IntegrationStatus"
       },
+      "InviteAcceptIn": {
+        "properties": {
+          "agree_to_privacy_notice": {
+            "type": "boolean",
+            "title": "Agree To Privacy Notice",
+            "description": "The resident agreed to the privacy notice on the link (needed when consent_needed)",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "InviteAcceptIn"
+      },
       "InviteAccepted": {
         "properties": {
           "kind": {
@@ -53595,6 +53762,24 @@
               }
             ],
             "title": "Expires At"
+          },
+          "consent_needed": {
+            "type": "boolean",
+            "title": "Consent Needed",
+            "description": "Resident invite whose consent is pending: the page shows the privacy notice summary and an explicit \"I agree\"",
+            "default": false
+          },
+          "notice_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Version",
+            "description": "The privacy notice version to agree to"
           }
         },
         "type": "object",
@@ -56032,7 +56217,36 @@
               }
             ],
             "title": "Consent Challenge Id",
-            "description": "Verified code from POST /move-in/consent (sent to the resident's own phone)"
+            "description": "Verified code from POST /move-in/consent (sent to the resident's own phone; only while SMS is on)"
+          },
+          "consent_upload_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent Upload Id",
+            "description": "\"Consent given on paper\": the completed upload (purpose consent_form) of the signed form's photo, for this bed's property"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "te"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language",
+            "description": "Language for the resident's messages; defaults to the consent code's language, else Telugu"
           },
           "booking_id": {
             "anyOf": [
@@ -59017,6 +59231,21 @@
           "payment_id"
         ],
         "title": "PaidIn"
+      },
+      "PaperConsentIn": {
+        "properties": {
+          "upload_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Upload Id",
+            "description": "Completed upload (purpose consent_form) of the signed form, for the stay's property"
+          }
+        },
+        "type": "object",
+        "required": [
+          "upload_id"
+        ],
+        "title": "PaperConsentIn"
       },
       "PasswordIn": {
         "properties": {
@@ -64519,6 +64748,51 @@
         ],
         "title": "ResetIn"
       },
+      "ResidentConsent": {
+        "properties": {
+          "consent_method": {
+            "type": "string",
+            "enum": [
+              "otp",
+              "legacy",
+              "paper",
+              "invite_link",
+              "pending"
+            ],
+            "title": "Consent Method"
+          },
+          "consent_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent Version"
+          },
+          "consent_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "consent_method",
+          "consent_version",
+          "consent_at"
+        ],
+        "title": "ResidentConsent"
+      },
       "ResidentDetail": {
         "properties": {
           "resident": {
@@ -64571,13 +64845,41 @@
             "title": "Emergency Contact Phone"
           },
           "consent_version": {
-            "type": "string",
-            "title": "Consent Version"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent Version",
+            "description": "The privacy notice accepted; null while consent is pending"
           },
           "consent_at": {
-            "type": "string",
-            "format": "date-time",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Consent At"
+          },
+          "consent_upload_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Consent Upload Id",
+            "description": "Paper consent: the signed form's photo, read through GET /v1/files/{id} (audited)"
           },
           "id_documents": {
             "items": {
@@ -64617,6 +64919,7 @@
           "emergency_contact_phone",
           "consent_version",
           "consent_at",
+          "consent_upload_id",
           "id_documents"
         ],
         "title": "ResidentDetail"
@@ -64706,7 +65009,8 @@
           "consent_given": {
             "type": "boolean",
             "title": "Consent Given",
-            "description": "Resident accepted the privacy notice"
+            "description": "Consent is recorded now: with a verified code (consent_challenge_id) or on paper (consent_upload_id). False: consent stays pending and the resident gives it on their invite link; the move-in goes ahead either way",
+            "default": false
           }
         },
         "type": "object",
@@ -64718,8 +65022,7 @@
           "id_masked",
           "permanent_address",
           "emergency_contact_name",
-          "emergency_contact_phone",
-          "consent_given"
+          "emergency_contact_phone"
         ],
         "title": "ResidentIn"
       },
@@ -64864,7 +65167,15 @@
           },
           "consent_method": {
             "type": "string",
-            "title": "Consent Method"
+            "enum": [
+              "otp",
+              "legacy",
+              "paper",
+              "invite_link",
+              "pending"
+            ],
+            "title": "Consent Method",
+            "description": "How the resident's consent to the privacy notice was given; pending: not yet (the invite link asks for it)"
           }
         },
         "type": "object",
@@ -70899,7 +71210,8 @@
               "deduction_photo",
               "receipt_photo",
               "claim_photo",
-              "complaint_photo"
+              "complaint_photo",
+              "consent_form"
             ],
             "title": "Purpose"
           },
@@ -70979,7 +71291,8 @@
               "deduction_photo",
               "receipt_photo",
               "claim_photo",
-              "complaint_photo"
+              "complaint_photo",
+              "consent_form"
             ],
             "title": "Purpose"
           },

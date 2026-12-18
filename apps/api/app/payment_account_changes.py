@@ -1,7 +1,7 @@
 """Changing the account an operator's online payments settle to (Srini, #209; migration 076).
 
 An admin's change of the account (a new linked account or bank) waits until an owner of the operator confirms it with
-a code to their mobile or a link emailed to their verified email (migration 084), or a second admin (not the one who
+a code to their mobile or a link emailed to their verified email (migration 086), or a second admin (not the one who
 asked) approves it. The owners are told at once; the current account stays active until then. A status-only change of
 the same account (suspend, activate) applies at once. Callers write the audit rows."""
 import hashlib

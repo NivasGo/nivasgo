@@ -30,10 +30,13 @@ export function ResidentInvite({
   stayId,
   firstName,
   property,
+  consentPending = false,
 }: {
   stayId: string;
   firstName: string;
   property: string;
+  /** Consent not given yet: the invite asks for it, so it can be sent even to a resident already on the app. */
+  consentPending?: boolean;
 }) {
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
@@ -117,7 +120,7 @@ export function ResidentInvite({
     void refresh();
   };
 
-  if (!state || state.on_app) {
+  if (!state || (state.on_app && !consentPending)) {
     return state?.on_app ? (
       <View style={s.panel}>
         <Txt weight="semibold">{tr("invite.onApp")}</Txt>

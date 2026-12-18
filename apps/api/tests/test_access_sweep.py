@@ -27,7 +27,7 @@ from fastapi.routing import APIRoute
 from app.auth import SCOPED_PARAMS, current_user, require, require_authenticated
 from app.main import app
 from app.permissions import AUTHORITY, OPERATOR, PLATFORM, ROLES, SELF, scopes_of
-from tests.conftest import make_user, resident
+from tests.conftest import consent_for, make_user, resident
 from tests.test_authority import ask, zone  # noqa: F401  (fixture)
 
 # Public on purpose, by operation id. Each must say why it needs no login and what protects it instead.
@@ -232,8 +232,8 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
     entry = db.execute("SELECT id FROM ledger_entries ORDER BY id LIMIT 1").fetchone()[0]
     photo = db.execute("""INSERT INTO photos (property_id, label, status, width, height, uploaded_by)
                           VALUES (%s, 'room', 'pending', 10, 10, %s) RETURNING id""", (pid, owner["id"])).fetchone()[0]
-    challenge = client.post("/v1/move-in/consent", headers=h, json={"property_id": pid, "phone": "+919000400055"})
-    assert challenge.status_code in (200, 201), challenge.text
+    # A consent code (SMS is off by default, so made as POST /move-in/consent + verify would make it).
+    challenge = consent_for(db, girls_pg["r101"]["beds"][0]["id"], "+919000400055")
     grant = db.execute("SELECT id FROM role_grants WHERE user_id = %s", (world["warden"]["id"],)).fetchone()[0]
     waitlist_entry = db.execute("""INSERT INTO room_waitlist (user_id, property_id, sharing, ac, attached_bath)
                                    VALUES (%s, %s, 3, false, false) RETURNING id""",
@@ -286,7 +286,7 @@ def access(client, db, world, girls_pg, zone):  # noqa: F811
         OPERATOR: {"property_id": pid, "stay_id": stay.json()["id"], "room_id": girls_pg["r101"]["id"],
                    "bed_id": girls_pg["r101"]["beds"][0]["id"], "booking_id": booking.json()["id"],
                    "visit_id": visit.json()["id"], "entry_id": entry, "photo_id": photo,
-                   "review_id": review.json()["id"], "challenge_id": challenge.json()["challenge_id"],
+                   "review_id": review.json()["id"], "challenge_id": challenge,
                    "grant_id": grant, "invoice_id": invoice, "book_entry_id": book_entry.json()["id"],
                    "category_id": category.json()["id"], "recurring_id": recurring.json()["id"], "bill_id": due,
                    "staff_member_id": staff_member.json()["id"], "claim_id": claim.json()["id"],

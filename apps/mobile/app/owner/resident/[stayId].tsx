@@ -255,11 +255,15 @@ export default function ResidentScreen() {
             </View>
           )}
 
+          {res.consent_method === "pending" && (
+            <Note tone="warn">{tr("oc.res.consentPending")}</Note>
+          )}
           {canSeeResidents(role) && !res.move_out_date && (
             <ResidentInvite
               stayId={stayId}
               firstName={res.full_name.split(" ")[0] ?? ""}
               property={property?.name ?? ""}
+              consentPending={res.consent_method === "pending"}
             />
           )}
 

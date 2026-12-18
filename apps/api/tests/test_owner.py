@@ -26,11 +26,13 @@ def pg(client, db, world, girls_pg):
 
 # --- consent and move-in ------------------------------------------------------------------------
 
-def test_move_in_needs_a_code_from_the_residents_phone(client, db, world, pg):
+def test_consent_by_a_code_from_the_residents_phone_while_sms_is_on(client, db, world, pg, mobile_login_on):
+    """The code path (SMS on). With SMS off, paper or the invite link instead: tests/test_consent.py."""
     h = world["warden"]["h"]
     bed = pg["r101"]["beds"][0]["id"]
     phone = "+919000400001"
     body = {"bed_id": bed, "resident": resident(phone=phone), "consent_challenge_id": None}
+    # Consent said to be given, but no code (or paper form) to show for it.
     assert client.post("/v1/stays/move-in", headers=h, json=body).json()["code"] == "consent_required"
 
     c = client.post("/v1/move-in/consent", headers=h, json={"property_id": pg["id"], "phone": phone,
@@ -55,8 +57,11 @@ def test_move_in_needs_a_code_from_the_residents_phone(client, db, world, pg):
     assert client.post("/v1/stays/move-in", headers=h, json=other).json()["code"] == "consent_required"
     stay = client.post("/v1/stays/move-in", headers=h, json=body | {"consent_challenge_id": c["challenge_id"]})
     assert stay.status_code == 201, stay.text
-    row = db.execute("SELECT consent_method, consent_challenge_id IS NOT NULL FROM residents").fetchone()
-    assert row == ("otp", True)
+    row = db.execute("SELECT consent_method, consent_challenge_id IS NOT NULL, consent_at IS NOT NULL FROM residents"
+                     ).fetchone()
+    assert row == ("otp", True, True)
+    rec = db.execute("SELECT detail FROM audit_log WHERE action = 'consent.record'").fetchone()[0]
+    assert rec["method"] == "otp" and rec["stay_id"] == stay.json()["id"]
     # Used once only.
     again = dict(body, bed_id=pg["r101"]["beds"][1]["id"], consent_challenge_id=c["challenge_id"])
     assert client.post("/v1/stays/move-in", headers=h, json=again).json()["code"] == "consent_required"

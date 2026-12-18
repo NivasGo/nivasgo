@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { MoveInForm, type BedOption, type BookingOption } from "@/components/owner/MoveInForm";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Alert, PageHeader } from "@/components/owner/ui";
+import { mobileLoginEnabled } from "@/lib/auth-options";
 import { getLocale } from "@/lib/locale";
 import { ownerContext } from "@/lib/owner";
 
@@ -25,6 +26,7 @@ export default async function MoveInPage({
   const { bed } = await searchParams;
   const p = ctx.property;
   const client = await sessionClient(WEB_SESSION);
+  const smsConsent = await mobileLoginEnabled();
   const [{ data: map }, { data: reqs }] = p
     ? await Promise.all([
         propertyBedMap({ client, path: { property_id: p.id } }),
@@ -75,6 +77,7 @@ export default async function MoveInPage({
           beds={beds}
           bookings={bookings}
           initialBed={bed}
+          smsConsent={smsConsent}
         />
       )}
     </OwnerShell>

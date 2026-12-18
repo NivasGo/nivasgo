@@ -1,4 +1,4 @@
--- 084_payout_confirm_links: an owner confirms NivasGo's payout account change with a link emailed to their own
+-- 086_payout_confirm_links: an owner confirms NivasGo's payout account change with a link emailed to their own
 -- verified email (Srini, 17 Dec 2026), while SMS codes are off (docs/adr/0036). Confirming needs BOTH the signed-in
 -- session of the owner the link was sent to AND the link: a stolen cookie alone or an inbox alone is not enough.
 -- The link carries 32 random bytes; only their SHA-256 is stored. 30 minutes, one use, bound to one user, one operator

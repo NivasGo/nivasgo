@@ -25,6 +25,12 @@ function PolicePill({ locale, status }: { locale: Locale; status: string }) {
   );
 }
 
+/** Consent not given yet (moved in without a code or a paper form): the reason says what to do. */
+function ConsentPill({ locale, r }: { locale: Locale; r: ResidentRow }) {
+  if (r.consent_method !== "pending") return null;
+  return <StatusPill tone="pending">{t(locale, "oc.res.consentPendingPill")}</StatusPill>;
+}
+
 /** Lower case, no spaces or dashes: "A-101 b" and "a101B" match each other. */
 const squash = (s: string) => s.toLowerCase().replace(/[\s-]/g, "");
 
@@ -176,6 +182,7 @@ export function ResidentList({
                       : ""}
                   </span>
                   <PolicePill locale={locale} status={r.police_verification} />
+                  <ConsentPill locale={locale} r={r} />
                 </div>
                 <Actions r={r} locale={locale} />
               </li>
@@ -217,6 +224,11 @@ export function ResidentList({
                     </td>
                     <td className="whitespace-nowrap">
                       <Link href={open(r)}>{r.full_name}</Link>
+                      {r.consent_method === "pending" && (
+                        <div>
+                          <ConsentPill locale={locale} r={r} />
+                        </div>
+                      )}
                     </td>
                     <td className="num">{formatPaise(r.rent_paise)}</td>
                     <td

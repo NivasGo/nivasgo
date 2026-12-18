@@ -1,5 +1,5 @@
 """An owner confirms NivasGo's payout account change with a link emailed to their own verified email (Srini, 17 Dec
-2026; migration 084): it needs both the owner's signed-in session and the link; 30 minutes, once, bound to that
+2026; migration 086): it needs both the owner's signed-in session and the link; 30 minutes, once, bound to that
 owner, that business and that change; audited without the token. SMS codes are off (the default here)."""
 import hashlib
 import logging
