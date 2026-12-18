@@ -144,6 +144,8 @@ class MfaState(BaseModel):
 class Me(BaseModel):
     id: str
     phone: str
+    phone_verified: bool = Field(default=True, description="Proven by a code. False: a contact number typed in "
+                                 "while mobile login is off (not used to log in)")
     name: str | None
     email: str | None = Field(description="Verified, or waiting for verification (see email_verified)")
     email_verified: bool
@@ -290,7 +292,8 @@ class TotpConfirmed(BaseModel):
 
 
 def build_me(conn: psycopg.Connection, user_id, session_id) -> Me:
-    u = conn.execute("""SELECT id, phone, name, email, email_verified_at, password_hash IS NOT NULL AS has_password,
+    u = conn.execute("""SELECT id, phone, phone_verified_at IS NOT NULL AS phone_verified, name, email,
+                                email_verified_at, password_hash IS NOT NULL AS has_password,
                                 language, signup_business_name,
                                 password_hash IS NULL AND (password_prompt_dismissed_at IS NULL
                                     OR password_prompt_dismissed_at < now() - make_interval(days => %s)) AS prompt
@@ -298,7 +301,7 @@ def build_me(conn: psycopg.Connection, user_id, session_id) -> Me:
     s = conn.execute("SELECT client, totp_verified_at FROM auth_sessions WHERE id = %s", (session_id,)).fetchone()
     grants = load_grants(conn, user_id)
     return Me(
-        id=str(u["id"]), phone=u["phone"], name=u["name"], email=u["email"],
+        id=str(u["id"]), phone=u["phone"], phone_verified=u["phone_verified"], name=u["name"], email=u["email"],
         email_verified=u["email_verified_at"] is not None, has_password=u["has_password"], language=u["language"],
         password_prompt=u["prompt"], signup_business_name=u["signup_business_name"],
         session_id=str(session_id),

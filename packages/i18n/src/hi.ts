@@ -2015,6 +2015,7 @@ export const hi: Record<MessageKey, string> = {
   "error.email_verify_by_link": "इस ईमेल पते को सत्यापित करने के लिए हमारे भेजे लिंक को खोलें।",
   "error.mobile_login_off":
     "अपने ईमेल और पासवर्ड से लॉग इन करें। मोबाइल लॉग इन और SMS कोड अभी उपलब्ध नहीं हैं।",
+  "error.phone_needs_code": "मोबाइल लॉग इन चालू है: नए नंबर पर भेजे गए कोड से अपना मोबाइल नंबर बदलें।",
   "error.email_not_verified": "पहले अपना ईमेल सत्यापित करें: हमारा भेजा लिंक खोलें, या नया मंगवाएं।",
   "error.data_request_closed": "यह डेटा अनुरोध पहले ही बंद हो चुका है।",
   password: "पासवर्ड",

@@ -96,7 +96,7 @@ _OWN = "the caller's own account; nothing in the request names another person"
 SELF_SERVICE = {
     **{name: _OWN for name in (
         "logout", "totp_enroll", "totp_confirm", "totp_verify", "totp_disable", "me", "update_me",
-        "send_contact_code", "verify_contact", "set_my_password",
+        "send_contact_code", "verify_contact", "edit_contact_phone", "set_my_password",
         "dismiss_password_prompt", "send_reauth_code", "reauthenticate", "resend_verify_link",
         "get_notification_settings", "update_notification_settings", "register_push_token",
         "unregister_push_token")},

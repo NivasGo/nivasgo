@@ -72,6 +72,7 @@ ERROR_CODES: dict[str, str] = {
     "email_in_use": "Another account already uses this email.",
     "phone_in_use": "Another account already uses this mobile number.",
     "email_verify_by_link": "Open the link we emailed you to verify this email address.",
+    "phone_needs_code": "Mobile login is on: change your mobile number with the code we send to it.",
     "mobile_login_off": "Log in with your email and password. Mobile login and SMS codes are not available yet.",
     "email_not_verified": "Verify your email first: open the link we sent you, or ask for a new one.",
     "grant_invalid": "The role/scope combination is not allowed.",

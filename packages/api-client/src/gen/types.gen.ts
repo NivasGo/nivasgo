@@ -2897,6 +2897,18 @@ export type ContactCodeIn = {
 };
 
 /**
+ * ContactPhoneIn
+ */
+export type ContactPhoneIn = {
+    /**
+     * Phone
+     *
+     * Indian mobile number in E.164, e.g. +919000443210
+     */
+    phone: string;
+};
+
+/**
  * ContactVerifyIn
  */
 export type ContactVerifyIn = {
@@ -5447,6 +5459,12 @@ export type Me = {
      * Phone
      */
     phone: string;
+    /**
+     * Phone Verified
+     *
+     * Proven by a code. False: a contact number typed in while mobile login is off (not used to log in)
+     */
+    phone_verified?: boolean;
     /**
      * Name
      */
@@ -15933,6 +15951,55 @@ export type SendContactCodeResponses = {
 };
 
 export type SendContactCodeResponse = SendContactCodeResponses[keyof SendContactCodeResponses];
+
+export type EditContactPhoneData = {
+    body: ContactPhoneIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/contact/phone';
+};
+
+export type EditContactPhoneErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type EditContactPhoneError = EditContactPhoneErrors[keyof EditContactPhoneErrors];
+
+export type EditContactPhoneResponses = {
+    /**
+     * Successful Response
+     */
+    200: Me;
+};
+
+export type EditContactPhoneResponse = EditContactPhoneResponses[keyof EditContactPhoneResponses];
 
 export type VerifyContactData = {
     body: ContactVerifyIn;

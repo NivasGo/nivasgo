@@ -26,7 +26,7 @@ from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
 from app.languages import Language
-from app.routers.auth import Me, OtpRequested, _OneIdentifier, build_me
+from app.routers.auth import Me, OtpRequested, Phone, _OneIdentifier, build_me
 from app.security import otp, ratelimit, reauth
 from app.security.tokens import revoke_user_sessions
 
@@ -119,6 +119,23 @@ def send_contact_code(body: ContactCodeIn, request: Request, user: CurrentUser =
         otp.request_code(conn, ident, client_ip(request), user.language, purpose="contact", user_id=user.id,
                          session_id=user.session_id)
     return OtpRequested(expires_in_seconds=settings.otp_ttl_seconds, resend_after_seconds=30)
+
+
+class ContactPhoneIn(BaseModel):
+    phone: str = Phone
+
+
+@router.post("/me/contact/phone", response_model=Me)
+def edit_contact_phone(body: ContactPhoneIn, user: CurrentUser = Depends(require_authenticated),
+                       conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """While mobile login is off: change your mobile number as a contact detail, without an SMS code. It is saved
+    as not verified (it logs nobody in). Needs a recent "Confirm it's you" (403 reauth_required); your verified
+    email is told. While mobile login is on, use POST /me/contact/code (403 phone_needs_code)."""
+    if settings.mobile_login_enabled:
+        raise ApiError(403, "phone_needs_code")
+    reauth.require_recent(conn, user)
+    accounts.edit_contact_phone(conn, user.id, body.phone)
+    return build_me(conn, user.id, user.session_id)
 
 
 @router.post("/me/contact/verify", response_model=Me)
