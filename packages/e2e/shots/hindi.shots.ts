@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { ADMIN_URL, MAILPIT_URL, SEED_OWNER_PHONE, WEB_URL, randomPhone } from "../stack";
-import { demoPassword, emailFor, logIn } from "../tests/helpers";
+import { demoPassword, logIn } from "../tests/helpers";
 
 // Hindi as a third language: the home page, a listing, login, the owner's Today, the admin login and one email, at
 // 390 px in English, Telugu and Hindi, against the local stack built from this branch (`pnpm local:up`).
