@@ -12,7 +12,11 @@ import { logIn } from "../tests/helpers";
 const outDir = fileURLToPath(new URL("../../../docs/qa/2026-12-18-hindi-2/", import.meta.url));
 
 test.setTimeout(300_000);
-test.use({ actionTimeout: 30_000, navigationTimeout: 90_000, viewport: { width: 390, height: 844 } });
+test.use({
+  actionTimeout: 30_000,
+  navigationTimeout: 90_000,
+  viewport: { width: 390, height: 844 },
+});
 
 async function shot(page: Page, name: string): Promise<void> {
   await page.waitForLoadState("networkidle").catch(() => undefined);
@@ -31,27 +35,37 @@ test("owner Today, consent and PDFs in Hindi", async ({ page }) => {
   await shot(page, "hi-owner-today");
 
   await page.goto(`${WEB_URL}/owner/move-in`);
-  const select = page.locator("select").filter({ has: page.locator('option[value="hi"]') }).first();
+  const select = page
+    .locator("select")
+    .filter({ has: page.locator('option[value="hi"]') })
+    .first();
   await expect(select).toBeVisible();
   await select.selectOption("hi");
   await select.scrollIntoViewIfNeeded();
   await shot(page, "hi-move-in-consent");
 
   await page.goto(`${WEB_URL}/owner/residents`);
-  const href = await page.locator('a[href*="resident-register.pdf"][href*="language=hi"]').first().getAttribute("href");
+  const href = await page
+    .locator('a[href*="resident-register.pdf"][href*="language=hi"]')
+    .first()
+    .getAttribute("href");
   expect(href).toBeTruthy();
   const reg = await page.request.get(`${WEB_URL}${href}`);
   expect(reg.status()).toBe(200);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(`${outDir}hi-register.pdf`, await reg.body());
-  const roll = await page.request.get(`${WEB_URL}${href!.replace("resident-register.pdf", "rent-roll.pdf")}`);
+  const roll = await page.request.get(
+    `${WEB_URL}${href!.replace("resident-register.pdf", "rent-roll.pdf")}`,
+  );
   expect(roll.status()).toBe(200);
   writeFileSync(`${outDir}hi-rent-roll.pdf`, await roll.body());
 
   await page.goto(`${WEB_URL}/owner/payments`);
   const doc = await page.locator('a[href^="/owner/documents/"]').first().getAttribute("href");
   expect(doc, "a payment with a receipt").toBeTruthy();
-  const receipt = await page.request.get(`${WEB_URL}${doc!.replace(/language=\w+/, "language=hi")}`);
+  const receipt = await page.request.get(
+    `${WEB_URL}${doc!.replace(/language=\w+/, "language=hi")}`,
+  );
   expect(receipt.status()).toBe(200);
   writeFileSync(`${outDir}hi-receipt.pdf`, await receipt.body());
 });
