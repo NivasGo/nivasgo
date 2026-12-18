@@ -11,6 +11,7 @@
 // and Terraform.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
 // +91 / 91 / 0 prefix optional; 10 digits starting 6-9, or the spaced form "98765 43210". No letters or
 // digits on either side (so ids, hashes and long numbers are not phones).
@@ -93,5 +94,7 @@ function main() {
   console.log(`check-test-numbers: ${files.length} files, only +91 9000xxxxxx numbers`);
 }
 
-if (process.argv.includes("--self-test")) selfTest();
-else main();
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  if (process.argv.includes("--self-test")) selfTest();
+  else main();
+}
