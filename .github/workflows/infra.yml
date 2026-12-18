@@ -176,7 +176,10 @@ jobs:
           terraform -chdir=infra/terraform/envs/qa output -no-color public_ip || true
           echo "== SES"
           aws sesv2 get-email-identity --region ap-south-2 --email-identity qa.nivasgo.com \
-            --query "{sending:VerifiedForSendingStatus,dkim:DkimAttributes.Status}" --output table || true
+            --query "{sending:VerifiedForSendingStatus,dkim:DkimAttributes.Status,status:VerificationStatus}" --output table || true
+          echo "== SES verification detail (why still pending, when SES last looked)"
+          aws sesv2 get-email-identity --region ap-south-2 --email-identity qa.nivasgo.com \
+            --query "VerificationInfo" --output json || true
           echo "== DKIM records in public DNS (CNAME to amazonses.com expected; tokens are public DNS names)"
           for t in $(aws sesv2 get-email-identity --region ap-south-2 --email-identity qa.nivasgo.com \
               --query "DkimAttributes.Tokens" --output text 2>/dev/null); do

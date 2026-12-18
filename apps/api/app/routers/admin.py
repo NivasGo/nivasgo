@@ -598,12 +598,17 @@ def integrations(user: CurrentUser = Depends(require("integrations.manage")),
         delivery = {"sent_24h": None, "failed_24h": None}
         if service in CHANNELS:
             delivery = conn.execute(
-                """SELECT count(*) FILTER (WHERE status = 'sent') AS sent_24h,
+                # QA allowlist mode marks a message to someone not on the list "sent" without sending it
+                # (provider id allowlist-skipped-…): not a delivery.
+                """SELECT count(*) FILTER (WHERE status = 'sent'
+                                            AND coalesce(provider_message_id, '') NOT LIKE 'allowlist-skipped-%%') AS sent_24h,
                           count(*) FILTER (WHERE status = 'failed') AS failed_24h
                    FROM notifications_outbox WHERE channel = %s AND created_at > now() - interval '24 hours'""",
                 (CHANNELS[service],)).fetchone()
             last_sent = conn.execute("""SELECT max(sent_at) AS at FROM notifications_outbox
-                                        WHERE channel = %s AND status = 'sent'""", (CHANNELS[service],)).fetchone()
+                                        WHERE channel = %s AND status = 'sent'
+                                          AND coalesce(provider_message_id, '') NOT LIKE 'allowlist-skipped-%%'""",
+                                     (CHANNELS[service],)).fetchone()
             if last_sent["at"] and (events["last_success_at"] is None or last_sent["at"] > events["last_success_at"]):
                 events = events | {"last_success_at": last_sent["at"]}
         out.append({"service": service, "adapter": adapter, "configured": configured, **events, **delivery})

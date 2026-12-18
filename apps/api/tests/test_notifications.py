@@ -359,3 +359,17 @@ def test_a_failed_email_counts_on_the_integrations_page_with_the_ses_code_and_no
     email = next(s for s in client.get("/v1/admin/integrations", headers=admin["h"]).json() if s["service"] == "email")
     assert email["failed_24h"] == 1 and email["failures_24h"] == 1
     assert email["last_failure_code"] == "messagerejected"
+
+
+def test_a_message_skipped_by_the_qa_allowlist_is_not_counted_as_delivered(conn, db, client):
+    """QA allowlist mode marks a message to an address not on the list 'sent' without sending it."""
+    from app.notifications.adapters import AllowlistAdapter
+    admin = make_user(db, "+919000412398", "Admin", [("platform_admin", None)], mfa=True)
+    for to in ("listed@example.com", "stranger@example.com"):
+        notify(conn, event_key="account.password_reset", channels=["email_ses"], language="en",
+               variables={"link": "https://x/r"}, to_email=to)
+    conn.execute("UPDATE notifications_outbox SET not_before = now()")
+    drain(conn, {"email_ses": AllowlistAdapter(Recorder(), ("listed@example.com",), emails=True)})
+    conn.commit()
+    email = next(s for s in client.get("/v1/admin/integrations", headers=admin["h"]).json() if s["service"] == "email")
+    assert email["sent_24h"] == 1
