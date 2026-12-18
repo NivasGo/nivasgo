@@ -274,6 +274,10 @@ class Settings:
     # answers 403 mobile_login_off and web and app hide those screens (GET /v1/auth/options). The admin console never
     # signs in by mobile, whatever this says.
     mobile_login_enabled: bool = field(default_factory=lambda: _bool("MOBILE_LOGIN_ENABLED", False))
+    # Cloudflare Turnstile on sign-up, password login and guest requests from the web site and admin console
+    # (app/integrations/turnstile.py: check_auth). The phone app is exempt (no widget there). Local dev and the e2e
+    # stack turn it off so they work without Cloudflare; production refuses false.
+    turnstile_auth: bool = field(default_factory=lambda: _bool("TURNSTILE_AUTH", True))
     booking_refund_on_tenant_cancel: str = field(
         default_factory=lambda: _env("BOOKING_REFUND_ON_TENANT_CANCEL", "full"))
 
@@ -410,6 +414,8 @@ def check_production_settings(s: Settings = settings) -> list[str]:
         problems.append("S3_LOCK_DAYS must be at least 1 and S3_LOCK_PREFIXES must include files/ (Object Lock)")
     if s.turnstile_secret_key.startswith(("1x0000000000", "2x0000000000", "3x0000000000")):
         problems.append("TURNSTILE_SECRET_KEY must be the real secret, not a Cloudflare test key")
+    if not s.turnstile_auth:
+        problems.append("TURNSTILE_AUTH must be true (the bot check on sign-up, login and guest requests)")
     if not s.trusted_proxy_cidrs:
         problems.append("TRUSTED_PROXY_CIDRS must list the web/admin servers, load balancer and Cloudflare ranges")
     if any(net.prefixlen == 0 for net in s.trusted_proxy_cidrs):

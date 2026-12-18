@@ -57,7 +57,8 @@ for (const [app, base] of [
     expect(h["x-powered-by"]).toBeUndefined();
     if (app === "admin") {
       expect(h["x-robots-tag"]).toBe("noindex, nofollow");
-      expect(directive(csp, "frame-src")).toEqual(["'none'"]);
+      // Its only frame is Turnstile on login.
+      expect(directive(csp, "frame-src")).toEqual(["https://challenges.cloudflare.com"]);
     }
 
     // The page's own scripts carry the nonce from the header, and nothing is refused while it loads.

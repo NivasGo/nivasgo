@@ -28,6 +28,9 @@ x-api-env: &api-env
   # SMS ways in (mobile login, mobile sign-up, SMS codes) stay off until DLT is approved (docs/adr/0036 §2).
   # Try them locally with $env:NIVASGO_MOBILE_LOGIN = "true"; pnpm dev.
   MOBILE_LOGIN_ENABLED: ${NIVASGO_MOBILE_LOGIN:-false}
+  # Turnstile on sign-up, login and guest requests: off here so the stack works without Cloudflare (production
+  # refuses off). To try it: $env:NIVASGO_TURNSTILE_AUTH = "true"
+  TURNSTILE_AUTH: ${NIVASGO_TURNSTILE_AUTH:-false}
   # Bind mounts from Windows/OneDrive do not deliver file events into WSL2; poll instead.
   WATCHFILES_FORCE_POLLING: "true"
 

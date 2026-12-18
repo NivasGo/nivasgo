@@ -4,6 +4,7 @@ import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { passwordLoginAction } from "@/app/login/actions";
+import { useTurnstile } from "@/components/Turnstile";
 
 /**
  * Email + password: the admin console's only way in (docs/adr/0036 §3; no mobile login, no codes). Anything wrong is
@@ -14,11 +15,14 @@ export function EmailLoginForm({
   locale,
   next,
   forgotHref,
+  siteKey,
 }: {
   locale: Locale;
   next?: string;
   /** "Forgot password?" on the public site (the reset link comes by email). */
   forgotHref: string;
+  /** Turnstile site key (TURNSTILE_SITE_KEY): the bot check on login. */
+  siteKey: string | null;
 }) {
   const router = useRouter();
   const tr = (k: MessageKey, p?: Record<string, string | number>) => t(locale, k, p);
@@ -28,6 +32,7 @@ export function EmailLoginForm({
   const [shown, setShown] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const captcha = useTurnstile(siteKey);
 
   const input = "h-11 rounded-control border border-line-input px-3 text-body text-ink";
   const primary =
@@ -41,7 +46,8 @@ export function EmailLoginForm({
         e.preventDefault();
         start(async () => {
           setError(null);
-          const r = await passwordLoginAction(email, password);
+          const r = await passwordLoginAction(email, password, captcha.token);
+          captcha.reset();
           if (r.ok) {
             router.push(r.next ?? next ?? "/dashboard");
             router.refresh();
@@ -93,6 +99,7 @@ export function EmailLoginForm({
           {tr("password.forgot")}
         </a>
       </div>
+      {captcha.widget}
       <button
         type="submit"
         className={primary}

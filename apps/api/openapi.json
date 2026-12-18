@@ -53273,6 +53273,28 @@
             ],
             "title": "Language",
             "default": "en"
+          },
+          "client": {
+            "type": "string",
+            "enum": [
+              "web",
+              "mobile"
+            ],
+            "title": "Client",
+            "default": "web"
+          },
+          "turnstile_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnstile Token",
+            "description": "Cloudflare Turnstile token; required from web and admin"
           }
         },
         "type": "object",
@@ -59334,6 +59356,19 @@
               "mobile"
             ],
             "title": "Client"
+          },
+          "turnstile_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnstile Token",
+            "description": "Cloudflare Turnstile token; required from web and admin"
           }
         },
         "type": "object",
@@ -66840,6 +66875,19 @@
               "mobile"
             ],
             "title": "Client"
+          },
+          "turnstile_token": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2048
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnstile Token",
+            "description": "Cloudflare Turnstile token; required from web and admin"
           },
           "business_name": {
             "anyOf": [

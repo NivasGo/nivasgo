@@ -37,6 +37,7 @@ from app.auth import (
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
+from app.integrations import turnstile
 from app.security import otp, ratelimit, totp
 from app.security.events import security_event
 from app.security.otp import Identifier
@@ -199,6 +200,8 @@ class SignupIn(BaseModel):
     accept_terms: bool = Field(description="Must be true: accepts the current terms of use and privacy notice")
     language: Language = "en"
     client: AppClient
+    turnstile_token: str | None = Field(default=None, max_length=2048,
+                                        description="Cloudflare Turnstile token; required from web and admin")
     business_name: str | None = Field(default=None, min_length=3, max_length=80,
                                       description="Owners: \"Property name or legal name\", used as the business "
                                                   "name when they list their first property")
@@ -226,6 +229,8 @@ class PasswordLoginIn(_OneIdentifier):
 
     password: str = Password
     client: Client
+    turnstile_token: str | None = Field(default=None, max_length=2048,
+                                        description="Cloudflare Turnstile token; required from web and admin")
 
 
 class ForgotIn(_OneIdentifier):
@@ -434,6 +439,7 @@ def sign_up(body: SignupIn, request: Request, x_device_id: str | None = DeviceId
     an account" with a reset-password link. Rate limited per IP and per email."""
     if not body.accept_terms:
         raise ApiError(422, "terms_not_accepted")
+    turnstile.check_auth(body.turnstile_token, client_ip(request), body.client)
     business = " ".join(body.business_name.split()) if body.business_name else None
     user = accounts.sign_up(conn, name=_name(body.name), email=body.email, phone=body.phone, password=body.password,
                             language=body.language, business_name=business or None, ip=client_ip(request))
@@ -471,6 +477,7 @@ def password_login(body: PasswordLoginIn, request: Request, x_device_id: str | N
     No SMS is sent. Platform and authority roles still need TOTP afterwards."""
     if body.phone is not None:
         otp.require_mobile_login(body.client)
+    turnstile.check_auth(body.turnstile_token, client_ip(request), body.client)
     user = accounts.login_with_password(conn, body.ident, body.password, client_ip(request))
     return _start(conn, user, body.client, x_device_id)
 

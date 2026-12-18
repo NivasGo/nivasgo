@@ -13,6 +13,8 @@ const server = (app: "web" | "admin", url: string) => ({
   reuseExistingServer: !ci,
   timeout: 120_000,
   cwd: "../..",
+  // The API on the e2e stack skips Turnstile (TURNSTILE_AUTH=false); the apps then show no widget either.
+  env: { ...process.env, TURNSTILE_AUTH: "false" } as Record<string, string>,
 });
 
 export default defineConfig({
