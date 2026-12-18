@@ -28,7 +28,12 @@ export function Countdown({
   const ms = Math.max(0, new Date(until).getTime() - now);
   const h = Math.floor(ms / 3_600_000);
   const m = Math.floor((ms % 3_600_000) / 60_000);
-  return <span>{t(locale, labelKey, { time: t(locale, "duration.hm", { h, m }) })}</span>;
+  // The server and the browser read the clock a moment apart; the minute can differ (then React would re-render).
+  return (
+    <span suppressHydrationWarning>
+      {t(locale, labelKey, { time: t(locale, "duration.hm", { h, m }) })}
+    </span>
+  );
 }
 
 const CODES = ["found_other", "plans_changed", "too_far"] as const satisfies CancelReasonCode[];

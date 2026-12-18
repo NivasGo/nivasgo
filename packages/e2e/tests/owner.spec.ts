@@ -340,3 +340,15 @@ test("onboarding: a new person lists a PG, lands on rooms, and staff-only pages 
   await expect(page.getByRole("link", { name: en("plan.limit.seePlans") })).toBeVisible();
   await expect(page.getByLabel(en("oc.le.address"))).toHaveCount(0);
 });
+
+test("staff: managers-only pages, Requests included, send staff to the bed map", async ({
+  browser,
+}) => {
+  // Seeded staff (Ramu, cleaner): first names on the bed map only, never requests or residents.
+  const page = await personPage(browser, "+919000019992", { width: 390, height: 844 });
+  for (const path of ["/owner/requests", "/owner/residents", "/owner/payments"]) {
+    await page.goto(`${WEB_URL}${path}`);
+    await expect(page).toHaveURL(/\/owner\/beds/);
+  }
+  await expect(page.getByRole("list", { name: en("oc.legend") })).toBeVisible();
+});
