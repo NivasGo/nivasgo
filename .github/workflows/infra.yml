@@ -177,6 +177,18 @@ jobs:
           echo "== SES"
           aws sesv2 get-email-identity --region ap-south-2 --email-identity qa.nivasgo.com \
             --query "{sending:VerifiedForSendingStatus,dkim:DkimAttributes.Status,status:VerificationStatus}" --output table || true
+          echo "== SES identities in ap-south-2 (addresses masked: first 2 characters, +tag and domain)"
+          aws sesv2 list-email-identities --region ap-south-2 \
+            --query "EmailIdentities[].[IdentityName,IdentityType,VerificationStatus,SendingEnabled]" --output text |
+            while read -r name type status sending; do
+              if [ "$type" = EMAIL_ADDRESS ]; then
+                l=${name%@*}; b=${l%%+*}; t=""; [ "$l" != "$b" ] && t="+${l#*+}"; name="${b:0:2}…$t@${name#*@}"
+              fi
+              echo "$name  $type  verification=$status  sending=$sending"
+            done || true
+          echo "== DKIM signing zone SES expects the CNAMEs to point into"
+          aws sesv2 get-email-identity --region ap-south-2 --email-identity qa.nivasgo.com \
+            --query "DkimAttributes.SigningHostedZone" --output text || true
           echo "== SES verification detail (why still pending, when SES last looked)"
           aws sesv2 get-email-identity --region ap-south-2 --email-identity qa.nivasgo.com \
             --query "VerificationInfo" --output json || true
@@ -237,14 +249,19 @@ jobs:
           for a in "${addresses[@]}"; do
             [ -n "$a" ] || continue
             n=$((n + 1))
+            l=${a%@*}; b=${l%%+*}; t=""; [ "$l" != "$b" ] && t="+${l#*+}"
+            echo "address $n is ${b:0:2}…$t@${a#*@} (masked: first 2 characters, +tag and domain)"
             if aws sesv2 get-email-identity --region ap-south-2 --email-identity "$a" >/dev/null 2>&1; then
               state=$(aws sesv2 get-email-identity --region ap-south-2 --email-identity "$a" \
                 --query VerifiedForSendingStatus --output text)
               if [ "$state" = "True" ]; then
                 echo "address $n: verified"
               else  # not clicked yet: AWS sends a fresh verification e-mail (SES v1 call; v2 has no resend)
-                aws ses verify-email-identity --region ap-south-2 --email-address "$a" >/dev/null
-                echo "address $n: not verified yet; verification e-mail sent again by AWS"
+                if aws ses verify-email-identity --region ap-south-2 --email-address "$a" >/dev/null; then
+                  echo "address $n: not verified yet; AWS accepted the request and sent the verification e-mail again"
+                else
+                  echo "::error::address $n: AWS refused to re-send the verification e-mail"
+                fi
               fi
             else
               aws sesv2 create-email-identity --region ap-south-2 --email-identity "$a" >/dev/null

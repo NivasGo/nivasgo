@@ -12,14 +12,25 @@ resource "aws_sesv2_email_identity" "this" {
   }
 }
 
-# Easy DKIM always publishes three tokens.
+# Easy DKIM always publishes three tokens. The CNAME target is region-specific in newer regions
+# (ap-south-2 needs <token>.dkim.ap-south-2.amazonses.com; a dkim.amazonses.com target never verifies).
+# List from "DKIM domains" in https://docs.aws.amazon.com/general/latest/gr/ses.html
+locals {
+  regional_dkim_regions = [
+    "af-south-1", "ap-east-2", "ap-northeast-3", "ap-south-2", "ap-southeast-3", "ap-southeast-4",
+    "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "ca-west-1", "eu-central-2", "eu-south-1",
+    "eu-south-2", "il-central-1", "me-central-1", "mx-central-1", "us-gov-east-1",
+  ]
+  dkim_domain = contains(local.regional_dkim_regions, var.ses_region) ? "dkim.${var.ses_region}.amazonses.com" : "dkim.amazonses.com"
+}
+
 resource "aws_route53_record" "dkim" {
   count   = 3
   zone_id = var.zone_id
   name    = "${aws_sesv2_email_identity.this.dkim_signing_attributes[0].tokens[count.index]}._domainkey.${var.domain}"
   type    = "CNAME"
   ttl     = 1800
-  records = ["${aws_sesv2_email_identity.this.dkim_signing_attributes[0].tokens[count.index]}.dkim.amazonses.com"]
+  records = ["${aws_sesv2_email_identity.this.dkim_signing_attributes[0].tokens[count.index]}.${local.dkim_domain}"]
 }
 
 resource "aws_sesv2_email_identity_mail_from_attributes" "this" {
