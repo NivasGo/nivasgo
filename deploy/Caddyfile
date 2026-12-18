@@ -31,15 +31,16 @@
 (access_log) {
 	# Access log on stdout (kept with the box's other logs, in India). Pay-link and invite-link tokens travel in
 	# the path (/pay/<token>, /api/v1/pay/<token>, /i/<token>, /api/v1/invite-links/<token>), in a login or sign-up
-	# ?next=%2Fi%2F<token>, and may arrive in a Referer: masked. No cookies or auth headers;
+	# ?next=%2Fi%2F<token>, and may arrive in a Referer: masked. So are ?token= (emailed confirm links), ?phone=,
+	# ?email= and ?person= (admin Find a person), also inside an encoded ?next=. No cookies or auth headers;
 	# addresses are cut to their network (/16 IPv4, /32 IPv6).
 	log {
 		output stdout
 		format filter {
 			wrap json
 			fields {
-				request>uri regexp "(/|%2[Ff])(pay|i|invite-links)(/|%2[Ff])[A-Za-z0-9_-]+" "$1$2$3[REDACTED]"
-				request>headers>Referer regexp "(/|%2[Ff])(pay|i|invite-links)(/|%2[Ff])[A-Za-z0-9_-]+" "$1$2$3[REDACTED]"
+				request>uri regexp "((?:/|%2[Ff])(?:pay|i|invite-links)(?:/|%2[Ff])|(?:[?&]|%3[Ff]|%26)(?:token|phone|email|person)(?:=|%3[Dd]))[^&#?/%]*(?:%[0-9A-Fa-f]{2}[^&#?/%]*)*" "${1}[REDACTED]"
+				request>headers>Referer regexp "((?:/|%2[Ff])(?:pay|i|invite-links)(?:/|%2[Ff])|(?:[?&]|%3[Ff]|%26)(?:token|phone|email|person)(?:=|%3[Dd]))[^&#?/%]*(?:%[0-9A-Fa-f]{2}[^&#?/%]*)*" "${1}[REDACTED]"
 				request>headers>Cookie delete
 				request>headers>Authorization delete
 				request>headers>X-Origin-Auth delete

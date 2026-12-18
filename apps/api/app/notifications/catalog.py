@@ -57,6 +57,9 @@ GUEST_VISIT_TE = "{property} సందర్శన అభ్యర్థనన�
 GUEST_BOOKING_EN = "Please confirm your request to book at {property}.\n\nThe owner sees it only after you confirm. The button works once, for 24 hours. If you didn't ask for this, ignore this email.\n\n{link}"
 GUEST_BOOKING_TE = "{property}లో బుకింగ్ అభ్యర్థనను నిర్ధారించండి.\n\nమీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. ఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link}"
 # WhatsApp authentication templates have fixed, Meta-supplied wording.
+PAYOUT_CONFIRM_EN = "Please confirm the change of the bank account your online payments are paid to (new account ending {bank}).\n\nOpen the button on a device where you are logged in to NivasGo as yourself. It works once, for 30 minutes. Your current account stays until you confirm. Didn't expect this? Don't open it, and call NivasGo support.\n\n{link}"
+PAYOUT_CONFIRM_TE = "మీ ఆన్‌లైన్ చెల్లింపులు జమ అయ్యే బ్యాంక్ ఖాతా మార్పును నిర్ధారించండి (కొత్త ఖాతా చివరి అంకెలు {bank}).\n\nమీరు NivasGoలో లాగిన్ అయిన పరికరంలో ఈ బటన్ తెరవండి. ఇది 30 నిమిషాల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు నిర్ధారించే వరకు ప్రస్తుత ఖాతానే ఉంటుంది. మీరు ఊహించలేదా? దీన్ని తెరవకండి, NivasGo సపోర్ట్‌కు కాల్ చేయండి.\n\n{link}"
+
 WA_OTP_EN = "{code} is your verification code. For your security, do not share this code."
 WA_OTP_TE = "{code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు."
 
@@ -98,6 +101,10 @@ CATALOG: list[TemplateDef] = [
                 subject="Confirm your request to book", priority="urgent", sensitive=True),
     TemplateDef("guest.booking_confirm", "email_ses", "te", GUEST_BOOKING_TE, "security", ("property", "link"),
                 subject="బుక్ చేయడానికి మీ అభ్యర్థనను నిర్ధారించండి", priority="urgent", sensitive=True),
+    TemplateDef("payment_account.confirm_link", "email_ses", "en", PAYOUT_CONFIRM_EN, "security", ("bank", "link"),
+                subject="Confirm the change of your payout account", priority="urgent", sensitive=True),
+    TemplateDef("payment_account.confirm_link", "email_ses", "te", PAYOUT_CONFIRM_TE, "security", ("bank", "link"),
+                subject="మీ పేఅవుట్ ఖాతా మార్పును నిర్ధారించండి", priority="urgent", sensitive=True),
     # Sent to the OLD address or number after a change, so a takeover does not go unnoticed.
     TemplateDef("account.email_changed", "email_ses", "en", EMAIL_CHANGED_EN, "security", (),
                 subject="Your NivasGo email was changed", priority="urgent"),
@@ -376,8 +383,8 @@ PAYMENT_CHARGEBACK_EN = "NivasGo: The payer of {amount} ({ref}, {property}) has 
 PAYMENT_CHARGEBACK_TE = "NivasGo: {amount} ({ref}, {property}) చెల్లించిన వ్యక్తి తమ బ్యాంకులో దానిపై వివాదం లేవనెత్తారు. ఇది బెడ్ లేదా అద్దె కోసం చెల్లించినదని రుజువు కోసం NivasGo సపోర్ట్ మిమ్మల్ని సంప్రదిస్తుంది. త్వరగా స్పందించండి: స్పందించని వివాదం ఓడిపోతుంది."
 PAYMENT_CHARGEBACK_LOST_EN = "NivasGo: The bank decided the dispute on {amount} ({ref}, {property}) for the payer. The amount is taken back from your online payments; the payment no longer counts as paid."
 PAYMENT_CHARGEBACK_LOST_TE = "NivasGo: {amount} ({ref}, {property})పై వివాదాన్ని బ్యాంకు చెల్లించిన వ్యక్తికి అనుకూలంగా నిర్ణయించింది. ఆ మొత్తం మీ ఆన్‌లైన్ చెల్లింపుల నుండి తిరిగి తీసుకోబడుతుంది; ఆ చెల్లింపు ఇక చెల్లించినట్లు లెక్కలోకి రాదు."
-PAYMENT_ACCOUNT_CHANGE_EN = "NivasGo: A NivasGo admin asked to change the bank account your online payments are paid to (new account ending {bank}). It changes only after you confirm it with a code in Payment settings, or a second NivasGo admin approves it. Until then your current account stays. Not you? Call NivasGo support."
-PAYMENT_ACCOUNT_CHANGE_TE = "NivasGo: మీ ఆన్‌లైన్ చెల్లింపులు జమ అయ్యే బ్యాంక్ ఖాతాను మార్చమని NivasGo అడ్మిన్ కోరారు (కొత్త ఖాతా చివరి అంకెలు {bank}). చెల్లింపు సెట్టింగ్‌లలో కోడ్‌తో మీరు నిర్ధారించిన తర్వాత లేదా రెండో NivasGo అడ్మిన్ ఆమోదించిన తర్వాతే ఇది మారుతుంది. అప్పటివరకు ప్రస్తుత ఖాతానే ఉంటుంది. మీకు తెలియదా? NivasGo సపోర్ట్‌కు కాల్ చేయండి."
+PAYMENT_ACCOUNT_CHANGE_EN = "NivasGo: A NivasGo admin asked to change the bank account your online payments are paid to (new account ending {bank}). It changes only after you confirm it in Payment settings, or a second NivasGo admin approves it. Until then your current account stays. Not you? Call NivasGo support."
+PAYMENT_ACCOUNT_CHANGE_TE = "NivasGo: మీ ఆన్‌లైన్ చెల్లింపులు జమ అయ్యే బ్యాంక్ ఖాతాను మార్చమని NivasGo అడ్మిన్ కోరారు (కొత్త ఖాతా చివరి అంకెలు {bank}). చెల్లింపు సెట్టింగ్‌లలో మీరు నిర్ధారించిన తర్వాత లేదా రెండో NivasGo అడ్మిన్ ఆమోదించిన తర్వాతే ఇది మారుతుంది. అప్పటివరకు ప్రస్తుత ఖాతానే ఉంటుంది. మీకు తెలియదా? NivasGo సపోర్ట్‌కు కాల్ చేయండి."
 
 # Messages that start a clock for the person who gets them: the owner has until the request expires to
 # reply, and the tenant has until the hold ends to pay the booking amount. Quiet hours (default 9 PM-8 AM)
@@ -997,6 +1004,7 @@ BUTTON_PAY_BOOKING_TE = "బుకింగ్ మొత్తం చెల్�
 BUTTON_SEE_BOOKING_TE = "బుకింగ్ చూడండి"
 BUTTON_PAY_RENT_TE = "అద్దె చెల్లించండి"
 BUTTON_PAY_DEPOSIT_TE = "డిపాజిట్ చెల్లించండి"
+BUTTON_CONFIRM_PAYOUT_TE = "ఖాతా మార్పును నిర్ధారించండి"
 EMAIL_BUTTONS = {
     "account.verify_email": {"en": "Verify email", "te": BUTTON_VERIFY_EMAIL_TE},
     "account.password_reset": {"en": "Reset password", "te": BUTTON_RESET_PASSWORD_TE},
@@ -1011,6 +1019,7 @@ EMAIL_BUTTONS = {
     "rent.due": {"en": "Pay rent", "te": BUTTON_PAY_RENT_TE},
     "rent.payment_link": {"en": "Pay rent", "te": BUTTON_PAY_RENT_TE},
     "deposit.payment_link": {"en": "Pay deposit", "te": BUTTON_PAY_DEPOSIT_TE},
+    "payment_account.confirm_link": {"en": "Confirm account change", "te": BUTTON_CONFIRM_PAYOUT_TE},
 }
 
 

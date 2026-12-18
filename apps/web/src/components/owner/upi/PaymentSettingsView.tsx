@@ -33,6 +33,7 @@ export function PaymentSettingsView({
   operatorId,
   phone,
   hasPassword,
+  mobileLogin,
 }: {
   locale: Locale;
   settings: PaymentSettings;
@@ -40,6 +41,8 @@ export function PaymentSettingsView({
   operatorId: string;
   phone: string;
   hasPassword: boolean;
+  /** MOBILE_LOGIN_ENABLED: an account change is confirmed with a code; off, with an emailed link. */
+  mobileLogin: boolean;
 }) {
   const router = useRouter();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -212,6 +215,7 @@ export function PaymentSettingsView({
             phone={phone}
             hasPassword={hasPassword}
             supportPhone={settings.support_phone}
+            mobileLogin={mobileLogin}
           />
         )}
       </Card>

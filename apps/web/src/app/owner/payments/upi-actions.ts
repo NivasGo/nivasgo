@@ -4,6 +4,8 @@ import {
   addUpiId,
   confirmLateUpiBooking,
   confirmOnlineAccountChange,
+  confirmOnlineAccountChangeByEmail,
+  emailOnlineAccountChangeLink,
   endPropertyUpiId,
   markUpiNotReceived,
   markUpiReceived,
@@ -179,5 +181,35 @@ export async function confirmOnlineChangeAction(
       }),
     undefined,
     false, // keep "Confirmed" on screen; the page is fresh on the next visit
+  );
+}
+
+/** "Email me a confirm link" (while SMS codes are off): the API sends it to the owner's own verified email. */
+export async function emailOnlineChangeLinkAction(
+  changeId: string,
+  operatorId: string,
+): Promise<UpiResult> {
+  return call(
+    (client) =>
+      emailOnlineAccountChangeLink({
+        client,
+        headers: op(operatorId),
+        path: { account_change_id: changeId },
+      }),
+    undefined,
+    false,
+  );
+}
+
+/** The emailed link's page: confirms with this session AND the link's token (both are needed). */
+export async function confirmOnlineChangeByEmailAction(
+  token: string,
+  operatorId: string,
+): Promise<UpiResult> {
+  return call(
+    (client) =>
+      confirmOnlineAccountChangeByEmail({ client, headers: op(operatorId), body: { token } }),
+    undefined,
+    false,
   );
 }

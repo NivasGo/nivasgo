@@ -25120,7 +25120,7 @@
           "admin"
         ],
         "summary": "Find User",
-        "description": "Look a person up by their exact phone number or exact email (no browsing or partial search). An\nemail matches a verified address or one waiting for verification. Logged.",
+        "description": "Look a person up by their exact phone number or exact email (no browsing or partial search). An\nemail matches a verified address or one waiting for verification. Logged, and rate limited per admin (429\nrate_limited) so it can't be used to sweep through numbers or addresses.",
         "operationId": "find_user",
         "security": [
           {
@@ -40356,7 +40356,7 @@
           "payment settings"
         ],
         "summary": "Confirm Online Account Change",
-        "description": "Confirm the payout account change NivasGo asked for: it applies now. Needs a recent \"Confirm it's you\" with a\ncode to your mobile (403 reauth_code_required; a password does not count here). Another business's change: 404.",
+        "description": "Confirm the payout account change NivasGo asked for: it applies now. Needs a recent \"Confirm it's you\" with a\ncode to your mobile (403 reauth_code_required; a password does not count here). While SMS codes are off, use\nthe emailed link instead (email-link, confirm-by-email). Another business's change: 404.",
         "operationId": "confirm_online_account_change",
         "security": [
           {
@@ -40394,6 +40394,262 @@
             "description": "Active operator, when the user works for more than one"
           }
         ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment-settings/online-account-changes/{account_change_id}/email-link": {
+      "post": {
+        "tags": [
+          "payment settings"
+        ],
+        "summary": "Email Online Account Change Link",
+        "description": "Email me a confirm link: to this account's own verified email (never one from the request; 403\nemail_not_verified without one). 30 minutes, once, only for you, this business and this change. Rate limited.\nAnother business's change: 404.",
+        "operationId": "email_online_account_change_link",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "account_change_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Account Change Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmLinkSent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payment-settings/online-account-changes/confirm-by-email": {
+      "post": {
+        "tags": [
+          "payment settings"
+        ],
+        "summary": "Confirm Online Account Change By Email",
+        "description": "Confirm the payout account change with the link emailed to you: needs BOTH your signed-in session and the\nlink. Another business's or an unknown link: 404 link_invalid; sent to another account: 403 link_other_account;\nused or expired: 410 link_invalid; within 24 hours of a password change (an inbox alone can reset it): 403\npassword_changed_recently. Refusals are audited too.",
+        "operationId": "confirm_online_account_change_by_email",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmLinkIn"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -50570,6 +50826,37 @@
           "badge"
         ],
         "title": "ComplianceStatus"
+      },
+      "ConfirmLinkIn": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 20,
+            "title": "Token",
+            "description": "From the link emailed to you"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "ConfirmLinkIn"
+      },
+      "ConfirmLinkSent": {
+        "properties": {
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At",
+            "description": "The emailed link works until then (30 minutes, once)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "expires_at"
+        ],
+        "title": "ConfirmLinkSent"
       },
       "ConsentChallenge": {
         "properties": {
