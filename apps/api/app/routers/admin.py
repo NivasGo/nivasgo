@@ -600,8 +600,9 @@ def integrations(user: CurrentUser = Depends(require("integrations.manage")),
             delivery = conn.execute(
                 # QA allowlist mode marks a message to someone not on the list "sent" without sending it
                 # (provider id allowlist-skipped-…): not a delivery.
-                """SELECT count(*) FILTER (WHERE status = 'sent'
-                                            AND coalesce(provider_message_id, '') NOT LIKE 'allowlist-skipped-%%') AS sent_24h,
+                """SELECT count(*) FILTER (
+                              WHERE status = 'sent'
+                                AND coalesce(provider_message_id, '') NOT LIKE 'allowlist-skipped-%%') AS sent_24h,
                           count(*) FILTER (WHERE status = 'failed') AS failed_24h
                    FROM notifications_outbox WHERE channel = %s AND created_at > now() - interval '24 hours'""",
                 (CHANNELS[service],)).fetchone()
