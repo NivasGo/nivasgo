@@ -3535,11 +3535,12 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.invite_consent_required` | Tick "I agree" to accept the invite. | इन्वाइट स्वीकार करने के लिए "मैं सहमत हूं" पर टिक करें। | draft, needs native review | |
 | `error.team_invite_required` | Add wardens and staff with an invite link. | वार्डन और स्टाफ को इन्वाइट लिंक से जोड़ें। | draft, needs native review | |
 
-## Email and push templates (apps/api/app/notifications/catalog_hi.py): 131 to review
+## Email and push templates (apps/api/app/notifications/catalog_hi.py): 132 to review
 
 | Template | Subject | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
 | `account.exists` / email | आपका NivasGo खाता पहले से है | किसी ने इस ईमेल से NivasGo में साइन-अप करने की कोशिश की। आपका खाता पहले से मौजूद है। लॉग इन करें या पासवर्ड रीसेट करें: {link}। अगर यह आप नहीं थे, तो इस ईमेल को अनदेखा करें। | draft, needs native review | |
+| `payment_account.confirm_link` / email | अपने पेआउट खाते का बदलाव पक्का करें | कृपया उस बैंक खाते का बदलाव पक्का करें जिसमें आपके ऑनलाइन भुगतान जमा होते हैं (नया खाता, आखिरी अंक {bank})।\n\nयह बटन उसी डिवाइस पर खोलें जहाँ आप खुद NivasGo में लॉग इन हैं। यह 30 मिनट के लिए एक ही बार काम करता है। पक्का करने तक आपका मौजूदा खाता ही रहेगा। आपको इसकी उम्मीद नहीं थी? इसे न खोलें, और NivasGo सहायता को कॉल करें।\n\n{link} | draft, needs native review | |
 | `account.password_reset` / email | अपना NivasGo पासवर्ड रीसेट करें | हमें आपका NivasGo पासवर्ड रीसेट करने का अनुरोध मिला।\n\nयह बटन 30 मिनट के लिए एक ही बार काम करता है। अगर आपने यह अनुरोध नहीं किया, तो इस ईमेल को अनदेखा करें; आपका पासवर्ड वही रहेगा।\n\n{link} | draft, needs native review | |
 | `account.login_cooldown` / email | ईमेल से लॉग इन 15 मिनट के लिए रुका है | आपके NivasGo खाते पर 5 बार गलत पासवर्ड डाला गया, इसलिए ईमेल से लॉग इन 15 मिनट के लिए रोक दिया गया है। अगर यह आप नहीं थे, तो पासवर्ड रीसेट करें: {link} | draft, needs native review | |
 | `account.verify_email` / email | NivasGo के लिए अपना ईमेल सत्यापित करें | कृपया पुष्टि करें कि यह NivasGo के लिए आपका ईमेल पता है।\n\nयह बटन 24 घंटे के लिए एक ही बार काम करता है। अगर आपने NivasGo में साइन-अप नहीं किया, तो इस ईमेल को अनदेखा करें।\n\n{link} | draft, needs native review | |
@@ -3671,7 +3672,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `complaint.updated` / email | आपकी शिकायत पर अपडेट | आपकी शिकायत {ref} अब: {status}। देखें क्या हुआ: {link} | draft, needs native review | |
 | `complaint.updated` / push | NivasGo | आपकी शिकायत पर अपडेट है। क्या हुआ, यह देखने के लिए NivasGo खोलें। | draft, needs native review | |
 
-## Email layout words and buttons (catalog_hi.py): 22 to review
+## Email layout words and buttons (catalog_hi.py): 23 to review
 
 | Key | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|
@@ -3685,6 +3686,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `privacy` | गोपनीयता | draft, needs native review | |
 | `grievance` | शिकायत अधिकारी | draft, needs native review | |
 | `account.verify_email` | ईमेल सत्यापित करें | draft, needs native review | |
+| `payment_account.confirm_link` | खाते का बदलाव पक्का करें | draft, needs native review | |
 | `account.password_reset` | पासवर्ड रीसेट करें | draft, needs native review | |
 | `account.login_cooldown` | पासवर्ड रीसेट करें | draft, needs native review | |
 | `account.exists` | लॉग इन करें | draft, needs native review | |
