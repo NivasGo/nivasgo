@@ -95,9 +95,17 @@ def notify(conn: psycopg.Connection, *, event_key: str, channels: Sequence[str],
     back until then (an owner's Accept waits out its Undo window, so an undone accept never reaches the tenant)."""
     if not channels:
         raise ValueError("at least one channel")
+    # All channels must have a template. A Hindi reader whose message lacks a Hindi row on any channel (SMS and
+    # WhatsApp need provider registration) gets the whole message in English, so the chain stays in one language.
+    try:
+        templates = [_template(conn, event_key, ch, language) for ch in channels]
+    except TemplateMissing:
+        if language != "hi":
+            raise
+        language = "en"
+        templates = [_template(conn, event_key, ch, language) for ch in channels]
     # Dates go in as dates and come out in the reader's language (app/datefmt.py): never English names in Telugu.
     variables = {k: datefmt.localize(v, language) for k, v in variables.items()}
-    templates = [_template(conn, event_key, ch, language) for ch in channels]  # all must exist
     for t in templates:
         _check_variables(t, variables)
 

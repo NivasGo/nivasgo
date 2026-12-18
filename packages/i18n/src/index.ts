@@ -4,7 +4,7 @@ import { reviewedTe, te } from "./te";
 
 export { en, te, hi, reviewedTe, type MessageKey };
 
-/** English and Telugu are complete; Hindi is partial and falls back to English key by key. */
+/** English, Telugu and Hindi are complete (Hindi strings are drafts: REVIEW-hi.md). */
 export const locales = ["en", "te", "hi"] as const;
 export type Locale = (typeof locales)[number];
 
@@ -21,12 +21,21 @@ export const REFUND_DAYS_TEXT: Record<Locale, string> = {
 export const defaultLocale: Locale = "en";
 export const localeNames: Record<Locale, string> = { en: "English", te: "తెలుగు", hi: "हिन्दी" };
 
-/** The language the API stores and sends messages in (users.language, templates: en / te). */
-export function apiLanguage(locale: Locale): "en" | "te" {
+/** The language the API stores and sends messages in (users.language, templates: en / te / hi). */
+export type ApiLanguage = "en" | "te" | "hi";
+export function apiLanguage(locale: Locale): ApiLanguage {
+  return locale;
+}
+
+/**
+ * The languages a resident can be asked to agree to the privacy notice in (move-in consent, ADR 0022): only the ones
+ * the notice and the SMS exist in. A Hindi screen offers English (the notice has no Hindi text yet).
+ */
+export function noticeLanguage(locale: Locale): "en" | "te" {
   return locale === "te" ? "te" : "en";
 }
 
-const dictionaries: Record<Locale, Partial<Record<MessageKey, string>>> = { en, te, hi };
+const dictionaries: Record<Locale, Record<MessageKey, string>> = { en, te, hi };
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (locales as readonly string[]).includes(value);
@@ -71,7 +80,7 @@ export function formatPaise(paise: number): string {
 const IST = "Asia/Kolkata";
 
 function intlLocale(locale: Locale): string {
-  return locale === "te" ? "te-IN" : "en-IN";
+  return `${locale}-IN`;
 }
 
 /** "Wed, 2 Dec" in IST. */

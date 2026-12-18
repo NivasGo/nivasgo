@@ -158,7 +158,8 @@ def test_templates_integrations_and_test_send(client, db, world):
     admin = world["admin"]["h"]
     rows = client.get("/v1/admin/templates", params={"event": "integration."}, headers=admin).json()
     assert {(r["channel"], r["language"]) for r in rows} == {
-        (c, lang) for c in ("sms_dlt", "whatsapp", "email_ses", "push_expo") for lang in ("en", "te")}
+        (c, lang) for c in ("sms_dlt", "whatsapp", "email_ses", "push_expo") for lang in ("en", "te")} | {
+        (c, "hi") for c in ("email_ses", "push_expo")}
     assert all(r["needs_registration"] for r in rows if r["channel"] in ("sms_dlt", "whatsapp"))
 
     services = {s["service"]: s for s in client.get("/v1/admin/integrations", headers=admin).json()}

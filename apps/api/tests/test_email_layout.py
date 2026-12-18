@@ -120,3 +120,24 @@ def test_telugu_dates_never_use_english_day_or_month_names():
         for text in (datefmt.day(d, "te"), datefmt.month(d, "te"), datefmt.full_day(d, "te"),
                      datefmt.localize(datetime(d.year, d.month, d.day, 18, tzinfo=datefmt.IST), "te")):
             assert not ENGLISH_NAMES.search(text), text
+
+
+def test_hindi_labels_and_dates():
+    page = render_html("बुकिंग", email_text(SMS_STYLE, VALUES, "hi", "booking.accepted", "प्रिया"), "hi", S)
+    assert 'lang="hi"' in page and "नमस्ते प्रिया," in page and "बुकिंग राशि" in page
+    # The web's formatDate("hi"): "बुध, 2 दिस॰"; English letters never leak into a Hindi date.
+    assert datefmt.day(date(2026, 12, 2), "hi") == "बुध, 2 दिस॰"
+    assert datefmt.when(datetime(2026, 12, 20, 12, 30, tzinfo=datefmt.IST), "hi") == "रवि, 20 दिस॰, 12:30 PM"
+    assert datefmt.month(date(2027, 7, 1), "hi") == "जुलाई 2027"
+    for n in range(366):
+        d = date.fromordinal(date(2027, 1, 1).toordinal() + n)
+        for text in (datefmt.day(d, "hi"), datefmt.month(d, "hi"), datefmt.full_day(d, "hi")):
+            assert not ENGLISH_NAMES.search(text), text
+
+
+def test_every_email_and_push_has_a_hindi_template_with_the_same_variables():
+    by_key = {(t.event_key, t.channel, t.language): t for t in CATALOG}
+    for (event, channel, language), t in by_key.items():
+        if language == "en" and channel in ("email_ses", "push_expo"):
+            hi = by_key[(event, channel, "hi")]
+            assert hi.variables == t.variables and hi.category == t.category, (event, channel)

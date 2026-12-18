@@ -50620,7 +50620,8 @@
             "type": "string",
             "enum": [
               "en",
-              "te"
+              "te",
+              "hi"
             ],
             "title": "Language",
             "default": "te"
@@ -52157,7 +52158,8 @@
             "type": "string",
             "enum": [
               "en",
-              "te"
+              "te",
+              "hi"
             ],
             "title": "Language",
             "default": "en"
@@ -52238,7 +52240,8 @@
             "type": "string",
             "enum": [
               "en",
-              "te"
+              "te",
+              "hi"
             ],
             "title": "Language",
             "default": "en"
@@ -52982,7 +52985,8 @@
             "type": "string",
             "enum": [
               "en",
-              "te"
+              "te",
+              "hi"
             ],
             "title": "Language",
             "default": "en"
@@ -55494,7 +55498,8 @@
             "type": "string",
             "enum": [
               "en",
-              "te"
+              "te",
+              "hi"
             ],
             "title": "Language"
           },
@@ -55951,7 +55956,8 @@
                 "type": "string",
                 "enum": [
                   "en",
-                  "te"
+                  "te",
+                  "hi"
                 ]
               },
               {
@@ -57246,7 +57252,8 @@
             "type": "string",
             "enum": [
               "en",
-              "te"
+              "te",
+              "hi"
             ],
             "title": "Language",
             "default": "te"
@@ -57747,7 +57754,8 @@
             "type": "string",
             "enum": [
               "en",
-              "te"
+              "te",
+              "hi"
             ],
             "title": "Language",
             "default": "en"
@@ -57811,7 +57819,8 @@
             "type": "string",
             "enum": [
               "en",
-              "te"
+              "te",
+              "hi"
             ],
             "title": "Language",
             "default": "en"
@@ -62015,7 +62024,8 @@
                 "type": "string",
                 "enum": [
                   "en",
-                  "te"
+                  "te",
+                  "hi"
                 ]
               },
               {
@@ -63857,7 +63867,8 @@
             "type": "string",
             "enum": [
               "en",
-              "te"
+              "te",
+              "hi"
             ],
             "title": "Language",
             "description": "The resident's message language (chosen at move-in)"
@@ -66541,7 +66552,8 @@
             "type": "string",
             "enum": [
               "en",
-              "te"
+              "te",
+              "hi"
             ],
             "title": "Language",
             "default": "en"
@@ -68604,7 +68616,8 @@
             "type": "string",
             "enum": [
               "en",
-              "te"
+              "te",
+              "hi"
             ],
             "title": "Language"
           },

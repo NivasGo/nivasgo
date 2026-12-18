@@ -188,6 +188,7 @@ export function ResidentInvite({
             <View style={s.rowWrap}>
               <Chip label="English" selected={lang === "en"} onPress={() => setLang("en")} />
               <Chip label="తెలుగు" selected={lang === "te"} onPress={() => setLang("te")} />
+              <Chip label="हिन्दी" selected={lang === "hi"} onPress={() => setLang("hi")} />
             </View>
             <Button
               label={tr("invite.whatsapp")}

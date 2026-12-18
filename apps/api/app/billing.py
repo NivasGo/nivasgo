@@ -25,6 +25,7 @@ from app import pricing
 from app.auth import audit
 from app.config import settings
 from app.errors import ApiError
+from app.languages import message_language
 from app.notifications.service import notify
 from app.pricing import Cycle, add_months, today_ist
 
@@ -78,7 +79,7 @@ def _tell(conn: psycopg.Connection, operator_id: UUID, kind: str, about: str, ev
     who = _owner_contact(conn, operator_id)
     if not who:
         return True
-    language = who["language"] if who["language"] in ("en", "te") else "en"
+    language = message_language(who["language"])
     link = f"{settings.web_base_url}/owner/billing"
     variables = {**variables, **(localized or {}).get(language, {})}
     if who["email"] and who["email_verified_at"]:

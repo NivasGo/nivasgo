@@ -561,7 +561,7 @@ def test_every_request_event_has_all_channels_and_languages():
     for event in REQUEST_EVENTS:
         combos = {(x.channel, x.language) for x in by_key[event]}
         assert combos == {(c, lang) for c in ("sms_dlt", "whatsapp", "email_ses", "push_expo")
-                          for lang in ("en", "te")}
+                          for lang in ("en", "te")} | {(c, "hi") for c in ("email_ses", "push_expo")}
         # Same variables on every text channel (the SMS of a request to book and the email of a visit request add
         # the link); a push has only the link (generic lock-screen text).
         text = {x.variables for x in by_key[event] if x.channel != "push_expo"}
@@ -649,6 +649,8 @@ def test_profile_name_is_needed_before_a_booking(client, db, pg):
     me = client.patch("/v1/me", headers=nameless["h"], json={"name": "  Kavya   R ", "language": "te"}).json()
     assert me["name"] == "Kavya R" and me["language"] == "te"
     assert client.post("/v1/bookings", headers=nameless["h"], json=booking_body(pg)).status_code == 201
+    hindi = client.patch("/v1/me", headers=nameless["h"], json={"language": "hi"}).json()  # migration 085
+    assert hindi["language"] == "hi"
 
 
 def test_booking_takes_the_rent_shown_and_holds_a_bed_at_that_rent(client, db, world, pg):

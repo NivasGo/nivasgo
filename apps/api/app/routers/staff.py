@@ -23,6 +23,7 @@ from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
 from app.idempotency import IdempotencyKey, Idempotent
+from app.languages import message_language
 from app.money import rupees
 from app.notifications import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
@@ -493,7 +494,7 @@ def reject_expense_claim(claim_id: UUID, body: ClaimRejectIn, user: CurrentUser 
 # --- messages (docs/adr/0032 §7): push, and email when the address is verified; never SMS ------------------------
 
 def _send(conn: psycopg.Connection, who: dict, event: str, variables: dict, dedupe: str) -> None:
-    lang = who["language"] if who["language"] in ("en", "te") else "en"
+    lang = message_language(who["language"])
     if who["email"] and who["email_verified_at"]:
         notify(conn, event_key=event, channels=["email_ses"], language=lang, variables=variables,
                to_email=who["email"], user_id=who["id"], dedupe_key=f"{dedupe}:email")

@@ -33,6 +33,7 @@ from app.db import get_conn
 from app.errors import ApiError
 from app.idempotency import IdempotencyKey, Idempotent
 from app.integrations import maps
+from app.languages import Language
 from app.listings import PropertyKind
 from app.notifications import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
@@ -64,7 +65,7 @@ def _today() -> date:
 class ConsentStart(BaseModel):
     property_id: UUID
     phone: str = Field(pattern=r"^\+91[6-9]\d{9}$")
-    language: Literal["en", "te"] = "te"
+    language: Language = "te"
 
 
 class ConsentChallenge(BaseModel):
@@ -1635,7 +1636,7 @@ class RentReminder(BaseModel):
     here and never stores or logs the text."""
     phone: str = Field(description="The resident's mobile (E.164), for wa.me. Owners and wardens only")
     first_name: str
-    language: Literal["en", "te"] = Field(description="The resident's message language (chosen at move-in)")
+    language: Language = Field(description="The resident's message language (chosen at move-in)")
     property_name: str
     amount_paise: int = Field(description="Pending rent")
     month: str = Field(description="This month in IST (YYYY-MM): the text says pending rent up to this month")
@@ -1693,7 +1694,7 @@ class OnboardingIn(BaseModel):
                                       description="Defaults to the \"Property name or legal name\" given at sign-up")
     your_name: str = Field(min_length=2, max_length=80)
     email: str | None = Field(default=None, max_length=120, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-    language: Literal["en", "te"] = "te"
+    language: Language = "te"
     property: OnboardingProperty
     accept_owner_terms: bool
 

@@ -1024,6 +1024,34 @@ def _email_subject(t: TemplateDef) -> TemplateDef:
 CATALOG = [_email_subject(t) for t in CATALOG]
 
 
+def _hindi_templates() -> list[TemplateDef]:
+    """Hindi (draft, needs native review: REVIEW-hi.md) for email and push. SMS (DLT) and WhatsApp templates need
+    provider registration, so they stay English / Telugu; notify() sends a Hindi reader the English text there."""
+    from app.notifications.catalog_hi import HI_TEMPLATES
+
+    out = []
+    for t in CATALOG:
+        if t.language != "en" or (t.event_key, t.channel) not in HI_TEMPLATES:
+            continue
+        subject, body = HI_TEMPLATES[(t.event_key, t.channel)]
+        out.append(_email_subject(replace(t, language="hi", subject=subject, body=body, provider_template_id=None)))
+    return out
+
+
+CATALOG = CATALOG + _hindi_templates()
+
+
+def _hindi_email_words() -> None:
+    from app.notifications.catalog_hi import HI_EMAIL_BUTTONS, HI_EMAIL_LABELS
+
+    EMAIL_LABELS["hi"] = HI_EMAIL_LABELS
+    for event, label in HI_EMAIL_BUTTONS.items():
+        EMAIL_BUTTONS[event]["hi"] = label
+
+
+_hindi_email_words()
+
+
 def _overrides() -> dict[str, str]:
     raw = os.getenv("NOTIFICATION_PROVIDER_IDS", "")
     return json.loads(raw) if raw else {}

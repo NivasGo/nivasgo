@@ -7,7 +7,7 @@ import {
   startMoveInConsent,
   verifyMoveInConsent,
 } from "@nivasgo/api-client";
-import { apiLanguage, errorMessage, formatPaise, type MessageKey } from "@nivasgo/i18n";
+import { noticeLanguage, errorMessage, formatPaise, type MessageKey } from "@nivasgo/i18n";
 import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -64,7 +64,7 @@ export default function MoveIn() {
   const [bookingId, setBookingId] = useState<string | null>(null);
   const [bedId, setBedId] = useState<string>("");
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [lang, setLang] = useState<"en" | "te">(apiLanguage(locale));
+  const [lang, setLang] = useState<"en" | "te">(noticeLanguage(locale));
   const [phone, setPhone] = useState("");
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState("");

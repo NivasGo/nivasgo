@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const monthName = (locale: Locale, iso: string) =>
-  new Intl.DateTimeFormat(locale === "te" ? "te-IN" : "en-IN", {
+  new Intl.DateTimeFormat(`${locale}-IN`, {
     month: "long",
     year: "numeric",
     timeZone: "Asia/Kolkata",

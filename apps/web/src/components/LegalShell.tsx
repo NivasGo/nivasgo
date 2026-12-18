@@ -8,7 +8,7 @@ import { LEGAL_UPDATED, legalReviewed } from "@/lib/legal";
 
 // A legal date needs the year ("2 Dec 2026"), in IST, in the screen's language.
 const updated = (locale: Locale) =>
-  new Intl.DateTimeFormat(locale === "te" ? "te-IN" : "en-IN", {
+  new Intl.DateTimeFormat(`${locale}-IN`, {
     timeZone: "Asia/Kolkata",
     day: "numeric",
     month: "short",

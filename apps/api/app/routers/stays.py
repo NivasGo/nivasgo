@@ -13,6 +13,7 @@ from app.auth import CurrentUser, audit, load_stay, require
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
+from app.languages import LANGUAGES, Language
 from app.uploads import attach_check
 
 router = APIRouter(tags=["stays"])
@@ -50,7 +51,7 @@ class MoveInIn(BaseModel):
     consent_upload_id: UUID | None = Field(
         default=None, description="\"Consent given on paper\": the completed upload (purpose consent_form) of the "
                                   "signed form's photo, for this bed's property")
-    language: Literal["en", "te"] | None = Field(
+    language: Language | None = Field(
         default=None, description="Language for the resident's messages; defaults to the consent code's language, "
                                   "else Telugu")
     booking_id: UUID | None = Field(default=None, description="The confirmed booking this move-in completes")
@@ -250,7 +251,7 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require("residents.manag
         method, version = "paper", settings.privacy_notice_version
     else:
         method, version = "pending", None
-    language = body.language or (challenge["language"] if challenge and challenge["language"] in ("en", "te")
+    language = body.language or (challenge["language"] if challenge and challenge["language"] in LANGUAGES
                                  else "te")
     if bed["status"] != "vacant":
         raise ApiError(409, "bed_not_available", f"The bed is {bed['status']}")

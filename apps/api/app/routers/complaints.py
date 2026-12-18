@@ -23,6 +23,7 @@ from app.auth import CurrentUser, active_operator, audit, load_property, load_st
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
+from app.languages import message_language
 from app.notifications.service import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.permissions import RESIDENTS_READ
@@ -46,6 +47,8 @@ STATUS_WORDS = {
            "closed": "Closed", "reopened": "Reopened"},
     "te": {"open": "తెరిచి ఉంది", "assigned": "అప్పగించారు", "in_progress": "పని జరుగుతోంది",
            "resolved": "పరిష్కరించారు", "closed": "ముగిసింది", "reopened": "మళ్లీ తెరిచారు"},
+    "hi": {"open": "खुली है", "assigned": "सौंपी गई", "in_progress": "काम जारी है", "resolved": "सुलझ गई",
+           "closed": "बंद", "reopened": "फिर से खोली गई"},
 }
 
 
@@ -231,7 +234,7 @@ def _tell_team(conn, row: dict) -> None:
         (row["operator_id"],)).fetchall()
     link = f"{settings.web_base_url}/owner/complaints/{row['id']}"
     for p in people:
-        lang = p["language"] if p["language"] in ("en", "te") else "en"
+        lang = message_language(p["language"])
         variables = {"ref": row["ref"], "property": row["property_name"], "room": row["room"], "link": link}
         if p["email"] and p["email_verified_at"]:
             notify(conn, event_key="complaint.raised", channels=["email_ses"], language=lang, variables=variables,
@@ -246,7 +249,7 @@ def _tell_resident(conn, row: dict, status: str, event_no: int) -> None:
     who = resident_accounts.account_of(conn, row["resident_id"])
     if not who:
         return
-    lang = who["language"] if who["language"] in ("en", "te") else "en"
+    lang = message_language(who["language"])
     link = f"{settings.web_base_url}/complaints/{row['id']}"
     variables = {"ref": row["ref"], "status": STATUS_WORDS[lang][status], "link": link}
     key = f"complaint.updated:{row['id']}:{event_no}"
