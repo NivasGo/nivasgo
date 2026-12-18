@@ -1,0 +1,326 @@
+[
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "LOGIN",
+  "final": "/authority"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/dashboard",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/verification",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/listings",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/photos",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/users",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/bookings",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/support",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/finance",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/pricing",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/reviews",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/flags",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/integrations",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/templates",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/sms-usage",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/audit",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/authority-orgs",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/authority-requests",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/authority",
+  "status": 200,
+  "final": "/authority",
+  "h1": "Hostels on NivasGo in your zone"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/authority/requests",
+  "status": 200,
+  "final": "/authority/requests",
+  "h1": "Request resident details"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "en",
+  "url": "/authority/export?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/authority/requests",
+  "h1": "Request resident details"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "LOGIN",
+  "final": "/authority"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/dashboard",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/verification",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/listings",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/photos",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/users",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/bookings",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/support",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/finance",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/pricing",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/reviews",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/flags",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/integrations",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/templates",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/sms-usage",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/audit",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/authority-orgs",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/authority-requests",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/authority",
+  "status": 200,
+  "final": "/authority",
+  "h1": "మీ జోన్‌లో NivasGoలోని హాస్టళ్లు"
+ },
+ {
+  "persona": "lo-police",
+  "lang": "te",
+  "url": "/authority/requests",
+  "status": 200,
+  "final": "/authority/requests",
+  "h1": "నివాసితుల వివరాలు అభ్యర్థించండి"
+ }
+]

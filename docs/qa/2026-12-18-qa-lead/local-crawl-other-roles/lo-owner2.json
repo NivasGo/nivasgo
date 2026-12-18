@@ -1,0 +1,331 @@
+[
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "LOGIN",
+  "final": "/owner"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner",
+  "status": 200,
+  "final": "/owner",
+  "h1": "Good evening, Anjali"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/residents",
+  "status": 200,
+  "final": "/owner/residents",
+  "h1": "Residents"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/rooms",
+  "status": 200,
+  "final": "/owner/rooms",
+  "h1": "Rooms & rent"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/requests",
+  "status": 200,
+  "final": "/owner/requests",
+  "h1": "Requests"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/payments",
+  "status": 200,
+  "final": "/owner/payments",
+  "h1": "Payments"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/money",
+  "status": 200,
+  "final": "/owner/money",
+  "h1": "Money"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/book",
+  "status": 200,
+  "final": "/owner/book",
+  "h1": "Income & expenses"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/more",
+  "status": 200,
+  "final": "/owner/more",
+  "h1": "More"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/team",
+  "status": 200,
+  "final": "/owner/staff",
+  "h1": "Staff & logins"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/staff",
+  "status": 200,
+  "final": "/owner/staff",
+  "h1": "Staff & logins"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/tasks",
+  "status": 200,
+  "final": "/owner/tasks",
+  "h1": "Tasks"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/complaints",
+  "status": 200,
+  "final": "/owner/complaints",
+  "h1": "Complaints"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/compliance",
+  "pageError": [
+   "Minified React error #418; visit https://react.dev/errors/418?args[]=HTML&args[]= for the full message or use the non-minified dev environment for full errors a"
+  ],
+  "status": 200,
+  "final": "/owner/compliance",
+  "h1": "Compliance"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/listing",
+  "status": 200,
+  "final": "/owner/listing",
+  "h1": "Listing · Banyan Men's Hostel"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/reports",
+  "status": 200,
+  "final": "/owner/reports",
+  "h1": "Reports"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/billing",
+  "status": 200,
+  "final": "/owner/billing",
+  "h1": "Plan & billing"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/account",
+  "status": 200,
+  "final": "/owner/account",
+  "h1": "Account"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/beds",
+  "status": 200,
+  "final": "/owner/beds",
+  "h1": "Bed map"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/move-in",
+  "status": 200,
+  "final": "/owner/move-in",
+  "h1": "Move in a resident"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/payments/upi",
+  "status": 200,
+  "final": "/owner/payments/upi",
+  "h1": "Payments to confirm"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/payments/settings",
+  "status": 200,
+  "final": "/owner/payments/settings",
+  "h1": "Payment settings"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/reviews",
+  "status": 200,
+  "final": "/owner/reviews",
+  "h1": "Reviews"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/properties/new",
+  "status": 200,
+  "final": "/owner/properties/new",
+  "h1": "Add a property"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/book/add?direction=out",
+  "status": 200,
+  "final": "/owner/book/add?direction=out",
+  "h1": "Add expense"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/listing/check-crops",
+  "status": 200,
+  "final": "/owner/listing/check-crops",
+  "h1": "Check crops"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/book/cash",
+  "status": 200,
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/documents/38?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/documents/37?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/documents/36?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/documents/35?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/documents/34?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/documents/33?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/documents/32?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/documents/31?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/documents/30?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/book/deposits",
+  "status": 200,
+  "final": "/owner/book/deposits",
+  "h1": "Deposits held"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/book/bills",
+  "status": 200,
+  "final": "/owner/book/bills",
+  "h1": "Bills to pay"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/book/claims",
+  "status": 200,
+  "final": "/owner/book/claims",
+  "h1": "Expense claims"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/book/categories",
+  "status": 200,
+  "final": "/owner/book/categories",
+  "h1": "Categories"
+ },
+ {
+  "persona": "lo-owner2",
+  "lang": "en",
+  "url": "/owner/book/reports",
+  "status": 200,
+  "final": "/owner/book/reports",
+  "h1": "Reports"
+ }
+]

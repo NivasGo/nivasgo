@@ -1,0 +1,569 @@
+[
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "LOGIN",
+  "final": "/owner"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner",
+  "pageError": [
+   "Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors a"
+  ],
+  "status": 200,
+  "final": "/owner",
+  "h1": "Good evening, Demo"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/residents",
+  "status": 200,
+  "final": "/owner/residents",
+  "h1": "Residents"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/rooms",
+  "status": 200,
+  "final": "/owner/rooms",
+  "h1": "Rooms & rent"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/requests",
+  "status": 200,
+  "final": "/owner/requests",
+  "h1": "Requests"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/payments",
+  "status": 200,
+  "final": "/owner/payments",
+  "h1": "Payments"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/money",
+  "status": 200,
+  "final": "/owner/money",
+  "h1": "Money"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/book",
+  "status": 200,
+  "final": "/owner/book",
+  "h1": "Income & expenses"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/more",
+  "status": 200,
+  "final": "/owner/more",
+  "h1": "More"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/team",
+  "status": 200,
+  "final": "/owner",
+  "h1": "Good evening, Demo"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/staff",
+  "status": 200,
+  "final": "/owner",
+  "h1": "Good evening, Demo"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/tasks",
+  "status": 200,
+  "final": "/owner/tasks",
+  "h1": "Tasks"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/complaints",
+  "status": 200,
+  "final": "/owner/complaints",
+  "h1": "Complaints"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/compliance",
+  "status": 200,
+  "final": "/owner/compliance",
+  "h1": "Compliance"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/listing",
+  "status": 200,
+  "final": "/owner/listing",
+  "h1": "Listing · Ashoka Men's PG"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/reports",
+  "status": 200,
+  "final": "/owner",
+  "h1": "Good evening, Demo"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/billing",
+  "status": 200,
+  "final": "/owner",
+  "h1": "Good evening, Demo"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/account",
+  "status": 200,
+  "final": "/owner/account",
+  "h1": "Account"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/beds",
+  "status": 200,
+  "final": "/owner/beds",
+  "h1": "Bed map"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/move-in",
+  "status": 200,
+  "final": "/owner/move-in",
+  "h1": "Move in a resident"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/payments/upi",
+  "status": 200,
+  "final": "/owner/payments/upi",
+  "h1": "Payments to confirm"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/reviews",
+  "status": 200,
+  "final": "/owner/reviews",
+  "h1": "Reviews"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/book/add?direction=out",
+  "status": 200,
+  "final": "/owner/book/add?direction=out",
+  "h1": "Add expense"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/listing/check-crops",
+  "status": 200,
+  "final": "/owner/listing/check-crops",
+  "h1": "Check crops"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/complaints/afc56219-c7b3-4992-99b0-b3b0fe0a7cb9",
+  "status": 200,
+  "final": "/owner/complaints/afc56219-c7b3-4992-99b0-b3b0fe0a7cb9",
+  "h1": "Internet · Room 102, bed A · Mahesh"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/book/cash",
+  "status": 200,
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/249?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/248?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/246?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/244?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/243?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/241?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/239?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/238?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/236?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/234?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/232?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/230?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/229?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/227?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/225?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/224?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/222?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/220?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/219?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/217?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/documents/215?language=en",
+  "status": "ERR page.goto: Download is starting\nCall log:\n\u001b[2m  - navigating to \"http://localhos",
+  "final": "/owner/book/cash",
+  "h1": "Cash & bank"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/book/deposits",
+  "status": 200,
+  "final": "/owner/book/deposits",
+  "h1": "Deposits held"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/book/bills",
+  "status": 200,
+  "final": "/owner/book/bills",
+  "h1": "Bills to pay"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/book/entries/0eb3940b-18a8-4836-afaa-355967a2da3f",
+  "status": 200,
+  "final": "/owner/book/entries/0eb3940b-18a8-4836-afaa-355967a2da3f",
+  "h1": "Entry MB-B7RDAJ"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "en",
+  "url": "/owner/tasks?view=today",
+  "status": 200,
+  "final": "/owner/tasks?view=today",
+  "h1": "Tasks"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "LOGIN",
+  "final": "/owner"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner",
+  "status": 200,
+  "final": "/owner",
+  "h1": "శుభ సాయంత్రం, Demo గారు"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/residents",
+  "status": 200,
+  "final": "/owner/residents",
+  "h1": "నివాసితులు"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/rooms",
+  "status": 200,
+  "final": "/owner/rooms",
+  "h1": "గదులు & అద్దె"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/requests",
+  "status": 200,
+  "final": "/owner/requests",
+  "h1": "అభ్యర్థనలు"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/payments",
+  "status": 200,
+  "final": "/owner/payments",
+  "h1": "చెల్లింపులు"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/money",
+  "status": 200,
+  "final": "/owner/money",
+  "h1": "డబ్బు"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/book",
+  "status": 200,
+  "final": "/owner/book",
+  "h1": "ఆదాయం & ఖర్చులు"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/more",
+  "status": 200,
+  "final": "/owner/more",
+  "h1": "మరిన్ని"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/team",
+  "status": 200,
+  "final": "/owner",
+  "h1": "శుభ సాయంత్రం, Demo గారు"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/staff",
+  "status": 200,
+  "final": "/owner",
+  "h1": "శుభ సాయంత్రం, Demo గారు"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/tasks",
+  "status": 200,
+  "final": "/owner/tasks",
+  "h1": "పనులు"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/complaints",
+  "status": 200,
+  "final": "/owner/complaints",
+  "h1": "ఫిర్యాదులు"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/compliance",
+  "status": 200,
+  "final": "/owner/compliance",
+  "h1": "నిబంధనల పత్రాలు"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/listing",
+  "status": 200,
+  "final": "/owner/listing",
+  "h1": "లిస్టింగ్ · Ashoka Men's PG"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/reports",
+  "status": 200,
+  "final": "/owner",
+  "h1": "శుభ సాయంత్రం, Demo గారు"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/billing",
+  "status": 200,
+  "final": "/owner",
+  "h1": "శుభ సాయంత్రం, Demo గారు"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/account",
+  "status": 200,
+  "final": "/owner/account",
+  "h1": "ఖాతా"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/beds",
+  "status": 200,
+  "final": "/owner/beds",
+  "h1": "బెడ్ మ్యాప్"
+ },
+ {
+  "persona": "lo-warden",
+  "lang": "te",
+  "url": "/owner/move-in",
+  "status": 200,
+  "final": "/owner/move-in",
+  "h1": "నివాసిని చేర్చండి"
+ }
+]

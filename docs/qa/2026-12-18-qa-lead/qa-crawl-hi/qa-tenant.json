@@ -1,0 +1,80 @@
+[
+ {
+  "persona": "qa-tenant",
+  "lang": "hi",
+  "url": "LOGIN",
+  "final": "/"
+ },
+ {
+  "persona": "qa-tenant",
+  "lang": "hi",
+  "url": "/",
+  "status": 200,
+  "final": "/",
+  "h1": "नए शहर में आपकी अपनी जगह।"
+ },
+ {
+  "persona": "qa-tenant",
+  "lang": "hi",
+  "url": "/search?city=hyderabad",
+  "status": 200,
+  "final": "/search?city=hyderabad",
+  "h1": "Hyderabad में जगहें"
+ },
+ {
+  "persona": "qa-tenant",
+  "lang": "hi",
+  "url": "/bookings",
+  "status": 200,
+  "final": "/bookings",
+  "h1": "बुकिंग और विज़िट"
+ },
+ {
+  "persona": "qa-tenant",
+  "lang": "hi",
+  "url": "/account",
+  "status": 200,
+  "final": "/account",
+  "h1": "खाता"
+ },
+ {
+  "persona": "qa-tenant",
+  "lang": "hi",
+  "url": "/shortlist",
+  "status": 200,
+  "final": "/shortlist",
+  "h1": "आपकी शॉर्टलिस्ट"
+ },
+ {
+  "persona": "qa-tenant",
+  "lang": "hi",
+  "url": "/complaints",
+  "status": 200,
+  "final": "/complaints",
+  "h1": "शिकायतें"
+ },
+ {
+  "persona": "qa-tenant",
+  "lang": "hi",
+  "url": "/reviews",
+  "status": 200,
+  "final": "/reviews",
+  "h1": "आपके रिव्यू"
+ },
+ {
+  "persona": "qa-tenant",
+  "lang": "hi",
+  "url": "/help",
+  "status": 200,
+  "final": "/help",
+  "h1": "हम कैसे मदद करें?"
+ },
+ {
+  "persona": "qa-tenant",
+  "lang": "hi",
+  "url": "/safety",
+  "status": 200,
+  "final": "/safety",
+  "h1": "आपकी सुरक्षा सबसे पहले"
+ }
+]

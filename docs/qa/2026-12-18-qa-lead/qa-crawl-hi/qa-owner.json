@@ -1,0 +1,168 @@
+[
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "LOGIN",
+  "final": "/owner"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner",
+  "status": 200,
+  "final": "/owner",
+  "h1": "शुभ संध्या, Srinivas"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/residents",
+  "status": 200,
+  "final": "/owner/residents",
+  "h1": "निवासी"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/rooms",
+  "status": 200,
+  "final": "/owner/rooms",
+  "h1": "कमरे और किराया"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/requests",
+  "status": 200,
+  "final": "/owner/requests",
+  "h1": "अनुरोध"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/payments",
+  "status": 200,
+  "final": "/owner/payments",
+  "h1": "भुगतान"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/money",
+  "status": 200,
+  "final": "/owner/money",
+  "h1": "पैसा"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/book",
+  "status": 200,
+  "final": "/owner/book",
+  "h1": "आमदनी और खर्च"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/more",
+  "status": 200,
+  "final": "/owner/more",
+  "h1": "और"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/team",
+  "status": 200,
+  "final": "/owner/staff",
+  "h1": "स्टाफ और लॉग इन"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/staff",
+  "status": 200,
+  "final": "/owner/staff",
+  "h1": "स्टाफ और लॉग इन"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/tasks",
+  "status": 200,
+  "final": "/owner/tasks",
+  "h1": "काम"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/complaints",
+  "status": 200,
+  "final": "/owner/complaints",
+  "h1": "शिकायतें"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/compliance",
+  "status": 200,
+  "final": "/owner/compliance",
+  "h1": "नियम-पालन"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/listing",
+  "status": 200,
+  "final": "/owner/listing",
+  "h1": "लिस्टिंग · Ashoka Men's PG"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/reports",
+  "status": 200,
+  "final": "/owner/reports",
+  "h1": "रिपोर्ट"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/billing",
+  "status": 200,
+  "final": "/owner/billing",
+  "h1": "प्लान और बिलिंग"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/account",
+  "status": 200,
+  "final": "/owner/account",
+  "h1": "खाता"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/payments/settings",
+  "status": 200,
+  "final": "/owner/payments/settings",
+  "h1": "भुगतान सेटिंग"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/reviews",
+  "status": 200,
+  "final": "/owner/reviews",
+  "h1": "रिव्यू"
+ },
+ {
+  "persona": "qa-owner",
+  "lang": "hi",
+  "url": "/owner/beds",
+  "status": 200,
+  "final": "/owner/beds",
+  "h1": "बेड मैप"
+ }
+]
