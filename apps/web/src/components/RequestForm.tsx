@@ -45,7 +45,7 @@ type Props = {
   needsName: boolean;
   rescheduleVisitId?: string;
   /** Not logged in: offer "Log in" or "Continue as guest" (with the Turnstile check, siteKey). */
-  guest?: { loginHref: string; siteKey: string };
+  guest?: { loginHref: string; siteKey: string | null };
   /** From the listing page's booking panel: the chosen room type (roomKey) and move-in date. */
   initialRoomKey?: string;
   initialMoveIn?: string;

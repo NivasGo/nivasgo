@@ -3,7 +3,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { ApiStatus } from "@/components/ApiStatus";
 import { EmailLoginForm } from "@/components/EmailLoginForm";
 import { getLocale } from "@/lib/locale";
-import { turnstileSiteKey } from "@/lib/turnstile";
+import { authSiteKey } from "@/lib/turnstile";
 
 // Step 1 of admin sign-in: email + password (docs/adr/0036 §3; never a mobile code). Step 2: TOTP, required for
 // platform and authority roles in production (TOTP_REQUIRED=false turns it off on local and QA).
@@ -18,7 +18,7 @@ export default async function LoginPage() {
         <EmailLoginForm
           locale={locale}
           forgotHref={`${site}/forgot-password`}
-          siteKey={turnstileSiteKey()}
+          siteKey={authSiteKey()}
         />
         <div className="mt-4">
           <ApiStatus locale={locale} />

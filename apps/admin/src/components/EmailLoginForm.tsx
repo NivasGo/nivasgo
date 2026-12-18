@@ -22,7 +22,7 @@ export function EmailLoginForm({
   /** "Forgot password?" on the public site (the reset link comes by email). */
   forgotHref: string;
   /** Turnstile site key (TURNSTILE_SITE_KEY): the bot check on login. */
-  siteKey: string;
+  siteKey: string | null;
 }) {
   const router = useRouter();
   const tr = (k: MessageKey, p?: Record<string, string | number>) => t(locale, k, p);

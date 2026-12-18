@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SignupForm } from "@/components/auth/SignupForm";
 import { getLocale } from "@/lib/locale";
-import { turnstileSiteKey } from "@/lib/turnstile";
+import { authSiteKey } from "@/lib/turnstile";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -24,7 +24,7 @@ export default async function OwnerSignupPage() {
         text: "login",
       }}
     >
-      <SignupForm locale={locale} audience="owner" siteKey={turnstileSiteKey()} />
+      <SignupForm locale={locale} audience="owner" siteKey={authSiteKey()} />
     </AuthShell>
   );
 }

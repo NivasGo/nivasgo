@@ -8,7 +8,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { RequestForm } from "@/components/RequestForm";
 import { publicClient } from "@/lib/api";
 import { getLocale } from "@/lib/locale";
-import { turnstileSiteKey } from "@/lib/turnstile";
+import { authSiteKey } from "@/lib/turnstile";
 
 type P = {
   params: Promise<{ slug: string }>;
@@ -93,7 +93,7 @@ export default async function RequestPage({ params, searchParams }: P) {
               ? undefined
               : {
                   loginHref: `/login?next=${encodeURIComponent(here)}`,
-                  siteKey: turnstileSiteKey(),
+                  siteKey: authSiteKey(),
                 }
           }
           rescheduleVisitId={
