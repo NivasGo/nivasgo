@@ -3,6 +3,7 @@ import { errorMessage, t } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { OwnerRequestCard } from "@/components/OwnerRequestCard";
 import { RememberProperty } from "@/components/owner/RememberProperty";
 import { OwnerShell } from "@/components/owner/OwnerShell";
@@ -35,16 +36,17 @@ export default async function OwnerRequestsPage({
       ? `/owner/requests?booking=${focusId}${reply ? `&reply=${reply}` : ""}`
       : "/owner/requests",
   );
+  // Staff never see requests (names, occupations): same as the other managers-only pages.
+  if (!ctx.canManage) redirect("/owner/beds");
   const state = s === "all" ? "all" : "open";
-  const client = ctx.canManage ? await sessionClient(WEB_SESSION) : undefined;
-  const focus: { item?: OwnerRequest; code?: string } | undefined =
-    focusId && client
-      ? await ownerBookingRequest({ client, path: { booking_id: focusId } }).then((x) =>
-          x.data
-            ? { item: x.data }
-            : { code: (x.error as { code?: string } | undefined)?.code ?? "generic" },
-        )
-      : undefined;
+  const client = await sessionClient(WEB_SESSION);
+  const focus: { item?: OwnerRequest; code?: string } | undefined = focusId
+    ? await ownerBookingRequest({ client, path: { booking_id: focusId } }).then((x) =>
+        x.data
+          ? { item: x.data }
+          : { code: (x.error as { code?: string } | undefined)?.code ?? "generic" },
+      )
+    : undefined;
   // A request opened from a message belongs to its own property: switch the console to it (the header, the list),
   // and remember it like the switcher does. Only among this user's properties (the booking read already 404s others).
   const focusProperty = focus?.item
@@ -53,12 +55,10 @@ export default async function OwnerRequestsPage({
   const switched =
     focusProperty && focusProperty.id !== ctx.property?.id ? focusProperty : undefined;
   const shell = switched ? { ...ctx, property: switched } : ctx;
-  const { data, error } = client
-    ? await ownerRequests({
-        client,
-        query: { state, cursor, limit: 20, property_id: shell.property?.id },
-      })
-    : { data: undefined, error: { code: "forbidden" } };
+  const { data, error } = await ownerRequests({
+    client,
+    query: { state, cursor, limit: 20, property_id: shell.property?.id },
+  });
   const items = (data?.items ?? []).filter(
     (i) => !(focus?.item && i.kind === "booking" && i.id === focus.item.id),
   );

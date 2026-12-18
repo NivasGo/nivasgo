@@ -171,9 +171,10 @@ export function Alert({
     ok: "bg-surface-subtle text-available",
   }[tone];
   return (
-    <p role={tone === "error" ? "alert" : "status"} className={`rounded-card px-3 py-2 ${cls}`}>
+    // A div, not a p: callers put paragraphs and lists inside (a <p> there breaks hydration).
+    <div role={tone === "error" ? "alert" : "status"} className={`rounded-card px-3 py-2 ${cls}`}>
       {children}
-    </p>
+    </div>
   );
 }
 
