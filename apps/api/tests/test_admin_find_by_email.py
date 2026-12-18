@@ -18,7 +18,7 @@ def lookups(db):
 
 def test_only_an_exact_email_finds_a_person_and_every_lookup_is_audited(client, db, caplog):
     caplog.set_level(logging.DEBUG)
-    person = make_user(db, "+919876500001", "Priya Reddy", [("tenant", None)], email=EMAIL)
+    person = make_user(db, "+919000500001", "Priya Reddy", [("tenant", None)], email=EMAIL)
     support = make_user(db, "+919000200111", "Support", [("support", None)], mfa=True)
     r = find(client, support, email="Priya.Reddy@EXAMPLE.com")
     assert r.status_code == 200 and [u["id"] for u in r.json()] == [str(person["id"])]
@@ -29,7 +29,7 @@ def test_only_an_exact_email_finds_a_person_and_every_lookup_is_audited(client, 
         assert r.status_code in (200, 422) and (r.status_code == 422 or r.json() == []), near
     assert find(client, support, email="priya").status_code == 422  # not an address: refused, not searched
     # Same audit row as the phone lookup; the address itself is never in it.
-    assert find(client, support, phone="+919876500001").json()[0]["id"] == str(person["id"])
+    assert find(client, support, phone="+919000500001").json()[0]["id"] == str(person["id"])
     rows = lookups(db)
     assert rows[0] == {"found": True, "by": "email"} and rows[-1] == {"found": True, "by": "phone"}
     assert all(not d["found"] for d in rows[1:-1]) and len(rows) == 8
@@ -41,10 +41,10 @@ def test_only_an_exact_email_finds_a_person_and_every_lookup_is_audited(client, 
 
 
 def test_a_role_without_users_read_is_refused_as_for_the_phone(client, db, world):
-    make_user(db, "+919876500001", "Priya Reddy", [("tenant", None)], email=EMAIL)
+    make_user(db, "+919000500001", "Priya Reddy", [("tenant", None)], email=EMAIL)
     finance = make_user(db, "+919000200006", "Asha", [("finance", None)], mfa=True)
     for who in (finance, world["owner"], world["warden"]):
-        assert find(client, who, email=EMAIL).status_code == find(client, who, phone="+919876500001").status_code
+        assert find(client, who, email=EMAIL).status_code == find(client, who, phone="+919000500001").status_code
         assert find(client, who, email=EMAIL).status_code == 403
     assert client.get("/v1/admin/users", params={"email": EMAIL}).status_code == 401
     assert lookups(db) == []
@@ -56,6 +56,6 @@ def test_lookups_are_rate_limited_per_admin(client, db, monkeypatch):
     other = make_user(db, "+919000200112", "Support Two", [("support", None)], mfa=True)
     for i in range(3):
         assert find(client, support, email=f"guess{i}@example.com").status_code == 200
-    r = find(client, support, phone="+919876500009")
+    r = find(client, support, phone="+919000500009")
     assert r.status_code == 429 and r.json()["code"] == "rate_limited"
     assert find(client, other, email=EMAIL).status_code == 200  # per admin

@@ -1728,9 +1728,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.usr.requests` | Data requests | డేటా అభ్యర్థనలు | |
 | `admin.usr.req.requested` | Waiting | వేచి ఉన్నవి | |
 | `admin.usr.req.closed` | Closed | ముగిసినవి | |
-| `admin.usr.phone` | Phone number (10 digits) | ఫోన్ నంబర్ (10 అంకెలు) | |
-| `admin.usr.lookupHelp` | Exact number only. Every lookup is logged. | పూర్తి నంబర్ మాత్రమే. ప్రతి వెతుకులాట నమోదవుతుంది. | |
-| `admin.usr.none` | No account with this number. | ఈ నంబర్‌తో ఖాతా లేదు. | |
+| `admin.usr.phone` | Mobile number (10 digits) or email | మొబైల్ నంబర్ (10 అంకెలు) లేదా ఇమెయిల్ | |
+| `admin.usr.lookupHelp` | Exact number or email only. Every lookup is logged. | పూర్తి నంబర్ లేదా ఇమెయిల్ మాత్రమే. ప్రతి వెతుకులాట నమోదవుతుంది. | |
+| `admin.usr.none` | No account with this number or email. | ఈ నంబర్ లేదా ఇమెయిల్‌తో ఖాతా లేదు. | |
 | `admin.usr.noName` | No name given | పేరు ఇవ్వలేదు | |
 | `admin.usr.blocked` | Blocked | నిరోధించారు | |
 | `admin.usr.erased` | Erased | తొలగించారు | |
