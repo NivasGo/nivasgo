@@ -143,8 +143,12 @@ test("a tenant downloads their data and asks for erasure; the admin erases the a
   );
 
   // The account is gone: the phone finds nobody, and the tenant's session has ended.
-  await admin.goto(`${ADMIN_URL}/users?phone=${encodeURIComponent(phone.slice(3))}`);
+  // Find a person is a POST: the number never appears in the URL (only ?none=1 or account ids).
+  await admin.goto(`${ADMIN_URL}/users`);
+  await admin.getByLabel(en("admin.usr.phone")).fill(phone.slice(3));
+  await admin.getByRole("button", { name: en("admin.find"), exact: true }).click();
   await expect(admin.getByText(en("admin.usr.none"))).toBeVisible();
+  expect(admin.url()).not.toContain(phone.slice(3));
   await tenant.goto(`${WEB_URL}/account`);
   await expect(tenant).toHaveURL(/\/login/);
 });

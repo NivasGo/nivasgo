@@ -25220,13 +25220,13 @@
         }
       }
     },
-    "/v1/admin/users": {
-      "get": {
+    "/v1/admin/users/find": {
+      "post": {
         "tags": [
           "admin"
         ],
         "summary": "Find User",
-        "description": "Look a person up by their exact phone number or exact email (no browsing or partial search). An\nemail matches a verified address or one waiting for verification. Logged, and rate limited per admin (429\nrate_limited) so it can't be used to sweep through numbers or addresses.",
+        "description": "Look a person up by their exact phone number or exact email (no browsing or partial search). An\nemail matches a verified address or one waiting for verification. Logged, and rate limited per admin (429\nrate_limited) so it can't be used to sweep through numbers or addresses. A POST: the phone or email is\nnever part of a URL.",
         "operationId": "find_user",
         "security": [
           {
@@ -25234,45 +25234,6 @@
           }
         ],
         "parameters": [
-          {
-            "name": "phone",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^\\+[1-9][0-9]{7,14}$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exact phone number, E.164",
-              "title": "Phone"
-            },
-            "description": "Exact phone number, E.164"
-          },
-          {
-            "name": "email",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 254,
-                  "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exact email address (any case)",
-              "title": "Email"
-            },
-            "description": "Exact email address (any case)"
-          },
           {
             "name": "x-operator-id",
             "in": "header",
@@ -25293,6 +25254,16 @@
             "description": "Active operator, when the user works for more than one"
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindUserIn"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -52524,6 +52495,40 @@
           "provider"
         ],
         "title": "FinanceSummary"
+      },
+      "FindUserIn": {
+        "properties": {
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+[1-9][0-9]{7,14}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "Exact phone number, E.164"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Exact email address (any case)"
+          }
+        },
+        "type": "object",
+        "title": "FindUserIn",
+        "description": "Exactly one of phone or email. In the body, never in a URL (no personal data in URLs or access logs)."
       },
       "FinishIn": {
         "properties": {

@@ -10,6 +10,7 @@ import {
   clearRefundEscalation,
   approvePhoto,
   closeDataRequest,
+  findUser,
   problemCode,
   refundPayment,
   recordDataRequest,
@@ -33,6 +34,7 @@ import { RULE_REASONS, type RuleReason } from "@nivasgo/i18n";
 import { ADMIN_SESSION, sessionClient } from "@nivasgo/web-session";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { parsePerson } from "@/lib/person";
 
 /**
  * Console actions. Each one calls the API with the admin's session (which checks the role, TOTP and
@@ -274,6 +276,20 @@ export async function setFlagAction(key: string, enabled: boolean, f: FormData):
   await run("/flags", async () =>
     setFeatureFlag({ client: await client(), path: { key }, body: { enabled, reason: text(f) } }),
   );
+}
+
+/**
+ * Find a person by exact mobile or email. A POST to the API; the page is then opened with the account ids only, so
+ * the phone or email never appears in a URL, the browser history or an access log.
+ */
+export async function findPersonAction(f: FormData): Promise<void> {
+  const person = parsePerson(text(f, "person"));
+  if (!person) redirect("/users?error=validation_failed");
+  const { data, error } = await findUser({ client: await client(), body: person });
+  if (error) redirect(`/users?error=${problemCode(error)}`);
+  const by = "email" in person ? "email" : "phone";
+  if (!data?.length) redirect(`/users?none=1&by=${by}`);
+  redirect(`/users?ids=${data.map((u) => u.id).join(",")}&by=${by}`);
 }
 
 export async function setUserActiveAction(

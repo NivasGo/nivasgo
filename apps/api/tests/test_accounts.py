@@ -558,11 +558,12 @@ def test_erasure_removes_password_codes_links_and_the_verified_email(client, db,
 def test_admin_finds_a_person_by_exact_email_and_it_is_logged(client, db, world):
     user = with_email(db, make_user(db, PHONE, "Priya Reddy", [("tenant", None)]))
     support = make_user(db, "+919000200111", "Support", [("support", None)], mfa=True)
-    r = client.get("/v1/admin/users", params={"email": "PRIYA@example.com"}, headers=support["h"])
+    r = client.post("/v1/admin/users/find", json={"email": "PRIYA@example.com"}, headers=support["h"])
     assert r.status_code == 200 and [u["id"] for u in r.json()] == [str(user["id"])]
     assert r.json()[0]["email_verified"] is True
-    assert client.get("/v1/admin/users", params={"email": "priya@example"}, headers=support["h"]).status_code == 422
-    assert client.get("/v1/admin/users", params={"email": "pri@example.com"}, headers=support["h"]).json() == []
-    assert client.get("/v1/admin/users", headers=support["h"]).status_code == 422  # phone or email
+    find = "/v1/admin/users/find"
+    assert client.post(find, json={"email": "priya@example"}, headers=support["h"]).status_code == 422
+    assert client.post(find, json={"email": "pri@example.com"}, headers=support["h"]).json() == []
+    assert client.post("/v1/admin/users/find", json={}, headers=support["h"]).status_code == 422  # phone or email
     detail = db.execute("SELECT detail FROM audit_log WHERE action = 'user.lookup' ORDER BY id").fetchall()
     assert [d[0]["by"] for d in detail] == ["email", "email"]

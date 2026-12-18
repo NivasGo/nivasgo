@@ -838,16 +838,21 @@ USER_SELECT = """
 USER_LOOKUPS_PER_ADMIN = (60, 3600)
 
 
-@router.get("/users", response_model=list[AdminUser])
-def find_user(phone: str | None = Query(default=None, pattern=r"^\+[1-9][0-9]{7,14}$",
-                                        description="Exact phone number, E.164"),
-              email: str | None = Query(default=None, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
-                                        description="Exact email address (any case)"),
-              user: CurrentUser = Depends(require("users.read")),
+class FindUserIn(BaseModel):
+    """Exactly one of phone or email. In the body, never in a URL (no personal data in URLs or access logs)."""
+    phone: str | None = Field(default=None, pattern=r"^\+[1-9][0-9]{7,14}$", description="Exact phone number, E.164")
+    email: str | None = Field(default=None, max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$",
+                              description="Exact email address (any case)")
+
+
+@router.post("/users/find", response_model=list[AdminUser])
+def find_user(body: FindUserIn, user: CurrentUser = Depends(require("users.read")),
               conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Look a person up by their exact phone number or exact email (no browsing or partial search). An
     email matches a verified address or one waiting for verification. Logged, and rate limited per admin (429
-    rate_limited) so it can't be used to sweep through numbers or addresses."""
+    rate_limited) so it can't be used to sweep through numbers or addresses. A POST: the phone or email is
+    never part of a URL."""
+    phone, email = body.phone, body.email
     if (phone is None) == (email is None):
         raise ApiError(422, "validation_failed", "Give an exact phone number or email")
     ratelimit.hit(conn, "admin_user_lookup", str(user.id), USER_LOOKUPS_PER_ADMIN)

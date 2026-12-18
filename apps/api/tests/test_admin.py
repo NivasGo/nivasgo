@@ -211,8 +211,8 @@ def test_audit_log_viewer_filters_and_logs_itself(client, db, world, pg):
 def test_user_lookup_is_exact_and_logged_and_block_ends_sessions(client, db, world, staff):
     tenant = make_user(db, PHONE, "Priya Reddy", [("tenant", None)])
     support = staff["support"]["h"]
-    assert client.get("/v1/admin/users", params={"phone": "+9198765"}, headers=support).status_code == 422
-    found = client.get("/v1/admin/users", params={"phone": PHONE}, headers=support).json()
+    assert client.post("/v1/admin/users/find", json={"phone": "+9198765"}, headers=support).status_code == 422
+    found = client.post("/v1/admin/users/find", json={"phone": PHONE}, headers=support).json()
     assert len(found) == 1 and found[0]["roles"] == ["tenant"] and found[0]["open_sessions"] == 1
     assert audits(db, "user.lookup") == 1
 

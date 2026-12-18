@@ -157,12 +157,12 @@ test("admin finds a person by exact email", async ({ browser }) => {
       const field = p.getByLabel(t(lang, "admin.usr.phone"));
       await field.fill(TENANT_EMAIL.toUpperCase());
       await p.getByRole("button", { name: t(lang, "admin.find"), exact: true }).click();
-      await p.waitForURL(/person=/);
+      await p.waitForURL(/ids=/);
       await expect(p.getByText(TENANT_EMAIL).first()).toBeVisible();
       await snap(p, findDir, `1-found-by-email-390-${lang}`, true);
       await p.getByLabel(t(lang, "admin.usr.phone")).fill("demo9000019997@example");
       await p.getByRole("button", { name: t(lang, "admin.find"), exact: true }).click();
-      await p.waitForURL(/person=/);
+      await p.waitForURL(/error=/);
       await snap(p, findDir, `2-partial-email-refused-390-${lang}`);
     } finally {
       await c.close();

@@ -9,7 +9,7 @@ EMAIL = "priya.reddy@example.com"
 
 
 def find(client, who, **params):
-    return client.get("/v1/admin/users", params=params, headers=who["h"])
+    return client.post("/v1/admin/users/find", json=params, headers=who["h"])
 
 
 def lookups(db):
@@ -46,7 +46,7 @@ def test_a_role_without_users_read_is_refused_as_for_the_phone(client, db, world
     for who in (finance, world["owner"], world["warden"]):
         assert find(client, who, email=EMAIL).status_code == find(client, who, phone="+919000500001").status_code
         assert find(client, who, email=EMAIL).status_code == 403
-    assert client.get("/v1/admin/users", params={"email": EMAIL}).status_code == 401
+    assert client.post("/v1/admin/users/find", json={"email": EMAIL}).status_code == 401
     assert lookups(db) == []
 
 
@@ -59,3 +59,16 @@ def test_lookups_are_rate_limited_per_admin(client, db, monkeypatch):
     r = find(client, support, phone="+919000500009")
     assert r.status_code == 429 and r.json()["code"] == "rate_limited"
     assert find(client, other, email=EMAIL).status_code == 200  # per admin
+
+
+def test_the_email_or_mobile_is_never_part_of_a_url(client, db):
+    """QA run 18 Dec: Find a person put ?person=<email> in the URL. The lookup is a POST body now; the old GET
+    with a query string is gone, and no admin operation takes a phone or email as a query parameter."""
+    spec = client.get("/openapi.json").json()
+    for path, ops in spec["paths"].items():
+        if not path.startswith("/v1/admin"):
+            continue
+        for op in ops.values():
+            names = {p["name"] for p in op.get("parameters", []) if p.get("in") == "query"}
+            assert not names & {"phone", "email", "person"}, (path, names)
+    assert "get" not in spec["paths"].get("/v1/admin/users", {})

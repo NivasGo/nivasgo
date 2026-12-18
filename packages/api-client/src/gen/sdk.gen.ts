@@ -2427,12 +2427,17 @@ export const auditLog = <ThrowOnError extends boolean = false>(options?: Options
  *
  * Look a person up by their exact phone number or exact email (no browsing or partial search). An
  * email matches a verified address or one waiting for verification. Logged, and rate limited per admin (429
- * rate_limited) so it can't be used to sweep through numbers or addresses.
+ * rate_limited) so it can't be used to sweep through numbers or addresses. A POST: the phone or email is
+ * never part of a URL.
  */
-export const findUser = <ThrowOnError extends boolean = false>(options?: Options<FindUserData, ThrowOnError>): RequestResult<FindUserResponses, FindUserErrors, ThrowOnError> => (options?.client ?? client).get<FindUserResponses, FindUserErrors, ThrowOnError>({
+export const findUser = <ThrowOnError extends boolean = false>(options: Options<FindUserData, ThrowOnError>): RequestResult<FindUserResponses, FindUserErrors, ThrowOnError> => (options.client ?? client).post<FindUserResponses, FindUserErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],
-    url: '/v1/admin/users',
-    ...options
+    url: '/v1/admin/users/find',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
 });
 
 /**

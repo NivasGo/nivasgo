@@ -3688,6 +3688,26 @@ export type FinanceSummary = {
 };
 
 /**
+ * FindUserIn
+ *
+ * Exactly one of phone or email. In the body, never in a URL (no personal data in URLs or access logs).
+ */
+export type FindUserIn = {
+    /**
+     * Phone
+     *
+     * Exact phone number, E.164
+     */
+    phone?: string | null;
+    /**
+     * Email
+     *
+     * Exact email address (any case)
+     */
+    email?: string | null;
+};
+
+/**
  * FinishIn
  */
 export type FinishIn = {
@@ -26558,7 +26578,7 @@ export type AuditLogResponses = {
 export type AuditLogResponse = AuditLogResponses[keyof AuditLogResponses];
 
 export type FindUserData = {
-    body?: never;
+    body: FindUserIn;
     headers?: {
         /**
          * X-Operator-Id
@@ -26568,21 +26588,8 @@ export type FindUserData = {
         'x-operator-id'?: string | null;
     };
     path?: never;
-    query?: {
-        /**
-         * Phone
-         *
-         * Exact phone number, E.164
-         */
-        phone?: string | null;
-        /**
-         * Email
-         *
-         * Exact email address (any case)
-         */
-        email?: string | null;
-    };
-    url: '/v1/admin/users';
+    query?: never;
+    url: '/v1/admin/users/find';
 };
 
 export type FindUserErrors = {
