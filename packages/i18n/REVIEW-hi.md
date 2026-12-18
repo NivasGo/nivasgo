@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3516 to review
+## UI strings (packages/i18n/src/hi.ts): 3525 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -1744,9 +1744,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.usr.requests` | Data requests | डेटा अनुरोध | draft, needs native review | |
 | `admin.usr.req.requested` | Waiting | इंतज़ार में | draft, needs native review | |
 | `admin.usr.req.closed` | Closed | बंद | draft, needs native review | |
-| `admin.usr.phone` | Phone number (10 digits) | फ़ोन नंबर (10 अंक) | draft, needs native review | |
-| `admin.usr.lookupHelp` | Exact number only. Every lookup is logged. | सिर्फ़ सटीक नंबर। हर खोज दर्ज होती है। | draft, needs native review | |
-| `admin.usr.none` | No account with this number. | इस नंबर का कोई खाता नहीं। | draft, needs native review | |
+| `admin.usr.phone` | Mobile number (10 digits) or email | फ़ोन नंबर (10 अंक) | draft, needs native review | |
+| `admin.usr.lookupHelp` | Exact number or email only. Every lookup is logged. | सिर्फ़ सटीक नंबर। हर खोज दर्ज होती है। | draft, needs native review | |
+| `admin.usr.none` | No account with this number or email. | इस नंबर का कोई खाता नहीं। | draft, needs native review | |
 | `admin.usr.noName` | No name given | नाम नहीं दिया | draft, needs native review | |
 | `admin.usr.blocked` | Blocked | ब्लॉक | draft, needs native review | |
 | `admin.usr.erased` | Erased | हटाया गया | draft, needs native review | |
@@ -1887,7 +1887,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `account.cancel` | Cancel | रद्द करें | draft, needs native review | |
 | `shortlist.deviceNote` | Shortlisted on this device. Log in to keep them in your account. | इस डिवाइस पर शॉर्टलिस्ट किए गए। अपने खाते में रखने के लिए लॉग इन करें। | draft, needs native review | |
 | `oc.le.missing.ownerEmail` | Verify your email first (on the Account page). A listing goes live only when an owner's mobile and email are both verified. | पहले अपना ईमेल सत्यापित करें (खाता पेज पर)। लिस्टिंग तभी चालू होती है जब मालिक का मोबाइल और ईमेल दोनों सत्यापित हों। | draft, needs native review | |
-| `error.link_invalid` | This link has expired or was already used. Ask for a new code. | यह लिंक एक्सपायर हो गया है या पहले ही इस्तेमाल हो चुका है। नया कोड मंगवाएं। | draft, needs native review | |
+| `error.link_invalid` | This link has expired or was already used. Ask for a new one. | यह लिंक एक्सपायर हो गया है या पहले ही इस्तेमाल हो चुका है। नया कोड मंगवाएं। | draft, needs native review | |
+| `error.password_changed_recently` | Your password was changed in the last 24 hours. For your safety, confirm this payout account change after 24 hours. | आपका पासवर्ड पिछले 24 घंटों में बदला गया है। आपकी सुरक्षा के लिए, भुगतान खाते का यह बदलाव 24 घंटे बाद पक्का करें। | draft, needs native review | |
+| `error.link_other_account` | This link was sent to another account. Log in as the person it was sent to, then open it again. | यह लिंक किसी दूसरे खाते को भेजा गया था। जिसे भेजा गया था, उसी के रूप में लॉग इन करें, फिर इसे दोबारा खोलें। | draft, needs native review | |
 | `error.signup_expired` | This took too long. Ask for a new code and start again. | इसमें बहुत देर हो गई। नया कोड मंगवाकर दोबारा शुरू करें। | draft, needs native review | |
 | `error.email_in_use` | Another account already uses this email. | इस ईमेल का इस्तेमाल कोई दूसरा खाता पहले से कर रहा है। | draft, needs native review | |
 | `error.phone_in_use` | Another account already uses this mobile number. | इस मोबाइल नंबर का इस्तेमाल कोई दूसरा खाता पहले से कर रहा है। | draft, needs native review | |
@@ -3257,7 +3259,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.bk.refund.clearText` | Clear it after you have checked with the owner and the tenant that the booking amount went back. | मालिक और किराएदार से जांचने के बाद निपटाएं कि बुकिंग राशि लौट गई। | draft, needs native review | |
 | `admin.bk.refund.clearRecords` | Clear it after you have checked with the owner and the tenant that the booking amount went back. The owner never recorded this refund, so clearing records it (RF-, recorded by NivasGo support) and tells the tenant. | मालिक और किराएदार से जांचने के बाद निपटाएं कि बुकिंग राशि लौट गई। मालिक ने यह रिफंड दर्ज नहीं किया था, इसलिए निपटाने पर यह दर्ज होता है (RF-, NivasGo सहायता द्वारा दर्ज) और किराएदार को बताया जाता है। | draft, needs native review | |
 | `uo.ps.change.title` | NivasGo asked to change your online payment account | NivasGo ने आपका ऑनलाइन भुगतान खाता बदलने को कहा | draft, needs native review | |
-| `uo.ps.change.text` | New bank account {bank}, asked on {date}. Payments keep going to your current account until you confirm with a code to your mobile. | नया बैंक खाता {bank}, {date} को अनुरोध किया गया। जब तक आप मोबाइल पर आए कोड से पुष्टि नहीं करते, भुगतान आपके मौजूदा खाते में जाते रहेंगे। | draft, needs native review | |
+| `uo.ps.change.text` | New bank account {bank}, asked on {date}. Payments keep going to your current account until you confirm. | नया बैंक खाता {bank}, {date} को अनुरोध किया गया। जब तक आप मोबाइल पर आए कोड से पुष्टि नहीं करते, भुगतान आपके मौजूदा खाते में जाते रहेंगे। | draft, needs native review | |
 | `uo.ps.change.notYou` | Didn't expect this? Don't confirm, and call NivasGo support. | यह उम्मीद नहीं थी? पुष्टि न करें, और NivasGo सहायता को कॉल करें। | draft, needs native review | |
 | `uo.gateway.razorpay` | Razorpay | Razorpay | draft, needs native review | |
 | `uo.gateway.cashfree` | Cashfree | Cashfree | draft, needs native review | |
@@ -3267,6 +3269,13 @@ registration, and a Hindi reader gets the English text on those channels.
 | `uo.ps.change.call` | Call NivasGo support | NivasGo सहायता को कॉल करें | draft, needs native review | |
 | `uo.ps.change.confirm` | Confirm with a code | कोड से पुष्टि करें | draft, needs native review | |
 | `uo.ps.change.done` | Confirmed. Online payments now settle to the new account. | पुष्टि हो गई। ऑनलाइन भुगतान अब नए खाते में जाएंगे। | draft, needs native review | |
+| `uo.ps.change.emailLink` | Email me a confirm link | मुझे पक्का करने का लिंक ईमेल करें | draft, needs native review | |
+| `uo.ps.change.emailAgain` | Send the link again | लिंक फिर से भेजें | draft, needs native review | |
+| `uo.ps.change.linkSent` | We emailed a confirm link to your verified email. Open it within 30 minutes on a device where you are logged in to NivasGo. | हमने आपके सत्यापित ईमेल पर पक्का करने का लिंक भेजा है। इसे 30 मिनट के अंदर उस डिवाइस पर खोलें जहाँ आप NivasGo में लॉग इन हैं। | draft, needs native review | |
+| `uo.ps.cc.title` | Confirm the account change | खाते का बदलाव पक्का करें | draft, needs native review | |
+| `uo.ps.cc.text` | New bank account {bank}, asked on {date}. When you confirm, your online payments settle to this new account. | नया बैंक खाता {bank}, {date} को माँगा गया। पक्का करने पर आपके ऑनलाइन भुगतान इसी नए खाते में जमा होंगे। | draft, needs native review | |
+| `uo.ps.cc.confirm` | Confirm the change | बदलाव पक्का करें | draft, needs native review | |
+| `uo.ps.cc.back` | Back to Payment settings | भुगतान सेटिंग्स पर वापस | draft, needs native review | |
 | `uo.nav.confirm` | Payments to confirm | पुष्टि के लिए भुगतान | draft, needs native review | |
 | `uo.nav.settings` | Payment settings | भुगतान सेटिंग | draft, needs native review | |
 | `nyn.title` | Needs you now | अभी आपकी ज़रूरत है | draft, needs native review | |
