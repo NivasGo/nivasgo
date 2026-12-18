@@ -1,8 +1,8 @@
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { ADMIN_URL, MAILPIT_URL, SEED_OWNER_PHONE, WEB_URL } from "../stack";
-import { emailFor, logIn } from "../tests/helpers";
+import { ADMIN_URL, MAILPIT_URL, SEED_OWNER_PHONE, WEB_URL, randomPhone } from "../stack";
+import { demoPassword, emailFor, logIn } from "../tests/helpers";
 
 // Hindi as a third language: the home page, a listing, login, the owner's Today, the admin login and one email, at
 // 390 px in English, Telugu and Hindi, against the local stack built from this branch (`pnpm local:up`).
@@ -65,10 +65,17 @@ for (const lang of LANGS) {
   test(`email (${lang})`, async ({ browser }) => {
     const page = await pageIn(browser, lang);
     const since = new Date();
-    await page.goto(`${WEB_URL}/forgot-password`);
-    await page.locator("input[type=email]").fill(emailFor(SEED_OWNER_PHONE));
+    // A new tenant signs up in this language: the "confirm your email" message is sent in it (request language).
+    const address = `shot-hindi-${lang}-${Date.now()}@example.com`;
+    await page.goto(`${WEB_URL}/signup`);
+    await page.locator("main fieldset button").first().click(); // the tenant choice
+    await page.locator("input[autocomplete=name]").fill("Sravya Shot");
+    await page.locator("input[type=email]").fill(address);
+    await page.locator("input[autocomplete=tel-national]").fill(randomPhone().slice(3));
+    await page.locator("input[type=password]").fill(demoPassword());
+    await page.locator("main input[type=checkbox]").check();
     await page.locator("main form button[type=submit]").click();
-    await page.waitForTimeout(1500);
+    await expect(page.locator("main [role=status] h2")).toBeVisible();
     let id = "";
     for (let i = 0; i < 40 && !id; i++) {
       const list = (await (await fetch(`${MAILPIT_URL}/api/v1/messages?limit=20`)).json()) as {
@@ -77,7 +84,7 @@ for (const lang of LANGS) {
       const hit = list.messages.find(
         (m) =>
           new Date(m.Created).getTime() >= since.getTime() - 1000 &&
-          (m.To ?? []).some((t) => t.Address === emailFor(SEED_OWNER_PHONE)),
+          (m.To ?? []).some((t) => t.Address === address),
       );
       if (hit) id = hit.ID;
       else await new Promise((r) => setTimeout(r, 500));
