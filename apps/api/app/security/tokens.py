@@ -109,14 +109,18 @@ def revoke_session(conn: psycopg.Connection, session_id: UUID, reason: str) -> N
                     WHERE id = %s AND revoked_at IS NULL""", (reason, session_id))
 
 
-def revoke_by_refresh(conn: psycopg.Connection, token: str) -> UUID | None:
+def revoke_by_refresh(conn: psycopg.Connection, token: str) -> None:
     """Logout with the refresh token alone (the access token may have expired): ends the session that token
-    belongs to, whether it is the current one or an already-rotated one. Returns the session id, if any."""
-    row = conn.execute("SELECT session_id FROM refresh_tokens WHERE token_hash = %s",
+    belongs to, whether it is the current one or an already-rotated one. Audited when it ended a live session."""
+    from app.auth import audit  # local import: auth imports this module
+
+    row = conn.execute("""SELECT s.id, s.user_id, s.client, s.revoked_at FROM refresh_tokens t
+                          JOIN auth_sessions s ON s.id = t.session_id WHERE t.token_hash = %s""",
                        (hash_refresh(token),)).fetchone()
-    if row:
-        revoke_session(conn, row["session_id"], "logout")
-    return row["session_id"] if row else None
+    if row and row["revoked_at"] is None:
+        revoke_session(conn, row["id"], "logout")
+        audit(conn, row["user_id"], "auth.logout", "auth_session", str(row["id"]),
+              {"client": row["client"], "by": "refresh_token"})
 
 
 def revoke_user_sessions(conn: psycopg.Connection, user_id: UUID, reason: str, *,

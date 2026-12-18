@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3557 to review
+## UI strings (packages/i18n/src/te.ts): 3559 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1915,6 +1915,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.email_verify_by_link` | Open the link we emailed you to verify this email address. | ఈ ఇమెయిల్‌ను ధృవీకరించడానికి మేము పంపిన లింక్ తెరవండి. | |
 | `error.mobile_login_off` | Log in with your email and password. Mobile login and SMS codes are not available yet. | మీ ఇమెయిల్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. మొబైల్ లాగిన్, SMS కోడ్‌లు ఇంకా అందుబాటులో లేవు. | |
 | `error.phone_needs_code` | Mobile login is on: change your mobile number with the code we send to it. | మొబైల్ లాగిన్ ఆన్‌లో ఉంది: మేము కొత్త నంబర్‌కు పంపే కోడ్‌తో మీ మొబైల్ నంబర్ మార్చండి. | |
+| `error.phone_not_verified` | This mobile number is not verified. Use your password instead. | ఈ మొబైల్ నంబర్ ధృవీకరించబడలేదు. బదులుగా మీ పాస్‌వర్డ్ వాడండి. | |
+| `error.phone_ambiguous` | More than one account has this mobile number and none has verified it. Find the person by email instead. | ఈ మొబైల్ నంబర్ ఒకటి కంటే ఎక్కువ ఖాతాల్లో ఉంది, ఏదీ దాన్ని ధృవీకరించలేదు. బదులుగా ఇమెయిల్‌తో వ్యక్తిని వెతకండి. | |
 | `error.email_not_verified` | Verify your email first: open the link we sent you, or ask for a new one. | ముందుగా మీ ఇమెయిల్‌ను ధృవీకరించండి: మేము పంపిన లింక్‌ను తెరవండి, లేదా కొత్తది అడగండి. | |
 | `error.data_request_closed` | This data request is already closed. | ఈ డేటా అభ్యర్థన ఇప్పటికే ముగిసింది. | |
 | `password` | Password | పాస్‌వర్డ్ | |

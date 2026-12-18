@@ -191,11 +191,14 @@ def edit_contact_phone(conn: psycopg.Connection, user_id: UUID, phone: str) -> N
     """While mobile login is off the mobile is only a contact number (sign-up takes it the same way): changing it is
     an edit, no SMS code. It is not verified, so it logs nobody in and claims nothing; proving it later needs the
     code. Told by email to a verified inbox, and audited (last 4 digits only)."""
-    u = conn.execute("SELECT phone, email, email_verified_at, language FROM users WHERE id = %s FOR UPDATE",
-                     (user_id,)).fetchone()
+    u = conn.execute("""SELECT phone, phone_verified_at, email, email_verified_at, language FROM users
+                        WHERE id = %s FOR UPDATE""", (user_id,)).fetchone()
     if u["phone"] == phone:
         return
     conn.execute("UPDATE users SET phone = %s, phone_verified_at = NULL WHERE id = %s", (phone, user_id))
+    if u["phone_verified_at"]:  # the old number was proven: it is told too (as for a change by code)
+        notify(conn, event_key="account.phone_changed", channels=["sms_dlt", "whatsapp"], language=u["language"],
+               variables={"last4": phone[-4:]}, to_phone=u["phone"], user_id=user_id)
     if u["email"] and u["email_verified_at"]:
         notify(conn, event_key="account.phone_changed", channels=["email_ses"], language=u["language"],
                variables={"last4": phone[-4:]}, to_email=u["email"], user_id=user_id)

@@ -35,7 +35,7 @@ log = logging.getLogger(__name__)
 CHANNEL_SERVICE = {"sms_dlt": ("sms", "sms_adapter"), "whatsapp": ("whatsapp", "whatsapp_adapter"),
                    "email_ses": ("email", "email_adapter"), "push_expo": ("push", "push_adapter")}
 _EMAIL = re.compile(r"[^\s@<>\"',;:]+@[^\s@<>\"',;:]+")
-_NUMBER = re.compile(r"\+?\d[\d\s-]{6,}\d")
+_NUMBER = re.compile(r"\+?\d[\d\s-]{6,}\d|\b\d{4,8}\b")  # phone numbers, and codes a provider might echo
 
 
 def failure_code(exc: BaseException) -> str:

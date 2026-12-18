@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3559 to review
+## UI strings (packages/i18n/src/hi.ts): 3561 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -1917,6 +1917,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.email_verify_by_link` | Open the link we emailed you to verify this email address. | इस ईमेल पते को सत्यापित करने के लिए हमारे भेजे लिंक को खोलें। | draft, needs native review | |
 | `error.mobile_login_off` | Log in with your email and password. Mobile login and SMS codes are not available yet. | अपने ईमेल और पासवर्ड से लॉग इन करें। मोबाइल लॉग इन और SMS कोड अभी उपलब्ध नहीं हैं। | draft, needs native review | |
 | `error.phone_needs_code` | Mobile login is on: change your mobile number with the code we send to it. | मोबाइल लॉग इन चालू है: नए नंबर पर भेजे गए कोड से अपना मोबाइल नंबर बदलें। | draft, needs native review | |
+| `error.phone_not_verified` | This mobile number is not verified. Use your password instead. | यह मोबाइल नंबर सत्यापित नहीं है। इसके बजाय अपना पासवर्ड इस्तेमाल करें। | draft, needs native review | |
+| `error.phone_ambiguous` | More than one account has this mobile number and none has verified it. Find the person by email instead. | यह मोबाइल नंबर एक से ज़्यादा खातों में है और किसी ने इसे सत्यापित नहीं किया है। इसके बजाय व्यक्ति को ईमेल से खोजें। | draft, needs native review | |
 | `error.email_not_verified` | Verify your email first: open the link we sent you, or ask for a new one. | पहले अपना ईमेल सत्यापित करें: हमारा भेजा लिंक खोलें, या नया मंगवाएं। | draft, needs native review | |
 | `error.data_request_closed` | This data request is already closed. | यह डेटा अनुरोध पहले ही बंद हो चुका है। | draft, needs native review | |
 | `password` | Password | पासवर्ड | draft, needs native review | |

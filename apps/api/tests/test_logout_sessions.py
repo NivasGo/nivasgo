@@ -43,6 +43,8 @@ def test_logout_with_the_refresh_token_alone_ends_the_session(client, db):
     assert _live(db, user["id"]) == before - 1
     row = db.execute("SELECT revoke_reason FROM auth_sessions WHERE id = %s", (_sid(auth),)).fetchone()
     assert row[0] == "logout"
+    audit = db.execute("SELECT detail FROM audit_log WHERE action = 'auth.logout'").fetchone()
+    assert audit[0] == {"client": "web", "by": "refresh_token"}
     # The token is dead: it can neither refresh nor reach the API.
     assert client.post("/v1/auth/refresh", json={"refresh_token": auth["refresh_token"]}).status_code == 401
     me = client.get("/v1/me", headers={"Authorization": f"Bearer {auth['access_token']}"})

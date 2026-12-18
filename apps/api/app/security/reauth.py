@@ -45,7 +45,16 @@ def send_code(conn: psycopg.Connection, user: CurrentUser, ip: str) -> None:
     """A code to the account's own, current mobile. The number is never taken from the request. Only while mobile
     login is on (403 mobile_login_off otherwise, and always from the admin console): a password still works."""
     otp.require_mobile_login(user.client)
+    _require_proven_phone(conn, user)
     otp.request_code(conn, Identifier("phone", user.phone), ip, user.language, purpose="reauth", user_id=user.id)
+
+
+def _require_proven_phone(conn: psycopg.Connection, user: CurrentUser) -> None:
+    """A code proves the person only at a number the account proved: a contact number typed in while mobile login
+    was off (POST /me/contact/phone) is no second factor (403 phone_not_verified; the password still works)."""
+    row = conn.execute("SELECT phone_verified_at IS NOT NULL AS ok FROM users WHERE id = %s", (user.id,)).fetchone()
+    if not row or not row["ok"]:
+        raise ApiError(403, "phone_not_verified")
 
 
 def confirm(conn: psycopg.Connection, user: CurrentUser, ip: str, *, password: str | None = None,
@@ -57,6 +66,7 @@ def confirm(conn: psycopg.Connection, user: CurrentUser, ip: str, *, password: s
         raise ApiError(422, "reauth_required")
     if not password:
         otp.require_mobile_login(user.client)
+        _require_proven_phone(conn, user)
     ratelimit.hit(conn, "reauth_user", str(user.id), ATTEMPTS_PER_USER)
     ratelimit.hit(conn, "reauth_ip", ip, settings.otp_verify_per_ip)
     try:
