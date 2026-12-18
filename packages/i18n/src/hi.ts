@@ -2013,6 +2013,10 @@ export const hi: Record<MessageKey, string> = {
   "account.contact": "मोबाइल और ईमेल",
   "account.contactHelp":
     "नए ईमेल पर सत्यापन का लिंक जाता है (नए मोबाइल पर कोड), और हम पुराने संपर्क को बता देते हैं।",
+  "account.contactHelp.email":
+    "नए ईमेल पर उसे सत्यापित करने का लिंक जाता है, और हम पुराने को बताते हैं। आपका मोबाइल एक संपर्क नंबर है: इसे यहीं बदलें, कोड की ज़रूरत नहीं।",
+  "account.saveMobile": "मोबाइल नंबर सेव करें",
+  "account.mobileSaved": "सेव हो गया। हमने आपको इस बदलाव के बारे में ईमेल किया है।",
   "account.change": "बदलें",
   "account.addEmail": "ईमेल जोड़ें",
   "account.newMobile": "नया मोबाइल नंबर",

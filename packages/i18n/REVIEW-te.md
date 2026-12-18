@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3553 to review
+## UI strings (packages/i18n/src/te.ts): 3557 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1890,6 +1890,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `email.verified` | Your email is verified. | మీ ఇమెయిల్ ధృవీకరించబడింది. | |
 | `account.contact` | Mobile and email | మొబైల్ మరియు ఇమెయిల్ | |
 | `account.contactHelp` | A new email gets a link to verify it (a new mobile, a code), and we tell the old one. | కొత్త ఇమెయిల్‌కు ధృవీకరణ లింక్ (కొత్త మొబైల్‌కు కోడ్) పంపి, పాతదానికి తెలియజేస్తాము. | |
+| `account.contactHelp.email` | A new email gets a link to verify it, and we tell the old one. Your mobile is a contact number: change it here, no code needed. | కొత్త ఇమెయిల్‌కు ధృవీకరణ లింక్ పంపి, పాతదానికి తెలియజేస్తాము. మీ మొబైల్ సంప్రదింపు నంబర్ మాత్రమే: ఇక్కడే మార్చండి, కోడ్ అవసరం లేదు. | |
+| `account.saveMobile` | Save mobile number | మొబైల్ నంబర్ సేవ్ చేయండి | |
+| `account.mobileSaved` | Saved. We emailed you about the change. | సేవ్ అయింది. మార్పు గురించి మీకు ఇమెయిల్ పంపాము. | |
 | `account.change` | Change | మార్చండి | |
 | `account.addEmail` | Add email | ఇమెయిల్ జోడించండి | |
 | `account.newMobile` | New mobile number | కొత్త మొబైల్ నంబర్ | |
@@ -1911,6 +1914,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.phone_in_use` | Another account already uses this mobile number. | ఈ మొబైల్ నంబర్‌ను మరో ఖాతా ఇప్పటికే వాడుతోంది. | |
 | `error.email_verify_by_link` | Open the link we emailed you to verify this email address. | ఈ ఇమెయిల్‌ను ధృవీకరించడానికి మేము పంపిన లింక్ తెరవండి. | |
 | `error.mobile_login_off` | Log in with your email and password. Mobile login and SMS codes are not available yet. | మీ ఇమెయిల్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. మొబైల్ లాగిన్, SMS కోడ్‌లు ఇంకా అందుబాటులో లేవు. | |
+| `error.phone_needs_code` | Mobile login is on: change your mobile number with the code we send to it. | మొబైల్ లాగిన్ ఆన్‌లో ఉంది: మేము కొత్త నంబర్‌కు పంపే కోడ్‌తో మీ మొబైల్ నంబర్ మార్చండి. | |
 | `error.email_not_verified` | Verify your email first: open the link we sent you, or ask for a new one. | ముందుగా మీ ఇమెయిల్‌ను ధృవీకరించండి: మేము పంపిన లింక్‌ను తెరవండి, లేదా కొత్తది అడగండి. | |
 | `error.data_request_closed` | This data request is already closed. | ఈ డేటా అభ్యర్థన ఇప్పటికే ముగిసింది. | |
 | `password` | Password | పాస్‌వర్డ్ | |

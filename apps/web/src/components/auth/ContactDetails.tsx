@@ -3,7 +3,11 @@
 import { errorMessage, t, type Locale } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { sendContactCodeAction, verifyContactAction } from "@/app/account/actions";
+import {
+  editContactPhoneAction,
+  sendContactCodeAction,
+  verifyContactAction,
+} from "@/app/account/actions";
 import { useReauth } from "@/components/auth/ConfirmItsYou";
 import {
   CodeField,
@@ -22,6 +26,7 @@ import {
 export function ContactDetails({
   locale,
   phone,
+  phoneVerified = true,
   email,
   emailVerified,
   hasPassword,
@@ -29,10 +34,12 @@ export function ContactDetails({
 }: {
   locale: Locale;
   phone: string;
+  /** False: a contact number typed in while mobile login is off (not used to log in). */
+  phoneVerified?: boolean;
   email: string | null;
   emailVerified: boolean;
   hasPassword: boolean;
-  /** MOBILE_LOGIN_ENABLED: the mobile can be changed (with a code to the new number). */
+  /** MOBILE_LOGIN_ENABLED: a new mobile gets a code. Off: the mobile is a contact number, saved without one. */
   mobileLogin?: boolean;
 }) {
   const router = useRouter();
@@ -42,7 +49,7 @@ export function ContactDetails({
   const [password, setPassword] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<"contact" | "mobile" | false>(false);
   const [pending, start] = useTransition();
   const reauth = useReauth({ locale, phone, hasPassword, mobileLogin });
 
@@ -66,6 +73,16 @@ export function ContactDetails({
         router.refresh();
         return;
       }
+      if (editing === "phone" && !mobileLogin) {
+        // No SMS while mobile login is off: the number is a contact detail, saved as it is (not verified).
+        const r = await reauth.run(() => editContactPhoneAction(value));
+        if (!r) return;
+        if (!r.ok) return setError(errorMessage(locale, r.code));
+        setEditing(null);
+        setDone("mobile");
+        router.refresh();
+        return;
+      }
       if (!sent) {
         const r = await reauth.run(() => sendContactCodeAction(target, password || undefined));
         if (!r) return;
@@ -77,29 +94,36 @@ export function ContactDetails({
       if (!r) return;
       if (!r.ok) return setError(errorMessage(locale, r.code));
       setEditing(null);
-      setDone(true);
+      setDone("contact");
       router.refresh();
     });
 
   return (
     <section className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5">
       <h2 className="type-h3">{t(locale, "account.contact")}</h2>
-      <p className="text-small text-ink-muted">{t(locale, "account.contactHelp")}</p>
+      <p className="text-small text-ink-muted">
+        {t(locale, mobileLogin ? "account.contactHelp" : "account.contactHelp.email")}
+      </p>
       <dl className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <dt className="text-small text-ink-muted">{t(locale, "auth.mobile")}</dt>
-            <dd>{phone}</dd>
+            <dd className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>{phone}</span>
+              {!phoneVerified && (
+                <span className="rounded-chip bg-warn-bg px-2 text-small text-warn-text">
+                  {t(locale, "account.emailUnverified")}
+                </span>
+              )}
+            </dd>
           </div>
-          {mobileLogin && (
-            <button
-              type="button"
-              className={`${ui.secondary} sm:w-auto`}
-              onClick={() => open("phone")}
-            >
-              {t(locale, "account.change")}
-            </button>
-          )}
+          <button
+            type="button"
+            className={`${ui.secondary} sm:w-auto`}
+            onClick={() => open("phone")}
+          >
+            {t(locale, "account.change")}
+          </button>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="min-w-0">
@@ -137,7 +161,7 @@ export function ContactDetails({
       </dl>
       {done && (
         <p role="status" className="rounded-card bg-surface-subtle p-3 text-ink-hover">
-          {t(locale, "account.contactSaved")}
+          {t(locale, done === "mobile" ? "account.mobileSaved" : "account.contactSaved")}
         </p>
       )}
       {editing && (
@@ -198,7 +222,9 @@ export function ContactDetails({
                 !sent
                   ? editing === "email"
                     ? "account.sendLink"
-                    : "login.sendOtp"
+                    : mobileLogin
+                      ? "login.sendOtp"
+                      : "account.saveMobile"
                   : editing === "email"
                     ? "account.done"
                     : "login.verify",

@@ -2085,6 +2085,10 @@ export const en = {
   "account.contact": "Mobile and email",
   "account.contactHelp":
     "A new email gets a link to verify it (a new mobile, a code), and we tell the old one.",
+  "account.contactHelp.email":
+    "A new email gets a link to verify it, and we tell the old one. Your mobile is a contact number: change it here, no code needed.",
+  "account.saveMobile": "Save mobile number",
+  "account.mobileSaved": "Saved. We emailed you about the change.",
   "account.change": "Change",
   "account.addEmail": "Add email",
   "account.newMobile": "New mobile number",
@@ -2111,7 +2115,8 @@ export const en = {
   "error.email_verify_by_link": "Open the link we emailed you to verify this email address.",
   "error.mobile_login_off":
     "Log in with your email and password. Mobile login and SMS codes are not available yet.",
-  "error.phone_needs_code": "Mobile login is on: change your mobile number with the code we send to it.",
+  "error.phone_needs_code":
+    "Mobile login is on: change your mobile number with the code we send to it.",
   "error.email_not_verified":
     "Verify your email first: open the link we sent you, or ask for a new one.",
   "error.data_request_closed": "This data request is already closed.",

@@ -5,6 +5,7 @@ import {
   reauthenticate,
   reportProblem,
   requestErasure,
+  editContactPhone,
   sendContactCode,
   sendReauthCode,
   setMyPassword,
@@ -74,6 +75,19 @@ export async function sendContactCodeAction(
     body: { ...t, password: "email" in t && password ? password : null },
   });
   return error ? { ok: false, code: problemCode(error) } : { ok: true };
+}
+
+/** While mobile login is off: the mobile is a contact number, saved without a code (needs Confirm it's you). */
+export async function editContactPhoneAction(phone: string): Promise<Result> {
+  const t = cleanContact({ phone });
+  if (!t || !("phone" in t)) return { ok: false, code: "validation_failed" };
+  const { error } = await editContactPhone({
+    client: await sessionClient(WEB_SESSION),
+    body: { phone: t.phone },
+  });
+  if (error) return { ok: false, code: problemCode(error) };
+  revalidatePath("/account");
+  return { ok: true };
 }
 
 /** "Confirm it's you": a code to the mobile on my account (the API never takes the number from us). */

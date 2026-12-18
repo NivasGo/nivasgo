@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3555 to review
+## UI strings (packages/i18n/src/hi.ts): 3559 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -1892,6 +1892,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `email.verified` | Your email is verified. | आपका ईमेल सत्यापित हो गया है। | draft, needs native review | |
 | `account.contact` | Mobile and email | मोबाइल और ईमेल | draft, needs native review | |
 | `account.contactHelp` | A new email gets a link to verify it (a new mobile, a code), and we tell the old one. | नए ईमेल पर सत्यापन का लिंक जाता है (नए मोबाइल पर कोड), और हम पुराने संपर्क को बता देते हैं। | draft, needs native review | |
+| `account.contactHelp.email` | A new email gets a link to verify it, and we tell the old one. Your mobile is a contact number: change it here, no code needed. | नए ईमेल पर उसे सत्यापित करने का लिंक जाता है, और हम पुराने को बताते हैं। आपका मोबाइल एक संपर्क नंबर है: इसे यहीं बदलें, कोड की ज़रूरत नहीं। | draft, needs native review | |
+| `account.saveMobile` | Save mobile number | मोबाइल नंबर सेव करें | draft, needs native review | |
+| `account.mobileSaved` | Saved. We emailed you about the change. | सेव हो गया। हमने आपको इस बदलाव के बारे में ईमेल किया है। | draft, needs native review | |
 | `account.change` | Change | बदलें | draft, needs native review | |
 | `account.addEmail` | Add email | ईमेल जोड़ें | draft, needs native review | |
 | `account.newMobile` | New mobile number | नया मोबाइल नंबर | draft, needs native review | |
@@ -1913,6 +1916,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.phone_in_use` | Another account already uses this mobile number. | इस मोबाइल नंबर का इस्तेमाल कोई दूसरा खाता पहले से कर रहा है। | draft, needs native review | |
 | `error.email_verify_by_link` | Open the link we emailed you to verify this email address. | इस ईमेल पते को सत्यापित करने के लिए हमारे भेजे लिंक को खोलें। | draft, needs native review | |
 | `error.mobile_login_off` | Log in with your email and password. Mobile login and SMS codes are not available yet. | अपने ईमेल और पासवर्ड से लॉग इन करें। मोबाइल लॉग इन और SMS कोड अभी उपलब्ध नहीं हैं। | draft, needs native review | |
+| `error.phone_needs_code` | Mobile login is on: change your mobile number with the code we send to it. | मोबाइल लॉग इन चालू है: नए नंबर पर भेजे गए कोड से अपना मोबाइल नंबर बदलें। | draft, needs native review | |
 | `error.email_not_verified` | Verify your email first: open the link we sent you, or ask for a new one. | पहले अपना ईमेल सत्यापित करें: हमारा भेजा लिंक खोलें, या नया मंगवाएं। | draft, needs native review | |
 | `error.data_request_closed` | This data request is already closed. | यह डेटा अनुरोध पहले ही बंद हो चुका है। | draft, needs native review | |
 | `password` | Password | पासवर्ड | draft, needs native review | |
@@ -3565,7 +3569,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.invite_consent_required` | Tick "I agree" to accept the invite. | इन्वाइट स्वीकार करने के लिए "मैं सहमत हूं" पर टिक करें। | draft, needs native review | |
 | `error.team_invite_required` | Add wardens and staff with an invite link. | वार्डन और स्टाफ को इन्वाइट लिंक से जोड़ें। | draft, needs native review | |
 
-## Email and push templates (apps/api/app/notifications/catalog_hi.py): 132 to review
+## Email and push templates (apps/api/app/notifications/catalog_hi.py): 133 to review
 
 | Template | Subject | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
