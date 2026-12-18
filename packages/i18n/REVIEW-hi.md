@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3527 to review
+## UI strings (packages/i18n/src/hi.ts): 3532 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -1938,9 +1938,11 @@ registration, and a Hindi reader gets the English text on those channels.
 | `sent.replyWithin` | The owner usually replies within {hours} hours (by {when}). | मालिक आमतौर पर {hours} घंटे के भीतर ({when} तक) जवाब देते हैं। | draft, needs native review | |
 | `sent.next` | What happens next | आगे क्या होगा | draft, needs native review | |
 | `sent.book.step1` | The owner accepts or declines. We'll tell you by SMS. | मालिक स्वीकार या अस्वीकार करेंगे। हम आपको SMS से बताएंगे। | draft, needs native review | |
+| `sent.book.step1.email` | The owner accepts or declines. We'll tell you by email and in the app. | मालिक स्वीकार या अस्वीकार करेंगे। हम आपको ईमेल और ऐप में बताएंगे। | draft, needs native review | |
 | `sent.book.step2` | If they accept, your bed is held: pay the {amount} booking amount within {hours} hours. | स्वीकार करने पर आपका बेड रोक लिया जाएगा: {hours} घंटे के भीतर {amount} की बुकिंग राशि चुकाएं। | draft, needs native review | |
 | `sent.book.step3` | Move in on {date}: ID check and consent at the property. | {date} को मूव-इन करें: प्रॉपर्टी पर ID जांच और सहमति। | draft, needs native review | |
 | `sent.visit.step1` | The owner confirms the time or suggests another. We'll tell you by SMS. | मालिक समय की पुष्टि करेंगे या दूसरा समय सुझाएंगे। हम आपको SMS से बताएंगे। | draft, needs native review | |
+| `sent.visit.step1.email` | The owner confirms the time or suggests another. We'll tell you by email and in the app. | मालिक समय की पुष्टि करेंगे या दूसरा समय सुझाएंगे। हम आपको ईमेल और ऐप में बताएंगे। | draft, needs native review | |
 | `sent.visit.step2` | Once it's confirmed, the exact address and phone number appear here. | पुष्टि होते ही सही पता और फ़ोन नंबर यहां दिखेगा। | draft, needs native review | |
 | `sent.visit.step3` | Visit on {when}. | विज़िट: {when}। | draft, needs native review | |
 | `sent.room` | Room | कमरा | draft, needs native review | |
@@ -3007,6 +3009,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.res.actions` | Actions | कार्रवाइयां | draft, needs native review | |
 | `money.soFar` | So far this month | इस महीने अब तक | draft, needs native review | |
 | `money.profitSoFar` | Profit so far this month | इस महीने अब तक का मुनाफ़ा | draft, needs native review | |
+| `money.loss` | Loss {amount} | घाटा {amount} | draft, needs native review | |
 | `money.spentMore` | Spent more than received so far | अब तक मिले से ज़्यादा खर्च हुआ | draft, needs native review | |
 | `money.why.salaries` | salaries were paid on {date} | वेतन {date} को चुकाए गए | draft, needs native review | |
 | `money.why.pendingRent` | {amount} rent still to collect | {amount} किराया अभी वसूलना बाकी | draft, needs native review | |
@@ -3040,11 +3043,11 @@ registration, and a Hindi reader gets the English text on those channels.
 | `uo.purpose.rent` | Rent | किराया | draft, needs native review | |
 | `uo.purpose.booking_amount` | Booking amount | बुकिंग राशि | draft, needs native review | |
 | `uo.purpose.deposit` | Deposit | डिपॉज़िट | draft, needs native review | |
-| `uo.nyn.title` | {name} says {what} {amount} is paid | {name} का कहना है कि {what} {amount} चुका दिया | draft, needs native review | |
+| `uo.nyn.title` | {name} says {what} {amount} is paid | {name} का कहना है कि {what} के लिए {amount} की राशि चुका दी | draft, needs native review | |
 | `uo.nyn.check` | Check and confirm. | जांचें और पुष्टि करें। | draft, needs native review | |
 | `uo.received` | Received | मिल गया | draft, needs native review | |
 | `uo.notReceived` | Not received | नहीं मिला | draft, needs native review | |
-| `uo.says` | says paid {when} | का कहना है {when} चुकाया | draft, needs native review | |
+| `uo.says` | says paid {when} | भुगतान करने वाले का कहना है कि {when} को चुका दी | draft, needs native review | |
 | `uo.notPaidYet` | Not marked as paid yet | अभी चुकाया चिह्नित नहीं हुआ | draft, needs native review | |
 | `uo.upiRef` | UPI ref {ref} | UPI संदर्भ {ref} | draft, needs native review | |
 | `uo.noRef` | No UPI reference given | कोई UPI संदर्भ नहीं दिया गया | draft, needs native review | |
@@ -3133,6 +3136,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `uo.ps.rentDayDate` | Date of the month | महीने की तारीख | draft, needs native review | |
 | `uo.ps.dayOfMonth` | {n} of every month | हर महीने की {n} तारीख | draft, needs native review | |
 | `uo.ps.rentDayHelp` | NivasGo adds the rent on this day and tells the resident by SMS or WhatsApp. A change applies to residents who move in from now on. | NivasGo इस दिन किराया जोड़ता है और निवासी को SMS या WhatsApp से बताता है। बदलाव उन निवासियों पर लागू होता है जो अब से मूव-इन करेंगे। | draft, needs native review | |
+| `uo.ps.rentDayHelp.email` | NivasGo adds the rent on this day and tells the resident by email and in the app. A change applies to residents who move in from now on. | NivasGo इस दिन किराया जोड़ता है और निवासी को ईमेल और ऐप में बताता है। बदलाव उन निवासियों पर लागू होता है जो अब से मूव-इन करेंगे। | draft, needs native review | |
 | `uo.ps.hours` | {n} hours | {n} घंटे | draft, needs native review | |
 | `uo.ps.saved` | Saved | सेव हो गया | draft, needs native review | |
 | `uo.ps.progress` | {moveIns} of 3 move-ins · {days} of 60 days | 3 में से {moveIns} मूव-इन · 60 में से {days} दिन | draft, needs native review | |
@@ -3454,6 +3458,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `upay.receipt` | Receipt {number} | रसीद {number} | draft, needs native review | |
 | `upay.noApp` | No UPI app opened. Use Show QR or Copy UPI ID. | कोई UPI ऐप नहीं खुला। QR दिखाएं या UPI ID कॉपी करें इस्तेमाल करें। | draft, needs native review | |
 | `upay.wait.n2` | You get a message here and on WhatsApp. | आपको यहां और WhatsApp पर संदेश मिलेगा। | draft, needs native review | |
+| `upay.wait.n2.email` | You get a message here and by email. | आपको यहां और ईमेल पर संदेश मिलेगा। | draft, needs native review | |
 | `upay.wait.ref` | UPI reference {ref} | UPI संदर्भ {ref} | draft, needs native review | |
 | `upay.confirmed.booking` | {name} confirmed your payment. Your booking is confirmed. | {name} ने आपके भुगतान की पुष्टि की। आपकी बुकिंग पक्की है। | draft, needs native review | |
 | `upay.confirmed.other` | {name} confirmed your payment of {amount}. | {name} ने आपके {amount} के भुगतान की पुष्टि की। | draft, needs native review | |

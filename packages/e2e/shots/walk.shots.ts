@@ -228,11 +228,14 @@ async function requestToBook(
     .first()
     .click();
   await page.waitForURL(/\/request\?type=book/);
-  const roomType = page.locator("label", { hasText: en("rooms.type") }).locator("select");
+  const roomType = page.getByRole("group", { name: en("rooms.type") }).getByRole("radio");
   if (await roomType.count()) {
-    const opts = await roomType.locator("option").allInnerTexts();
+    const opts = await page
+      .getByRole("group", { name: en("rooms.type") })
+      .locator("label")
+      .allInnerTexts();
     console.log(`  ${step} room types offered: ${opts.join(" | ")}`);
-    if (roomIndex >= 0) await roomType.selectOption({ index: roomIndex });
+    if (roomIndex >= 0) await roomType.nth(roomIndex).check();
   }
   const date = page.locator("main input[type=date]").first();
   if (await date.count()) {

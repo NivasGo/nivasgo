@@ -36,6 +36,8 @@ type Props = {
   locale: Locale;
   propertyId: string;
   initialTab: "visit" | "book";
+  /** A girls / women property: the tenant confirms before a visit or booking request is sent. */
+  womenOnly?: boolean;
   slots: string[];
   videoVisits: boolean;
   rooms: RoomType[];
@@ -112,6 +114,8 @@ export function RequestForm(p: Props) {
   const [employer, setEmployer] = useState("");
   const [name, setName] = useState("");
   const [consent, setConsent] = useState(false);
+  const [womenOk, setWomenOk] = useState(false);
+  const [womenError, setWomenError] = useState<string | null>(null);
   const chosen = bookable[room];
 
   /** Bookings & visits, with this request's summary at the top. */
@@ -161,8 +165,13 @@ export function RequestForm(p: Props) {
       setError(null);
       setUnverified(false);
       setTermsError(null);
+      setWomenError(null);
       if (!slot) {
         setError(tr("visit.pickTime"));
+        return;
+      }
+      if (p.womenOnly && !p.rescheduleVisitId && !womenOk) {
+        setWomenError(tr("request.womenOnlyNeeded"));
         return;
       }
       if (asGuest) {
@@ -194,7 +203,12 @@ export function RequestForm(p: Props) {
       setUnverified(false);
       setConsentError(null);
       setTermsError(null);
+      setWomenError(null);
       if (!chosen) return;
+      if (p.womenOnly && !womenOk) {
+        setWomenError(tr("request.womenOnlyNeeded"));
+        return;
+      }
       if (!consent) {
         setConsentError(tr("book.consentNeeded"));
         if (asGuest && !guest.terms) setTermsError(errorMessage(locale, "terms_not_accepted"));
@@ -252,6 +266,28 @@ export function RequestForm(p: Props) {
       <GuestChoice locale={locale} loginHref={p.guest.loginHref} onGuest={() => setAsGuest(true)} />
     );
   }
+  const womenBlock = p.womenOnly && !p.rescheduleVisitId && (
+    <div className="flex flex-col gap-1">
+      <div className="flex min-h-11 items-start gap-3">
+        <input
+          id={`${id}-women`}
+          type="checkbox"
+          className="mt-0.5 size-6 flex-none accent-ink"
+          checked={womenOk}
+          onChange={(e) => {
+            setWomenOk(e.target.checked);
+            if (e.target.checked) setWomenError(null);
+          }}
+          aria-invalid={!!womenError}
+          aria-describedby={womenError ? `${id}-women-error` : undefined}
+        />
+        <label htmlFor={`${id}-women`} className="min-h-11">
+          {tr("request.womenOnly")}
+        </label>
+      </div>
+      <FieldError message={womenError} id={`${id}-women-error`} />
+    </div>
+  );
   const guestBlock = asGuest && (
     <>
       <GuestDetails locale={locale} guest={guest} onChange={setGuest} />
@@ -406,6 +442,7 @@ export function RequestForm(p: Props) {
               <p className="text-small text-ink-muted">
                 {tr("visit.replyInfo", { hours: p.respondHours })}
               </p>
+              {womenBlock}
               {termsBlock}
               <button
                 type="submit"
@@ -431,21 +468,27 @@ export function RequestForm(p: Props) {
             submitBooking();
           }}
         >
-          <label className="flex flex-col gap-1">
-            <span className="font-medium">{tr("rooms.type")}</span>
-            <select
-              value={room}
-              onChange={(e) => setRoom(Number(e.target.value))}
-              className={input}
-            >
-              {bookable.map((r, i) => (
-                <option key={i} value={i}>
-                  {/* Price first: on a phone the select cuts the end of the line. */}
-                  {formatPaise(r.rent_paise)} · {roomTypeText(locale, r)}
-                </option>
-              ))}
-            </select>
-          </label>
+          {/* Radios, not a select: a long room name wraps on a phone instead of being cut off. */}
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1 font-medium">{tr("rooms.type")}</legend>
+            {bookable.map((r, i) => (
+              <label
+                key={i}
+                className={`flex min-h-11 items-start gap-3 rounded-control border px-3 py-2 ${room === i ? "border-ink bg-surface-subtle" : "border-line-input bg-surface"}`}
+              >
+                <input
+                  type="radio"
+                  name={`${id}-room`}
+                  checked={room === i}
+                  onChange={() => setRoom(i)}
+                  className="mt-0.5 size-5 flex-none accent-ink"
+                />
+                <span className="min-w-0 break-words">
+                  <b>{formatPaise(r.rent_paise)}</b> · {roomTypeText(locale, r)}
+                </span>
+              </label>
+            ))}
+          </fieldset>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1">
               <span className="font-medium">{tr("filters.moveIn")}</span>
@@ -530,8 +573,9 @@ export function RequestForm(p: Props) {
           {guestBlock}
           {/* Consent next to the button that sends the request, with its error beside it. */}
           <div className="flex flex-col gap-1">
-            <label className="flex min-h-11 items-start gap-3">
+            <div className="flex min-h-11 items-start gap-3">
               <input
+                id={`${id}-consent`}
                 type="checkbox"
                 className="mt-0.5 size-6 flex-none accent-ink"
                 checked={consent}
@@ -540,15 +584,20 @@ export function RequestForm(p: Props) {
                   if (e.target.checked) setConsentError(null);
                 }}
                 aria-invalid={!!consentError}
+                aria-describedby={consentError ? `${id}-consent-error` : undefined}
               />
-              <span>{tr("book.consent")}</span>
-            </label>
-            <FieldError message={consentError} />
+              <label htmlFor={`${id}-consent`} className="min-h-11">
+                {tr("book.consent")}
+              </label>
+            </div>
+            <FieldError message={consentError} id={`${id}-consent-error`} />
           </div>
+          {womenBlock}
           {termsBlock}
           <button
             type="submit"
             disabled={pending}
+            aria-label={tr("requestToBook")}
             className="h-11 rounded-chip bg-ink px-5 font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover"
           >
             {tr("requestToBook")}

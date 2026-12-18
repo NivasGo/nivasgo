@@ -42,16 +42,21 @@ export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (locales as readonly string[]).includes(value);
 }
 
-/** Translate a key, filling {placeholders}. Falls back to English, never to the raw key. */
+/** The count placeholders a "<key>.one" variant answers to ("1 month", never "1 months"). */
+const COUNT_PARAMS = ["n", "count", "days", "hours", "months", "minutes"];
+
+/** Translate a key, filling {placeholders}. Falls back to English, never to the raw key. A count of 1 uses the
+ *  key's ".one" variant when it has one. */
 export function t(
   locale: Locale,
   key: MessageKey,
   params?: Record<string, string | number>,
 ): string {
-  const template = (dictionaries[locale][key] ?? en[key]).replaceAll(
-    "{refundDays}",
-    REFUND_DAYS_TEXT[locale],
-  );
+  const oneKey = `${key}.one` as MessageKey;
+  const single = params && COUNT_PARAMS.some((p) => Number(params[p]) === 1) && oneKey in en;
+  const template = (
+    dictionaries[locale][single ? oneKey : key] ?? en[single ? oneKey : key]
+  ).replaceAll("{refundDays}", REFUND_DAYS_TEXT[locale]);
   if (!params) return template;
   return template.replace(/\{(\w+)\}([\u0C00-\u0C7F]?)/g, (match, name: string, next: string) => {
     if (!(name in params)) return match;

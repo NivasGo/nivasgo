@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3525 to review
+## UI strings (packages/i18n/src/te.ts): 3530 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1936,9 +1936,11 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `sent.replyWithin` | The owner usually replies within {hours} hours (by {when}). | యజమాని సాధారణంగా {hours} గంటల్లో ({when} లోపు) జవాబిస్తారు. | |
 | `sent.next` | What happens next | తర్వాత ఏమి జరుగుతుంది | |
 | `sent.book.step1` | The owner accepts or declines. We'll tell you by SMS. | యజమాని అంగీకరిస్తారు లేదా తిరస్కరిస్తారు. SMS ద్వారా తెలియజేస్తాం. | |
+| `sent.book.step1.email` | The owner accepts or declines. We'll tell you by email and in the app. | యజమాని అంగీకరిస్తారు లేదా తిరస్కరిస్తారు. ఇమెయిల్ ద్వారా, యాప్‌లో తెలియజేస్తాం. | |
 | `sent.book.step2` | If they accept, your bed is held: pay the {amount} booking amount within {hours} hours. | వారు అంగీకరిస్తే మీ బెడ్ ఉంచబడుతుంది: {hours} గంటల్లో {amount} బుకింగ్ మొత్తం చెల్లించండి. | |
 | `sent.book.step3` | Move in on {date}: ID check and consent at the property. | {date}న చేరిక: ప్రాపర్టీ వద్ద ID తనిఖీ, సమ్మతి. | |
 | `sent.visit.step1` | The owner confirms the time or suggests another. We'll tell you by SMS. | యజమాని సమయాన్ని నిర్ధారిస్తారు లేదా మరో సమయం సూచిస్తారు. SMS ద్వారా తెలియజేస్తాం. | |
+| `sent.visit.step1.email` | The owner confirms the time or suggests another. We'll tell you by email and in the app. | యజమాని సమయాన్ని నిర్ధారిస్తారు లేదా మరో సమయం సూచిస్తారు. ఇమెయిల్ ద్వారా, యాప్‌లో తెలియజేస్తాం. | |
 | `sent.visit.step2` | Once it's confirmed, the exact address and phone number appear here. | నిర్ధారించిన తర్వాత, ఖచ్చితమైన చిరునామా, ఫోన్ నంబర్ ఇక్కడ కనిపిస్తాయి. | |
 | `sent.visit.step3` | Visit on {when}. | {when}న సందర్శన. | |
 | `sent.room` | Room | గది | |
@@ -3005,6 +3007,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.res.actions` | Actions | చర్యలు | |
 | `money.soFar` | So far this month | ఈ నెల ఇప్పటివరకు | |
 | `money.profitSoFar` | Profit so far this month | ఈ నెల ఇప్పటివరకు లాభం | |
+| `money.loss` | Loss {amount} | నష్టం {amount} | |
 | `money.spentMore` | Spent more than received so far | ఇప్పటివరకు వచ్చిన దానికంటే ఖర్చు ఎక్కువ | |
 | `money.why.salaries` | salaries were paid on {date} | {date}న జీతాలు చెల్లించారు | |
 | `money.why.pendingRent` | {amount} rent still to collect | ఇంకా {amount} అద్దె రావాలి | |
@@ -3131,6 +3134,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.ps.rentDayDate` | Date of the month | నెలలో తేదీ | |
 | `uo.ps.dayOfMonth` | {n} of every month | ప్రతి నెలా {n}వ తేదీ | |
 | `uo.ps.rentDayHelp` | NivasGo adds the rent on this day and tells the resident by SMS or WhatsApp. A change applies to residents who move in from now on. | ఈ రోజున NivasGo అద్దెను జోడించి, నివాసికి SMS లేదా WhatsApp ద్వారా తెలియజేస్తుంది. మార్పు ఇప్పటి నుండి చేరే నివాసితులకు వర్తిస్తుంది. | |
+| `uo.ps.rentDayHelp.email` | NivasGo adds the rent on this day and tells the resident by email and in the app. A change applies to residents who move in from now on. | ఈ రోజున NivasGo అద్దెను జోడించి, నివాసికి ఇమెయిల్ ద్వారా, యాప్‌లో తెలియజేస్తుంది. మార్పు ఇప్పటి నుండి చేరే నివాసితులకు వర్తిస్తుంది. | |
 | `uo.ps.hours` | {n} hours | {n} గంటలు | |
 | `uo.ps.saved` | Saved | సేవ్ అయింది | |
 | `uo.ps.progress` | {moveIns} of 3 move-ins · {days} of 60 days | {moveIns} / 3 చేరికలు · {days} / 60 రోజులు | |
@@ -3452,6 +3456,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.receipt` | Receipt {number} | రసీదు {number} | |
 | `upay.noApp` | No UPI app opened. Use Show QR or Copy UPI ID. | UPI యాప్ తెరుచుకోలేదు. QR చూపించండి లేదా UPI ID కాపీ చేయండి. | |
 | `upay.wait.n2` | You get a message here and on WhatsApp. | మీకు ఇక్కడ, వాట్సాప్‌లో సందేశం వస్తుంది. | |
+| `upay.wait.n2.email` | You get a message here and by email. | మీకు ఇక్కడ, ఇమెయిల్‌లో సందేశం వస్తుంది. | |
 | `upay.wait.ref` | UPI reference {ref} | UPI రిఫరెన్స్ {ref} | |
 | `upay.confirmed.booking` | {name} confirmed your payment. Your booking is confirmed. | {name} మీ చెల్లింపును నిర్ధారించారు. మీ బుకింగ్ నిర్ధారణ అయింది. | |
 | `upay.confirmed.other` | {name} confirmed your payment of {amount}. | {name} మీ {amount} చెల్లింపును నిర్ధారించారు. | |

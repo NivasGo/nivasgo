@@ -408,7 +408,15 @@ function Detail({
         </div>
       )}
 
-      {order && <UpiStateCard order={order} disputes={disputes} locale={locale} link mobileLogin={mobileLogin} />}
+      {order && (
+        <UpiStateCard
+          order={order}
+          disputes={disputes}
+          locale={locale}
+          link
+          mobileLogin={mobileLogin}
+        />
+      )}
       <ContactBlock locale={locale} item={item} />
       <Disputes locale={locale} item={item} disputes={disputes} />
       {open && (

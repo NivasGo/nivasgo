@@ -362,7 +362,9 @@ export function PaymentSettingsView({
             </label>
           )}
         </fieldset>
-        <p className="text-small text-ink-muted">{t(locale, mobileLogin ? "uo.ps.rentDayHelp" : "uo.ps.rentDayHelp.email")}</p>
+        <p className="text-small text-ink-muted">
+          {t(locale, mobileLogin ? "uo.ps.rentDayHelp" : "uo.ps.rentDayHelp.email")}
+        </p>
       </Card>
 
       {msg && (
