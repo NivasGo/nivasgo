@@ -4832,7 +4832,8 @@
             "schema": {
               "enum": [
                 "en",
-                "te"
+                "te",
+                "hi"
               ],
               "type": "string",
               "default": "en",
@@ -26419,7 +26420,8 @@
             "schema": {
               "enum": [
                 "en",
-                "te"
+                "te",
+                "hi"
               ],
               "type": "string",
               "default": "en",
@@ -27112,7 +27114,8 @@
             "schema": {
               "enum": [
                 "en",
-                "te"
+                "te",
+                "hi"
               ],
               "type": "string",
               "default": "en",
@@ -32463,7 +32466,8 @@
             "schema": {
               "enum": [
                 "en",
-                "te"
+                "te",
+                "hi"
               ],
               "type": "string",
               "default": "en",
@@ -35509,7 +35513,8 @@
             "schema": {
               "enum": [
                 "en",
-                "te"
+                "te",
+                "hi"
               ],
               "type": "string",
               "default": "en",

@@ -16,12 +16,14 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, model_validator
 
-from app import billing, plan_limits, pricing
+from app import billing, datefmt, plan_limits, pricing
 from app.auth import CurrentUser, active_operator, audit, require
 from app.db import get_conn
 from app.errors import ApiError
+from app.languages import Language
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.pdf import table_pdf
+from app.pdf_text import label
 
 admin_router = APIRouter(prefix="/admin/pricing", tags=["admin"])
 owner_router = APIRouter(prefix="/owner/plan", tags=["owner"])
@@ -834,32 +836,35 @@ def invoice_pdf(conn: psycopg.Connection, inv: dict, language: str) -> bytes:
     plan_row = pricing.plan(conn, inv["plan_key"])
     plan_name = plan_row["name_te"] if language == "te" else plan_row["name_en"]
     r = billing.rupees
-    cycle = {"monthly": "monthly", "annual": "annual"}[inv["cycle"]]
-    rows = [[f"NivasGo {plan_name} ({cycle}) {inv['period_start']} – {inv['period_end']}", inv["sac_code"],
-             r(inv["list_paise"])]]
+    lbl = lambda name: label(name, language)  # noqa: E731
+    day = lambda d: datefmt.full_day(d, language)  # noqa: E731
+    cycle = lbl({"monthly": "PLAN_INV_MONTHLY", "annual": "PLAN_INV_ANNUAL"}[inv["cycle"]])
+    rows = [[lbl("PLAN_INV_LINE").format(plan=plan_name, cycle=cycle, start=day(inv["period_start"]),
+                                         end=day(inv["period_end"])), inv["sac_code"], r(inv["list_paise"])]]
     if inv["discount_paise"]:
-        rows.append(["Discount / credit", "", "-" + r(inv["discount_paise"])])
-    rows.append(["Taxable value", "", r(inv["taxable_paise"])])
+        rows.append([lbl("PLAN_INV_DISCOUNT"), "", "-" + r(inv["discount_paise"])])
+    rows.append([lbl("PLAN_INV_TAXABLE"), "", r(inv["taxable_paise"])])
     if inv["igst_paise"]:
         rows.append(["IGST 18%", "", r(inv["igst_paise"])])
     else:
         rows += [["CGST 9%", "", r(inv["cgst_paise"])], ["SGST 9%", "", r(inv["sgst_paise"])]]
-    status = {"due": "Due", "paid": "Paid", "void": "Void"}[inv["status"]]
-    subtitle = (f"{inv['number']} · {inv['issued_at'].astimezone(pricing.IST):%d %b %Y} · {status}\n"
-                f"From: {settings.nivasgo_legal_name}, GSTIN {inv['seller_gstin'] or 'applied for'} · "
-                f"To: {inv['buyer_legal_name'] or op['name']}"
+    status = lbl({"due": "PLAN_INV_DUE", "paid": "PLAN_INV_PAID", "void": "PLAN_INV_VOID"}[inv["status"]])
+    subtitle = (f"{inv['number']} · {day(inv['issued_at'])} · {status}\n"
+                f"{lbl('PLAN_INV_FROM')}: {settings.nivasgo_legal_name}, GSTIN "
+                f"{inv['seller_gstin'] or lbl('PLAN_INV_APPLIED')} · "
+                f"{lbl('PLAN_INV_TO')}: {inv['buyer_legal_name'] or op['name']}"
                 + (f", GSTIN {inv['buyer_gstin']}" if inv["buyer_gstin"] else "")
-                + f" · Place of supply: {inv['place_of_supply']}")
-    return table_pdf(title="Tax invoice", subtitle=subtitle,
-                     columns=[("Description", False), ("SAC", False), ("Amount", True)], rows=rows,
-                     total=["Total", "", r(inv["total_paise"])], footer=f"NivasGo · {inv['number']}",
+                + f" · {lbl('PLAN_INV_PLACE')}: {inv['place_of_supply']}")
+    return table_pdf(title=lbl("PLAN_INV_TITLE"), subtitle=subtitle,
+                     columns=[(lbl("PLAN_INV_DESC"), False), ("SAC", False), (lbl("PLAN_INV_AMOUNT"), True)],
+                     rows=rows, total=[lbl("TOTAL"), "", r(inv["total_paise"])], footer=f"NivasGo · {inv['number']}",
                      language=language)
 
 
 @owner_router.get("/invoices/{invoice_id}/invoice.pdf", response_class=Response,
                   responses={200: {"description": "GST tax invoice, PDF",
                                    "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
-def my_invoice_pdf(invoice_id: UUID, language: Literal["en", "te"] = "en",
+def my_invoice_pdf(invoice_id: UUID, language: Language = "en",
                    user: CurrentUser = Depends(require("plan.read")),
                    conn: psycopg.Connection = Depends(get_conn, scope="function")):
     inv = _my_invoice(conn, active_operator(user), invoice_id)

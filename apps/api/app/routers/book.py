@@ -19,11 +19,12 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field, model_validator
 
-from app import book, pdf
+from app import book, datefmt, pdf
 from app.auth import CurrentUser, active_operator, audit, load_property, require
 from app.db import get_conn
 from app.errors import ApiError
 from app.idempotency import IdempotencyKey, Idempotent
+from app.languages import Language
 from app.money import rupees
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.pdf_text import label
@@ -816,7 +817,7 @@ def book_export_csv(start: date | None = None, end: date | None = None, property
             responses={200: {"description": "PDF",
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
 def book_export_pdf(start: date | None = None, end: date | None = None, property_id: UUID | None = None,
-                    language: Literal["en", "te"] = "en", user: CurrentUser = Depends(require("reports.read")),
+                    language: Language = "en", user: CurrentUser = Depends(require("reports.read")),
                     conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """The same rows as the CSV, with totals and profit (deposits not counted). Audited."""
     props, s, e, rows = _export_rows(conn, user, start, end, property_id)
@@ -828,7 +829,7 @@ def book_export_pdf(start: date | None = None, end: date | None = None, property
             (label("BOOK_COL_PROPERTY", lang), False), (label("BOOK_COL_CATEGORY", lang), False),
             (label("BOOK_COL_DETAIL", lang), False), (label("BOOK_COL_METHOD", lang), False),
             (label("BOOK_COL_IN", lang), True), (label("BOOK_COL_OUT", lang), True)]
-    body = [[r["entry_date"].strftime("%d %b %Y"), r["ref"], r["property"],
+    body = [[datefmt.full_day(r["entry_date"], lang), r["ref"], r["property"],
              book.category_text(r["category_key"], r["category_name"], lang), _detail(r),
              book.method_text(r["method"], lang), rupees(r["amount_paise"]) if r["direction"] == "in" else "",
              rupees(r["amount_paise"]) if r["direction"] == "out" else ""] for r in rows]
@@ -843,9 +844,10 @@ def book_export_pdf(start: date | None = None, end: date | None = None, property
                      rupees(profit)])
     data = pdf.table_pdf(
         title=f"{label('BOOK_TITLE', lang)} · {where}",
-        subtitle=f"{s.strftime('%d %b %Y')} – {e.strftime('%d %b %Y')}", language=lang, columns=cols, rows=body,
+        subtitle=f"{datefmt.full_day(s, lang)} – {datefmt.full_day(e, lang)}", language=lang, columns=cols, rows=body,
         total=[label("TOTAL", lang), "", "", "", "", "", rupees(t["in_paise"]), rupees(t["out_paise"])],
-        footer=label("BOOK_GENERATED", lang).format(when=datetime.now(book.IST).strftime("%d %b %Y, %I:%M %p"),
+        footer=label("BOOK_GENERATED", lang).format(when=f"{datefmt.full_day(datetime.now(book.IST), lang)}, "
+                                                          f"{datefmt.clock(datetime.now(book.IST))}",
                                                      who=user.name or "NivasGo"))
     audit(conn, user.id, "export.money_book", *_export_target(user, property_id),
           {"format": "pdf", "rows": len(rows), "start": s.isoformat(), "end": e.isoformat(),

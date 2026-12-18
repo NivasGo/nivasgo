@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3532 to review
+## UI strings (packages/i18n/src/hi.ts): 3555 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -50,6 +50,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `updatedToday` | Updated today | आज अपडेट किया | draft, needs native review | |
 | `updatedYesterday` | Updated yesterday | कल अपडेट किया | draft, needs native review | |
 | `updatedDaysAgo` | Updated {days} days ago | {days} दिन पहले अपडेट किया | draft, needs native review | |
+| `updatedDaysAgo.one` | Updated 1 day ago | 1 दिन पहले अपडेट किया | draft, needs native review | |
 | `verified` | ✓ Verified | ✓ सत्यापित | draft, needs native review | |
 | `verificationPending` | Verification pending · {reason} | सत्यापन बाकी · {reason} | draft, needs native review | |
 | `perBedMonth` | per bed / month | प्रति बेड / माह | draft, needs native review | |
@@ -75,6 +76,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `login.acceptTerms` | I agree to the Terms and Privacy Policy | मैं शर्तें और गोपनीयता नीति स्वीकार करता/करती हूँ | draft, needs native review | |
 | `login.changeNumber` | Change number | नंबर बदलें | draft, needs native review | |
 | `login.resend` | Send a new code | नया कोड भेजें | draft, needs native review | |
+| `header.hi` | Hi, {name} | नमस्ते, {name} | draft, needs native review | |
 | `login.loggedInAs` | Logged in as {name} | {name} के रूप में लॉग इन | draft, needs native review | |
 | `login.yourRoles` | Your roles | आपकी भूमिकाएँ | draft, needs native review | |
 | `logout` | Log out | लॉग आउट | draft, needs native review | |
@@ -724,6 +726,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `deposit.oneMonth` | 1 month's rent | 1 महीने का किराया | draft, needs native review | |
 | `deposit.varies` | Varies by room (see Rooms & rent) | कमरे के अनुसार बदलता है (कमरे और किराया देखें) | draft, needs native review | |
 | `days.n` | {n} days | {n} दिन | draft, needs native review | |
+| `days.n.one` | 1 day | 1 दिन | draft, needs native review | |
 | `meal.breakfast` | Breakfast | नाश्ता | draft, needs native review | |
 | `meal.lunch` | Lunch | दोपहर का खाना | draft, needs native review | |
 | `meal.dinner` | Dinner | रात का खाना | draft, needs native review | |
@@ -783,6 +786,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `rule.gate` | Gate closes at {time} | गेट {time} पर बंद होता है | draft, needs native review | |
 | `rule.visitors` | Visitors in the lobby until {time} | मेहमान {time} तक लॉबी में | draft, needs native review | |
 | `rule.notice` | Notice period: {days} days | नोटिस अवधि: {days} दिन | draft, needs native review | |
+| `rule.notice.one` | Notice period: 1 day | नोटिस अवधि: 1 दिन | draft, needs native review | |
 | `check.police_registration` | Police registration | पुलिस पंजीकरण | draft, needs native review | |
 | `check.trade_licence` | Trade licence | ट्रेड लाइसेंस | draft, needs native review | |
 | `check.fssai` | FSSAI (food licence) | FSSAI (फ़ूड लाइसेंस) | draft, needs native review | |
@@ -808,6 +812,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `listing.bedsUpdated.today` | Beds updated today | बेड आज अपडेट हुए | draft, needs native review | |
 | `listing.bedsUpdated.yesterday` | Beds updated yesterday | बेड कल अपडेट हुए | draft, needs native review | |
 | `listing.bedsUpdated.days` | Beds updated {days} days ago | बेड {days} दिन पहले अपडेट हुए | draft, needs native review | |
+| `listing.bedsUpdated.days.one` | Beds updated 1 day ago | बेड 1 दिन पहले अपडेट हुए | draft, needs native review | |
 | `listing.outOfDate` | Availability may be out of date | उपलब्धता पुरानी हो सकती है | draft, needs native review | |
 | `kf.title` | Key facts | मुख्य बातें | draft, needs native review | |
 | `kf.meals` | Meals | खाना | draft, needs native review | |
@@ -834,6 +839,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `kf.depositAmount` | Deposit {amount} | डिपॉज़िट {amount} | draft, needs native review | |
 | `kf.depositVaries` | Deposit varies by room | डिपॉज़िट कमरे के अनुसार बदलता है | draft, needs native review | |
 | `kf.notice` | {days} days notice | {days} दिन का नोटिस | draft, needs native review | |
+| `kf.notice.one` | 1 day notice | 1 दिन का नोटिस | draft, needs native review | |
 | `room.choose` | Choose a room | कमरा चुनें | draft, needs native review | |
 | `room.select` | Select | चुनें | draft, needs native review | |
 | `room.selected` | Selected | चुना गया | draft, needs native review | |
@@ -914,6 +920,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `visit.video` | Video call | वीडियो कॉल | draft, needs native review | |
 | `visit.note` | Bringing a parent? Add a note (optional) | साथ में माता-पिता आ रहे हैं? नोट जोड़ें (वैकल्पिक) | draft, needs native review | |
 | `visit.replyInfo` | The owner replies within {hours} hours. You get the exact address and phone number once the visit is confirmed. | मालिक {hours} घंटे में जवाब देते हैं। विज़िट पक्की होने पर आपको सही पता और फ़ोन नंबर मिलता है। | draft, needs native review | |
+| `visit.replyInfo.one` | The owner replies within 1 hour. You get the exact address and phone number once the visit is confirmed. | मालिक 1 घंटे में जवाब देते हैं। विज़िट पक्की होने पर आपको सही पता और फ़ोन नंबर मिलता है। | draft, needs native review | |
 | `visit.submit` | Schedule visit · {when} | विज़िट शेड्यूल करें · {when} | draft, needs native review | |
 | `visit.pickTime` | Pick a day and time | दिन और समय चुनें | draft, needs native review | |
 | `visit.ownerSuggests` | Owner suggests {when} | मालिक ने {when} सुझाया | draft, needs native review | |
@@ -931,8 +938,11 @@ registration, and a Hindi reader gets the English text on those channels.
 | `book.rent` | Monthly rent | मासिक किराया | draft, needs native review | |
 | `book.deposit` | Security deposit | सिक्योरिटी डिपॉज़िट | draft, needs native review | |
 | `book.payInfo` | Pay nothing now. If the owner accepts, you get {hours} hours to pay the booking amount; it is adjusted against your first month's rent. | अभी कुछ न दें। मालिक के स्वीकार करने पर बुकिंग राशि देने के लिए आपको {hours} घंटे मिलते हैं; यह आपके पहले महीने के किराए में समायोजित होती है। | draft, needs native review | |
+| `book.payInfo.one` | Pay nothing now. If the owner accepts, you get 1 hour to pay the booking amount; it is adjusted against your first month's rent. | अभी कुछ न दें। मालिक के स्वीकार करने पर बुकिंग राशि देने के लिए आपको 1 घंटे मिलते हैं; यह आपके पहले महीने के किराए में समायोजित होती है। | draft, needs native review | |
 | `book.consent` | I agree to share my name, phone and occupation with this owner for this booking. | मैं इस बुकिंग के लिए अपना नाम, फ़ोन और पेशा इस मालिक के साथ साझा करने से सहमत हूँ। | draft, needs native review | |
 | `book.noRooms` | No room type has a bed available now. Schedule a visit to ask about upcoming beds. | किसी कमरे के प्रकार में अभी बेड उपलब्ध नहीं है। आने वाले बेड के बारे में पूछने के लिए विज़िट शेड्यूल करें। | draft, needs native review | |
+| `request.womenOnly` | This place is for women only. I confirm that I am a woman and that the request is for a woman. | यह जगह सिर्फ़ महिलाओं के लिए है। मैं पुष्टि करती हूँ कि मैं महिला हूँ और यह अनुरोध एक महिला के लिए है। | draft, needs native review | |
+| `request.womenOnlyNeeded` | Please confirm this place is for women only before you send. | भेजने से पहले पुष्टि करें कि यह जगह सिर्फ़ महिलाओं के लिए है। | draft, needs native review | |
 | `book.consentNeeded` | Please agree to share your details with the owner. | कृपया मालिक के साथ अपनी जानकारी साझा करने से सहमत हों। | draft, needs native review | |
 | `request.kind.visit` | Visit | विज़िट | draft, needs native review | |
 | `request.kind.booking` | Booking | बुकिंग | draft, needs native review | |
@@ -995,6 +1005,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `owner.bedOption` | Room {room} · Bed {bed} | कमरा {room} · बेड {bed} | draft, needs native review | |
 | `owner.noBeds` | No bed of this room type is available. Decline with a reason, or choose another room type. | इस कमरे के प्रकार का कोई बेड उपलब्ध नहीं है। कारण के साथ अस्वीकार करें, या दूसरा कमरा चुनें। | draft, needs native review | |
 | `owner.holdInfo` | When you accept, the bed is held for {hours} hours and {name} is asked to pay a {amount} booking amount. | स्वीकार करने पर बेड {hours} घंटे के लिए रोका जाता है और {name} से {amount} बुकिंग राशि देने को कहा जाता है। | draft, needs native review | |
+| `owner.holdInfo.one` | When you accept, the bed is held for 1 hour and {name} is asked to pay a {amount} booking amount. | स्वीकार करने पर बेड 1 घंटे के लिए रोका जाता है और {name} से {amount} बुकिंग राशि देने को कहा जाता है। | draft, needs native review | |
 | `owner.declineWhy` | Declining? Tell them why | अस्वीकार कर रहे हैं? कारण बताएँ | draft, needs native review | |
 | `decline.bed_taken` | Bed just got taken | बेड अभी भर गया | draft, needs native review | |
 | `decline.dates` | Dates don't work | तारीख़ें ठीक नहीं बैठतीं | draft, needs native review | |
@@ -1514,15 +1525,20 @@ registration, and a Hindi reader gets the English text on those channels.
 | `review.value` | Worth the rent | किराए के लायक | draft, needs native review | |
 | `review.depositOnTime` | Deposit returned in full | डिपॉज़िट पूरा लौटाया | draft, needs native review | |
 | `review.stayed` | Stayed {months} months | {months} महीने रहे | draft, needs native review | |
+| `review.stayed.one` | Stayed 1 month | 1 महीना रहे | draft, needs native review | |
 | `review.livingFor` | Living here {months} months | यहाँ {months} महीने से रह रहे हैं | draft, needs native review | |
+| `review.livingFor.one` | Living here 1 month | यहाँ 1 महीने से रह रहे हैं | draft, needs native review | |
 | `review.ownerReply` | Owner: | मालिक: | draft, needs native review | |
 | `review.photoAlt` | Photo from a resident's review | निवासी के रिव्यू की फ़ोटो | draft, needs native review | |
 | `review.readAll` | Read all {count} reviews | सभी {count} रिव्यू पढ़ें | draft, needs native review | |
 | `review.none` | No reviews yet. Only residents who actually stayed here can review. | अभी कोई रिव्यू नहीं। सिर्फ़ यहाँ सच में रहे निवासी ही रिव्यू दे सकते हैं। | draft, needs native review | |
 | `review.allTitle` | Reviews of {name} | {name} के रिव्यू | draft, needs native review | |
 | `review.replyMinutes` | Usually replies within {n} minutes | आम तौर पर {n} मिनट में जवाब देते हैं | draft, needs native review | |
+| `review.replyMinutes.one` | Usually replies within 1 minute | आम तौर पर 1 मिनट में जवाब देते हैं | draft, needs native review | |
 | `review.replyHours` | Usually replies within {n} hours | आम तौर पर {n} घंटे में जवाब देते हैं | draft, needs native review | |
+| `review.replyHours.one` | Usually replies within 1 hour | आम तौर पर 1 घंटे में जवाब देते हैं | draft, needs native review | |
 | `review.replyDays` | Usually replies within {n} days | आम तौर पर {n} दिन में जवाब देते हैं | draft, needs native review | |
+| `review.replyDays.one` | Usually replies within 1 day | आम तौर पर 1 दिन में जवाब देते हैं | draft, needs native review | |
 | `review.mine` | Your reviews | आपके रिव्यू | draft, needs native review | |
 | `review.title` | Review your stay | अपने निवास का रिव्यू दें | draft, needs native review | |
 | `review.youStayed` | You stayed {from} – {to} · verified stay | आप {from} – {to} रहे · सत्यापित निवास | draft, needs native review | |
@@ -1936,10 +1952,12 @@ registration, and a Hindi reader gets the English text on those channels.
 | `prompt.password.notNow` | Not now | अभी नहीं | draft, needs native review | |
 | `prompt.password.saved` | Password set. Next time, log in with your mobile number and password. | पासवर्ड सेट हो गया। अगली बार मोबाइल नंबर और पासवर्ड से लॉग इन करें। | draft, needs native review | |
 | `sent.replyWithin` | The owner usually replies within {hours} hours (by {when}). | मालिक आमतौर पर {hours} घंटे के भीतर ({when} तक) जवाब देते हैं। | draft, needs native review | |
+| `sent.replyWithin.one` | The owner usually replies within 1 hour (by {when}). | मालिक आमतौर पर 1 घंटे के भीतर ({when} तक) जवाब देते हैं। | draft, needs native review | |
 | `sent.next` | What happens next | आगे क्या होगा | draft, needs native review | |
 | `sent.book.step1` | The owner accepts or declines. We'll tell you by SMS. | मालिक स्वीकार या अस्वीकार करेंगे। हम आपको SMS से बताएंगे। | draft, needs native review | |
 | `sent.book.step1.email` | The owner accepts or declines. We'll tell you by email and in the app. | मालिक स्वीकार या अस्वीकार करेंगे। हम आपको ईमेल और ऐप में बताएंगे। | draft, needs native review | |
 | `sent.book.step2` | If they accept, your bed is held: pay the {amount} booking amount within {hours} hours. | स्वीकार करने पर आपका बेड रोक लिया जाएगा: {hours} घंटे के भीतर {amount} की बुकिंग राशि चुकाएं। | draft, needs native review | |
+| `sent.book.step2.one` | If they accept, your bed is held: pay the {amount} booking amount within 1 hour. | स्वीकार करने पर आपका बेड रोक लिया जाएगा: 1 घंटे के भीतर {amount} की बुकिंग राशि चुकाएं। | draft, needs native review | |
 | `sent.book.step3` | Move in on {date}: ID check and consent at the property. | {date} को मूव-इन करें: प्रॉपर्टी पर ID जांच और सहमति। | draft, needs native review | |
 | `sent.visit.step1` | The owner confirms the time or suggests another. We'll tell you by SMS. | मालिक समय की पुष्टि करेंगे या दूसरा समय सुझाएंगे। हम आपको SMS से बताएंगे। | draft, needs native review | |
 | `sent.visit.step1.email` | The owner confirms the time or suggests another. We'll tell you by email and in the app. | मालिक समय की पुष्टि करेंगे या दूसरा समय सुझाएंगे। हम आपको ईमेल और ऐप में बताएंगे। | draft, needs native review | |
@@ -2066,6 +2084,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `authp.hostelAny` | Any hostel in my zone (one named person only) | मेरे ज़ोन का कोई भी हॉस्टल (केवल एक नामित व्यक्ति) | draft, needs native review | |
 | `authp.accessFor` | Access for | पहुंच की अवधि | draft, needs native review | |
 | `authp.hours` | {hours} hours | {hours} घंटे | draft, needs native review | |
+| `authp.hours.one` | 1 hour | 1 घंटे | draft, needs native review | |
 | `authp.confidential` | Keep confidential: don't notify the hostel owner (reason required) | गोपनीय रखें: हॉस्टल मालिक को न बताएं (कारण ज़रूरी) | draft, needs native review | |
 | `authp.confidentialReason` | Reason for keeping it confidential | गोपनीय रखने का कारण | draft, needs native review | |
 | `authp.confidentialShort` | Confidential | गोपनीय | draft, needs native review | |
@@ -2330,7 +2349,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.pr.fromDate` | From {from} | {from} से | draft, needs native review | |
 | `admin.pr.untilDate` | Until {to} | {to} तक | draft, needs native review | |
 | `admin.pr.firstDaysLine` | First {n} days after joining | जुड़ने के बाद पहले {n} दिन | draft, needs native review | |
+| `admin.pr.firstDaysLine.one` | First 1 day after joining | जुड़ने के बाद पहले 1 दिन | draft, needs native review | |
 | `admin.pr.firstMonthsLine` | First {n} months after joining | जुड़ने के बाद पहले {n} महीने | draft, needs native review | |
+| `admin.pr.firstMonthsLine.one` | First 1 month after joining | जुड़ने के बाद पहला 1 महीना | draft, needs native review | |
 | `admin.pr.limitLine` | First {n} owners ({used} so far) | पहले {n} मालिक (अब तक {used}) | draft, needs native review | |
 | `admin.pr.promoLine` | Promo code {code} | प्रोमो कोड {code} | draft, needs native review | |
 | `admin.pr.stackableTag` | Stackable | जुड़ने योग्य | draft, needs native review | |
@@ -3100,6 +3121,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `uo.due.today` | Due from today | आज से देय | draft, needs native review | |
 | `uo.due.oneDay` | Due for 1 day | 1 दिन से देय | draft, needs native review | |
 | `uo.due.days` | Due for {days} days | {days} दिन से देय | draft, needs native review | |
+| `uo.due.days.one` | Due for 1 day | 1 दिन से देय | draft, needs native review | |
 | `uo.due.escalated` | NivasGo support is following this up. Booking amounts go online only until it is cleared. | NivasGo सहायता इसे देख रही है। जब तक यह निपटता नहीं, बुकिंग राशि केवल ऑनलाइन जाती है। | draft, needs native review | |
 | `uo.ps.title` | Payment settings | भुगतान सेटिंग | draft, needs native review | |
 | `uo.ps.upiCard` | Your UPI ID | आपका UPI ID | draft, needs native review | |
@@ -3138,6 +3160,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `uo.ps.rentDayHelp` | NivasGo adds the rent on this day and tells the resident by SMS or WhatsApp. A change applies to residents who move in from now on. | NivasGo इस दिन किराया जोड़ता है और निवासी को SMS या WhatsApp से बताता है। बदलाव उन निवासियों पर लागू होता है जो अब से मूव-इन करेंगे। | draft, needs native review | |
 | `uo.ps.rentDayHelp.email` | NivasGo adds the rent on this day and tells the resident by email and in the app. A change applies to residents who move in from now on. | NivasGo इस दिन किराया जोड़ता है और निवासी को ईमेल और ऐप में बताता है। बदलाव उन निवासियों पर लागू होता है जो अब से मूव-इन करेंगे। | draft, needs native review | |
 | `uo.ps.hours` | {n} hours | {n} घंटे | draft, needs native review | |
+| `uo.ps.hours.one` | 1 hour | 1 घंटे | draft, needs native review | |
 | `uo.ps.saved` | Saved | सेव हो गया | draft, needs native review | |
 | `uo.ps.progress` | {moveIns} of 3 move-ins · {days} of 60 days | 3 में से {moveIns} मूव-इन · 60 में से {days} दिन | draft, needs native review | |
 | `uo.reason.off_by_owner` | Turned off by you | आपने बंद किया | draft, needs native review | |
@@ -3716,7 +3739,7 @@ can be sent. Also listed in docs/legal/counsel-review.md.
 |---|---|---|---|
 | `CONSENT_HI` | NivasGo: {property} में आपके निवास के लिए गोपनीयता सूचना से सहमत होने का आपका कोड {code} है। पुलिस के माँगे निवासी रजिस्टर के लिए प्रॉपर्टी और NivasGo आपका नाम, फ़ोन, मास्क किया गया ID, पता और आपातकालीन संपर्क रखते हैं। यह कोड केवल अपने सामने मौजूद प्रॉपर्टी के स्टाफ़ को ही दें। | draft, needs native + legal review | |
 
-## PDF labels (apps/api/app/pdf_text.py): 46 to review
+## PDF labels (apps/api/app/pdf_text.py): 144 to review
 
 | Label | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|
@@ -3766,3 +3789,101 @@ can be sent. Also listed in docs/legal/counsel-review.md.
 | `METHOD_NETBANKING_HI` | नेट बैंकिंग | draft, needs native review | |
 | `METHOD_WALLET_HI` | वॉलेट | draft, needs native review | |
 | `METHOD_OTHER_HI` | अन्य | draft, needs native review | |
+| `SETTLEMENT_TITLE_HI` | मूव-आउट सेटलमेंट | draft, needs native review | |
+| `SET_STAY_HI` | निवास | draft, needs native review | |
+| `SET_STAY_LINE_HI` | कमरा {room} · बेड {bed} · मूव-इन {move_in} · मूव-आउट {move_out} | draft, needs native review | |
+| `SET_RENT_HI` | किराया | draft, needs native review | |
+| `SET_RENT_CHARGED_HI` | लगाया गया किराया | draft, needs native review | |
+| `SET_RENT_PAID_HI` | चुकाया गया किराया | draft, needs native review | |
+| `SET_CREDIT_HI` | मूव-आउट क्रेडिट ({start} – {end}): {days} दिनों में से {stayed} दिनों का किराया | draft, needs native review | |
+| `SET_PENDING_HI` | बकाया किराया | draft, needs native review | |
+| `SET_PAID_AHEAD_HI` | अग्रिम चुकाया (वापस नहीं किया गया) | draft, needs native review | |
+| `SET_DEPOSIT_HI` | डिपॉज़िट | draft, needs native review | |
+| `SET_HELD_HI` | जमा डिपॉज़िट | draft, needs native review | |
+| `SET_DEDUCTION_HI` | कटौती: {reason} | draft, needs native review | |
+| `SET_NO_DEDUCTIONS_HI` | कोई कटौती नहीं | draft, needs native review | |
+| `SET_REFUND_HI` | वापसी | draft, needs native review | |
+| `SET_BALANCED_HI` | कटौतियाँ + वापसी = जमा डिपॉज़िट | draft, needs native review | |
+| `SET_NOTE_HI` | NivasGo पर प्रॉपर्टी के रिकॉर्ड से कंप्यूटर द्वारा बनाया गया; हस्ताक्षर की ज़रूरत नहीं। हर कटौती के साथ उसका कारण दिया गया है। | draft, needs native review | |
+| `BOOK_TITLE_HI` | आय और खर्च | draft, needs native review | |
+| `BOOK_ALL_PROPERTIES_HI` | सभी प्रॉपर्टी | draft, needs native review | |
+| `BOOK_COL_DATE_HI` | तारीख़ | draft, needs native review | |
+| `BOOK_COL_REF_HI` | संदर्भ | draft, needs native review | |
+| `BOOK_COL_PROPERTY_HI` | प्रॉपर्टी | draft, needs native review | |
+| `BOOK_COL_CATEGORY_HI` | श्रेणी | draft, needs native review | |
+| `BOOK_COL_DETAIL_HI` | किसे / किससे, टिप्पणी | draft, needs native review | |
+| `BOOK_COL_METHOD_HI` | भुगतान का तरीका | draft, needs native review | |
+| `BOOK_COL_IN_HI` | प्राप्त | draft, needs native review | |
+| `BOOK_COL_OUT_HI` | खर्च | draft, needs native review | |
+| `BOOK_PROFIT_HI` | मुनाफ़ा (डिपॉज़िट शामिल नहीं) | draft, needs native review | |
+| `BOOK_SPENT_MORE_HI` | प्राप्त से ज़्यादा खर्च (डिपॉज़िट शामिल नहीं) | draft, needs native review | |
+| `BOOK_SPENT_MORE_SO_FAR_HI` | अब तक प्राप्त से ज़्यादा खर्च (डिपॉज़िट शामिल नहीं) | draft, needs native review | |
+| `BOOK_DEPOSIT_NOTE_HI` | प्राप्त और लौटाए गए डिपॉज़िट दिखाए गए हैं, पर वे आय नहीं हैं। | draft, needs native review | |
+| `BOOK_GENERATED_HI` | {when} को {who} ने बनाया | draft, needs native review | |
+| `BOOK_CAT_GROCERIES_HI` | किराना / मेस | draft, needs native review | |
+| `BOOK_CAT_ELECTRICITY_HI` | बिजली | draft, needs native review | |
+| `BOOK_CAT_WATER_HI` | पानी / टैंकर | draft, needs native review | |
+| `BOOK_CAT_INTERNET_HI` | इंटरनेट | draft, needs native review | |
+| `BOOK_CAT_GAS_HI` | गैस | draft, needs native review | |
+| `BOOK_CAT_SALARIES_HI` | वेतन | draft, needs native review | |
+| `BOOK_CAT_REPAIRS_HI` | मरम्मत | draft, needs native review | |
+| `BOOK_CAT_CLEANING_HI` | सफ़ाई | draft, needs native review | |
+| `BOOK_CAT_LEASE_HI` | इमारत का किराया / लीज़ | draft, needs native review | |
+| `BOOK_CAT_TAXES_HI` | कर / शुल्क | draft, needs native review | |
+| `BOOK_CAT_OTHER_OUT_HI` | अन्य खर्च | draft, needs native review | |
+| `BOOK_CAT_LAUNDRY_HI` | लॉन्ड्री | draft, needs native review | |
+| `BOOK_CAT_EXTRA_ELECTRICITY_HI` | अतिरिक्त बिजली | draft, needs native review | |
+| `BOOK_CAT_PARKING_HI` | पार्किंग | draft, needs native review | |
+| `BOOK_CAT_GUEST_FOOD_HI` | मेहमानों का खाना | draft, needs native review | |
+| `BOOK_CAT_OTHER_IN_HI` | अन्य आय | draft, needs native review | |
+| `BOOK_CAT_RENT_HI` | किराया | draft, needs native review | |
+| `BOOK_CAT_BOOKING_AMOUNT_HI` | बुकिंग राशि | draft, needs native review | |
+| `BOOK_CAT_DEPOSIT_RECEIVED_HI` | डिपॉज़िट प्राप्त | draft, needs native review | |
+| `BOOK_CAT_DEPOSIT_DEDUCTION_HI` | डिपॉज़िट से रखा गया | draft, needs native review | |
+| `BOOK_CAT_DEPOSIT_REFUND_HI` | डिपॉज़िट लौटाया | draft, needs native review | |
+| `BOOK_CAT_ONLINE_PAYMENT_FEES_HI` | ऑनलाइन भुगतान शुल्क | draft, needs native review | |
+| `BOOK_METHOD_CASH_HI` | नकद | draft, needs native review | |
+| `BOOK_METHOD_UPI_HI` | UPI | draft, needs native review | |
+| `BOOK_METHOD_BANK_HI` | बैंक | draft, needs native review | |
+| `BOOK_METHOD_CARD_HI` | कार्ड | draft, needs native review | |
+| `AUTH_COMPLIANCE_TITLE_HI` | हॉस्टल अनुपालन | draft, needs native review | |
+| `AUTH_RESIDENTS_TITLE_HI` | इसके तहत बताए गए निवासी | draft, needs native review | |
+| `AUTH_NO_RESIDENTS_HI` | निवासियों की कोई जानकारी नहीं। उपस्थिति केवल कुल संख्या में। | draft, needs native review | |
+| `AUTH_EXPORT_ID_HI` | एक्सपोर्ट {id} | draft, needs native review | |
+| `AUTH_DO_NOT_SHARE_HI` | गोपनीय: साझा न करें | draft, needs native review | |
+| `AUTH_COL_HOSTEL_HI` | हॉस्टल | draft, needs native review | |
+| `AUTH_COL_TYPE_HI` | प्रकार | draft, needs native review | |
+| `AUTH_COL_BEDS_HI` | भरे हुए बेड | draft, needs native review | |
+| `AUTH_COL_POLICE_REG_HI` | पुलिस पंजीकरण | draft, needs native review | |
+| `AUTH_COL_FIRE_NOC_HI` | फ़ायर NOC | draft, needs native review | |
+| `AUTH_COL_CCTV_HI` | CCTV जांच | draft, needs native review | |
+| `AUTH_COL_BADGE_HI` | बैज | draft, needs native review | |
+| `AUTH_COL_MOVE_OUT_HI` | मूव-आउट | draft, needs native review | |
+| `AUTH_DOC_MISSING_HI` | नहीं है | draft, needs native review | |
+| `AUTH_DOC_EXPIRED_HI` | समाप्त | draft, needs native review | |
+| `AUTH_DOC_UNVERIFIED_HI` | समीक्षा में | draft, needs native review | |
+| `AUTH_DOC_EXPIRING_HI` | जल्द समाप्त | draft, needs native review | |
+| `AUTH_DOC_VALID_HI` | मान्य | draft, needs native review | |
+| `AUTH_CCTV_NEVER_HI` | कभी जांच नहीं हुई | draft, needs native review | |
+| `AUTH_CCTV_OVERDUE_HI` | देर | draft, needs native review | |
+| `AUTH_GENDER_GIRLS_HI` | लड़कियाँ | draft, needs native review | |
+| `AUTH_GENDER_BOYS_HI` | लड़के | draft, needs native review | |
+| `AUTH_GENDER_COED_HI` | को-लिविंग | draft, needs native review | |
+| `AUTH_BADGE_ACTIVE_HI` | सक्रिय | draft, needs native review | |
+| `AUTH_BADGE_PENDING_HI` | लंबित | draft, needs native review | |
+| `AUTH_BADGE_NONE_HI` | कोई नहीं | draft, needs native review | |
+| `PLAN_INV_TITLE_HI` | टैक्स इनवॉइस | draft, needs native review | |
+| `PLAN_INV_DESC_HI` | विवरण | draft, needs native review | |
+| `PLAN_INV_AMOUNT_HI` | राशि | draft, needs native review | |
+| `PLAN_INV_LINE_HI` | NivasGo {plan} ({cycle}) {start} – {end} | draft, needs native review | |
+| `PLAN_INV_MONTHLY_HI` | मासिक | draft, needs native review | |
+| `PLAN_INV_ANNUAL_HI` | वार्षिक | draft, needs native review | |
+| `PLAN_INV_DISCOUNT_HI` | छूट / क्रेडिट | draft, needs native review | |
+| `PLAN_INV_TAXABLE_HI` | कर योग्य मूल्य | draft, needs native review | |
+| `PLAN_INV_DUE_HI` | देय | draft, needs native review | |
+| `PLAN_INV_PAID_HI` | चुकाया गया | draft, needs native review | |
+| `PLAN_INV_VOID_HI` | रद्द | draft, needs native review | |
+| `PLAN_INV_FROM_HI` | जारीकर्ता | draft, needs native review | |
+| `PLAN_INV_TO_HI` | प्राप्तकर्ता | draft, needs native review | |
+| `PLAN_INV_APPLIED_HI` | आवेदन किया है | draft, needs native review | |
+| `PLAN_INV_PLACE_HI` | आपूर्ति का स्थान | draft, needs native review | |
