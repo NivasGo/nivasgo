@@ -1225,6 +1225,7 @@ export const te: Record<MessageKey, string> = {
   "oc.export.title": "ఎగుమతులు",
   "oc.export.register": "నివాసితుల రిజిస్టర్ (PDF)",
   "oc.export.registerTe": "తెలుగులో నివాసితుల రిజిస్టర్ (PDF)",
+  "oc.export.registerHi": "నివాసితుల రిజిస్టర్ హిందీలో (PDF)",
   "oc.export.registerCsv": "నివాసితుల రిజిస్టర్ (CSV)",
   "oc.export.rentRoll": "అద్దె జాబితా (PDF)",
   "oc.export.rentRollCsv": "అద్దె జాబితా (CSV)",

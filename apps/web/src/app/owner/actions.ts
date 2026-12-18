@@ -376,7 +376,11 @@ export async function geocodeAction(propertyId: string, address: string) {
   return data ?? [];
 }
 
-export async function startConsentAction(propertyId: string, phone: string, language: "en" | "te") {
+export async function startConsentAction(
+  propertyId: string,
+  phone: string,
+  language: "en" | "te" | "hi",
+) {
   const c = await client();
   if (!c) return { ok: false as const, code: "unauthenticated" };
   const { data, error } = await startMoveInConsent({

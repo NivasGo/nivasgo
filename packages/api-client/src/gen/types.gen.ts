@@ -22509,7 +22509,7 @@ export type ResidentRegisterPdfData = {
         /**
          * Language
          */
-        language?: 'en' | 'te';
+        language?: 'en' | 'te' | 'hi';
     };
     url: '/v1/properties/{property_id}/exports/resident-register.pdf';
 };
@@ -22638,7 +22638,7 @@ export type RentRollPdfData = {
         /**
          * Language
          */
-        language?: 'en' | 'te';
+        language?: 'en' | 'te' | 'hi';
     };
     url: '/v1/properties/{property_id}/exports/rent-roll.pdf';
 };
@@ -23081,7 +23081,7 @@ export type PayLinkReceiptData = {
         /**
          * Language
          */
-        language?: 'en' | 'te';
+        language?: 'en' | 'te' | 'hi';
     };
     url: '/v1/pay/{token}/receipt.pdf';
 };
@@ -23345,7 +23345,7 @@ export type LedgerDocumentData = {
         /**
          * Language
          */
-        language?: 'en' | 'te';
+        language?: 'en' | 'te' | 'hi';
     };
     url: '/v1/ledger/{entry_id}/document.pdf';
 };

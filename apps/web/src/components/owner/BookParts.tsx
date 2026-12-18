@@ -15,7 +15,7 @@ function signed(row: BookRow): string {
 function rowHref(row: BookRow, locale: Locale): string | null {
   if (row.source === "book") return `/owner/book/entries/${row.source_id}`;
   if (row.document_number && /^\d+$/.test(row.source_id)) {
-    return `/owner/documents/${row.source_id}?language=${locale === "te" ? "te" : "en"}`;
+    return `/owner/documents/${row.source_id}?language=${locale}`;
   }
   return null;
 }

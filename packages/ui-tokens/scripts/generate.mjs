@@ -11,8 +11,11 @@ const px = (s) => Number(String(s).replace("px", ""));
 // Self-hosted fonts (fonts/web, built by scripts/build_fonts.py from the OFL sources): Baloo 2 (headings)
 // and Hind (body) for Latin; Baloo Tammudu 2 and Hind Guntur for Telugu, which only download when Telugu
 // text is on the page (unicode-range). The CSP allows fonts from 'self' only: never link a font CDN.
-const TELUGU_RANGE = "U+0C00-0C7F, U+0951-0952, U+0964-0965, U+200C-200D, U+25CC";
+const TELUGU_RANGE = "U+0C00-0C7F, U+200C-200D, U+25CC";
+// Noto Sans Devanagari (Hindi, one variable file for body and headings) downloads only for Devanagari text.
+const DEVANAGARI_RANGE = "U+0900-097F";
 const faces = [
+  ["Noto Sans Devanagari", "NotoSansDevanagari", "400 700", DEVANAGARI_RANGE],
   ["Baloo 2", "Baloo2", "600 700", null],
   ["Baloo Tammudu 2", "BalooTammudu2", "600 700", TELUGU_RANGE],
   ...[400, 500, 600, 700].flatMap((w) => [
@@ -149,6 +152,12 @@ const ts = {
       semibold: "HindGuntur-SemiBold",
       bold: "HindGuntur-Bold",
     },
+    hindi: {
+      regular: "NotoSansDevanagari-Regular",
+      medium: "NotoSansDevanagari-Medium",
+      semibold: "NotoSansDevanagari-SemiBold",
+      bold: "NotoSansDevanagari-Bold",
+    },
     heading: { semibold: "Baloo2-SemiBold", bold: "Baloo2-Bold" },
     // Telugu headings on the phone use Hind Guntur: Android drops the virama (్) when it draws Baloo
     // Tammudu 2 ("లాగిన" for "లాగిన్"); the web draws it correctly and keeps it (--font-heading).
@@ -156,7 +165,7 @@ const ts = {
   },
   headingWeight: t.headingWeight,
   headingTracking: parseFloat(t.headingTracking),
-  lineHeight: { telugu: Number(t.lineHeight.telugu) },
+  lineHeight: { telugu: Number(t.lineHeight.telugu), hindi: Number(t.lineHeight.hindi) },
   layout: {
     gutterMobile: px(t.layout.gutterApp),
     grid: px(t.layout.grid),

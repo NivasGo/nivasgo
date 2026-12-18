@@ -8,7 +8,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ entr
   if (!/^\d{1,18}$/.test(entryId) || !(await currentUser(WEB_SESSION))) {
     return new NextResponse(null, { status: 404 });
   }
-  const language = req.nextUrl.searchParams.get("language") === "te" ? "te" : "en";
+  const asked = req.nextUrl.searchParams.get("language");
+  const language = asked === "te" || asked === "hi" ? asked : "en";
   const token = (await cookies()).get(WEB_SESSION.accessCookie)?.value;
   const r = await fetch(`${apiUrl()}/v1/ledger/${entryId}/document.pdf?language=${language}`, {
     headers: apiHeaders({ Authorization: `Bearer ${token}` }),

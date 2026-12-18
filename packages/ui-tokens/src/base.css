@@ -2,7 +2,8 @@
      @import "tailwindcss";
      @import "@nivasgo/ui-tokens/theme.css";
      @import "@nivasgo/ui-tokens/base.css";
-   Body: Hind 17/25.5; headings: Baloo 2 600/700 (type-* utilities); Telugu: Hind Guntur and Baloo Tammudu 2. */
+   Body: Hind 17/25.5; headings: Baloo 2 600/700 (type-* utilities); Telugu: Hind Guntur and Baloo Tammudu 2;
+   Hindi: Noto Sans Devanagari (body and headings). */
 @layer base {
   html {
     font-family: var(--font-body);
@@ -23,11 +24,13 @@
     letter-spacing: -0.01em;
     text-wrap: balance;
   }
-  /* Telugu needs room above and below for vowel signs: never clip them. */
-  :lang(te) {
+  /* Telugu and Devanagari need room above and below for vowel signs and matras: never clip them. */
+  :lang(te),
+  :lang(hi) {
     line-height: 1.6;
   }
-  :lang(te) :is(h1, h2, h3, .type-display, .type-h1, .type-h2, .type-h3) {
+  :lang(te) :is(h1, h2, h3, .type-display, .type-h1, .type-h2, .type-h3),
+  :lang(hi) :is(h1, h2, h3, .type-display, .type-h1, .type-h2, .type-h3) {
     line-height: 1.35;
     letter-spacing: 0;
   }

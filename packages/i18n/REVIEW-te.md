@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3523 to review
+## UI strings (packages/i18n/src/te.ts): 3524 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1148,6 +1148,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.export.title` | Exports | ఎగుమతులు | |
 | `oc.export.register` | Resident register (PDF) | నివాసితుల రిజిస్టర్ (PDF) | |
 | `oc.export.registerTe` | Resident register in Telugu (PDF) | తెలుగులో నివాసితుల రిజిస్టర్ (PDF) | |
+| `oc.export.registerHi` | Resident register in Hindi (PDF) | నివాసితుల రిజిస్టర్ హిందీలో (PDF) | |
 | `oc.export.registerCsv` | Resident register (CSV) | నివాసితుల రిజిస్టర్ (CSV) | |
 | `oc.export.rentRoll` | Rent roll (PDF) | అద్దె జాబితా (PDF) | |
 | `oc.export.rentRollCsv` | Rent roll (CSV) | అద్దె జాబితా (CSV) | |

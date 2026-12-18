@@ -1,4 +1,5 @@
-"""Labels used in generated PDFs (resident register, rent roll). English + Telugu.
+"""Labels used in generated PDFs (resident register, rent roll, receipts). English + Telugu; Hindi for the
+register, rent roll, receipt and invoice.
 
 Telugu constants (*_TE) are listed in packages/i18n/REVIEW-te.md for native review, like the
 message templates in app/notifications/catalog.py. Keep each on one line (the review script reads them).
@@ -267,7 +268,56 @@ BOOK_METHOD_BANK_TE = "బ్యాంక్"
 BOOK_METHOD_CARD_EN = "Card"
 BOOK_METHOD_CARD_TE = "కార్డ్"
 
+# Hindi (draft, needs native review): the resident register, rent roll, receipt and invoice. Listed in
+# packages/i18n/REVIEW-hi.md. Other documents fall back to English until they get Hindi.
+REGISTER_TITLE_HI = "निवासी रजिस्टर"
+RENT_ROLL_TITLE_HI = "किराया सूची"
+COL_ROOM_BED_HI = "कमरा / बेड"
+COL_NAME_HI = "नाम"
+COL_PHONE_HI = "फ़ोन"
+COL_GENDER_HI = "लिंग"
+COL_ID_HI = "पहचान पत्र (मास्क किया हुआ)"
+COL_ADDRESS_HI = "स्थायी पता"
+COL_WORK_HI = "पेशा"
+COL_EMERGENCY_HI = "आपातकालीन संपर्क"
+COL_MOVE_IN_HI = "मूव-इन"
+COL_POLICE_HI = "पुलिस सत्यापन"
+COL_RENT_HI = "किराया / माह"
+COL_PENDING_HI = "बकाया किराया"
+COL_DEPOSIT_HI = "जमा डिपॉज़िट"
+TOTAL_HI = "कुल"
+GENERATED_HI = "{when} को {who} ने बनाया · इसमें निजी जानकारी है: इसे सुरक्षित रखें और केवल पुलिस को या क़ानून की माँग पर ही दें।"
+POLICE_VERIFIED_HI = "सत्यापित"
+POLICE_SUBMITTED_HI = "जमा किया गया"
+POLICE_NOT_STARTED_HI = "शुरू नहीं हुआ"
+POLICE_REJECTED_HI = "अस्वीकृत"
+RECEIPT_TITLE_HI = "भुगतान रसीद"
+INVOICE_TITLE_HI = "किराया इनवॉइस"
+DOC_NUMBER_HI = "क्रमांक"
+DOC_DATE_HI = "तारीख़"
+DOC_FROM_HI = "जारीकर्ता"
+DOC_GSTIN_HI = "GSTIN"
+DOC_TO_HI = "निवासी"
+DOC_FOR_HI = "किसलिए"
+DOC_RENT_FOR_HI = "{month} का किराया · कमरा {room} · बेड {bed}"
+DOC_PAYMENT_FOR_HI = "प्राप्त भुगतान · कमरा {room} · बेड {bed}"
+DOC_DEPOSIT_FOR_HI = "प्राप्त सिक्योरिटी डिपॉज़िट · कमरा {room} · बेड {bed}"
+DOC_METHOD_HI = "भुगतान का तरीका"
+DOC_REFERENCE_HI = "संदर्भ"
+DOC_SAC_HI = "SAC"
+DOC_TAXABLE_HI = "राशि"
+DOC_TAX_HI = "GST"
+DOC_TOTAL_HI = "कुल"
+DOC_NOTE_HI = "कंप्यूटर से बना दस्तावेज़; हस्ताक्षर की ज़रूरत नहीं। ऑनलाइन भुगतान सीधे मालिक के बैंक खाते में जाते हैं।"
+METHOD_UPI_HI = "UPI"
+METHOD_CASH_HI = "नकद"
+METHOD_BANK_HI = "बैंक ट्रांसफ़र"
+METHOD_CARD_HI = "कार्ड"
+METHOD_NETBANKING_HI = "नेट बैंकिंग"
+METHOD_WALLET_HI = "वॉलेट"
+METHOD_OTHER_HI = "अन्य"
+
 
 def label(name: str, language: str) -> str:
-    """label("COL_NAME", "te") -> Telugu text (English when missing)."""
+    """label("COL_NAME", "te") -> Telugu text (English when the language has no text)."""
     return globals().get(f"{name}_{language.upper()}") or globals()[f"{name}_EN"]

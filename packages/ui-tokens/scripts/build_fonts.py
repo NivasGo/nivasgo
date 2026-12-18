@@ -1,6 +1,7 @@
 """Builds the font files the apps load from the OFL sources in fonts/src (github.com/google/fonts).
 
 Families (docs/design/README.md, "Type"):
+- Hindi (body and headings): Noto Sans Devanagari, one variable source (wdth pinned to 100, wght 400-700).
 - Headings: Baloo 2 (600, 700); Telugu headings: Baloo Tammudu 2 (600, 700). Variable sources (wght).
 - Body and UI: Hind (400, 500, 600, 700); Telugu body: Hind Guntur (400-700). Static sources.
 
@@ -40,6 +41,11 @@ MOBILE = ROOT / "apps/mobile/assets/fonts"
 LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20B9,U+2122,U+2212"
 TELUGU = "U+0C00-0C7F,U+0951-0952,U+0964-0965,U+200C-200D,U+25CC,U+0020-0040,U+20B9"
 TELUGU_APP = TELUGU + "," + LATIN
+
+# Hindi: Devanagari + Vedic signs + danda; Devanagari digits and punctuation come with the block.
+DEVANAGARI = "U+0900-097F,U+200C-200D,U+25CC,U+0020-0040,U+20B9"
+DEVANAGARI_APP = DEVANAGARI + "," + LATIN
+NOTO = "NotoSansDevanagari[wdth,wght].ttf"
 
 WEIGHTS = {400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold"}
 HEADING_WEIGHTS = {600: "SemiBold", 700: "Bold"}
@@ -170,6 +176,8 @@ def main() -> None:
     # Web: one variable file per heading family (600-700), one static file per body weight.
     web(load("Baloo2[wght].ttf", LATIN, {"wght": (600, 700)}), "Baloo2.woff2")
     web(load("BalooTammudu2[wght].ttf", TELUGU, {"wght": (600, 700)}, latin=False), "BalooTammudu2.woff2")
+    # Hindi: one variable Noto Sans Devanagari file (400-700) for body and headings.
+    web(load(NOTO, DEVANAGARI, {"wdth": 100, "wght": (400, 700)}, latin=False), "NotoSansDevanagari.woff2")
     for weight, name in WEIGHTS.items():
         web(load(f"Hind-{name}.ttf", LATIN, tabular=True), f"Hind-{weight}.woff2")
         web(load(f"HindGuntur-{name}.ttf", TELUGU, latin=False, tabular=True), f"HindGuntur-{weight}.woff2")
@@ -179,6 +187,9 @@ def main() -> None:
         mobile(load(f"Hind-{name}.ttf", LATIN, tabular=True), f"Hind-{name}.ttf", name)
         te = load(f"HindGuntur-{name}.ttf", TELUGU_APP, latin=False, tabular=True)
         mobile(te, f"HindGuntur-{name}.ttf", name)
+    for weight, name in WEIGHTS.items():
+        hi = load(NOTO, DEVANAGARI_APP, {"wdth": 100, "wght": weight}, latin=False)
+        mobile(hi, f"NotoSansDevanagari-{name}.ttf", name)
     for weight, name in HEADING_WEIGHTS.items():
         mobile(load("Baloo2[wght].ttf", LATIN, {"wght": weight}), f"Baloo2-{name}.ttf", name)
         te = load("BalooTammudu2[wght].ttf", TELUGU_APP, {"wght": weight}, latin=False)

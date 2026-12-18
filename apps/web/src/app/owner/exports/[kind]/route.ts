@@ -16,7 +16,8 @@ const KINDS: Record<string, string> = {
 export async function GET(req: NextRequest, { params }: { params: Promise<{ kind: string }> }) {
   const { kind } = await params;
   const property = req.nextUrl.searchParams.get("property") ?? "";
-  const language = req.nextUrl.searchParams.get("language") === "te" ? "te" : "en";
+  const asked = req.nextUrl.searchParams.get("language");
+  const language = asked === "te" || asked === "hi" ? asked : "en";
   if (!KINDS[kind] || !/^[0-9a-f-]{36}$/i.test(property) || !(await currentUser(WEB_SESSION))) {
     return new NextResponse(null, { status: 404 });
   }

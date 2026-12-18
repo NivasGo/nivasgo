@@ -16,6 +16,10 @@ export const FONT_FILES = {
   "HindGuntur-Medium": require("../assets/fonts/HindGuntur-Medium.ttf"),
   "HindGuntur-SemiBold": require("../assets/fonts/HindGuntur-SemiBold.ttf"),
   "HindGuntur-Bold": require("../assets/fonts/HindGuntur-Bold.ttf"),
+  "NotoSansDevanagari-Regular": require("../assets/fonts/NotoSansDevanagari-Regular.ttf"),
+  "NotoSansDevanagari-Medium": require("../assets/fonts/NotoSansDevanagari-Medium.ttf"),
+  "NotoSansDevanagari-SemiBold": require("../assets/fonts/NotoSansDevanagari-SemiBold.ttf"),
+  "NotoSansDevanagari-Bold": require("../assets/fonts/NotoSansDevanagari-Bold.ttf"),
   "Baloo2-SemiBold": require("../assets/fonts/Baloo2-SemiBold.ttf"),
   "Baloo2-Bold": require("../assets/fonts/Baloo2-Bold.ttf"),
 } as const;

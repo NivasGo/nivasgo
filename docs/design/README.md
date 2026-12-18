@@ -71,12 +71,14 @@ The tests in `packages/ui-tokens/test` check every text pairing for 4.5:1 and in
   Android drops the virama (్) when drawing Baloo Tammudu 2 ("లాగిన" for "లాగిన్"). Only fonts checked on the
   emulator may draw Telugu in the app (`ANDROID_TELUGU_FONTS`, apps/mobile/src/type-core.ts).
 - **Body and UI:** Hind 400/500/600 (700 only for `<strong>`). Telugu body: Hind Guntur (line height 1.6).
+- **Hindi** (headings and body): Noto Sans Devanagari, 400-700 (line height 1.6; headings 1.35). Web: one variable
+  file that downloads only when a page has Devanagari text; app: static files per weight. Draft, needs native review.
 - Families are tokens (`fontFamily` in `packages/ui-tokens/src/tokens.json` → `font-heading`, `font-body`;
   mobile: `font()` in `apps/mobile/src/type-core.ts`). Components never name a font (CI rule `font-family`).
 - All fonts are OFL (github.com/google/fonts), self-hosted: `packages/ui-tokens/fonts` (licences in
   `fonts/src`), built by `scripts/build_fonts.py` (web WOFF2, mobile static TTFs). The CSP allows fonts from
-  `'self'` only: never link Google Fonts or another font CDN. Telugu files download only when a page has
-  Telugu text (`unicode-range`).
+  `'self'` only: never link Google Fonts or another font CDN. Telugu and Devanagari files download only when a
+  page has that script (`unicode-range`).
 - The build adjusts two things in the files, so web and mobile match: Hind and Baloo 2 get vertical metrics
   that centre capitals in the line box (as shipped, text sat low in buttons and pills), and Hind / Hind
   Guntur get tabular figures (`tnum`, which they lack), so `tabular-nums` lines up prices.
@@ -151,9 +153,9 @@ fail on "PG"/"PGs" outside type labels and type pages, and on hotel words.
 | Available (beds) | उपलब्ध | फ्री, मुफ़्त |
 | Schedule visit | विज़िट शेड्यूल करें | टूर |
 | Request to book | बुक करने का अनुरोध करें | अभी बुक करें, बेड बुक करें |
-| Booking amount · Payment due | बुकिंग राशि · देय भुगतान | टोकन |
+| Booking amount · Payment due | बुकिंग राशि · भुगतान बाकी | टोकन |
 | Move-in / Move-out | मूव-इन / मूव-आउट | चेक-इन / चेक-आउट |
-| Pending rent | बाकी किराया | ड्यूज़, बकाया |
+| Pending rent | बकाया किराया | ड्यूज़ |
 | Payments | भुगतान | |
 | Bookings & visits | बुकिंग और विज़िट | मेरे अनुरोध |
 | Resident | निवासी | |

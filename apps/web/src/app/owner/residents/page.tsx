@@ -135,6 +135,9 @@ export default async function ResidentsPage({
                 <a className={btn.secondary} href={exportHref("resident-register.pdf", "te")}>
                   {t(locale, "oc.export.registerTe")}
                 </a>
+                <a className={btn.secondary} href={exportHref("resident-register.pdf", "hi")}>
+                  {t(locale, "oc.export.registerHi")}
+                </a>
                 <a className={btn.secondary} href={exportHref("resident-register.csv")}>
                   {t(locale, "oc.export.registerCsv")}
                 </a>

@@ -1279,6 +1279,7 @@ export const en = {
   "oc.export.title": "Exports",
   "oc.export.register": "Resident register (PDF)",
   "oc.export.registerTe": "Resident register in Telugu (PDF)",
+  "oc.export.registerHi": "Resident register in Hindi (PDF)",
   "oc.export.registerCsv": "Resident register (CSV)",
   "oc.export.rentRoll": "Rent roll (PDF)",
   "oc.export.rentRollCsv": "Rent roll (CSV)",

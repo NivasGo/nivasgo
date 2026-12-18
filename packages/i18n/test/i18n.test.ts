@@ -110,7 +110,8 @@ describe("wording table (docs/design/README.md)", () => {
     expect(hi.available).toBe("उपलब्ध");
     expect(hi.moveIn).toBe("मूव-इन");
     expect(hi.moveOut).toBe("मूव-आउट");
-    expect(hi.pendingRent).toBe("बाकी किराया");
+    expect(hi.pendingRent).toBe("बकाया किराया");
+    expect(hi.paymentDue).toBe("भुगतान बाकी");
     expect(hi.requestToBook).toBe("बुक करने का अनुरोध करें");
     expect(hi.bookingAmount).toBe("बुकिंग राशि");
     expect(hi.payments).toBe("भुगतान");
@@ -121,7 +122,7 @@ describe("wording table (docs/design/README.md)", () => {
       /फ्री|फ़्री|मुफ़्त|मुफ्त/,
       /टूर/,
       /टोकन/,
-      /ड्यूज़|ड्यूज|बकाया/,
+      /ड्यूज़|ड्यूज/,
       /चेक[- ]?इन|चेक[- ]?आउट/,
       /अभी बुक करें|बेड बुक करें/,
       /मेरे अनुरोध/,

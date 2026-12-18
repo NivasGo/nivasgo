@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3525 to review
+## UI strings (packages/i18n/src/hi.ts): 3526 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -15,10 +15,10 @@ registration, and a Hindi reader gets the English text on those channels.
 | `scheduleVisit` | Schedule visit | विज़िट शेड्यूल करें | draft, needs native review | |
 | `requestToBook` | Request to book | बुक करने का अनुरोध करें | draft, needs native review | |
 | `bookingAmount` | Booking amount | बुकिंग राशि | draft, needs native review | |
-| `paymentDue` | Payment due | देय भुगतान | draft, needs native review | |
+| `paymentDue` | Payment due | भुगतान बाकी | draft, needs native review | |
 | `moveIn` | Move-in | मूव-इन | draft, needs native review | |
 | `moveOut` | Move-out | मूव-आउट | draft, needs native review | |
-| `pendingRent` | Pending rent | बाकी किराया | draft, needs native review | |
+| `pendingRent` | Pending rent | बकाया किराया | draft, needs native review | |
 | `payments` | Payments | भुगतान | draft, needs native review | |
 | `bookingsAndVisits` | Bookings & visits | बुकिंग और विज़िट | draft, needs native review | |
 | `resident` | Resident | निवासी | draft, needs native review | |
@@ -307,7 +307,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `owners.get.requests.title` | Visits and bookings | विज़िट और बुकिंग | draft, needs native review | |
 | `owners.get.requests.text` | Accept, decline with a reason, or propose a new time. | स्वीकार करें, कारण के साथ अस्वीकार करें, या नया समय सुझाएँ। | draft, needs native review | |
 | `owners.get.rent.title` | Rent | किराया | draft, needs native review | |
-| `owners.get.rent.text` | Pending rent at a glance, reminders, and online payments to your bank. | बाकी किराया एक नज़र में, रिमाइंडर, और आपके बैंक में ऑनलाइन भुगतान। | draft, needs native review | |
+| `owners.get.rent.text` | Pending rent at a glance, reminders, and online payments to your bank. | बकाया किराया एक नज़र में, रिमाइंडर, और आपके बैंक में ऑनलाइन भुगतान। | draft, needs native review | |
 | `owners.get.residents.title` | Residents | निवासी | draft, needs native review | |
 | `owners.get.residents.text` | Move-in with consent, move-out with deductions and their reasons. | सहमति के साथ मूव-इन, कटौतियों और उनके कारणों के साथ मूव-आउट। | draft, needs native review | |
 | `owners.get.police.title` | Police verification | पुलिस सत्यापन | draft, needs native review | |
@@ -1057,7 +1057,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.kpi.occupancyDetail` | {percent}% · {notices} on notice | {percent}% · {notices} नोटिस पर | draft, needs native review | |
 | `oc.kpi.available` | Available beds | उपलब्ध बेड | draft, needs native review | |
 | `oc.kpi.availableDetail` | {held} held for bookings | {held} बुकिंग के लिए रोके गए | draft, needs native review | |
-| `oc.kpi.pending` | Pending rent | बाकी किराया | draft, needs native review | |
+| `oc.kpi.pending` | Pending rent | बकाया किराया | draft, needs native review | |
 | `oc.kpi.pendingDetail` | {count} residents still to pay · this month billed {due} | {count} निवासियों का देना बाकी · इस महीने का बिल {due} | draft, needs native review | |
 | `oc.kpi.pendingDetailOne` | 1 resident still to pay · this month billed {due} | 1 निवासी का देना बाकी · इस महीने का बिल {due} | draft, needs native review | |
 | `oc.kpi.badge` | Safe Stay badge | Safe Stay बैज | draft, needs native review | |
@@ -1066,7 +1066,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.badge.fix` | See compliance | नियम-पालन देखें | draft, needs native review | |
 | `oc.requestsWaiting` | Requests waiting for you | आपके इंतज़ार में अनुरोध | draft, needs native review | |
 | `oc.viewAll` | View all | सभी देखें | draft, needs native review | |
-| `oc.topPending` | Highest pending rent | सबसे ज़्यादा बाकी किराया | draft, needs native review | |
+| `oc.topPending` | Highest pending rent | सबसे ज़्यादा बकाया किराया | draft, needs native review | |
 | `oc.remindAll` | Remind all on WhatsApp | सबको WhatsApp पर याद दिलाएँ | draft, needs native review | |
 | `oc.reminded` | Reminder sent to {count} residents. | {count} निवासियों को रिमाइंडर भेजा गया। | draft, needs native review | |
 | `oc.thisWeek` | This week | इस हफ़्ते | draft, needs native review | |
@@ -1150,6 +1150,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.export.title` | Exports | एक्सपोर्ट | draft, needs native review | |
 | `oc.export.register` | Resident register (PDF) | निवासी रजिस्टर (PDF) | draft, needs native review | |
 | `oc.export.registerTe` | Resident register in Telugu (PDF) | तेलुगु में निवासी रजिस्टर (PDF) | draft, needs native review | |
+| `oc.export.registerHi` | Resident register in Hindi (PDF) | हिन्दी में निवासी रजिस्टर (PDF) | draft, needs native review | |
 | `oc.export.registerCsv` | Resident register (CSV) | निवासी रजिस्टर (CSV) | draft, needs native review | |
 | `oc.export.rentRoll` | Rent roll (PDF) | किराया सूची (PDF) | draft, needs native review | |
 | `oc.export.rentRollCsv` | Rent roll (CSV) | किराया सूची (CSV) | draft, needs native review | |
@@ -1218,9 +1219,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.mo.date` | Move-out date | मूव-आउट तारीख़ | draft, needs native review | |
 | `oc.mo.submit` | Refund & complete move-out | वापसी करें और मूव-आउट पूरा करें | draft, needs native review | |
 | `oc.mo.after` | The bed becomes available immediately and shows in search. Settled entries can't be edited, only reversed with a reason. | बेड तुरंत उपलब्ध हो जाता है और खोज में दिखता है। पूरी हो चुकी प्रविष्टियाँ बदली नहीं जा सकतीं, सिर्फ़ कारण के साथ पलटी जा सकती हैं। | draft, needs native review | |
-| `oc.mo.pendingNote` | Pending rent {amount} is not taken from the deposit automatically. Add it as a deduction if agreed. | बाकी किराया {amount} डिपॉज़िट से अपने-आप नहीं कटता। तय हो तो उसे कटौती के रूप में जोड़ें। | draft, needs native review | |
+| `oc.mo.pendingNote` | Pending rent {amount} is not taken from the deposit automatically. Add it as a deduction if agreed. | बकाया किराया {amount} डिपॉज़िट से अपने-आप नहीं कटता। तय हो तो उसे कटौती के रूप में जोड़ें। | draft, needs native review | |
 | `oc.mo.done` | Move-out complete. The bed is available. | मूव-आउट पूरा हुआ। बेड उपलब्ध है। | draft, needs native review | |
-| `oc.pay.empty` | No pending rent. | कोई बाकी किराया नहीं। | draft, needs native review | |
+| `oc.pay.empty` | No pending rent. | कोई बकाया किराया नहीं। | draft, needs native review | |
 | `oc.pay.total` | Total pending: {amount} from {count} residents | कुल बाकी: {count} निवासियों से {amount} | draft, needs native review | |
 | `oc.mo.photo` | Photo of the damage (optional) | नुकसान की फ़ोटो (वैकल्पिक) | draft, needs native review | |
 | `oc.set.title` | Final settlement | अंतिम हिसाब | draft, needs native review | |
@@ -2450,7 +2451,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `billing.invoices` | GST invoices | GST इनवॉइस | draft, needs native review | |
 | `billing.noInvoices` | No invoices yet. | अभी कोई इनवॉइस नहीं। | draft, needs native review | |
 | `billing.invoiceLine` | {period} · {plan} · {amount} | {period} · {plan} · {amount} | draft, needs native review | |
-| `billing.inv.due` | Payment due | देय भुगतान | draft, needs native review | |
+| `billing.inv.due` | Payment due | भुगतान बाकी | draft, needs native review | |
 | `billing.inv.paid` | Paid | चुकाया गया | draft, needs native review | |
 | `billing.inv.void` | Cancelled | रद्द | draft, needs native review | |
 | `billing.dueOn` | Payment due by {date} | भुगतान {date} तक देय | draft, needs native review | |
@@ -2584,7 +2585,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `tasks.reopen` | Undo Mark done | पूरा हुआ वापस लें | draft, needs native review | |
 | `tasks.summary` | {today} due today · {overdue} overdue | {today} आज करने हैं · {overdue} देर से | draft, needs native review | |
 | `tasks.title.confirm_beds` | Confirm beds today | आज बेड की पुष्टि करें | draft, needs native review | |
-| `tasks.title.collect_rent` | Collect pending rent | बाकी किराया वसूलें | draft, needs native review | |
+| `tasks.title.collect_rent` | Collect pending rent | बकाया किराया वसूलें | draft, needs native review | |
 | `tasks.title.electricity_bill` | Pay electricity bill | बिजली का बिल चुकाएं | draft, needs native review | |
 | `tasks.title.water_tank` | Water tank cleaning | पानी की टंकी की सफ़ाई | draft, needs native review | |
 | `tasks.title.fire_extinguisher` | Fire extinguisher check | फ़ायर एक्सटिंग्विशर की जांच | draft, needs native review | |
@@ -3009,8 +3010,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `money.why.salaries` | salaries were paid on {date} | वेतन {date} को चुकाए गए | draft, needs native review | |
 | `money.why.pendingRent` | {amount} rent still to collect | {amount} किराया अभी वसूलना बाकी | draft, needs native review | |
 | `oc.res.remind` | Remind | याद दिलाएं | draft, needs native review | |
-| `remind.text` | Hello {name}, this is a reminder from {property}. Your pending rent up to {month} is {amount}. Please pay when you can. Thank you. | नमस्ते {name}, यह {property} की ओर से याद दिलाने का संदेश है। {month} तक आपका बाकी किराया {amount} है। कृपया सुविधा से चुका दें। धन्यवाद। | draft, needs native review | |
-| `remind.textLink` | Hello {name}, this is a reminder from {property}. Your pending rent up to {month} is {amount}. You can pay online here: {link}<br>Thank you. | नमस्ते {name}, यह {property} की ओर से याद दिलाने का संदेश है। {month} तक आपका बाकी किराया {amount} है। आप यहां ऑनलाइन चुका सकते हैं: {link}<br>धन्यवाद। | draft, needs native review | |
+| `remind.text` | Hello {name}, this is a reminder from {property}. Your pending rent up to {month} is {amount}. Please pay when you can. Thank you. | नमस्ते {name}, यह {property} की ओर से याद दिलाने का संदेश है। {month} तक आपका बकाया किराया {amount} है। कृपया सुविधा से चुका दें। धन्यवाद। | draft, needs native review | |
+| `remind.textLink` | Hello {name}, this is a reminder from {property}. Your pending rent up to {month} is {amount}. You can pay online here: {link}<br>Thank you. | नमस्ते {name}, यह {property} की ओर से याद दिलाने का संदेश है। {month} तक आपका बकाया किराया {amount} है। आप यहां ऑनलाइन चुका सकते हैं: {link}<br>धन्यवाद। | draft, needs native review | |
 | `book.spentMore` | Spent more than received | मिले से ज़्यादा खर्च हुआ | draft, needs native review | |
 | `app.owner.opensWeb` | Opens the web console. | वेब कंसोल खुलेगा। | draft, needs native review | |
 | `oc.nav.more` | More | और | draft, needs native review | |
@@ -3021,7 +3022,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.group.team` | Team & account | टीम और खाता | draft, needs native review | |
 | `oc.nav.showLabels` | Show menu names | मेनू के नाम दिखाएं | draft, needs native review | |
 | `oc.nav.hideLabels` | Hide menu names | मेनू के नाम छिपाएं | draft, needs native review | |
-| `oc.money.help` | This month's profit, Pending rent and everything about rent and expenses. | इस महीने का मुनाफ़ा, बाकी किराया और किराए व खर्च से जुड़ा सब कुछ। | draft, needs native review | |
+| `oc.money.help` | This month's profit, Pending rent and everything about rent and expenses. | इस महीने का मुनाफ़ा, बकाया किराया और किराए व खर्च से जुड़ा सब कुछ। | draft, needs native review | |
 | `admin.group.trust` | Trust & safety | भरोसा और सुरक्षा | draft, needs native review | |
 | `admin.group.bookings` | Bookings & finance | बुकिंग और वित्त | draft, needs native review | |
 | `admin.group.support` | Support & messages | सहायता और संदेश | draft, needs native review | |
@@ -3390,7 +3391,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `upay.title` | Pay {amount} | {amount} चुकाएं | draft, needs native review | |
 | `upay.titleUpi` | Pay {amount} · Pay by UPI | {amount} चुकाएं · UPI से भुगतान | draft, needs native review | |
 | `upay.for.booking` | Booking amount for {place} · {ref} | {place} की बुकिंग राशि · {ref} | draft, needs native review | |
-| `upay.for.rent` | Pending rent at {place} | {place} का बाकी किराया | draft, needs native review | |
+| `upay.for.rent` | Pending rent at {place} | {place} का बकाया किराया | draft, needs native review | |
 | `upay.for.deposit` | Deposit at {place} | {place} का डिपॉज़िट | draft, needs native review | |
 | `upay.for` | For | किसके लिए | draft, needs native review | |
 | `upay.amount` | Amount | राशि | draft, needs native review | |
@@ -3570,8 +3571,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `visit.expired` / push | NivasGo | आपके विज़िट अनुरोध की अवधि खत्म हो गई। जानकारी के लिए NivasGo खोलें। | draft, needs native review | |
 | `booking.requested` / email | बुक करने का नया अनुरोध | {name} ने {property} में बुक करने का अनुरोध भेजा है।\n\nकमरा: {room}\nमूव-इन: {move_in}\n\nNivasGo में इसे स्वीकार या अस्वीकार करें। | draft, needs native review | |
 | `booking.requested` / push | NivasGo | बुक करने का नया अनुरोध आया है। जवाब देने के लिए NivasGo खोलें। | draft, needs native review | |
-| `booking.accepted` / email | देय भुगतान: आपका बेड रोका गया है | {property} ने आपका बुक करने का अनुरोध स्वीकार कर लिया है और आपके लिए एक बेड रोक रखा है।\n\nबुकिंग राशि: {amount}\nइस तारीख तक भुगतान करें: {pay_by}\n\nअपना बेड पक्का करने के लिए तब तक बुकिंग राशि का भुगतान करें।\n\n{link} | draft, needs native review | |
-| `booking.accepted` / push | NivasGo | आपका बुक करने का अनुरोध स्वीकार हो गया। देय भुगतान: भुगतान करने के लिए NivasGo खोलें। | draft, needs native review | |
+| `booking.accepted` / email | भुगतान बाकी: आपका बेड रोका गया है | {property} ने आपका बुक करने का अनुरोध स्वीकार कर लिया है और आपके लिए एक बेड रोक रखा है।\n\nबुकिंग राशि: {amount}\nइस तारीख तक भुगतान करें: {pay_by}\n\nअपना बेड पक्का करने के लिए तब तक बुकिंग राशि का भुगतान करें।\n\n{link} | draft, needs native review | |
+| `booking.accepted` / push | NivasGo | आपका बुक करने का अनुरोध स्वीकार हो गया। भुगतान बाकी: भुगतान करने के लिए NivasGo खोलें। | draft, needs native review | |
 | `booking.declined` / email | बुक करने का अनुरोध अस्वीकृत | NivasGo: {property} ने आपका बुक करने का अनुरोध अस्वीकार कर दिया। कारण: {reason}। जानकारी: {link} | draft, needs native review | |
 | `booking.declined` / push | NivasGo | आपका बुक करने का अनुरोध अस्वीकृत हो गया। कारण देखने के लिए NivasGo खोलें। | draft, needs native review | |
 | `booking.confirmed` / email | बुकिंग पक्की हो गई | NivasGo: {property} में आपकी बुकिंग पक्की हो गई है। मूव-इन {move_in}। पता: {address}। फ़ोन: {phone}। जानकारी: {link} | draft, needs native review | |
@@ -3699,3 +3700,63 @@ registration, and a Hindi reader gets the English text on those channels.
 | `rent.due` | किराया चुकाएं | draft, needs native review | |
 | `rent.payment_link` | किराया चुकाएं | draft, needs native review | |
 | `deposit.payment_link` | डिपॉज़िट चुकाएं | draft, needs native review | |
+
+## Privacy notice in the consent code message (apps/api/app/notifications/catalog.py): 1 to review
+
+SMS (DLT) and WhatsApp text, registered with the providers like the English and Telugu text before it
+can be sent. Also listed in docs/legal/counsel-review.md.
+
+| Name | Hindi draft | Status | Corrected Hindi |
+|---|---|---|---|
+| `CONSENT_HI` | NivasGo: {property} में आपके निवास के लिए गोपनीयता सूचना से सहमत होने का आपका कोड {code} है। पुलिस के माँगे निवासी रजिस्टर के लिए प्रॉपर्टी और NivasGo आपका नाम, फ़ोन, मास्क किया गया ID, पता और आपातकालीन संपर्क रखते हैं। यह कोड केवल अपने सामने मौजूद प्रॉपर्टी के स्टाफ़ को ही दें। | draft, needs native + legal review | |
+
+## PDF labels (apps/api/app/pdf_text.py): 46 to review
+
+| Label | Hindi draft | Status | Corrected Hindi |
+|---|---|---|---|
+| `REGISTER_TITLE_HI` | निवासी रजिस्टर | draft, needs native review | |
+| `RENT_ROLL_TITLE_HI` | किराया सूची | draft, needs native review | |
+| `COL_ROOM_BED_HI` | कमरा / बेड | draft, needs native review | |
+| `COL_NAME_HI` | नाम | draft, needs native review | |
+| `COL_PHONE_HI` | फ़ोन | draft, needs native review | |
+| `COL_GENDER_HI` | लिंग | draft, needs native review | |
+| `COL_ID_HI` | पहचान पत्र (मास्क किया हुआ) | draft, needs native review | |
+| `COL_ADDRESS_HI` | स्थायी पता | draft, needs native review | |
+| `COL_WORK_HI` | पेशा | draft, needs native review | |
+| `COL_EMERGENCY_HI` | आपातकालीन संपर्क | draft, needs native review | |
+| `COL_MOVE_IN_HI` | मूव-इन | draft, needs native review | |
+| `COL_POLICE_HI` | पुलिस सत्यापन | draft, needs native review | |
+| `COL_RENT_HI` | किराया / माह | draft, needs native review | |
+| `COL_PENDING_HI` | बकाया किराया | draft, needs native review | |
+| `COL_DEPOSIT_HI` | जमा डिपॉज़िट | draft, needs native review | |
+| `TOTAL_HI` | कुल | draft, needs native review | |
+| `GENERATED_HI` | {when} को {who} ने बनाया · इसमें निजी जानकारी है: इसे सुरक्षित रखें और केवल पुलिस को या क़ानून की माँग पर ही दें। | draft, needs native review | |
+| `POLICE_VERIFIED_HI` | सत्यापित | draft, needs native review | |
+| `POLICE_SUBMITTED_HI` | जमा किया गया | draft, needs native review | |
+| `POLICE_NOT_STARTED_HI` | शुरू नहीं हुआ | draft, needs native review | |
+| `POLICE_REJECTED_HI` | अस्वीकृत | draft, needs native review | |
+| `RECEIPT_TITLE_HI` | भुगतान रसीद | draft, needs native review | |
+| `INVOICE_TITLE_HI` | किराया इनवॉइस | draft, needs native review | |
+| `DOC_NUMBER_HI` | क्रमांक | draft, needs native review | |
+| `DOC_DATE_HI` | तारीख़ | draft, needs native review | |
+| `DOC_FROM_HI` | जारीकर्ता | draft, needs native review | |
+| `DOC_GSTIN_HI` | GSTIN | draft, needs native review | |
+| `DOC_TO_HI` | निवासी | draft, needs native review | |
+| `DOC_FOR_HI` | किसलिए | draft, needs native review | |
+| `DOC_RENT_FOR_HI` | {month} का किराया · कमरा {room} · बेड {bed} | draft, needs native review | |
+| `DOC_PAYMENT_FOR_HI` | प्राप्त भुगतान · कमरा {room} · बेड {bed} | draft, needs native review | |
+| `DOC_DEPOSIT_FOR_HI` | प्राप्त सिक्योरिटी डिपॉज़िट · कमरा {room} · बेड {bed} | draft, needs native review | |
+| `DOC_METHOD_HI` | भुगतान का तरीका | draft, needs native review | |
+| `DOC_REFERENCE_HI` | संदर्भ | draft, needs native review | |
+| `DOC_SAC_HI` | SAC | draft, needs native review | |
+| `DOC_TAXABLE_HI` | राशि | draft, needs native review | |
+| `DOC_TAX_HI` | GST | draft, needs native review | |
+| `DOC_TOTAL_HI` | कुल | draft, needs native review | |
+| `DOC_NOTE_HI` | कंप्यूटर से बना दस्तावेज़; हस्ताक्षर की ज़रूरत नहीं। ऑनलाइन भुगतान सीधे मालिक के बैंक खाते में जाते हैं। | draft, needs native review | |
+| `METHOD_UPI_HI` | UPI | draft, needs native review | |
+| `METHOD_CASH_HI` | नकद | draft, needs native review | |
+| `METHOD_BANK_HI` | बैंक ट्रांसफ़र | draft, needs native review | |
+| `METHOD_CARD_HI` | कार्ड | draft, needs native review | |
+| `METHOD_NETBANKING_HI` | नेट बैंकिंग | draft, needs native review | |
+| `METHOD_WALLET_HI` | वॉलेट | draft, needs native review | |
+| `METHOD_OTHER_HI` | अन्य | draft, needs native review | |

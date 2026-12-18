@@ -1515,7 +1515,7 @@ def _pdf_response(data: bytes, filename: str) -> Response:
 @router.get("/properties/{property_id}/exports/resident-register.pdf", response_class=Response,
             responses={200: {"description": "PDF (police register layout)",
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
-def resident_register_pdf(property_id: UUID, language: Literal["en", "te"] = "en",
+def resident_register_pdf(property_id: UUID, language: Language = "en",
                           user: CurrentUser = Depends(require("residents.read")),
                           conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Current residents, police-register layout, English or Telugu labels. Audited."""
@@ -1570,7 +1570,7 @@ def rent_roll_csv(property_id: UUID, user: CurrentUser = Depends(require("report
 @router.get("/properties/{property_id}/exports/rent-roll.pdf", response_class=Response,
             responses={200: {"description": "PDF",
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
-def rent_roll_pdf(property_id: UUID, language: Literal["en", "te"] = "en",
+def rent_roll_pdf(property_id: UUID, language: Language = "en",
                   user: CurrentUser = Depends(require("reports.read")),
                   conn: psycopg.Connection = Depends(get_conn, scope="function")):
     p = load_property(conn, user, property_id)

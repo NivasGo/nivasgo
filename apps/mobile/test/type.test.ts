@@ -27,6 +27,20 @@ describe("app type scale", () => {
     expect(font("en", "regular", "display").fontFamily).toBe("Baloo2-Bold");
   });
 
+  it("Hindi: Noto Sans Devanagari for body and headings, never below 14px, room for matras", () => {
+    expect(font("hi", "regular", "body")).toMatchObject({
+      fontFamily: "NotoSansDevanagari-Regular",
+      fontSize: 17,
+    });
+    expect(font("hi", "regular", "h2").fontFamily).toBe("NotoSansDevanagari-SemiBold");
+    expect(font("hi", "regular", "display").fontFamily).toBe("NotoSansDevanagari-Bold");
+    for (const role of roles) {
+      const f = font("hi", "regular", role);
+      expect(f.fontSize, role).toBeGreaterThanOrEqual(TELUGU_MIN);
+      expect(f.lineHeight, role).toBeGreaterThanOrEqual(Math.ceil(f.fontSize * 1.35));
+    }
+  });
+
   it("Telugu: Hind Guntur (headings in its bold weights), body 17px, never below 14px, room for vowel signs", () => {
     expect(font("te", "regular", "body")).toMatchObject({
       fontFamily: "HindGuntur-Regular",

@@ -1,4 +1,4 @@
-"""PDF rendering with WeasyPrint (Pango + HarfBuzz shape Telugu correctly; Noto fonts in the image).
+"""PDF rendering with WeasyPrint (Pango + HarfBuzz shape Telugu and Devanagari correctly; Noto fonts in the image).
 
 Documents are plain HTML tables with escaped values; nothing user-supplied is ever treated as markup.
 """
@@ -14,8 +14,8 @@ IST = ZoneInfo("Asia/Kolkata")
 CSS = """
 @page { size: A4 landscape; margin: 14mm 12mm 16mm;
         @bottom-left { content: element(footer); } @bottom-right { content: counter(page) " / " counter(pages);
-        font: 8pt 'Noto Sans', 'Noto Sans Telugu', sans-serif; color: #4C5666; } }
-body { font: 9pt/1.4 'Noto Sans', 'Noto Sans Telugu', sans-serif; color: #0E2236; }
+        font: 8pt 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif; color: #4C5666; } }
+body { font: 9pt/1.4 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif; color: #0E2236; }
 h1 { font-size: 15pt; margin: 0 0 2mm; }
 .sub { color: #4C5666; margin-bottom: 5mm; }
 table { width: 100%; border-collapse: collapse; }
@@ -71,7 +71,7 @@ def generated_line(language: str, who: str) -> str:
 
 DOC_CSS = """
 @page { size: A5; margin: 14mm 12mm; }
-body { font: 10pt/1.45 'Noto Sans', 'Noto Sans Telugu', sans-serif; color: #0E2236; }
+body { font: 10pt/1.45 'Noto Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif; color: #0E2236; }
 h1 { font-size: 16pt; margin: 0 0 4mm; }
 h2 { font-size: 11pt; margin: 2mm 0 1mm; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 5mm; }
