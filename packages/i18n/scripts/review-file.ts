@@ -88,7 +88,9 @@ export function renderReviewFile(): string {
 /** REVIEW-hi.md: every Hindi string is a draft that needs a native speaker (none is reviewed yet). */
 export function renderHindiReviewFile(): string {
   const keys = Object.keys(en) as (keyof typeof en)[];
-  const ui = keys.map((k) => `| \`${k}\` | ${esc(en[k])} | ${esc(hi[k])} | draft, needs native review | |`);
+  const ui = keys.map(
+    (k) => `| \`${k}\` | ${esc(en[k])} | ${esc(hi[k])} | draft, needs native review | |`,
+  );
 
   const catalog = readFileSync(
     new URL("../../../apps/api/app/notifications/catalog_hi.py", import.meta.url),
@@ -96,7 +98,8 @@ export function renderHindiReviewFile(): string {
   );
   const entry = /\("([\w.]+)", ([EP])\): \((None|N|"(?:[^"\\]|\\.)*"), "((?:[^"\\]|\\.)*)"\)/g;
   const templates = [...catalog.matchAll(entry)].map(([, event, ch, subject, body]) => {
-    const subj = subject === "None" ? "" : subject === "N" ? "NivasGo" : (subject ?? "").slice(1, -1);
+    const subj =
+      subject === "None" ? "" : subject === "N" ? "NivasGo" : (subject ?? "").slice(1, -1);
     return `| \`${event}\` / ${ch === "E" ? "email" : "push"} | ${esc(subj)} | ${esc(body ?? "")} | draft, needs native review | |`;
   });
   const words = [...catalog.matchAll(/^\s{4}"([\w.]+)": "((?:[^"\\]|\\.)*)",$/gm)].map(

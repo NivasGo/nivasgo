@@ -1,6 +1,13 @@
 "use client";
 
-import { formatDayMonth, localeNames, locales, t, whatsAppShareUrl, type Locale } from "@nivasgo/i18n";
+import {
+  formatDayMonth,
+  localeNames,
+  locales,
+  t,
+  whatsAppShareUrl,
+  type Locale,
+} from "@nivasgo/i18n";
 import QRCode from "qrcode";
 import { useEffect, useRef, useState } from "react";
 import { btn } from "@/components/owner/ui";
