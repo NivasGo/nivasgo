@@ -83,15 +83,22 @@ def _new_refresh(conn: psycopg.Connection, session_id: UUID, expires_at: datetim
     return token, row["id"]
 
 
-def create_session(conn: psycopg.Connection, user_id: UUID, client: str, *, privileged: bool) -> Tokens:
+def create_session(conn: psycopg.Connection, user_id: UUID, client: str, *, privileged: bool,
+                   device_hash: str | None = None) -> Tokens:
+    """A new session. With a device hash, the same device's earlier live session for this client ends first
+    ("replaced"): logging in again on one browser or phone never piles up sessions."""
     if client not in CLIENTS:
         raise ApiError(422, "validation_failed", "Unknown client")
+    if device_hash:
+        conn.execute("""UPDATE auth_sessions SET revoked_at = now(), revoke_reason = 'replaced'
+                        WHERE user_id = %s AND client = %s AND device_hash = %s AND revoked_at IS NULL""",
+                     (user_id, client, device_hash))
     lifetime = (timedelta(hours=settings.privileged_refresh_ttl_hours) if privileged
                 else timedelta(days=settings.refresh_token_ttl_days))
     # Logging in proves the user, so a new session starts "recently re-authenticated" (docs/adr/0022).
-    session = conn.execute("""INSERT INTO auth_sessions (user_id, client, expires_at, reauth_at)
-                              VALUES (%s, %s, now() + %s, now()) RETURNING id, expires_at""",
-                           (user_id, client, lifetime)).fetchone()
+    session = conn.execute("""INSERT INTO auth_sessions (user_id, client, expires_at, reauth_at, device_hash)
+                              VALUES (%s, %s, now() + %s, now(), %s) RETURNING id, expires_at""",
+                           (user_id, client, lifetime, device_hash)).fetchone()
     refresh, _ = _new_refresh(conn, session["id"], session["expires_at"])
     access, access_exp = issue_access_token(user_id, session["id"], client)
     return Tokens(session["id"], access, access_exp, refresh, session["expires_at"])
@@ -100,6 +107,16 @@ def create_session(conn: psycopg.Connection, user_id: UUID, client: str, *, priv
 def revoke_session(conn: psycopg.Connection, session_id: UUID, reason: str) -> None:
     conn.execute("""UPDATE auth_sessions SET revoked_at = now(), revoke_reason = %s
                     WHERE id = %s AND revoked_at IS NULL""", (reason, session_id))
+
+
+def revoke_by_refresh(conn: psycopg.Connection, token: str) -> UUID | None:
+    """Logout with the refresh token alone (the access token may have expired): ends the session that token
+    belongs to, whether it is the current one or an already-rotated one. Returns the session id, if any."""
+    row = conn.execute("SELECT session_id FROM refresh_tokens WHERE token_hash = %s",
+                       (hash_refresh(token),)).fetchone()
+    if row:
+        revoke_session(conn, row["session_id"], "logout")
+    return row["session_id"] if row else None
 
 
 def revoke_user_sessions(conn: psycopg.Connection, user_id: UUID, reason: str, *,

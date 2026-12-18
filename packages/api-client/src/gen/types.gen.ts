@@ -15522,6 +15522,55 @@ export type LogoutResponses = {
 
 export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
 
+export type LogoutWithRefreshTokenData = {
+    body: RefreshIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/logout/refresh-token';
+};
+
+export type LogoutWithRefreshTokenErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type LogoutWithRefreshTokenError = LogoutWithRefreshTokenErrors[keyof LogoutWithRefreshTokenErrors];
+
+export type LogoutWithRefreshTokenResponses = {
+    /**
+     * Successful Response
+     */
+    200: LogoutResult;
+};
+
+export type LogoutWithRefreshTokenResponse = LogoutWithRefreshTokenResponses[keyof LogoutWithRefreshTokenResponses];
+
 export type TotpEnrollData = {
     body?: never;
     path?: never;

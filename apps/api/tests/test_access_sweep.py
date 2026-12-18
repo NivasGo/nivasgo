@@ -42,6 +42,7 @@ PUBLIC = {
     "reset_password": "single-use, expiring reset token",
     "reset_password_with_code": "reset code bound to the account's own mobile (5 tries, per-IP limit)",
     "refresh": "rotates the refresh token it is given (reuse revokes the family)",
+    "logout_with_refresh_token": "ends only the session of the refresh token it is given; same answer always",
     "auth_options": "which login screens to show; no data",
     "sign_up": "creates an account; rate-limited per IP and email, same answer for a used email",
     "request_visit_as_guest": "held until the emailed link is opened; rate-limited per IP and email",

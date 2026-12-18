@@ -40,9 +40,16 @@ from app.errors import ApiError
 from app.integrations import turnstile
 from app.languages import Language
 from app.security import otp, ratelimit, totp
-from app.security.events import security_event
+from app.security.events import keyed_hash, security_event
 from app.security.otp import Identifier
-from app.security.tokens import Tokens, create_session, revoke_session, revoke_user_sessions, rotate_refresh
+from app.security.tokens import (
+    Tokens,
+    create_session,
+    revoke_by_refresh,
+    revoke_session,
+    revoke_user_sessions,
+    rotate_refresh,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -336,7 +343,9 @@ def _start(conn: psycopg.Connection, user: dict, client: str, device_id: str | N
     privileged = user_is_privileged(conn, user["id"])
     if client == "admin" and not privileged:
         raise ApiError(403, "forbidden", "This account has no admin access")
-    tokens = create_session(conn, user["id"], client, privileged=privileged)
+    # The same device logging in again replaces its earlier session (migration 088).
+    device_hash = keyed_hash(f"{user['id']}:{device_id}") if device_id and devices.DEVICE_ID.match(device_id) else None
+    tokens = create_session(conn, user["id"], client, privileged=privileged, device_hash=device_hash)
     conn.execute("UPDATE users SET last_login_at = now() WHERE id = %s", (user["id"],))
     audit(conn, user["id"], "auth.login", "auth_session", str(tokens.session_id), {"client": client})
     devices.note_login(conn, user["id"], device_id, client, tokens.session_id)
@@ -524,6 +533,14 @@ def refresh(body: RefreshIn, conn: psycopg.Connection = Depends(get_conn, scope=
 def logout(user: CurrentUser = Depends(require_authenticated),
            conn: psycopg.Connection = Depends(get_conn, scope="function")):
     revoke_session(conn, user.session_id, "logout")
+    return LogoutResult(status="logged_out")
+
+
+@router.post("/logout/refresh-token", response_model=LogoutResult)
+def logout_with_refresh_token(body: RefreshIn, conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Log out when the access token has already expired: the refresh token alone ends its session on the
+    server. Same answer whether or not the token was known (nothing to learn from it)."""
+    revoke_by_refresh(conn, body.refresh_token)
     return LogoutResult(status="logged_out")
 
 
