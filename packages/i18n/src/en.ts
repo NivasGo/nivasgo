@@ -1253,6 +1253,7 @@ export const en = {
   "oc.res.work": "Occupation",
   "oc.res.emergency": "Emergency contact",
   "oc.res.consent": "Consent",
+  "oc.res.consentLanguage": "Notice language",
   "oc.res.consentOtp": "Confirmed by code on {date} (notice {version})",
   "oc.res.consentLegacy": "Recorded on {date} (before code confirmation)",
   "oc.res.consentPaper": "Signed on paper, recorded on {date} (notice {version})",

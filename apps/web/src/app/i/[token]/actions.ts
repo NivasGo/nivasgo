@@ -1,6 +1,7 @@
 "use server";
 
 import { acceptInvite, problemCode, type InviteAccepted } from "@nivasgo/api-client";
+import type { Locale } from "@nivasgo/i18n";
 import { WEB_SESSION, currentUser, sessionClient } from "@nivasgo/web-session";
 
 /**
@@ -10,6 +11,7 @@ import { WEB_SESSION, currentUser, sessionClient } from "@nivasgo/web-session";
 export async function acceptInviteAction(
   token: string,
   agree: boolean,
+  language: Locale,
 ): Promise<{ ok: true; data: InviteAccepted } | { ok: false; code: string }> {
   if (!/^[A-Za-z0-9_-]{32,64}$/.test(token)) return { ok: false, code: "invite_not_found" };
   if (!(await currentUser(WEB_SESSION))) return { ok: false, code: "unauthenticated" };
@@ -17,7 +19,7 @@ export async function acceptInviteAction(
   const { data, error } = await acceptInvite({
     client,
     path: { token },
-    body: { agree_to_privacy_notice: agree },
+    body: { agree_to_privacy_notice: agree, language },
   });
   return data ? { ok: true, data } : { ok: false, code: problemCode(error) };
 }

@@ -80,28 +80,30 @@ def use(conn: psycopg.Connection, challenge_id: UUID | None, *, operator_id: UUI
     return row
 
 
-def record(conn: psycopg.Connection, resident_id: UUID, *, method: str, actor_id: UUID,
+def record(conn: psycopg.Connection, resident_id: UUID, *, method: str, actor_id: UUID, language: str,
            upload_id: UUID | None = None, stay_id: UUID | None = None) -> dict:
     """Consent given after move-in (paper or invite_link) on a resident whose consent is pending: the current
-    notice version and now. The database checks the shape (migration 084). 409 consent_already_given otherwise."""
+    notice version, the language it was shown in (en/te/hi) and now. The database checks the shape (migrations 084,
+    087). 409 consent_already_given otherwise."""
     row = conn.execute(
         """UPDATE residents SET consent_method = %s, consent_version = %s, consent_at = now(),
-                                consent_upload_id = %s
+                                consent_upload_id = %s, consent_language = %s
            WHERE id = %s AND consent_method = 'pending' AND anonymized_at IS NULL
-           RETURNING id, consent_method, consent_version, consent_at""",
-        (method, settings.privacy_notice_version, upload_id, resident_id)).fetchone()
+           RETURNING id, consent_method, consent_version, consent_at, consent_language""",
+        (method, settings.privacy_notice_version, upload_id, language, resident_id)).fetchone()
     if row is None:
         raise ApiError(409, "consent_already_given")
     if upload_id is not None:  # the signed form belongs to this resident from now on
         conn.execute("UPDATE uploads SET resident_id = %s WHERE id = %s", (resident_id, upload_id))
-    audited(conn, actor_id, resident_id, method, stay_id=stay_id, upload_id=upload_id)
+    audited(conn, actor_id, resident_id, method, language, stay_id=stay_id, upload_id=upload_id)
     return row
 
 
-def audited(conn: psycopg.Connection, actor_id: UUID, resident_id: UUID, method: str, *,
+def audited(conn: psycopg.Connection, actor_id: UUID, resident_id: UUID, method: str, language: str, *,
             stay_id: UUID | None = None, upload_id: UUID | None = None, version: str | None = None) -> None:
-    """One audit row per consent recorded, whichever way (ids only, never personal data)."""
-    detail = {"method": method, "notice_version": version or settings.privacy_notice_version}
+    """One audit row per consent recorded, whichever way (ids only, never personal data): method, notice version
+    and the language the notice was shown in."""
+    detail = {"method": method, "notice_version": version or settings.privacy_notice_version, "language": language}
     if stay_id is not None:
         detail["stay_id"] = str(stay_id)
     if upload_id is not None:

@@ -51,8 +51,10 @@ Telugu: the same key, same meaning (in `packages/i18n/REVIEW-te.md`). The owner 
 
 Move-in consent can now be asked in Hindi (English, Telugu and Hindi). The Hindi text is a **draft that needs
 review by a native Hindi speaker and by counsel** before it is relied on. Consent version and timestamp rules
-are unchanged; only the language set grew. `PRIVACY_NOTICE_VERSION` was **not** bumped (counsel to confirm a
-new language of the same notice does not need a new version).
+are unchanged; only the language set grew. `PRIVACY_NOTICE_VERSION` stays unchanged: Srini's decision (18 Dec 2026) is that en, te and hi carry the same content, so one version covers all three. Each consent now also stores
+the language the notice was shown in (`residents.consent_language`, migration 087), next to version and timestamp,
+and the consent audit row carries it. Counsel to confirm this approach (one version, language recorded per
+consent).
 
 | Where                                                                        | What                                                                                        |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |

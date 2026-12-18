@@ -1200,6 +1200,7 @@ export const te: Record<MessageKey, string> = {
   "oc.res.work": "వృత్తి",
   "oc.res.emergency": "అత్యవసర సంప్రదింపు",
   "oc.res.consent": "సమ్మతి",
+  "oc.res.consentLanguage": "నోటీసు భాష",
   "oc.res.consentOtp": "{date}న కోడ్‌తో నిర్ధారించారు (నోటీసు {version})",
   "oc.res.consentLegacy": "{date}న నమోదు (కోడ్ నిర్ధారణకు ముందు)",
   "oc.res.consentPaper": "కాగితంపై సంతకం, {date}న నమోదు (నోటీసు {version})",

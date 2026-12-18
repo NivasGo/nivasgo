@@ -82,7 +82,7 @@ export function MoveInForm({
   // Prefilled with the room's deposit (or the booking's), so "Deposit received now" never records ₹0 by accident.
   const rupees = (paise: number | null | undefined) => (paise == null ? "" : String(paise / 100));
   const [deposit, setDeposit] = useState(rupees(bedOpt?.depositPaise));
-  const [paid, setPaid] = useState(true);
+  const [paid, setPaid] = useState(false);
   const [method, setMethod] = useState<"upi" | "cash" | "bank" | "card">("upi");
   const [ref, setRef] = useState("");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);

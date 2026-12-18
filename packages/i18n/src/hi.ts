@@ -1204,6 +1204,7 @@ export const hi: Record<MessageKey, string> = {
   "oc.res.work": "पेशा",
   "oc.res.emergency": "आपातकालीन संपर्क",
   "oc.res.consent": "सहमति",
+  "oc.res.consentLanguage": "सूचना की भाषा",
   "oc.res.consentOtp": "{date} को कोड से पुष्ट (नोटिस {version})",
   "oc.res.consentLegacy": "{date} को दर्ज (कोड पुष्टि से पहले)",
   "oc.res.consentPaper": "कागज़ पर हस्ताक्षर, {date} को दर्ज (नोटिस {version})",

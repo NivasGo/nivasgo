@@ -125,3 +125,15 @@ def test_bed_map_never_exposes_personal_data(client, world, girls_pg):
     occupied = [b for b in beds if b["status"] == "occupied"][0]
     assert occupied["resident_first_name"] == "Priya"
     assert "phone" not in occupied and "id_masked" not in occupied
+
+
+def test_no_deposit_is_recorded_unless_the_owner_ticks_received(client, db, world, girls_pg):
+    """"Deposit received now" is unticked by default (web and app); the API's default records no money either."""
+    h = world["owner"]["h"]
+    bed = girls_pg["r101"]["beds"][0]["id"]
+    r = client.post("/v1/stays/move-in", headers=h,
+                    json={"bed_id": bed, "resident": resident(), "deposit_paise": 1000000})
+    assert r.status_code == 201, r.text
+    stay = r.json()["id"]
+    assert db.execute("SELECT count(*) FROM ledger_entries WHERE stay_id = %s AND entry_type = 'deposit_received'",
+                      (stay,)).fetchone()[0] == 0

@@ -40,7 +40,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   const property = link?.property_name ?? t(locale, "invite.page.propertyFallback");
   const accept = async (agree: boolean) => {
     "use server";
-    return acceptInviteAction(token, agree);
+    return acceptInviteAction(token, agree, locale);
   };
 
   return (

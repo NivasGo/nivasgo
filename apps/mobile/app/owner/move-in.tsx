@@ -89,7 +89,7 @@ export default function MoveIn() {
     emergencyPhone: "",
     rent: "",
     deposit: "",
-    paid: true,
+    paid: false, // no money recorded unless the owner ticks "Deposit received now"
     method: "upi" as (typeof METHODS)[number],
     ref: "",
   });

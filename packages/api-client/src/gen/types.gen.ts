@@ -4365,6 +4365,12 @@ export type InviteAcceptIn = {
      * The resident agreed to the privacy notice on the link (needed when consent_needed)
      */
     agree_to_privacy_notice?: boolean;
+    /**
+     * Language
+     *
+     * The language the notice was shown in on the link
+     */
+    language?: 'en' | 'te' | 'hi';
 };
 
 /**
@@ -7293,6 +7299,12 @@ export type PaperConsentIn = {
      * Completed upload (purpose consent_form) of the signed form, for the stay's property
      */
     upload_id: string;
+    /**
+     * Language
+     *
+     * The language of the signed form; default: the resident's message language
+     */
+    language?: 'en' | 'te' | 'hi' | null;
 };
 
 /**
@@ -10383,6 +10395,12 @@ export type ResidentConsent = {
      * Consent At
      */
     consent_at: string | null;
+    /**
+     * Consent Language
+     *
+     * The language the notice was shown in; null while pending or for consents recorded before this was stored
+     */
+    consent_language: 'en' | 'te' | 'hi' | null;
 };
 
 /**
@@ -10432,6 +10450,12 @@ export type ResidentDetail = {
      * Consent At
      */
     consent_at: string | null;
+    /**
+     * Consent Language
+     *
+     * The language the notice was shown in (en/te/hi); null while pending or for older consents
+     */
+    consent_language?: 'en' | 'te' | 'hi' | null;
     /**
      * Consent Upload Id
      *

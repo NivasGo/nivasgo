@@ -253,6 +253,8 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require("residents.manag
         method, version = "pending", None
     language = body.language or (challenge["language"] if challenge and challenge["language"] in LANGUAGES
                                  else "te")
+    # The notice's language: the code's message for otp, the chosen language for a paper form.
+    consent_language = challenge["language"] if challenge and challenge["language"] in LANGUAGES else language
     if bed["status"] != "vacant":
         raise ApiError(409, "bed_not_available", f"The bed is {bed['status']}")
     policy, gender = bed["gender_policy"], body.resident.gender
@@ -264,11 +266,12 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require("residents.manag
         """INSERT INTO residents (operator_id, full_name, phone, gender, id_type, id_masked,
                id_reference, permanent_address, occupation, employer_or_institute,
                emergency_contact_name, emergency_contact_phone, consent_version, consent_at,
-               consent_method, consent_challenge_id, consent_upload_id, language)
+               consent_method, consent_challenge_id, consent_upload_id, language, consent_language)
            VALUES (%(op)s, %(name)s, %(phone)s, %(gender)s, %(id_type)s, %(id_masked)s, %(id_ref)s, %(address)s,
                    %(occupation)s, %(employer)s, %(ec_name)s, %(ec_phone)s, %(version)s,
                    CASE WHEN %(method)s::text = 'pending' THEN NULL ELSE now() END, %(method)s, %(challenge)s,
-                   %(upload)s, %(language)s)
+                   %(upload)s, %(language)s,
+                   CASE WHEN %(method)s::text = 'pending' THEN NULL ELSE %(consent_language)s END)
            ON CONFLICT (operator_id, phone) DO UPDATE SET
                full_name = EXCLUDED.full_name, permanent_address = EXCLUDED.permanent_address,
                occupation = EXCLUDED.occupation, employer_or_institute = EXCLUDED.employer_or_institute,
@@ -285,14 +288,16 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require("residents.manag
                consent_challenge_id = CASE WHEN EXCLUDED.consent_method = 'pending'
                    THEN residents.consent_challenge_id ELSE EXCLUDED.consent_challenge_id END,
                consent_upload_id = CASE WHEN EXCLUDED.consent_method = 'pending'
-                   THEN residents.consent_upload_id ELSE EXCLUDED.consent_upload_id END
+                   THEN residents.consent_upload_id ELSE EXCLUDED.consent_upload_id END,
+               consent_language = CASE WHEN EXCLUDED.consent_method = 'pending'
+                   THEN residents.consent_language ELSE EXCLUDED.consent_language END
            RETURNING id, consent_method""",
         {"op": bed["operator_id"], "name": r.full_name, "phone": r.phone, "gender": r.gender, "id_type": r.id_type,
          "id_masked": r.id_masked, "id_ref": r.id_reference, "address": r.permanent_address,
          "occupation": r.occupation, "employer": r.employer_or_institute, "ec_name": r.emergency_contact_name,
          "ec_phone": r.emergency_contact_phone, "version": version, "method": method,
          "challenge": challenge["id"] if challenge else None, "upload": body.consent_upload_id,
-         "language": language},
+         "language": language, "consent_language": consent_language},
     ).fetchone()
     if body.consent_upload_id is not None:  # the signed form belongs to this resident from now on
         conn.execute("UPDATE uploads SET resident_id = %s WHERE id = %s", (resident["id"], body.consent_upload_id))
@@ -325,7 +330,8 @@ def move_in(body: MoveInIn, user: CurrentUser = Depends(require("residents.manag
     audit(conn, user.id, "stay.move_in", "stay", str(stay["id"]),
           {"bed_id": str(body.bed_id), "resident_id": str(resident["id"]), "consent": resident["consent_method"]})
     if method != "pending":
-        consent.audited(conn, user.id, resident["id"], method, stay_id=stay["id"], upload_id=body.consent_upload_id,
+        consent.audited(conn, user.id, resident["id"], method, consent_language, stay_id=stay["id"],
+                        upload_id=body.consent_upload_id,
                         version=version)
     return stay
 

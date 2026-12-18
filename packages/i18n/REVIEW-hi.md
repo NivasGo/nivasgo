@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3526 to review
+## UI strings (packages/i18n/src/hi.ts): 3527 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -1126,6 +1126,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.res.work` | Occupation | पेशा | draft, needs native review | |
 | `oc.res.emergency` | Emergency contact | आपातकालीन संपर्क | draft, needs native review | |
 | `oc.res.consent` | Consent | सहमति | draft, needs native review | |
+| `oc.res.consentLanguage` | Notice language | सूचना की भाषा | draft, needs native review | |
 | `oc.res.consentOtp` | Confirmed by code on {date} (notice {version}) | {date} को कोड से पुष्ट (नोटिस {version}) | draft, needs native review | |
 | `oc.res.consentLegacy` | Recorded on {date} (before code confirmation) | {date} को दर्ज (कोड पुष्टि से पहले) | draft, needs native review | |
 | `oc.res.consentPaper` | Signed on paper, recorded on {date} (notice {version}) | कागज़ पर हस्ताक्षर, {date} को दर्ज (नोटिस {version}) | draft, needs native review | |

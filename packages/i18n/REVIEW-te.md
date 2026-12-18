@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3524 to review
+## UI strings (packages/i18n/src/te.ts): 3525 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1124,6 +1124,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.res.work` | Occupation | వృత్తి | |
 | `oc.res.emergency` | Emergency contact | అత్యవసర సంప్రదింపు | |
 | `oc.res.consent` | Consent | సమ్మతి | |
+| `oc.res.consentLanguage` | Notice language | నోటీసు భాష | |
 | `oc.res.consentOtp` | Confirmed by code on {date} (notice {version}) | {date}న కోడ్‌తో నిర్ధారించారు (నోటీసు {version}) | |
 | `oc.res.consentLegacy` | Recorded on {date} (before code confirmation) | {date}న నమోదు (కోడ్ నిర్ధారణకు ముందు) | |
 | `oc.res.consentPaper` | Signed on paper, recorded on {date} (notice {version}) | కాగితంపై సంతకం, {date}న నమోదు (నోటీసు {version}) | |

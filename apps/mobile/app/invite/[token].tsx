@@ -49,7 +49,11 @@ export default function InviteScreen() {
     setBusy(true);
     setError(null);
     const r = await session.withAuth((client) =>
-      acceptInvite({ client, path: { token }, body: { agree_to_privacy_notice: agree } }),
+      acceptInvite({
+        client,
+        path: { token },
+        body: { agree_to_privacy_notice: agree, language: locale },
+      }),
     );
     setBusy(false);
     if (!r?.data) return setError(r ? problemCode(r.error) : "network_error");
