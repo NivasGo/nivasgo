@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from app import datefmt
 from app.pdf_text import label
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -95,11 +96,11 @@ def document_pdf(row: dict, language: str) -> bytes:
     if row["kind"] == "invoice":
         period = row["period"]
         title = lbl("INVOICE_TITLE")
-        what = lbl("DOC_RENT_FOR").format(month=f"{period:%b %Y}" if period else "", **where)
+        what = lbl("DOC_RENT_FOR").format(month=datefmt.month(period, language) if period else "", **where)
     else:
         title = lbl("RECEIPT_TITLE")
         what = lbl("DOC_DEPOSIT_FOR" if row["entry_type"] == "deposit_received" else "DOC_PAYMENT_FOR").format(**where)
-    lines = [(lbl("DOC_NUMBER"), row["number"]), (lbl("DOC_DATE"), f"{issued.day} {issued:%b %Y}"),
+    lines = [(lbl("DOC_NUMBER"), row["number"]), (lbl("DOC_DATE"), datefmt.full_day(issued, language)),
              (lbl("DOC_FROM"), f"{row['seller_legal_name'] or row['property']}, {row['property']}")]
     if row["seller_gstin"]:
         lines.append((lbl("DOC_GSTIN"), row["seller_gstin"]))
@@ -131,7 +132,7 @@ def settlement_pdf(row: dict, language: str) -> bytes:
     from app.money import rupees
 
     lbl = lambda name: label(name, language)  # noqa: E731
-    day = lambda d: f"{d.day} {d:%b %Y}"  # noqa: E731
+    day = lambda d: datefmt.full_day(d, language)  # noqa: E731
     now = datetime.now(IST)
     head = [(lbl("DOC_DATE"), day(now)), (lbl("DOC_FROM"), row["property"]), (lbl("DOC_TO"), row["resident"]),
             (lbl("SET_STAY"), lbl("SET_STAY_LINE").format(room=row["room"], bed=row["bed"],

@@ -1,6 +1,7 @@
 """Hindi PDFs (draft, needs native review): the receipt, the invoice and the resident register render with
 Devanagari text and Noto Sans Devanagari embedded, never boxes or English."""
 import io
+import re
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -48,6 +49,7 @@ def test_a_hindi_receipt_and_invoice_render_in_devanagari():
     assert skeleton("भुगतान रसीद") in skeleton(text) and skeleton("निवासी") in skeleton(text)
     assert skeleton("क्रमांक") in skeleton(text) and "UPI" in text and "₹7,500" in text
     assert "Payment receipt" not in text
+    assert not re.search(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b", text)  # dates in Hindi too
     assert "Noto-Sans-Devanagari" in fonts
     text, _ = read(document_pdf(ledger_row("invoice"), "hi"))
     assert skeleton("किराया इनवॉइस") in skeleton(text) and "Rent invoice" not in text

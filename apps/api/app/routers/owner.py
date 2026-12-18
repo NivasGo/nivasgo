@@ -14,7 +14,7 @@ from fastapi.responses import Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app import accounts, book, clock, consent, flags, listings, payments, pdf, photo_edits, plan_limits
+from app import accounts, book, clock, consent, datefmt, flags, listings, payments, pdf, photo_edits, plan_limits
 from app import permissions as perm
 from app import requests as rq
 from app import upi_payments as upi
@@ -1529,7 +1529,8 @@ def resident_register_pdf(property_id: UUID, language: Language = "en",
         title=f"{label('REGISTER_TITLE', lang)} · {p['name']}", subtitle=p["address"], language=lang, columns=cols,
         rows=[[f"{r['room']} {r['bed']}", r["full_name"], r["phone"], r["gender"], f"{r['id_type']} {r['id_masked']}",
                r["permanent_address"], " · ".join(x for x in (r["occupation"], r["employer_or_institute"]) if x),
-               f"{r['emergency_contact_name']} {r['emergency_contact_phone']}", r["move_in_date"].strftime("%d %b %Y"),
+               f"{r['emergency_contact_name']} {r['emergency_contact_phone']}",
+               datefmt.full_day(r["move_in_date"], lang),
                label(_POLICE.get(r["police"], "POLICE_NOT_STARTED"), lang)] for r in rows],
         footer=pdf.generated_line(lang, user.name or user.phone))
     audit(conn, user.id, "export.resident_register", "property", str(property_id),
@@ -1579,10 +1580,10 @@ def rent_roll_pdf(property_id: UUID, language: Language = "en",
     cols = [(label("COL_ROOM_BED", lang), False), (label("COL_NAME", lang), False), (label("COL_RENT", lang), True),
             (label("COL_PENDING", lang), True), (label("COL_DEPOSIT", lang), True), (label("COL_MOVE_IN", lang), False)]
     data = pdf.table_pdf(
-        title=f"{label('RENT_ROLL_TITLE', lang)} · {p['name']}", subtitle=_today().strftime("%d %b %Y"),
+        title=f"{label('RENT_ROLL_TITLE', lang)} · {p['name']}", subtitle=datefmt.full_day(_today(), lang),
         language=lang, columns=cols,
         rows=[[f"{r['room']} {r['bed']}", r["full_name"], fmt_paise(r["rent_paise"]), fmt_paise(r["pending"]),
-               fmt_paise(r["deposit"]), r["move_in_date"].strftime("%d %b %Y")] for r in rows],
+               fmt_paise(r["deposit"]), datefmt.full_day(r["move_in_date"], lang)] for r in rows],
         total=[label("TOTAL", lang), "", fmt_paise(sum(r["rent_paise"] for r in rows)),
                fmt_paise(sum(r["pending"] for r in rows)), fmt_paise(sum(r["deposit"] for r in rows)), ""],
         footer=pdf.generated_line(lang, user.name or user.phone))
