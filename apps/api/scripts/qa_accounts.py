@@ -74,6 +74,8 @@ def _payee_is_owner(conn: psycopg.Connection, operator_id, owner_id, admin_id) -
                         (operator_id,)).fetchone()
     if live is None or not name or live["upi_name"] == name:
         return
+    if not live["upi_id"].lower().endswith(".demo@nivasgo"):  # QA demo data only: never a real UPI ID
+        return
     row = upi_ids.add(conn, operator_id, None, live["upi_id"], name, owner_id)
     upi_ids.mark_matches(conn, row["id"], admin_id)
 
