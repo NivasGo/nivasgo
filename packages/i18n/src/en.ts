@@ -2141,10 +2141,13 @@ export const en = {
   "sent.replyWithin": "The owner usually replies within {hours} hours (by {when}).",
   "sent.next": "What happens next",
   "sent.book.step1": "The owner accepts or declines. We'll tell you by SMS.",
+  "sent.book.step1.email": "The owner accepts or declines. We'll tell you by email and in the app.",
   "sent.book.step2":
     "If they accept, your bed is held: pay the {amount} booking amount within {hours} hours.",
   "sent.book.step3": "Move in on {date}: ID check and consent at the property.",
   "sent.visit.step1": "The owner confirms the time or suggests another. We'll tell you by SMS.",
+  "sent.visit.step1.email":
+    "The owner confirms the time or suggests another. We'll tell you by email and in the app.",
   "sent.visit.step2": "Once it's confirmed, the exact address and phone number appear here.",
   "sent.visit.step3": "Visit on {when}.",
   "sent.room": "Room",
@@ -3321,6 +3324,7 @@ export const en = {
   "oc.res.actions": "Actions",
   "money.soFar": "So far this month",
   "money.profitSoFar": "Profit so far this month",
+  "money.loss": "Loss {amount}",
   "money.spentMore": "Spent more than received so far",
   "money.why.salaries": "salaries were paid on {date}",
   "money.why.pendingRent": "{amount} rent still to collect",
@@ -3465,6 +3469,8 @@ export const en = {
   "uo.ps.dayOfMonth": "{n} of every month",
   "uo.ps.rentDayHelp":
     "NivasGo adds the rent on this day and tells the resident by SMS or WhatsApp. A change applies to residents who move in from now on.",
+  "uo.ps.rentDayHelp.email":
+    "NivasGo adds the rent on this day and tells the resident by email and in the app. A change applies to residents who move in from now on.",
   "uo.ps.hours": "{n} hours",
   "uo.ps.saved": "Saved",
   "uo.ps.progress": "{moveIns} of 3 move-ins · {days} of 60 days",
@@ -3823,6 +3829,7 @@ export const en = {
   "upay.receipt": "Receipt {number}",
   "upay.noApp": "No UPI app opened. Use Show QR or Copy UPI ID.",
   "upay.wait.n2": "You get a message here and on WhatsApp.",
+  "upay.wait.n2.email": "You get a message here and by email.",
   "upay.wait.ref": "UPI reference {ref}",
   "upay.confirmed.booking": "{name} confirmed your payment. Your booking is confirmed.",
   "upay.confirmed.other": "{name} confirmed your payment of {amount}.",

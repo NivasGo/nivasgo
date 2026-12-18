@@ -2060,10 +2060,13 @@ export const hi: Record<MessageKey, string> = {
   "sent.replyWithin": "मालिक आमतौर पर {hours} घंटे के भीतर ({when} तक) जवाब देते हैं।",
   "sent.next": "आगे क्या होगा",
   "sent.book.step1": "मालिक स्वीकार या अस्वीकार करेंगे। हम आपको SMS से बताएंगे।",
+  "sent.book.step1.email": "मालिक स्वीकार या अस्वीकार करेंगे। हम आपको ईमेल और ऐप में बताएंगे।",
   "sent.book.step2":
     "स्वीकार करने पर आपका बेड रोक लिया जाएगा: {hours} घंटे के भीतर {amount} की बुकिंग राशि चुकाएं।",
   "sent.book.step3": "{date} को मूव-इन करें: प्रॉपर्टी पर ID जांच और सहमति।",
   "sent.visit.step1": "मालिक समय की पुष्टि करेंगे या दूसरा समय सुझाएंगे। हम आपको SMS से बताएंगे।",
+  "sent.visit.step1.email":
+    "मालिक समय की पुष्टि करेंगे या दूसरा समय सुझाएंगे। हम आपको ईमेल और ऐप में बताएंगे।",
   "sent.visit.step2": "पुष्टि होते ही सही पता और फ़ोन नंबर यहां दिखेगा।",
   "sent.visit.step3": "विज़िट: {when}।",
   "sent.room": "कमरा",
@@ -3203,6 +3206,7 @@ export const hi: Record<MessageKey, string> = {
   "oc.res.whatsapp": "WhatsApp",
   "oc.res.actions": "कार्रवाइयां",
   "money.soFar": "इस महीने अब तक",
+  "money.loss": "घाटा {amount}",
   "money.profitSoFar": "इस महीने अब तक का मुनाफ़ा",
   "money.spentMore": "अब तक मिले से ज़्यादा खर्च हुआ",
   "money.why.salaries": "वेतन {date} को चुकाए गए",
@@ -3341,6 +3345,8 @@ export const hi: Record<MessageKey, string> = {
   "uo.ps.dayOfMonth": "हर महीने की {n} तारीख",
   "uo.ps.rentDayHelp":
     "NivasGo इस दिन किराया जोड़ता है और निवासी को SMS या WhatsApp से बताता है। बदलाव उन निवासियों पर लागू होता है जो अब से मूव-इन करेंगे।",
+  "uo.ps.rentDayHelp.email":
+    "NivasGo इस दिन किराया जोड़ता है और निवासी को ईमेल और ऐप में बताता है। बदलाव उन निवासियों पर लागू होता है जो अब से मूव-इन करेंगे।",
   "uo.ps.hours": "{n} घंटे",
   "uo.ps.saved": "सेव हो गया",
   "uo.ps.progress": "3 में से {moveIns} मूव-इन · 60 में से {days} दिन",
@@ -3673,6 +3679,7 @@ export const hi: Record<MessageKey, string> = {
   "upay.receipt": "रसीद {number}",
   "upay.noApp": "कोई UPI ऐप नहीं खुला। QR दिखाएं या UPI ID कॉपी करें इस्तेमाल करें।",
   "upay.wait.n2": "आपको यहां और WhatsApp पर संदेश मिलेगा।",
+  "upay.wait.n2.email": "आपको यहां और ईमेल पर संदेश मिलेगा।",
   "upay.wait.ref": "UPI संदर्भ {ref}",
   "upay.confirmed.booking": "{name} ने आपके भुगतान की पुष्टि की। आपकी बुकिंग पक्की है।",
   "upay.confirmed.other": "{name} ने आपके {amount} के भुगतान की पुष्टि की।",

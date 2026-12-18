@@ -7,6 +7,7 @@ import QRCode from "qrcode";
 import { PublicShell } from "@/components/PublicShell";
 import { PollRefresh, ReportUpiProblem, UpiPayPanel } from "@/components/UpiPay";
 import { Reports, UpiStateCard, upiStateOf } from "@/components/UpiState";
+import { mobileLoginEnabled } from "@/lib/auth-options";
 import { getLocale } from "@/lib/locale";
 import { getCity } from "@/lib/site";
 import { whenText } from "@/lib/upi";
@@ -67,7 +68,12 @@ export default async function UpiPaymentPage({ params }: { params: Promise<{ ref
               </>
             ) : (
               <div className="max-w-[35rem]">
-                <UpiStateCard order={order} disputes={disputes.data ?? []} locale={locale} />
+                <UpiStateCard
+                  order={order}
+                  disputes={disputes.data ?? []}
+                  locale={locale}
+                  mobileLogin={await mobileLoginEnabled()}
+                />
               </div>
             )}
           </>

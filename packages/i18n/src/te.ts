@@ -2048,9 +2048,12 @@ export const te: Record<MessageKey, string> = {
   "sent.replyWithin": "యజమాని సాధారణంగా {hours} గంటల్లో ({when} లోపు) జవాబిస్తారు.",
   "sent.next": "తర్వాత ఏమి జరుగుతుంది",
   "sent.book.step1": "యజమాని అంగీకరిస్తారు లేదా తిరస్కరిస్తారు. SMS ద్వారా తెలియజేస్తాం.",
+  "sent.book.step1.email": "యజమాని అంగీకరిస్తారు లేదా తిరస్కరిస్తారు. ఇమెయిల్ ద్వారా, యాప్‌లో తెలియజేస్తాం.",
   "sent.book.step2": "వారు అంగీకరిస్తే మీ బెడ్ ఉంచబడుతుంది: {hours} గంటల్లో {amount} బుకింగ్ మొత్తం చెల్లించండి.",
   "sent.book.step3": "{date}న చేరిక: ప్రాపర్టీ వద్ద ID తనిఖీ, సమ్మతి.",
   "sent.visit.step1": "యజమాని సమయాన్ని నిర్ధారిస్తారు లేదా మరో సమయం సూచిస్తారు. SMS ద్వారా తెలియజేస్తాం.",
+  "sent.visit.step1.email":
+    "యజమాని సమయాన్ని నిర్ధారిస్తారు లేదా మరో సమయం సూచిస్తారు. ఇమెయిల్ ద్వారా, యాప్‌లో తెలియజేస్తాం.",
   "sent.visit.step2": "నిర్ధారించిన తర్వాత, ఖచ్చితమైన చిరునామా, ఫోన్ నంబర్ ఇక్కడ కనిపిస్తాయి.",
   "sent.visit.step3": "{when}న సందర్శన.",
   "sent.room": "గది",
@@ -3181,6 +3184,7 @@ export const te: Record<MessageKey, string> = {
   "oc.res.whatsapp": "WhatsApp",
   "oc.res.actions": "చర్యలు",
   "money.soFar": "ఈ నెల ఇప్పటివరకు",
+  "money.loss": "నష్టం {amount}",
   "money.profitSoFar": "ఈ నెల ఇప్పటివరకు లాభం",
   "money.spentMore": "ఇప్పటివరకు వచ్చిన దానికంటే ఖర్చు ఎక్కువ",
   "money.why.salaries": "{date}న జీతాలు చెల్లించారు",
@@ -3319,6 +3323,8 @@ export const te: Record<MessageKey, string> = {
   "uo.ps.dayOfMonth": "ప్రతి నెలా {n}వ తేదీ",
   "uo.ps.rentDayHelp":
     "ఈ రోజున NivasGo అద్దెను జోడించి, నివాసికి SMS లేదా WhatsApp ద్వారా తెలియజేస్తుంది. మార్పు ఇప్పటి నుండి చేరే నివాసితులకు వర్తిస్తుంది.",
+  "uo.ps.rentDayHelp.email":
+    "ఈ రోజున NivasGo అద్దెను జోడించి, నివాసికి ఇమెయిల్ ద్వారా, యాప్‌లో తెలియజేస్తుంది. మార్పు ఇప్పటి నుండి చేరే నివాసితులకు వర్తిస్తుంది.",
   "uo.ps.hours": "{n} గంటలు",
   "uo.ps.saved": "సేవ్ అయింది",
   "uo.ps.progress": "{moveIns} / 3 చేరికలు · {days} / 60 రోజులు",
@@ -3656,6 +3662,7 @@ export const te: Record<MessageKey, string> = {
   "upay.receipt": "రసీదు {number}",
   "upay.noApp": "UPI యాప్ తెరుచుకోలేదు. QR చూపించండి లేదా UPI ID కాపీ చేయండి.",
   "upay.wait.n2": "మీకు ఇక్కడ, వాట్సాప్‌లో సందేశం వస్తుంది.",
+  "upay.wait.n2.email": "మీకు ఇక్కడ, ఇమెయిల్‌లో సందేశం వస్తుంది.",
   "upay.wait.ref": "UPI రిఫరెన్స్ {ref}",
   "upay.confirmed.booking": "{name} మీ చెల్లింపును నిర్ధారించారు. మీ బుకింగ్ నిర్ధారణ అయింది.",
   "upay.confirmed.other": "{name} మీ {amount} చెల్లింపును నిర్ధారించారు.",
