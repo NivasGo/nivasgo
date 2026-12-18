@@ -106,7 +106,7 @@ def test_every_push_text_is_generic_with_no_variable_but_the_link(db):
     push = [t for t in CATALOG if t.channel == "push_expo"]
     events = {t.event_key for t in push}
     assert set(REQUEST_EVENTS) <= events
-    assert {(e, lang) for e in events for lang in ("en", "te")} == {(t.event_key, t.language) for t in push}
+    assert {(e, lang) for e in events for lang in ("en", "te", "hi")} == {(t.event_key, t.language) for t in push}
     sms = {(t.event_key, t.language): t.body for t in CATALOG if t.channel == "sms_dlt"}
     for t in push:
         assert set(t.variables) <= {"link"}, t.event_key
