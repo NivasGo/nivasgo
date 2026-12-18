@@ -79,7 +79,7 @@ def test_the_link_goes_only_to_the_owners_verified_email_and_confirms_once(clien
     assert token not in "\n".join(rec.getMessage() for rec in caplog.records)
 
 
-def test_a_stolen_inbox_or_another_session_is_not_enough(client, db, world, linked):
+def test_the_link_alone_or_another_session_is_not_enough(client, db, world, linked):
     op, owner = world["operator_id"], world["owner"]
     cid = waiting_change(client, world)
     assert send(client, owner, cid).status_code == 202
@@ -99,6 +99,22 @@ def test_a_stolen_inbox_or_another_session_is_not_enough(client, db, world, link
     refused = [d["code"] for _, d in audits(db, "payment_account.confirm_link_refused")]
     assert refused == ["link_other_account", "link_invalid", "link_invalid"]
     # The right owner still can.
+    assert use(client, owner, token).status_code == 200
+
+
+def test_an_inbox_alone_cannot_reset_the_password_and_confirm(client, db, world, linked):
+    """Whoever holds only the inbox could reset the password and sign in: refused for 24 hours after a change."""
+    op, owner = world["operator_id"], world["owner"]
+    cid = waiting_change(client, world)
+    assert send(client, owner, cid).status_code == 202
+    _, token = emailed(db, owner)
+    db.execute("""UPDATE users SET created_at = now() - interval '30 days', password_changed_at = now()
+                  WHERE id = %s""", (owner["id"],))
+    r = use(client, owner, token)
+    assert r.status_code == 403 and r.json()["code"] == "password_changed_recently"
+    assert account_row(db, op) == (ACC, "4321", "active")
+    assert [d["code"] for _, d in audits(db, "payment_account.confirm_link_refused")] == ["password_changed_recently"]
+    db.execute("UPDATE users SET password_changed_at = now() - interval '25 hours' WHERE id = %s", (owner["id"],))
     assert use(client, owner, token).status_code == 200
 
 

@@ -3879,7 +3879,8 @@ export const emailOnlineAccountChangeLink = <ThrowOnError extends boolean = fals
  *
  * Confirm the payout account change with the link emailed to you: needs BOTH your signed-in session and the
  * link. Another business's or an unknown link: 404 link_invalid; sent to another account: 403 link_other_account;
- * used or expired: 410 link_invalid. Refusals are audited too.
+ * used or expired: 410 link_invalid; within 24 hours of a password change (an inbox alone can reset it): 403
+ * password_changed_recently. Refusals are audited too.
  */
 export const confirmOnlineAccountChangeByEmail = <ThrowOnError extends boolean = false>(options: Options<ConfirmOnlineAccountChangeByEmailData, ThrowOnError>): RequestResult<ConfirmOnlineAccountChangeByEmailResponses, ConfirmOnlineAccountChangeByEmailErrors, ThrowOnError> => (options.client ?? client).post<ConfirmOnlineAccountChangeByEmailResponses, ConfirmOnlineAccountChangeByEmailErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

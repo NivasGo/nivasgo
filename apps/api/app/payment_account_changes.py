@@ -164,6 +164,14 @@ def use_link(conn: psycopg.Connection, token: str, operator_id: UUID, owner_id: 
         raise ApiError(403, "link_other_account")
     if link["used_at"] is not None or link["expired"]:
         raise ApiError(410, "link_invalid")
+    # Whoever holds only the inbox could reset the password and sign in: no confirming by email for 24 hours after
+    # a password change (setting the first password at sign-up doesn't count).
+    recent = conn.execute(
+        """SELECT coalesce(password_changed_at > created_at + interval '1 minute'
+                           AND password_changed_at > now() - interval '24 hours', false) AS recent
+           FROM users WHERE id = %s""", (owner_id,)).fetchone()
+    if recent["recent"]:
+        raise ApiError(403, "password_changed_recently")
     result = confirm_by_owner(conn, link["change_id"], operator_id, owner_id, "owner_email")
     conn.execute("UPDATE payment_account_change_links SET used_at = now() WHERE id = %s", (link["id"],))
     return result

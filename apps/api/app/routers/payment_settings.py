@@ -304,7 +304,8 @@ def confirm_online_account_change_by_email(body: ConfirmLinkIn,
                                            conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Confirm the payout account change with the link emailed to you: needs BOTH your signed-in session and the
     link. Another business's or an unknown link: 404 link_invalid; sent to another account: 403 link_other_account;
-    used or expired: 410 link_invalid. Refusals are audited too."""
+    used or expired: 410 link_invalid; within 24 hours of a password change (an inbox alone can reset it): 403
+    password_changed_recently. Refusals are audited too."""
     op = active_operator(user)
     try:
         ratelimit.hit(conn, "payout_link_use", str(user.id), LINK_USES_PER_USER)

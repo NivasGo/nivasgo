@@ -2079,6 +2079,8 @@ export const en = {
   "oc.le.missing.ownerEmail":
     "Verify your email first (on the Account page). A listing goes live only when an owner's mobile and email are both verified.",
   "error.link_invalid": "This link has expired or was already used. Ask for a new one.",
+  "error.password_changed_recently":
+    "Your password was changed in the last 24 hours. For your safety, confirm this payout account change after 24 hours.",
   "error.link_other_account":
     "This link was sent to another account. Log in as the person it was sent to, then open it again.",
   "error.signup_expired": "This took too long. Ask for a new code and start again.",

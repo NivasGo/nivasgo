@@ -40612,7 +40612,7 @@
           "payment settings"
         ],
         "summary": "Confirm Online Account Change By Email",
-        "description": "Confirm the payout account change with the link emailed to you: needs BOTH your signed-in session and the\nlink. Another business's or an unknown link: 404 link_invalid; sent to another account: 403 link_other_account;\nused or expired: 410 link_invalid. Refusals are audited too.",
+        "description": "Confirm the payout account change with the link emailed to you: needs BOTH your signed-in session and the\nlink. Another business's or an unknown link: 404 link_invalid; sent to another account: 403 link_other_account;\nused or expired: 410 link_invalid; within 24 hours of a password change (an inbox alone can reset it): 403\npassword_changed_recently. Refusals are audited too.",
         "operationId": "confirm_online_account_change_by_email",
         "security": [
           {

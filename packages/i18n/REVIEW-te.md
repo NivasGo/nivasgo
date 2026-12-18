@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3522 to review
+## UI strings (packages/i18n/src/te.ts): 3523 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1886,6 +1886,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `shortlist.deviceNote` | Shortlisted on this device. Log in to keep them in your account. | ఈ పరికరంలో షార్ట్‌లిస్ట్ అయ్యాయి. మీ ఖాతాలో ఉంచుకోవడానికి లాగిన్ అవ్వండి. | |
 | `oc.le.missing.ownerEmail` | Verify your email first (on the Account page). A listing goes live only when an owner's mobile and email are both verified. | ముందుగా మీ ఇమెయిల్‌ను ధృవీకరించండి (ఖాతా పేజీలో). యజమాని మొబైల్ మరియు ఇమెయిల్ రెండూ ధృవీకరించినప్పుడే జాబితా ప్రచురించబడుతుంది. | |
 | `error.link_invalid` | This link has expired or was already used. Ask for a new one. | ఈ లింక్ గడువు ముగిసింది లేదా ఇప్పటికే వాడబడింది. కొత్తది అడగండి. | |
+| `error.password_changed_recently` | Your password was changed in the last 24 hours. For your safety, confirm this payout account change after 24 hours. | గత 24 గంటల్లో మీ పాస్‌వర్డ్ మార్చబడింది. మీ భద్రత కోసం, ఈ చెల్లింపు ఖాతా మార్పును 24 గంటల తర్వాత నిర్ధారించండి. | |
 | `error.link_other_account` | This link was sent to another account. Log in as the person it was sent to, then open it again. | ఈ లింక్ వేరే ఖాతాకు పంపబడింది. అది పంపబడిన వ్యక్తిగా లాగిన్ అయి, మళ్లీ తెరవండి. | |
 | `error.signup_expired` | This took too long. Ask for a new code and start again. | దీనికి చాలా సమయం పట్టింది. కొత్త కోడ్ అడిగి మళ్లీ ప్రారంభించండి. | |
 | `error.email_in_use` | Another account already uses this email. | ఈ ఇమెయిల్‌ను మరో ఖాతా ఇప్పటికే వాడుతోంది. | |
