@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type TurnstileApi = {
   render(el: HTMLElement, options: Record<string, unknown>): string;
@@ -65,4 +65,20 @@ export function Turnstile({
 
   // 4.0625rem = the widget's 65px at the default text size; it keeps the space so the form does not jump.
   return <div ref={box} className="min-h-[4.0625rem]" data-testid="turnstile" />;
+}
+
+/**
+ * The widget for sign-up, login and guest requests: `token` to send (null until Cloudflare answers; the API
+ * then refuses with captcha_failed while TURNSTILE_AUTH is on), and `reset()` after each try, because a
+ * token works once. No site key (null) shows nothing.
+ */
+export function useTurnstile(siteKey: string | null) {
+  const [token, setToken] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
+  const widget = siteKey ? <Turnstile key={round} siteKey={siteKey} onToken={setToken} /> : null;
+  const reset = useCallback(() => {
+    setToken(null);
+    setRound((n) => n + 1);
+  }, []);
+  return { token, widget, reset };
 }

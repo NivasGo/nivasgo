@@ -11,6 +11,7 @@ import {
   type ActionResult,
 } from "@/app/login/actions";
 import { FinishAccount } from "@/components/auth/FinishAccount";
+import { useTurnstile } from "@/components/Turnstile";
 import {
   ChannelChoice,
   CodeField,
@@ -33,19 +34,22 @@ import {
  * no SMS; "Use a code instead" sends a 6-digit code ("We've sent a code", never whether an account
  * exists), and a number with no account goes on to "Finish creating your account". Email: email +
  * password. Anything wrong is "Mobile number (Email) or password is incorrect". Tokens become httpOnly
- * cookies on the server.
+ * cookies on the server. Password login carries a Cloudflare Turnstile token (`siteKey`).
  */
 export function LoginForm({
   locale,
   next,
   audience = "tenant",
   mobileLogin = false,
+  siteKey = null,
 }: {
   locale: Locale;
   next?: string;
   audience?: "tenant" | "owner";
   /** MOBILE_LOGIN_ENABLED: offer the Mobile tab (mobile + password, or a code). */
   mobileLogin?: boolean;
+  /** Turnstile site key for the bot check on password login (TURNSTILE_SITE_KEY). */
+  siteKey?: string | null;
 }) {
   const router = useRouter();
   const tr = (k: MessageKey, p?: Record<string, string | number>) => t(locale, k, p);
@@ -63,6 +67,7 @@ export function LoginForm({
   const [error, setError] = useState<{ field: FieldName; message: string } | null>(null);
   const [sentAt, setSentAt] = useState(0);
   const [pending, start] = useTransition();
+  const captcha = useTurnstile(siteKey);
   const errorFor = (f: FieldName) => (error?.field === f ? error.message : null);
 
   const fail = (r: ActionResult) => {
@@ -105,7 +110,12 @@ export function LoginForm({
   const passwordLogin = () =>
     start(async () => {
       setError(null);
-      const r = await passwordLoginAction(channel === "phone" ? { phone } : { email }, password);
+      const r = await passwordLoginAction(
+        channel === "phone" ? { phone } : { email },
+        password,
+        captcha.token,
+      );
+      captcha.reset();
       if (r.ok && !("finish" in r)) go(r.next);
       else fail(r);
     });
@@ -156,6 +166,7 @@ export function LoginForm({
               {tr("password.forgot")}
             </Link>
           </div>
+          {captcha.widget}
           <button
             type="submit"
             className={ui.primary}
@@ -186,6 +197,7 @@ export function LoginForm({
               {tr("password.forgot")}
             </Link>
           </div>
+          {captcha.widget}
           <button
             type="submit"
             className={ui.primary}

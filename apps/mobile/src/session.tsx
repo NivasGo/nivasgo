@@ -380,6 +380,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           phone: input.phone,
           accept_terms: input.acceptTerms,
           language: apiLanguage(input.language),
+          client: "mobile" as const, // the app has no Turnstile widget (the API exempts it)
         };
         const client = anonymous();
         const sent =

@@ -4,6 +4,7 @@ import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { signUpAction } from "@/app/login/actions";
+import { useTurnstile } from "@/components/Turnstile";
 import {
   EmailField,
   ErrorNote,
@@ -41,17 +42,20 @@ const CHOICES: { value: Audience; title: MessageKey; text: MessageKey; icon: str
  * in), a password, and for owners "Property name or legal name"; one consent line. No SMS. The next screen says
  * "Check your email" whatever happened (a new account is signed in; an email that already has one is told by
  * email instead), so nothing is revealed here. Errors show under their field; a disabled button says what is
- * missing.
+ * missing. A Cloudflare Turnstile check (`siteKey`) goes with the form.
  */
 export function SignupForm({
   locale,
   next,
   audience,
+  siteKey = null,
 }: {
   locale: Locale;
   next?: string;
   /** Fixed by the page (/owner/signup); otherwise the person chooses first. */
   audience?: Audience;
+  /** Turnstile site key (TURNSTILE_SITE_KEY). */
+  siteKey?: string | null;
 }) {
   const router = useRouter();
   const [chosen, setChosen] = useState<Audience | null>(audience ?? null);
@@ -65,6 +69,7 @@ export function SignupForm({
   const [checkEmail, setCheckEmail] = useState<string | null>(null);
   const [error, setError] = useState<{ field: FieldName; message: string } | null>(null);
   const [pending, start] = useTransition();
+  const captcha = useTurnstile(siteKey);
   const tr = (k: MessageKey, p?: Record<string, string | number>) => t(locale, k, p);
   const errorFor = (f: FieldName) => (error?.field === f ? error.message : null);
   const fail = (code: string, retryAfter?: number) =>
@@ -82,7 +87,9 @@ export function SignupForm({
         acceptTerms: terms,
         language: locale,
         businessName: owner ? business : undefined,
+        turnstileToken: captcha.token,
       });
+      captcha.reset();
       if (!r.ok) return fail(r.code, r.retryAfter);
       // Signed in (a new account) or not (the email already has one): the same screen either way.
       const to = "next" in r && r.next ? r.next : undefined;
@@ -208,6 +215,7 @@ export function SignupForm({
         </label>
       )}
       <TermsField locale={locale} checked={terms} onChange={setTerms} error={errorFor("terms")} />
+      {captcha.widget}
       <button type="submit" className={ui.primary} disabled={pending || missing !== null}>
         {missing ? tr(missing) : tr("signup.create")}
       </button>

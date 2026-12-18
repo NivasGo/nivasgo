@@ -43,7 +43,7 @@ const MAPS: Record<string, { connect: string[]; img: string[] }> = {
   },
 };
 
-// Cloudflare Turnstile on the forms anyone can send (web only). Its script is added by our nonce'd code
+// Cloudflare Turnstile on the forms anyone can send and on login (web and admin). Its script is added by our nonce'd code
 // ('strict-dynamic'); the widget is an iframe from this origin.
 const TURNSTILE = "https://challenges.cloudflare.com";
 
@@ -90,11 +90,12 @@ export function contentSecurityPolicy(i: CspInput): string {
         "'self'",
         ...storage,
         ...maps.connect,
-        ...(web ? [...GATEWAYS.connect, TURNSTILE] : []),
+        ...(web ? GATEWAYS.connect : []),
+        TURNSTILE,
         ...(i.dev ? ["ws:", "wss:"] : []),
       ],
     ],
-    ["frame-src", web ? [...GATEWAYS.frame, TURNSTILE] : ["'none'"]],
+    ["frame-src", [...(web ? GATEWAYS.frame : []), TURNSTILE]],
     ["worker-src", ["'self'", "blob:"]],
     ["form-action", ["'self'", ...(web ? GATEWAYS.form : [])]],
     ["frame-ancestors", ["'none'"]],

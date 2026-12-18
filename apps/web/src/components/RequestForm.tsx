@@ -19,6 +19,7 @@ import {
   sendVisitRequest,
 } from "@/app/listing/[slug]/request/actions";
 import { guestRequestAction } from "@/app/login/actions";
+import { useTurnstile } from "@/components/Turnstile";
 import {
   GuestCheckEmail,
   GuestChoice,
@@ -43,8 +44,8 @@ type Props = {
   holdHours: number;
   needsName: boolean;
   rescheduleVisitId?: string;
-  /** Not logged in: offer "Log in" or "Continue as guest". */
-  guest?: { loginHref: string };
+  /** Not logged in: offer "Log in" or "Continue as guest" (with the Turnstile check, siteKey). */
+  guest?: { loginHref: string; siteKey: string | null };
   /** From the listing page's booking panel: the chosen room type (roomKey) and move-in date. */
   initialRoomKey?: string;
   initialMoveIn?: string;
@@ -59,6 +60,7 @@ export function RequestForm(p: Props) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const router = useRouter();
   const id = useId();
+  const captcha = useTurnstile(p.guest?.siteKey ?? null);
   const [tab, setTab] = useState<"visit" | "book">(p.rescheduleVisitId ? "visit" : p.initialTab);
   // The page title names the open tab (the browser tab, history and screen readers).
   useEffect(() => {
@@ -132,7 +134,9 @@ export function RequestForm(p: Props) {
       acceptTerms: guest.terms,
       language: locale,
       request,
+      turnstileToken: captcha.token,
     });
+    captcha.reset();
     if (r.ok) {
       setGuestSent(guest.email.trim());
       return;
@@ -248,7 +252,12 @@ export function RequestForm(p: Props) {
       <GuestChoice locale={locale} loginHref={p.guest.loginHref} onGuest={() => setAsGuest(true)} />
     );
   }
-  const guestBlock = asGuest && <GuestDetails locale={locale} guest={guest} onChange={setGuest} />;
+  const guestBlock = asGuest && (
+    <>
+      <GuestDetails locale={locale} guest={guest} onChange={setGuest} />
+      {captcha.widget}
+    </>
+  );
   // A guest's Terms box sits right above the button, with its error beside it.
   const termsBlock = asGuest && (
     <TermsField

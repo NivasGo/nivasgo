@@ -8,6 +8,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { RequestForm } from "@/components/RequestForm";
 import { publicClient } from "@/lib/api";
 import { getLocale } from "@/lib/locale";
+import { authSiteKey } from "@/lib/turnstile";
 
 type P = {
   params: Promise<{ slug: string }>;
@@ -87,7 +88,14 @@ export default async function RequestPage({ params, searchParams }: P) {
           respondHours={slots?.respond_hours ?? 12}
           holdHours={slots?.hold_hours ?? 24}
           needsName={!user?.name}
-          guest={user ? undefined : { loginHref: `/login?next=${encodeURIComponent(here)}` }}
+          guest={
+            user
+              ? undefined
+              : {
+                  loginHref: `/login?next=${encodeURIComponent(here)}`,
+                  siteKey: authSiteKey(),
+                }
+          }
           rescheduleVisitId={
             reschedule && /^[0-9a-f-]{36}$/.test(reschedule) ? reschedule : undefined
           }
