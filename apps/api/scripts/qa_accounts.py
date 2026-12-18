@@ -17,6 +17,7 @@ import sys
 import psycopg
 from psycopg.rows import dict_row
 
+from app import upi_ids
 from app.auth import audit
 from app.config import settings
 
@@ -60,7 +61,21 @@ def setup(conn: psycopg.Connection, *, admin: str, owner: str, tenant: str, oper
             verified += 1
     new = _grant(conn, accounts["admin"]["id"], "platform_admin", None)
     new += _grant(conn, accounts["owner"]["id"], "owner", op["id"])
+    _payee_is_owner(conn, op["id"], accounts["owner"]["id"], accounts["admin"]["id"])
     return verified, new
+
+
+def _payee_is_owner(conn: psycopg.Connection, operator_id, owner_id, admin_id) -> None:
+    """The demo operator's active UPI ID shows the seed's payee ("Ramesh Kumar"); a QA owner must see their own name.
+    A UPI ID row never changes, so the same demo UPI ID is added again under that name and checked by the QA admin."""
+    name = conn.execute("SELECT name FROM users WHERE id = %s", (owner_id,)).fetchone()["name"]
+    live = conn.execute("""SELECT upi_id, upi_name FROM operator_upi_ids
+                           WHERE operator_id = %s AND property_id IS NULL AND status = 'active'""",
+                        (operator_id,)).fetchone()
+    if live is None or not name or live["upi_name"] == name:
+        return
+    row = upi_ids.add(conn, operator_id, None, live["upi_id"], name, owner_id)
+    upi_ids.mark_matches(conn, row["id"], admin_id)
 
 
 def main() -> None:

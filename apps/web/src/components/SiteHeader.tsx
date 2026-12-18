@@ -50,10 +50,22 @@ export async function SiteHeader({
   const navLink =
     "flex min-h-11 items-center font-medium text-ink no-underline hover:text-ink-hover";
 
+  // A signed-in cue on every screen size: "Hi, Anil" opens the account page.
+  const firstName = user?.name?.trim().split(/\s+/)[0];
+  const hiChip = user && firstName && (
+    <Link
+      href="/account"
+      data-testid="header-hi"
+      className="flex h-11 max-w-[9rem] items-center truncate whitespace-nowrap rounded-chip border border-line-input px-3 text-small font-medium text-ink no-underline"
+    >
+      {t(locale, "header.hi", { name: firstName })}
+    </Link>
+  );
   const auth = (marker: boolean) =>
     user ? (
       <form action={logoutAction} className="flex items-center gap-1">
         {marker && <ShortlistSync />}
+        {marker && hiChip}
         <Link href="/bookings" className={`${navLink} whitespace-nowrap px-3`}>
           {t(locale, "bookingsAndVisits")}
         </Link>
@@ -115,7 +127,8 @@ export async function SiteHeader({
             <LanguageMenu current={locale} label={t(locale, "language.switch")} />
             {auth(true)}
           </div>
-          <div className="ml-auto nav:hidden">
+          <div className="ml-auto flex items-center gap-2 nav:hidden">
+            {hiChip}
             <MobileMenu label={t(locale, "header.menu")} closeLabel={t(locale, "header.closeMenu")}>
               <nav aria-label={t(locale, "nav.main")} className="flex flex-col">
                 {nav.map((n) => (

@@ -25,7 +25,7 @@ from fastapi.responses import Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
-from app import pdf, refs
+from app import datefmt, pdf, refs
 from app.auth import CurrentUser, audit
 from app.config import settings
 from app.errors import ApiError
@@ -518,12 +518,12 @@ def compliance_pdf(conn: psycopg.Connection, user: CurrentUser, org: dict, rows:
     export_id = uuid.uuid4()
     lbl = lambda k: label(k, language)  # noqa: E731
     doc_state = lambda d: lbl(f"AUTH_DOC_{d['status'].upper()}") + (  # noqa: E731
-        f" · {d['expires_on']:%b %Y}" if d["expires_on"] else "")
+        f" · {datefmt.month(d['expires_on'], language)}" if d["expires_on"] else "")
 
     def cctv(c: dict) -> str:
         if not c["checked_at"]:
             return lbl("AUTH_CCTV_NEVER")
-        return f"{c['cameras_working']}/{c['cameras_total']} · {c['checked_at']:%d %b %Y}" + (
+        return f"{c['cameras_working']}/{c['cameras_total']} · {datefmt.full_day(c['checked_at'], language)}" + (
             f" · {lbl('AUTH_CCTV_OVERDUE')}" if c["overdue"] else "")
 
     data = pdf.table_pdf(
@@ -545,21 +545,21 @@ def compliance_pdf(conn: psycopg.Connection, user: CurrentUser, org: dict, rows:
 # Residents PDF columns: (label, the fields it needs, value). A column appears only when the purpose allows
 # every field it needs.
 RESIDENT_COLUMNS = (
-    ("AUTH_COL_HOSTEL", (), lambda r, lb: f"{r['property']} · {r['locality']}"),
-    ("COL_ROOM_BED", ("room", "bed"), lambda r, lb: f"{r['room']} {r['bed']}"),
-    ("COL_NAME", ("full_name",), lambda r, lb: r["full_name"]),
-    ("COL_GENDER", ("gender",), lambda r, lb: r["gender"]),
-    ("COL_PHONE", ("phone",), lambda r, lb: r["phone"]),
-    ("COL_ID", ("id_type", "id_masked"), lambda r, lb: f"{r['id_type']} {r['id_masked']}"),
-    ("COL_ADDRESS", ("permanent_address",), lambda r, lb: r["permanent_address"]),
+    ("AUTH_COL_HOSTEL", (), lambda r, lb, lang: f"{r['property']} · {r['locality']}"),
+    ("COL_ROOM_BED", ("room", "bed"), lambda r, lb, lang: f"{r['room']} {r['bed']}"),
+    ("COL_NAME", ("full_name",), lambda r, lb, lang: r["full_name"]),
+    ("COL_GENDER", ("gender",), lambda r, lb, lang: r["gender"]),
+    ("COL_PHONE", ("phone",), lambda r, lb, lang: r["phone"]),
+    ("COL_ID", ("id_type", "id_masked"), lambda r, lb, lang: f"{r['id_type']} {r['id_masked']}"),
+    ("COL_ADDRESS", ("permanent_address",), lambda r, lb, lang: r["permanent_address"]),
     ("COL_WORK", ("occupation", "employer_or_institute"),
-     lambda r, lb: " · ".join(x for x in (r["occupation"], r["employer_or_institute"]) if x)),
+     lambda r, lb, lang: " · ".join(x for x in (r["occupation"], r["employer_or_institute"]) if x)),
     ("COL_EMERGENCY", ("emergency_contact_name", "emergency_contact_phone"),
-     lambda r, lb: f"{r['emergency_contact_name']} {r['emergency_contact_phone']}"),
-    ("COL_MOVE_IN", ("move_in_date",), lambda r, lb: f"{r['move_in_date']:%d %b %Y}"),
+     lambda r, lb, lang: f"{r['emergency_contact_name']} {r['emergency_contact_phone']}"),
+    ("COL_MOVE_IN", ("move_in_date",), lambda r, lb, lang: datefmt.full_day(r["move_in_date"], lang)),
     ("AUTH_COL_MOVE_OUT", ("move_out_date",),
-     lambda r, lb: f"{r['move_out_date']:%d %b %Y}" if r["move_out_date"] else "—"),
-    ("COL_POLICE", ("police_verification",), lambda r, lb: lb(f"POLICE_{r['police_verification'].upper()}")),
+     lambda r, lb, lang: datefmt.full_day(r["move_out_date"], lang) if r["move_out_date"] else "—"),
+    ("COL_POLICE", ("police_verification",), lambda r, lb, lang: lb(f"POLICE_{r['police_verification'].upper()}")),
 )
 
 
@@ -576,7 +576,7 @@ def residents_pdf(conn: psycopg.Connection, user: CurrentUser, org: dict, req: d
         subtitle=f"{org['name']} · {req['legal_reference']}",
         language=language,
         columns=[(lbl(k), False) for k, _, _ in cols],
-        rows=[[value(r, lbl) for _, _, value in cols] for r in shown["rows"]],
+        rows=[[value(r, lbl, language) for _, _, value in cols] for r in shown["rows"]],
         footer=org["name"],
         watermark=_watermark(language, org=org["name"], officer=_officer(user), ref=ref, export_id=export_id))
     return _record_export(conn, user, org, export_id=export_id, kind="residents", request_id=req["id"],

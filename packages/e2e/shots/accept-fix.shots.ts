@@ -141,9 +141,7 @@ test("Ashoka 4 sharing, guest Sai · Student: Accept opens the sheet everywhere"
     .click();
   await guest.waitForURL(/type=book/);
   await guest.getByRole("button", { name: en("guest.continue") }).click();
-  const roomType = guest.getByLabel(en("rooms.type"));
-  const option = roomType.locator("option", { hasText: / 4 sharing/ });
-  await roomType.selectOption((await option.getAttribute("value")) ?? "");
+  await guest.getByRole("radio", { name: / 4 sharing/ }).check();
   const phone = randomPhone();
   await guest.getByLabel(en("signup.name")).fill("Sai Kumar");
   await guest.getByLabel(en("login.phone")).fill(phone.slice(3));

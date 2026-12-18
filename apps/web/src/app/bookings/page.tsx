@@ -29,6 +29,7 @@ import { payBookingAction } from "@/app/payment/actions";
 import { PayButton } from "@/components/PayButton";
 import { PublicShell } from "@/components/PublicShell";
 import { ReportProblem } from "@/components/ReportProblem";
+import { mobileLoginEnabled } from "@/lib/auth-options";
 import { UpiStateCard, upiStateOf, type UpiState } from "@/components/UpiState";
 import { AcceptTimeButton, CancelRequestButton, Countdown } from "@/components/RequestActions";
 import { SetPasswordInline } from "@/components/auth/SetPasswordInline";
@@ -271,12 +272,14 @@ function Detail({
   disputes,
   order,
   payOpts,
+  mobileLogin,
 }: {
   locale: Locale;
   item: Item;
   disputes: Dispute[];
   order?: UpiPayment;
   payOpts?: PayOpts;
+  mobileLogin: boolean;
 }) {
   const open = OPEN.includes(item.status);
   return (
@@ -405,7 +408,15 @@ function Detail({
         </div>
       )}
 
-      {order && <UpiStateCard order={order} disputes={disputes} locale={locale} link />}
+      {order && (
+        <UpiStateCard
+          order={order}
+          disputes={disputes}
+          locale={locale}
+          link
+          mobileLogin={mobileLogin}
+        />
+      )}
       <ContactBlock locale={locale} item={item} />
       <Disputes locale={locale} item={item} disputes={disputes} />
       {open && (
@@ -452,12 +463,14 @@ function SentSummary({
   holdHours,
   last4,
   hasPassword,
+  mobileLogin,
 }: {
   locale: Locale;
   item: Item;
   holdHours: number;
   last4: string | null;
   hasPassword: boolean;
+  mobileLogin: boolean;
 }) {
   const hours = Math.max(
     1,
@@ -466,7 +479,7 @@ function SentSummary({
   const steps =
     item.kind === "booking"
       ? [
-          t(locale, "sent.book.step1"),
+          t(locale, mobileLogin ? "sent.book.step1" : "sent.book.step1.email"),
           t(locale, "sent.book.step2", {
             amount: formatPaise(item.booking_amount_paise),
             hours: holdHours,
@@ -476,7 +489,7 @@ function SentSummary({
           }),
         ]
       : [
-          t(locale, "sent.visit.step1"),
+          t(locale, mobileLogin ? "sent.visit.step1" : "sent.visit.step1.email"),
           t(locale, "sent.visit.step2"),
           t(locale, "sent.visit.step3", { when: when(locale, item.slot_at) }),
         ];
@@ -603,6 +616,7 @@ export default async function BookingsPage({
     ? ((await visitSlots({ client, path: { slug: justSent.listing.slug } })).data?.hold_hours ?? 24)
     : 24;
   // The summary offers "Set a password" itself, so the header banner stays out of the way.
+  const mobileLogin = await mobileLoginEnabled();
   const offerPassword = !!justSent && !user.has_password;
 
   return (
@@ -616,6 +630,7 @@ export default async function BookingsPage({
             holdHours={holdHours}
             last4={user.phone ? user.phone.slice(-4) : null}
             hasPassword={!!user.has_password}
+            mobileLogin={mobileLogin}
           />
         )}
         {failed ? (
@@ -666,6 +681,7 @@ export default async function BookingsPage({
                   disputes={disputes.data ?? []}
                   order={order}
                   payOpts={payOpts}
+                  mobileLogin={mobileLogin}
                 />
               )}
             </div>

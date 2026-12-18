@@ -17265,7 +17265,7 @@ export type SettlementStatementPdfData = {
         /**
          * Language
          */
-        language?: 'en' | 'te';
+        language?: 'en' | 'te' | 'hi';
     };
     url: '/v1/stays/{stay_id}/settlement.pdf';
 };
@@ -27231,7 +27231,7 @@ export type ExportAuthorityPropertiesData = {
         /**
          * Language
          */
-        language?: 'en' | 'te';
+        language?: 'en' | 'te' | 'hi';
         /**
          * Gender Policy
          */
@@ -27551,7 +27551,7 @@ export type ExportRequestResidentsData = {
         /**
          * Language
          */
-        language?: 'en' | 'te';
+        language?: 'en' | 'te' | 'hi';
     };
     url: '/v1/authority/requests/{request_id}/residents.pdf';
 };
@@ -30037,7 +30037,7 @@ export type MyInvoicePdfData = {
         /**
          * Language
          */
-        language?: 'en' | 'te';
+        language?: 'en' | 'te' | 'hi';
     };
     url: '/v1/owner/plan/invoices/{invoice_id}/invoice.pdf';
 };
@@ -31389,7 +31389,7 @@ export type BookExportPdfData = {
         /**
          * Language
          */
-        language?: 'en' | 'te';
+        language?: 'en' | 'te' | 'hi';
     };
     url: '/v1/book/export.pdf';
 };

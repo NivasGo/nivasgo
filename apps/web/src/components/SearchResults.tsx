@@ -10,6 +10,7 @@ import { FiltersButton } from "@/components/Filters";
 import { Icon } from "@/components/icons";
 import { ActiveFilters } from "@/components/ActiveFilters";
 import { ResultRow } from "@/components/ListingCards";
+import { PhoneCollapse } from "@/components/PhoneCollapse";
 import { MapView, type MapCircle, type MapPin } from "@/components/MapView";
 import { SortSelect } from "@/components/SortSelect";
 import { publicClient } from "@/lib/api";
@@ -86,30 +87,41 @@ export async function SearchResults({
     <div className="flex flex-col">
       <div className="border-b border-line bg-surface">
         <div className="page flex flex-col gap-3 py-3">
-          <CompactSearch query={query} locale={locale} placeName={anchorName} />
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="min-w-0 basis-full md:basis-0 md:flex-1">
-              <FilterChips query={query} locale={locale} near={near} view={view} />
+          <PhoneCollapse
+            label={
+              activeFilterCount(query)
+                ? t(locale, "filters.count", { count: activeFilterCount(query) })
+                : t(locale, "filters.title")
+            }
+          >
+            <CompactSearch query={query} locale={locale} placeName={anchorName} />
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="min-w-0 basis-full md:basis-0 md:flex-1">
+                <FilterChips query={query} locale={locale} near={near} view={view} />
+              </div>
+              <FiltersButton
+                query={query}
+                locale={locale}
+                near={near}
+                activeCount={activeFilterCount(query)}
+                label={t(locale, "chip.more")}
+              />
+              <Link
+                href={mapHref}
+                className="hidden h-11 shrink-0 items-center gap-1.5 rounded-chip border border-line-input bg-surface px-4 font-semibold text-ink no-underline hover:bg-surface-subtle sm:flex"
+              >
+                <Icon name="pin" size={16} />
+                {view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
+              </Link>
             </div>
-            <FiltersButton
-              query={query}
-              locale={locale}
-              near={near}
-              activeCount={activeFilterCount(query)}
-              label={t(locale, "chip.more")}
-            />
-            <Link
-              href={mapHref}
-              className="hidden h-11 shrink-0 items-center gap-1.5 rounded-chip border border-line-input bg-surface px-4 font-semibold text-ink no-underline hover:bg-surface-subtle sm:flex"
-            >
-              <Icon name="pin" size={16} />
-              {view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
-            </Link>
-          </div>
+          </PhoneCollapse>
         </div>
       </div>
       <div className="page flex flex-col gap-4 pb-12 pt-5">
-        <nav aria-label={t(locale, "breadcrumb")} className="text-small text-ink-muted">
+        <nav
+          aria-label={t(locale, "breadcrumb")}
+          className="hidden text-small text-ink-muted md:block"
+        >
           <ol className="flex flex-wrap items-center gap-x-1 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:justify-center">
             {crumbs.map((c, i) => (
               <li key={i} className="flex items-center gap-1">

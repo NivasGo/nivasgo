@@ -1,4 +1,11 @@
-import { getListing, myOpenRequests, problemCode, visitSlots } from "@nivasgo/api-client";
+import {
+  getListing,
+  myBookings,
+  myOpenRequests,
+  myVisits,
+  problemCode,
+  visitSlots,
+} from "@nivasgo/api-client";
 import { t } from "@nivasgo/i18n";
 import { WEB_SESSION, currentUser, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
@@ -14,6 +21,9 @@ type P = {
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ type?: string; reschedule?: string; room?: string; move_in?: string }>;
 };
+
+const OPEN_VISIT = ["requested", "confirmed", "new_time_proposed"];
+const OPEN_BOOKING = ["requested", "accepted", "confirmed"];
 
 // The tab's name is the page title (RequestForm keeps it in step when the tab changes).
 export async function generateMetadata({ searchParams }: P): Promise<Metadata> {
@@ -56,6 +66,18 @@ export default async function RequestPage({ params, searchParams }: P) {
   const { data: open } = user
     ? await myOpenRequests({ client: await sessionClient(WEB_SESSION) })
     : { data: undefined };
+  // An open request for this place, shown before the form (the API refuses a second one of the same kind).
+  const mine = user ? await sessionClient(WEB_SESSION) : undefined;
+  const [myV, myB] = mine
+    ? await Promise.all([
+        myVisits({ client: mine, query: { limit: 50 } }),
+        myBookings({ client: mine, query: { limit: 50 } }),
+      ])
+    : [undefined, undefined];
+  const openHere = [
+    ...(myV?.data?.items ?? []).filter((v) => OPEN_VISIT.includes(v.status)),
+    ...(myB?.data?.items ?? []).filter((b) => OPEN_BOOKING.includes(b.status)),
+  ].filter((i) => i.listing.slug === slug);
   const place = locale === "te" && listing.locality_te ? listing.locality_te : listing.locality;
 
   return (
@@ -70,6 +92,21 @@ export default async function RequestPage({ params, searchParams }: P) {
             {place} · {t(locale, `gender.${listing.gender_policy}`)}
           </p>
         </div>
+        {!reschedule && openHere.length > 0 && (
+          <div
+            role="status"
+            data-testid="request-already-open"
+            className="flex flex-col gap-1 rounded-card border border-line bg-surface p-4"
+          >
+            <b>{t(locale, "error.request_already_open")}</b>
+            <Link
+              href={`/bookings?ref=${openHere[0]!.ref}`}
+              className="flex min-h-11 items-center font-medium"
+            >
+              {t(locale, "bookingsAndVisits")} ›
+            </Link>
+          </div>
+        )}
         {open && (
           <p className="text-small text-ink-muted">
             {t(locale, "request.openLimit", { limit: open.limit, open: open.open })}
@@ -79,6 +116,7 @@ export default async function RequestPage({ params, searchParams }: P) {
           locale={locale}
           propertyId={listing.id}
           initialTab={type === "book" ? "book" : "visit"}
+          womenOnly={listing.gender_policy === "girls"}
           slots={slots?.slots ?? []}
           videoVisits={listing.video_visits}
           rooms={listing.fresh ? listing.rooms : []}
