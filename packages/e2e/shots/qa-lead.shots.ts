@@ -105,19 +105,18 @@ test("request to book: women-only confirm, room radios, then the open-request no
 });
 
 test("owner: Money with a loss and Payment settings", async ({ browser, request }) => {
-  const login = await request.post(`${API_URL}/v1/auth/login`, {
+  const login = await request.post(`${API_URL}/v1/auth/password/login`, {
     data: { email: emailFor(SEED_OWNER_PHONE), password: demoPassword(), client: "web" },
   });
   const token = ((await login.json()) as { access_token?: string }).access_token;
   const headers = { authorization: `Bearer ${token}` };
-  const props = (await (await request.get(`${API_URL}/v1/properties`, { headers })).json()) as {
-    items?: { id: string }[];
-  };
+  const props = (await (await request.get(`${API_URL}/v1/properties`, { headers })).json()) as
+    { id: string }[] | { items?: { id: string }[] };
   const cats = (await (await request.get(`${API_URL}/v1/book/categories`, { headers })).json()) as {
     id: string;
     key: string;
   }[];
-  const propertyId = props.items?.[0]?.id;
+  const propertyId = (Array.isArray(props) ? props : props.items)?.[0]?.id;
   const category = cats.find((c) => c.key === "repairs")?.id;
   if (propertyId && category) {
     // A repair bigger than anything received this month, so "So far this month" is a loss.
