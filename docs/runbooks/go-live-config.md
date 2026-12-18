@@ -435,3 +435,16 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
     error in the plan's status (a missing role permission shows there and as `access_denied` scans).
 24. **Security alarms:** the four `security-*` CloudWatch alarms exist and the alarms e-mail subscription is
     confirmed; a test burst of wrong codes on staging trips `security-auth-failures`.
+
+## Hindi (hi)
+
+Hindi is a third language (migration 085, `packages/i18n/src/hi.ts`, `apps/api/app/notifications/catalog_hi.py`).
+Before announcing it:
+
+- A native speaker reviews `packages/i18n/REVIEW-hi.md` (every string is a draft) and corrections go into the source files.
+- SMS (DLT) and WhatsApp templates have no Hindi: a Hindi reader gets the whole message in English
+  (`notify()` falls back per message, so a chain never mixes languages). Register Hindi DLT / Meta templates, then add rows.
+- PDFs (register, rent roll, receipts, invoices) are English / Telugu only: no Devanagari font in the PDF pipeline yet.
+- Web/app fonts: Hind is shipped as a Latin subset, so Devanagari draws with the device's own font until a Devanagari
+  subset is added to `packages/ui-tokens/scripts/build_fonts.py`.
+- Help articles, legal pages and place names (`name_te`) have no Hindi and show English.

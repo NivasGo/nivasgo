@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  apiLanguage,
+  noticeLanguage,
   errorMessage,
   formatPaise,
   t,
@@ -61,7 +61,7 @@ export function MoveInForm({
   );
   const bedOpt = beds.find((b) => b.bedId === (chosenBooking?.bedId ?? bed));
   const [phone, setPhone] = useState("");
-  const [lang, setLang] = useState<"en" | "te">(apiLanguage(locale));
+  const [lang, setLang] = useState<"en" | "te">(noticeLanguage(locale));
   const [challenge, setChallenge] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [verified, setVerified] = useState(false);

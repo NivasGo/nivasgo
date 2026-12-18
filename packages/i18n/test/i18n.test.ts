@@ -12,6 +12,7 @@ import {
   formatPaise,
   formatPhone,
   formatTime,
+  apiLanguage,
   hi,
   locales,
   monthBehindText,
@@ -23,7 +24,7 @@ import {
   taskTitle,
   te,
 } from "../src";
-import { renderReviewFile } from "../scripts/review-file";
+import { renderHindiReviewFile, renderReviewFile } from "../scripts/review-file";
 
 describe("wording table (docs/design/README.md)", () => {
   it("uses the mandatory English words", () => {
@@ -92,15 +93,44 @@ describe("wording table (docs/design/README.md)", () => {
     expect("మీ PGలు").toMatch(/\bPGs?\b|PGలు|పీజీ/);
   });
 
-  it("Hindi is partial: only known keys, the same {placeholders}, English for the rest", () => {
+  it("has Hindi for every English key, with the same {placeholders}", () => {
     const vars = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    expect(Object.keys(hi).sort()).toEqual(Object.keys(en).sort());
     for (const [key, value] of Object.entries(hi)) {
-      expect(key in en, key).toBe(true);
-      expect(vars(value!), key).toEqual(vars(en[key as keyof typeof en]));
+      expect(value.trim(), key).not.toBe("");
+      expect(vars(value), key).toEqual(vars(en[key as keyof typeof en]));
     }
     expect(t("hi", "header.findPlace")).toBe("जगह खोजें");
-    expect(t("hi", "scheduleVisit")).toBe(en.scheduleVisit); // not translated yet: English
+    expect(t("hi", "scheduleVisit")).toBe("विज़िट शेड्यूल करें");
     expect(locales).toEqual(["en", "te", "hi"]);
+    expect(apiLanguage("hi")).toBe("hi");
+  });
+
+  it("uses the Hindi wording table and never the Hindi words for the banned ones", () => {
+    expect(hi.available).toBe("उपलब्ध");
+    expect(hi.moveIn).toBe("मूव-इन");
+    expect(hi.moveOut).toBe("मूव-आउट");
+    expect(hi.pendingRent).toBe("बाकी किराया");
+    expect(hi.requestToBook).toBe("बुक करने का अनुरोध करें");
+    expect(hi.bookingAmount).toBe("बुकिंग राशि");
+    expect(hi.payments).toBe("भुगतान");
+    expect(hi.bookingsAndVisits).toBe("बुकिंग और विज़िट");
+    expect(hi.resident).toBe("निवासी");
+    // free, tour, token, dues, check-in / check-out, book now / book a bed, my requests
+    const banned = [
+      /फ्री|फ़्री|मुफ़्त|मुफ्त/,
+      /टूर/,
+      /टोकन/,
+      /ड्यूज़|ड्यूज|बकाया/,
+      /चेक[- ]?इन|चेक[- ]?आउट/,
+      /अभी बुक करें|बेड बुक करें/,
+      /मेरे अनुरोध/,
+      /आज रात|रात ठहर/,
+    ];
+    // The free plan is "निःशुल्क" (without charge); "money" only names the owner nav group and phone tab.
+    for (const [key, value] of Object.entries(hi)) {
+      for (const re of banned) expect(value, `${key}: "${value}"`).not.toMatch(re);
+    }
   });
 
   it("has Telugu for every English key", () => {
@@ -166,6 +196,14 @@ describe("REVIEW-te.md", () => {
   it("is up to date (run: pnpm --filter @nivasgo/i18n review-file)", () => {
     const onDisk = readFileSync(new URL("../REVIEW-te.md", import.meta.url), "utf8");
     expect(onDisk).toBe(renderReviewFile());
+  });
+});
+
+describe("REVIEW-hi.md", () => {
+  it("is up to date and marks every Hindi string as a draft", () => {
+    const onDisk = readFileSync(new URL("../REVIEW-hi.md", import.meta.url), "utf8");
+    expect(onDisk).toBe(renderHindiReviewFile());
+    expect(onDisk).toContain("draft, needs native review");
   });
 });
 

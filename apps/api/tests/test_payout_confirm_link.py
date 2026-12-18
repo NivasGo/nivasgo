@@ -58,7 +58,7 @@ def test_the_link_goes_only_to_the_owners_verified_email_and_confirms_once(clien
     assert token not in link[3]  # only the SHA-256 is stored
     tpl = db.execute("""SELECT category, priority, sensitive FROM notification_templates
                         WHERE event_key = 'payment_account.confirm_link'""").fetchall()
-    assert {tuple(t) for t in tpl} == {("security", "urgent", True)} and len(tpl) == 2  # en + te
+    assert {tuple(t) for t in tpl} == {("security", "urgent", True)} and len(tpl) == 3  # en + te + hi
     assert account_row(db, op) == (ACC, "4321", "active")  # nothing changes until the link is used
 
     r = use(client, owner, token)

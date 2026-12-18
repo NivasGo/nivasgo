@@ -315,3 +315,17 @@ def test_allowlist_mode_is_ignored_outside_staging_and_wraps_every_channel_in_qa
 def test_ses_region_defaults_to_hyderabad(monkeypatch):
     monkeypatch.delenv("SES_REGION", raising=False)
     assert Settings().ses_region == "ap-south-2"
+
+
+def test_hindi_message_uses_the_hindi_row_and_falls_back_to_english_when_a_channel_has_none(conn):
+    # Email has a Hindi row: the message is queued in Hindi.
+    notify(conn, event_key="account.password_reset", channels=["email_ses"], language="hi",
+           variables={"link": "https://x.test/r"}, to_email="a@example.com")
+    # The SMS OTP has no Hindi row (DLT registration): the whole message goes out in English.
+    notify(conn, event_key="auth.otp", channels=["sms_dlt", "whatsapp"], language="hi",
+           variables={"code": "246810"}, to_phone=PHONE)
+    rows = conn.execute("SELECT event_key, language FROM notifications_outbox ORDER BY id").fetchall()
+    assert [(r["event_key"], r["language"]) for r in rows] == [("account.password_reset", "hi"), ("auth.otp", "en")]
+    with pytest.raises(TemplateMissing):  # English is never a fallback for a missing English row
+        notify(conn, event_key="booking.nonexistent", channels=["sms_dlt"], language="hi", variables={},
+               to_phone=PHONE)

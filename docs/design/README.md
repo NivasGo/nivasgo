@@ -144,6 +144,25 @@ NivasGo lists **places to live**: PGs, hostels, co-living and student housing (m
 /hostels/hyderabad page). "Who can stay" (women / men / anyone) is separate from the type. The i18n tests
 fail on "PG"/"PGs" outside type labels and type pages, and on hotel words.
 
+### Hindi wording (draft, needs native review: `packages/i18n/REVIEW-hi.md`)
+
+| English | Hindi | Never (Hindi) |
+|---|---|---|
+| Available (beds) | उपलब्ध | फ्री, मुफ़्त |
+| Schedule visit | विज़िट शेड्यूल करें | टूर |
+| Request to book | बुक करने का अनुरोध करें | अभी बुक करें, बेड बुक करें |
+| Booking amount · Payment due | बुकिंग राशि · देय भुगतान | टोकन |
+| Move-in / Move-out | मूव-इन / मूव-आउट | चेक-इन / चेक-आउट |
+| Pending rent | बाकी किराया | ड्यूज़, बकाया |
+| Payments | भुगतान | |
+| Bookings & visits | बुकिंग और विज़िट | मेरे अनुरोध |
+| Resident | निवासी | |
+| Held for booking · Occupied · On notice · Repair | बुकिंग के लिए रोका गया · भरा हुआ · नोटिस पर · मरम्मत में | |
+
+The i18n tests ban the right-hand column in `hi.ts`. Brand, reference prefixes (BK-, PY-), ₹ and digits stay as is.
+Hindi has no reviewed strings yet; the Hindi font is Hind (Devanagari), as for Telugu body text. SMS (DLT) and
+WhatsApp templates are English / Telugu only until Hindi versions are registered; email and push have Hindi.
+
 Status words:
 - Bed: Available · Held for booking · Occupied · On notice · Repair
 - Visit: Requested · Confirmed · New time proposed · Completed · Declined · Expired

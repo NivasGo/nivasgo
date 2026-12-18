@@ -2853,7 +2853,7 @@ export type ConsentStart = {
     /**
      * Language
      */
-    language?: 'en' | 'te';
+    language?: 'en' | 'te' | 'hi';
 };
 
 /**
@@ -3706,7 +3706,7 @@ export type FinishIn = {
     /**
      * Language
      */
-    language?: 'en' | 'te';
+    language?: 'en' | 'te' | 'hi';
     /**
      * Accept Terms
      *
@@ -3748,7 +3748,7 @@ export type ForgotIn = {
     /**
      * Language
      */
-    language?: 'en' | 'te';
+    language?: 'en' | 'te' | 'hi';
 };
 
 /**
@@ -4145,7 +4145,7 @@ export type GuestDetails = {
     /**
      * Language
      */
-    language?: 'en' | 'te';
+    language?: 'en' | 'te' | 'hi';
     /**
      * Client
      */
@@ -5450,7 +5450,7 @@ export type Me = {
     /**
      * Language
      */
-    language: 'en' | 'te';
+    language: 'en' | 'te' | 'hi';
     /**
      * Signup Business Name
      *
@@ -5708,7 +5708,7 @@ export type MoveInIn = {
      *
      * Language for the resident's messages; defaults to the consent code's language, else Telugu
      */
-    language?: 'en' | 'te' | null;
+    language?: 'en' | 'te' | 'hi' | null;
     /**
      * Booking Id
      *
@@ -6385,7 +6385,7 @@ export type OnboardingIn = {
     /**
      * Language
      */
-    language?: 'en' | 'te';
+    language?: 'en' | 'te' | 'hi';
     property: OnboardingProperty;
     /**
      * Accept Owner Terms
@@ -6652,7 +6652,7 @@ export type OtpRequestIn = {
     /**
      * Language
      */
-    language?: 'en' | 'te';
+    language?: 'en' | 'te' | 'hi';
 };
 
 /**
@@ -6700,7 +6700,7 @@ export type OtpVerifyIn = {
     /**
      * Language
      */
-    language?: 'en' | 'te';
+    language?: 'en' | 'te' | 'hi';
     /**
      * Sign-up and guest requests: create the account now (by mobile only), or log into the existing one
      */
@@ -8949,7 +8949,7 @@ export type ProfileIn = {
     /**
      * Language
      */
-    language?: 'en' | 'te' | null;
+    language?: 'en' | 'te' | 'hi' | null;
 };
 
 /**
@@ -10018,7 +10018,7 @@ export type RentReminder = {
      *
      * The resident's message language (chosen at move-in)
      */
-    language: 'en' | 'te';
+    language: 'en' | 'te' | 'hi';
     /**
      * Property Name
      */
@@ -11553,7 +11553,7 @@ export type SignupIn = {
     /**
      * Language
      */
-    language?: 'en' | 'te';
+    language?: 'en' | 'te' | 'hi';
     /**
      * Client
      */
@@ -12722,7 +12722,7 @@ export type TemplateRow = {
     /**
      * Language
      */
-    language: 'en' | 'te';
+    language: 'en' | 'te' | 'hi';
     /**
      * Kind
      */

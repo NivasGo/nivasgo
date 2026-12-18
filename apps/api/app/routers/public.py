@@ -15,6 +15,7 @@ from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
 from app.integrations import maps
+from app.languages import Language
 from app.pagination import Page, PageParams, page_params
 from app.security import ratelimit
 
@@ -540,7 +541,7 @@ def get_listing(slug: str, conn: psycopg.Connection = Depends(get_conn, scope="f
 class HelpFeedbackIn(BaseModel):
     slug: str = Field(pattern=r"^[a-z0-9-]{2,60}$", description="The help article")
     helpful: bool
-    language: Literal["en", "te", "hi"] = "en"
+    language: Language = "en"
 
 
 class HelpFeedbackOut(BaseModel):

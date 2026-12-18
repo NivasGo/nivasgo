@@ -18,6 +18,7 @@ import psycopg
 
 from app import datefmt
 from app.config import settings
+from app.languages import message_language
 from app.money import rupees
 from app.notifications.service import notify
 from app.pdf_text import label
@@ -190,7 +191,7 @@ def _owner_contact(conn: psycopg.Connection, operator_id: UUID) -> dict | None:
 
 
 def _lang(who: dict) -> str:
-    return who["language"] if who["language"] in ("en", "te") else "en"
+    return message_language(who["language"])
 
 
 def post_bills(conn: psycopg.Connection, on: date, catch_up_days: int = 7) -> int:

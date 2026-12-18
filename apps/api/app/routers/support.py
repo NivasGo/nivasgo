@@ -31,6 +31,7 @@ from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
 from app.integrations import turnstile
+from app.languages import Language, message_language
 from app.notifications import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.routers.auth import EMAIL_PATTERN
@@ -40,7 +41,6 @@ public_router = APIRouter(prefix="/public", tags=["public"])
 admin_router = APIRouter(prefix="/admin", tags=["admin"])
 
 Topic = Literal["booking", "payment", "safety", "listing", "account", "other", "grievance"]
-Language = Literal["en", "te", "hi"]
 PHONE = r"^\+91[6-9]\d{9}$"
 PER_CONTACT = (3, 3600)       # tickets an hour from one mobile number or email
 PER_IP = (5, 3600)            # tickets an hour from one visitor IP
@@ -73,7 +73,7 @@ def _flood_check(conn: psycopg.Connection, bucket: str) -> None:
              AND u.email_verified_at IS NOT NULL ORDER BY u.id""").fetchall()
     for a in admins:
         notify(conn, event_key="admin.support_flood", channels=["email_ses"],
-               language="te" if a["language"] == "te" else "en", variables={"count": str(ALL_TICKETS_ALERT)},
+               language=message_language(a["language"]), variables={"count": str(ALL_TICKETS_ALERT)},
                to_email=a["email"], user_id=a["id"], dedupe_key=f"admin.support_flood:{bucket}:{hour}:{a['id']}")
 
 
@@ -121,7 +121,7 @@ def create_support_ticket(body: TicketIn, request: Request, user: CurrentUser | 
            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
         (ref, body.topic, body.name.strip(), body.phone, body.email, (body.booking_ref or "").strip() or None,
          body.message.strip(), body.language))
-    language = "te" if body.language == "te" else "en"
+    language = message_language(body.language)
     if body.email:
         notify(conn, event_key="support.ack", channels=["email_ses"], language=language, variables={"ref": ref},
                to_email=body.email, dedupe_key=f"support_ack:{ref}")
@@ -165,7 +165,7 @@ def join_app_waitlist(body: WaitlistIn, request: Request,
     ratelimit.hit(conn, "app_waitlist_ip", ip, WAITLIST_PER_IP)
     ratelimit.hit(conn, "app_waitlist", _contact(body.phone, body.email), WAITLIST_PER_CONTACT)
     _flood_check(conn, "app_waitlist_all")
-    language = "te" if body.language == "te" else "en"
+    language = message_language(body.language)
     if body.email:
         secret, expires = secrets.token_urlsafe(32), f"{CONFIRM_LINK_HOURS} hours"
     else:

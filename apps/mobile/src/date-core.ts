@@ -31,7 +31,7 @@ export function monthStart(iso: string, months = 0): string {
 
 /** "December 2026" for a month. */
 export function monthTitle(locale: Locale, first: string): string {
-  return new Intl.DateTimeFormat(locale === "te" ? "te-IN" : "en-IN", {
+  return new Intl.DateTimeFormat(`${locale}-IN`, {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
@@ -40,7 +40,7 @@ export function monthTitle(locale: Locale, first: string): string {
 
 /** Monday-first short weekday names ("Mon" … "Sun"; Telugu names on Telugu screens). */
 export function weekdayNames(locale: Locale): string[] {
-  const f = new Intl.DateTimeFormat(locale === "te" ? "te-IN" : "en-IN", {
+  const f = new Intl.DateTimeFormat(`${locale}-IN`, {
     weekday: "short",
     timeZone: "UTC",
   });

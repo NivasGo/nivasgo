@@ -25,6 +25,7 @@ from app.auth import (
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
+from app.languages import Language
 from app.routers.auth import Me, OtpRequested, _OneIdentifier, build_me
 from app.security import otp, ratelimit, reauth
 from app.security.tokens import revoke_user_sessions
@@ -45,7 +46,7 @@ def me(user: CurrentUser = Depends(require_authenticated),
 
 class ProfileIn(BaseModel):
     name: str | None = Field(default=None, min_length=2, max_length=80)
-    language: Literal["en", "te"] | None = None
+    language: Language | None = None
 
 
 @router.patch("/me", response_model=Me)

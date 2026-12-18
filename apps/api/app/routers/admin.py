@@ -27,6 +27,7 @@ from app.auth import CurrentUser, audit, require
 from app.config import settings
 from app.db import get_conn
 from app.errors import ApiError
+from app.languages import Language
 from app.notifications.service import notify
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.privacy import KEPT_NOTE, build_export, erase_user, erasure_blockers
@@ -520,7 +521,7 @@ def payment_accounts(q: str | None = Query(default=None, max_length=60),
 class TemplateRow(BaseModel):
     event_key: str
     channel: str
-    language: Literal["en", "te"]
+    language: Language
     kind: str
     provider_template_id: str | None
     needs_registration: bool = Field(description="Still a PLACEHOLDER id: register it with the provider")

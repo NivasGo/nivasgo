@@ -1,6 +1,13 @@
 "use client";
 
-import { formatDayMonth, localeNames, t, whatsAppShareUrl, type Locale } from "@nivasgo/i18n";
+import {
+  formatDayMonth,
+  localeNames,
+  locales,
+  t,
+  whatsAppShareUrl,
+  type Locale,
+} from "@nivasgo/i18n";
 import QRCode from "qrcode";
 import { useEffect, useRef, useState } from "react";
 import { btn } from "@/components/owner/ui";
@@ -34,7 +41,7 @@ export function InviteSheet({
   const dialog = useRef<HTMLDialogElement>(null);
   const [qr, setQr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [lang, setLang] = useState<"en" | "te">(locale === "te" ? "te" : "en");
+  const [lang, setLang] = useState<Locale>(locale);
   const [revoked, setRevoked] = useState(false);
   const [busy, setBusy] = useState(false);
   const roleText = invite.role ? t(locale, `role.${invite.role}`) : "";
@@ -113,7 +120,7 @@ export function InviteSheet({
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-1 font-medium">{t(locale, "invite.messageLanguage")}</legend>
               <div className="flex gap-2">
-                {(["en", "te"] as const).map((l) => (
+                {locales.map((l) => (
                   <button
                     key={l}
                     type="button"

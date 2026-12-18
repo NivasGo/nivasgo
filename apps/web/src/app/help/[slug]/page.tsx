@@ -62,7 +62,7 @@ export default async function HelpArticle({ params }: Props) {
         </div>
         <HelpFeedback
           slug={slug}
-          language={locale === "hi" ? "hi" : apiLanguage(locale)}
+          language={apiLanguage(locale)}
           labels={{
             question: t(locale, "help.feedback.question"),
             yes: t(locale, "help.feedback.yes"),

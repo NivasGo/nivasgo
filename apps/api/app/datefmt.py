@@ -1,6 +1,6 @@
-"""Dates in messages, in the reader's language: the web's formatDate / formatDateTime (packages/i18n, Intl en-IN and
-te-IN) in Python, so an email or SMS reads like the screen. Telugu never gets English day or month names; the time
-stays "6:00 PM" in both, as on the web. Always IST.
+"""Dates in messages, in the reader's language: the web's formatDate / formatDateTime (packages/i18n, Intl en-IN,
+te-IN and hi-IN) in Python, so an email or SMS reads like the screen. Telugu and Hindi never get English day or month
+names; the time stays "6:00 PM" in all three, as on the web. Always IST.
 
 notify() formats any date or datetime variable with these, in the message's language (app/notifications/service.py),
 so callers pass the date itself, never a formatted string.
@@ -18,6 +18,10 @@ DAYS_TE = ("సోమ", "మంగళ", "బుధ", "గురు", "శుక�
 MONTHS_SHORT_TE = ("జన", "ఫిబ్ర", "మార్చి", "ఏప్రి", "మే", "జూన్", "జులై", "ఆగ", "సెప్టెం", "అక్టో", "నవం", "డిసెం")
 MONTHS_TE = ("జనవరి", "ఫిబ్రవరి", "మార్చి", "ఏప్రిల్", "మే", "జూన్", "జులై", "ఆగస్టు", "సెప్టెంబర్", "అక్టోబర్",
              "నవంబర్", "డిసెంబర్")
+DAYS_HI = ("सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि", "रवि")
+MONTHS_SHORT_HI = ("जन॰", "फ़र॰", "मार्च", "अप्रैल", "मई", "जून", "जुल॰", "अग॰", "सित॰", "अक्टू॰", "नव॰", "दिस॰")
+MONTHS_HI = ("जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर",
+             "दिसंबर")
 
 
 def day(d: date, language: str) -> str:
@@ -26,6 +30,8 @@ def day(d: date, language: str) -> str:
         d = d.astimezone(IST).date()
     if language == "te":
         return f"{d.day} {MONTHS_SHORT_TE[d.month - 1]}, {DAYS_TE[d.weekday()]}"
+    if language == "hi":
+        return f"{DAYS_HI[d.weekday()]}, {d.day} {MONTHS_SHORT_HI[d.month - 1]}"
     return f"{DAYS_EN[d.weekday()]}, {d.day} {MONTHS_SHORT_EN[d.month - 1]}"
 
 
@@ -42,7 +48,7 @@ def when(dt: datetime, language: str) -> str:
 
 def month(d: date, language: str) -> str:
     """"January 2027" / "జనవరి 2027"."""
-    names = MONTHS_TE if language == "te" else MONTHS_EN
+    names = {"te": MONTHS_TE, "hi": MONTHS_HI}.get(language, MONTHS_EN)
     return f"{names[d.month - 1]} {d.year}"
 
 
@@ -50,7 +56,7 @@ def full_day(d: date, language: str) -> str:
     """"1 Jan 2027" / "1 జన 2027" (a receipt's date paid)."""
     if isinstance(d, datetime):
         d = d.astimezone(IST).date()
-    names = MONTHS_SHORT_TE if language == "te" else MONTHS_SHORT_EN
+    names = {"te": MONTHS_SHORT_TE, "hi": MONTHS_SHORT_HI}.get(language, MONTHS_SHORT_EN)
     return f"{d.day} {names[d.month - 1]} {d.year}"
 
 

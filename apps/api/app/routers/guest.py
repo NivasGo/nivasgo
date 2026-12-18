@@ -25,6 +25,7 @@ from app.db import get_conn
 from app.errors import ApiError
 from app.flags import require_flag
 from app.integrations import turnstile
+from app.languages import Language
 from app.notifications import notify
 from app.routers.auth import EMAIL_PATTERN, Phone
 from app.routers.requests import BookingIn, VisitIn
@@ -42,7 +43,7 @@ class GuestDetails(BaseModel):
     email: str = Field(pattern=EMAIL_PATTERN, max_length=254, description="The confirm link goes here")
     phone: str = Phone
     accept_terms: bool = Field(description="Must be true: accepts the current terms of use and privacy notice")
-    language: Literal["en", "te"] = "en"
+    language: Language = "en"
     client: Literal["web", "mobile"] = "web"
     turnstile_token: str | None = Field(default=None, max_length=2048,
                                         description="Cloudflare Turnstile token; required from web and admin")
