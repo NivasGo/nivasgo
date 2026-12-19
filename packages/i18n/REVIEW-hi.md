@@ -3647,7 +3647,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `deleteAccount.help.contact` | Contact us | हमसे संपर्क करें | draft, needs native review | |
 | `deleteAccount.footer` | Delete my account | मेरा खाता मिटाएं | draft, needs native review | |
 
-## Email and push templates (apps/api/app/notifications/catalog_hi.py): 133 to review
+## Email and push templates (apps/api/app/notifications/catalog_hi.py): 134 to review
 
 | Template | Subject | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -3663,7 +3663,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `account.password_changed` / email | आपका NivasGo पासवर्ड बदल दिया गया | NivasGo: आपके खाते का पासवर्ड बदल दिया गया और दूसरे डिवाइस से लॉग आउट कर दिया गया। अगर यह आपने नहीं किया, तो उसे रीसेट करें या तुरंत NivasGo सहायता से संपर्क करें। | draft, needs native review | |
 | `support.ack` / email | हमें आपका संदेश मिल गया (NivasGo) | हमें आपका संदेश मिल गया। आपका टिकट नंबर {ref} है। हम इसी ईमेल पर जवाब देंगे; दोबारा लिखें तो यह नंबर बताएं। | draft, needs native review | |
 | `system.test_email` / email | NivasGo टेस्ट ईमेल | यह NivasGo की ओर से एक टेस्ट ईमेल है ({env})। | draft, needs native review | |
-| `rent.due` / email | {date} को किराया देय है | {property} में आपका {amount} का किराया {date} को देय है।\n\nकिराये की अवधि: {period}\n\nअगर आप पहले ही भुगतान कर चुके हैं, तो इस ईमेल को अनदेखा करें।\n\n{link} | draft, needs native review | |
+| `rent.due` / email | {date} को किराया देय है | {property} में आपका {amount} का किराया {date} को देय है।\n\nकिराये की अवधि: {period}\nकमरा: {room}\nबेड: {bed}\nकिसे भुगतान करें: {payee}\nरेफ़रेंस: {ref}\n\nअगर आप पहले ही भुगतान कर चुके हैं, तो इस ईमेल को अनदेखा करें।\n\n{link} | draft, needs native review | |
+| `rent.due_today` / email | आज किराया देय है | {property} में आपका {amount} का किराया आज, {date}, देय है।\n\nकिराये की अवधि: {period}\nकमरा: {room}\nबेड: {bed}\nकिसे भुगतान करें: {payee}\nरेफ़रेंस: {ref}\n\nअगर आप पहले ही भुगतान कर चुके हैं, तो इस ईमेल को अनदेखा करें।\n\n{link} | draft, needs native review | |
 | `payment.receipt` / email | भुगतान मिला: रसीद {number} | हमें आपका {amount} का भुगतान मिल गया। धन्यवाद।\n\nभुगतान की तारीख: {date}\nभुगतान करने वाला: {payer}\nभुगतान पाने वाला: {payee}\nकिसलिए: {purpose}\nतरीका: {method}\nसंदर्भ: {ref}\nरसीद नंबर: {number} | draft, needs native review | |
 | `waitlist.bed_open` / email | एक बेड उपलब्ध है | NivasGo: {property} ({room}) में एक बेड उपलब्ध है। उसके जाने से पहले बुक करने का अनुरोध करें: {link} | draft, needs native review | |
 | `waitlist.bed_open` / push | NivasGo | आपका पूछा हुआ बेड उपलब्ध है। अनुरोध करने के लिए NivasGo खोलें। | draft, needs native review | |
@@ -3745,7 +3746,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.authority_officer_added` / email | प्राधिकरण अधिकारी जोड़ा गया | NivasGo एडमिन: {by} ने {officer} को {org} के प्राधिकरण पोर्टल की पहुंच दी। अगर आपको इसकी उम्मीद नहीं थी, तो एडमिन कंसोल (प्राधिकरण संगठन) में जांचें और टीम को बताएं। | draft, needs native review | |
 | `upload.quarantined` / email | एक फ़ाइल वायरस जांच में विफल रही | NivasGo: आपके खाते से या आपकी प्रॉपर्टी के लिए अपलोड की गई एक फ़ाइल हमारी वायरस जांच में विफल रही, इसलिए उसे हटा दिया गया। कृपया साफ़ प्रति अपलोड करें। अगर यह फिर हो, तो अपने फ़ोन या कंप्यूटर में वायरस स्कैन करें। | draft, needs native review | |
 | `upload.quarantined` / push | NivasGo | एक फ़ाइल हमारी वायरस जांच में विफल रही और हटा दी गई। जानकारी के लिए NivasGo खोलें। | draft, needs native review | |
-| `account.new_device` / email | नए डिवाइस पर लॉग इन हुआ | NivasGo: आपके खाते में अभी एक नए डिवाइस पर लॉग इन हुआ है। अगर यह आप थे, तो इस संदेश को अनदेखा करें। अगर नहीं, तो तुरंत NivasGo सहायता से संपर्क करें। | draft, needs native review | |
+| `account.new_device` / email | आपके NivasGo खाते में नया लॉग इन | आपके NivasGo खाते में अभी एक नए डिवाइस पर लॉग इन हुआ है।\n\nडिवाइस: {device}\nसमय: {when} IST\n\nअगर यह आप थे, तो कुछ करने की ज़रूरत नहीं है। अगर नहीं, तो अभी अपना पासवर्ड रीसेट करें: इससे आप बाकी सभी डिवाइस से भी लॉग आउट हो जाएँगे।\n\n{link} | draft, needs native review | |
 | `account.new_device` / push | NivasGo | आपके खाते में एक नए डिवाइस पर लॉग इन हुआ। अगर यह आप नहीं थे, तो NivasGo खोलें। | draft, needs native review | |
 | `admin.malware_found` / email | फ़ाइल क्वारंटीन की गई | NivasGo एडमिन: वायरस स्कैन ने अपलोड {upload} ({purpose}, {signature}) को क्वारंटीन किया। अपलोड करने वाले और मालिक को बता दिया गया है। जानकारी: ऑडिट लॉग, action upload.quarantined। | draft, needs native review | |
 | `account.password_changed` / push | NivasGo | आपका पासवर्ड बदल दिया गया। अगर यह आप नहीं थे, तो NivasGo खोलें। | draft, needs native review | |
@@ -3785,7 +3786,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `complaint.updated` / email | आपकी शिकायत पर अपडेट | आपकी शिकायत {ref} अब: {status}। देखें क्या हुआ: {link} | draft, needs native review | |
 | `complaint.updated` / push | NivasGo | आपकी शिकायत पर अपडेट है। क्या हुआ, यह देखने के लिए NivasGo खोलें। | draft, needs native review | |
 
-## Email layout words and buttons (catalog_hi.py): 23 to review
+## Email layout words and buttons (catalog_hi.py): 28 to review
 
 | Key | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|
@@ -3810,8 +3811,13 @@ registration, and a Hindi reader gets the English text on those channels.
 | `booking.accepted` | बुकिंग राशि का भुगतान करें | draft, needs native review | |
 | `booking.confirmed` | बुकिंग देखें | draft, needs native review | |
 | `rent.due` | किराया चुकाएं | draft, needs native review | |
+| `rent.due_today` | किराया चुकाएं | draft, needs native review | |
+| `account.new_device` | आप नहीं थे? पासवर्ड रीसेट करें | draft, needs native review | |
 | `rent.payment_link` | किराया चुकाएं | draft, needs native review | |
 | `deposit.payment_link` | डिपॉज़िट चुकाएं | draft, needs native review | |
+| `on` | {system} पर {what} | draft, needs native review | |
+| `browser` | वेब ब्राउज़र | draft, needs native review | |
+| `app` | NivasGo ऐप | draft, needs native review | |
 
 ## Privacy notice in the consent code message (apps/api/app/notifications/catalog.py): 1 to review
 

@@ -13,6 +13,9 @@ LINK = "https://nivasgo.example/bookings/BK-ABC234"
 SMS_STYLE = ("NivasGo: {property} accepted your request and is holding a bed. Pay the {amount} booking amount by "
              "{pay_by} to confirm. Details: {link}")
 VALUES = {"property": "Sri Sai PG", "amount": "₹9,000", "pay_by": "Sat, 20 Dec, 6:00 PM", "link": LINK}
+# The primary button's cell: brand colour as bgcolor, inline background and a 1px gradient (Gmail dark mode).
+PRIMARY = ('<td bgcolor="#B63A22" style="background-color:#B63A22;'
+           'background-image:linear-gradient(#B63A22,#B63A22)')
 
 
 def test_an_sms_style_template_becomes_greeting_lines_and_one_button():
@@ -53,7 +56,7 @@ def test_values_never_change_the_shape_or_take_the_button():
                                    f"See the request: {LINK}"]
     page = render_html("x", text, "en", S)
     assert f'href="{LINK}"' in page and 'href="https://evil' not in page  # someone's URL stays plain text
-    assert page.count("display:inline-block;background:#0E2236") == 1
+    assert page.count(PRIMARY) == 1
     two_lines = email_text("NivasGo: {property} declined. Reason: {reason}. Details: {link}",
                            {"property": "A", "reason": "Full\nTry later", "link": LINK}, "en", "visit.declined", "R")
     assert "Try later" in two_lines
@@ -65,8 +68,8 @@ def test_layout_has_the_lockup_greeting_one_labelled_button_and_the_footer():
     page = render_html("Your bed is held", email_text(SMS_STYLE, VALUES, "en", "booking.accepted", "Priya"), "en", S)
     assert '<img src="https://nivasgo.example/brand/lockup-email.png"' in page and 'alt="NivasGo"' in page
     assert "Hi Priya," in page and "font-size:16px" in page
-    assert page.count("display:inline-block;background:#0E2236") == 1  # one primary button
-    assert f'href="{LINK}" style="display:inline-block;background:#0E2236' in page and ">Pay booking amount</a>" in page
+    assert page.count(PRIMARY) == 1  # one primary button
+    assert f'href="{LINK}" style="display:inline-block' in page and ">Pay booking amount</span></span></a>" in page
     assert "You got this email because" in page and 'href="https://nivasgo.example/contact"' in page
     for path in ("/legal/terms", "/legal/privacy", "/legal/grievance"):
         assert f'href="https://nivasgo.example{path}"' in page
@@ -141,3 +144,45 @@ def test_every_email_and_push_has_a_hindi_template_with_the_same_variables():
         if language == "en" and channel in ("email_ses", "push_expo"):
             hi = by_key[(event, channel, "hi")]
             assert hi.variables == t.variables and hi.category == t.category, (event, channel)
+
+
+def test_dark_mode_keeps_the_logo_tile_and_the_button_colours():
+    """Gmail's apps invert colours in dark mode and ignore color-scheme; they leave background images alone. So the
+    logo's white tile and the button's brand colour are also 1px gradients, and the button's white label sits in
+    Gmail's screen/difference blend pair. Apple Mail and Outlook get color-scheme: light only."""
+    page = render_html("x", email_text(SMS_STYLE, VALUES, "en", "booking.accepted", "Priya"), "en", S)
+    assert '<meta name="color-scheme" content="light only">' in page and "color-scheme:light only" in page
+    assert '<body class="body"' in page  # what Gmail's "u + .body" selector needs
+    assert "u + .body .gmail-screen{background:#000000;mix-blend-mode:screen}" in page
+    assert "u + .body .gmail-difference{background:#000000;mix-blend-mode:difference}" in page
+    tile = page.index('<td bgcolor="#FFFFFF" style="background-color:#FFFFFF;'
+                      'background-image:linear-gradient(#FFFFFF,#FFFFFF);border-radius:12px')
+    assert tile < page.index("/brand/lockup-email.png") < page.index("</td>", tile)  # the logo is on the tile
+    button = page.index(PRIMARY)
+    assert page.index('<span class="gmail-screen"><span class="gmail-difference" style="color:#FFFFFF">'
+                      'Pay booking amount</span></span>', button) > button
+    # A second action (Decline) stays an outline button; the first is the solid one.
+    two = render_html("x", "Hi.", "en", S, actions=[("Accept", LINK), ("Decline", LINK)])
+    assert two.count(PRIMARY) == 1 and "border:2px solid #0E2236" in two
+
+
+SENTENCE_CASE_WORDS = {"NivasGo", "UPI", "ID", "IST", "Free", "Contact", "PY"}
+
+
+def test_every_english_email_subject_is_sentence_case():
+    for t in CATALOG:
+        if t.channel != "email_ses" or t.language != "en":
+            continue
+        subject = re.sub(r"\{[a-z_]+\}", "", t.subject)
+        assert subject[:1].isupper(), t.subject
+        for word in re.findall(r"[A-Za-z]+", subject)[1:]:
+            assert word[0].islower() or word in SENTENCE_CASE_WORDS, (t.event_key, t.subject)
+
+
+def test_new_device_and_rent_due_today_subjects():
+    subjects = {(t.event_key, t.language): t.subject for t in CATALOG if t.channel == "email_ses"}
+    assert subjects[("account.new_device", "en")] == "New login to your NivasGo account"
+    assert subjects[("rent.due_today", "en")] == "Rent due today"
+    assert subjects[("rent.due", "en")] == "Rent due on {date}"
+    for event in ("account.new_device", "rent.due_today"):
+        assert {"te", "hi"} <= {lang for (e, lang) in subjects if e == event}, event

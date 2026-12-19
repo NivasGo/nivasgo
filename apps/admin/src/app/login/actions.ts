@@ -11,8 +11,8 @@ import {
 } from "@nivasgo/api-client";
 import {
   ADMIN_SESSION,
-  deviceId,
   endSession,
+  loginHeaders,
   sessionClient,
   storeSession,
   apiClient,
@@ -45,7 +45,7 @@ export async function passwordLoginAction(
   }
   const { data, error } = await passwordLogin({
     client: await apiClient(),
-    headers: { "x-device-id": await deviceId(ADMIN_SESSION) },
+    headers: await loginHeaders(ADMIN_SESSION),
     body: { email: e, password, client: "admin", turnstile_token: turnstileToken },
   });
   if (!data) return { ok: false, code: problemCode(error), retryAfter: retryAfter(error) };

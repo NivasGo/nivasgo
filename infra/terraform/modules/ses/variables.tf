@@ -23,3 +23,14 @@ variable "dmarc_policy" {
     error_message = "none, quarantine or reject."
   }
 }
+
+variable "dmarc_rua" {
+  description = "Optional mailbox for DMARC aggregate reports (rua=mailto:...). Empty: no rua tag, the record stays v=DMARC1; p=<policy>."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.dmarc_rua == "" || can(regex("^[^@\\s;,]+@[^@\\s;,]+$", var.dmarc_rua))
+    error_message = "An email address without mailto:, or empty."
+  }
+}

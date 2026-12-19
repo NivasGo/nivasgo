@@ -7,15 +7,16 @@ from datetime import date
 import psycopg
 from psycopg.rows import dict_row
 
-from app import datefmt
+from app import datefmt, rent
 from app.config import settings
 from app.notifications.catalog import CATALOG
 from app.resident_accounts import email_resident as _email_resident
-from tests.conftest import TEST_DSN
-from tests.test_invites import account, stay  # noqa: F401  (fixture)
+from tests.conftest import TEST_DSN, resident
+from tests.test_invites import RES_PHONE, account, stay  # noqa: F401  (fixture)
 
 VARS = {"amount": "₹9,000", "date": "1 Jan 2027", "payer": "Priya Reddy", "payee": "Sri Sai Girls PG",
         "purpose": "Rent for January 2027", "method": "UPI", "ref": "PY-ABC234", "number": "RCT/2026-27/00001"}
+RENT_DUE_KEYS = {"property", "amount", "date", "period", "room", "bed", "payee", "ref", "link"}
 ENGLISH_NAMES = re.compile(r"\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)")
 
 
@@ -25,7 +26,7 @@ def emails(db, event):
 
 
 def test_email_templates_exist_in_en_and_te_with_a_subject():
-    for event in ("rent.due", "payment.receipt", "payment.refund"):
+    for event in ("rent.due", "rent.due_today", "payment.receipt", "payment.refund"):
         got = {t.language: t for t in CATALOG if t.event_key == event and t.channel == "email_ses"}
         assert set(got) >= {"en", "te"}, event
         assert all(t.subject for t in got.values()), event
@@ -61,9 +62,9 @@ def test_the_rent_run_emails_a_linked_resident(client, db, world, stay):  # noqa
     db.execute("UPDATE residents SET user_id = %s WHERE id = %s", (linked["id"], stay["resident_id"]))
     r = client.post("/v1/billing/run", headers=world["owner"]["h"], json={"period": date.today().strftime("%Y-%m")})
     assert r.status_code < 300, r.text
-    sent = emails(db, "rent.due")
+    sent = emails(db, "rent.due") + emails(db, "rent.due_today")
     assert sent and sent[-1][0] == "person32@example.com"
-    assert set(sent[-1][2]) == {"property", "amount", "date", "period", "link"}
+    assert set(sent[-1][2]) == RENT_DUE_KEYS
     assert sent[-1][2]["link"].startswith(f"{settings.web_base_url}/pay/")  # the pay link, for what is pending
 
 
@@ -74,7 +75,7 @@ def test_telugu_rent_due_and_receipt_emails(client, db, world, stay):  # noqa: F
     db.execute("UPDATE users SET language = 'te' WHERE id = %s", (linked["id"],))
     db.execute("UPDATE residents SET user_id = %s WHERE id = %s", (linked["id"], stay["resident_id"]))
     client.post("/v1/billing/run", headers=world["owner"]["h"], json={"period": date.today().strftime("%Y-%m")})
-    due = emails(db, "rent.due")[-1]
+    due = (emails(db, "rent.due") + emails(db, "rent.due_today"))[-1]
     assert due[1] == "te"
     for key in ("date", "period"):
         assert not ENGLISH_NAMES.search(due[2][key]), due[2][key]
@@ -92,3 +93,32 @@ def test_telugu_rent_due_and_receipt_emails(client, db, world, stay):  # noqa: F
     for key in ("date", "purpose"):
         assert not ENGLISH_NAMES.search(v[key]), v[key]
 
+
+
+def test_rent_due_today_says_today_with_room_bed_payee_and_reference(client, db, world, girls_pg):
+    """Due today (IST, the app's clock): "Rent due today". Every rent-due email names the room and bed, who it is paid
+    to, and a readable reference (the stay's MI- until a payment is started, which has a PY-); never an id."""
+    db.execute("UPDATE operators SET rent_auto_from = '2026-01-01'")
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        today = rent.today(c)
+    r = client.post("/v1/stays/move-in", headers=world["owner"]["h"], json={
+        "bed_id": girls_pg["r101"]["beds"][0]["id"], "resident": resident(phone=RES_PHONE),
+        "move_in_date": str(today)})
+    assert r.status_code == 201, r.text
+    stay_id = r.json()["id"]
+    linked = account(db, "+919000400034", 34)
+    db.execute("UPDATE residents SET user_id = %s WHERE id = %s", (linked["id"], r.json()["resident_id"]))
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        assert rent.raise_due(c)["raised"] == 1
+        c.commit()
+    assert emails(db, "rent.due") == []
+    [(to, _, v)] = emails(db, "rent.due_today")
+    assert to == "person34@example.com" and set(v) == RENT_DUE_KEYS
+    room, bed, ref = db.execute("""SELECT r.label, b.label, s.ref FROM stays s JOIN beds b ON b.id = s.bed_id
+                                   JOIN rooms r ON r.id = b.room_id WHERE s.id = %s""", (stay_id,)).fetchone()
+    assert (v["room"], v["bed"], v["ref"]) == (room, bed, ref) and ref.startswith("MI-")
+    assert "Sri Sai" in v["payee"]
+    assert not re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-|ng_[0-9a-f]", str(v))  # readable references only
+    subject = [t.subject for t in CATALOG if (t.event_key, t.channel, t.language) == ("rent.due_today", "email_ses",
+                                                                                         "en")]
+    assert subject == ["Rent due today"]

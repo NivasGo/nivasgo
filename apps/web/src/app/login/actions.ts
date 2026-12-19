@@ -27,8 +27,8 @@ import type { Locale } from "@nivasgo/i18n";
 import {
   WEB_SESSION,
   apiClient,
-  deviceId,
   endSession,
+  loginHeaders,
   sessionClient,
   storeSession,
 } from "@nivasgo/web-session";
@@ -57,8 +57,8 @@ function normalizePhone(phone: string): string {
 
 const cleanEmail = (email: string) => email.trim().toLowerCase();
 const api = () => apiClient();
-/** This browser's device id for "New device logged in" notices (httpOnly cookie, never page scripts). */
-const device = async () => ({ "x-device-id": await deviceId(WEB_SESSION) });
+/** This browser's device id (httpOnly cookie, never page scripts) and User-Agent for "new login" emails. */
+const device = async () => loginHeaders(WEB_SESSION);
 const fail = (error: unknown) =>
   ({ ok: false, code: problemCode(error), retryAfter: retryAfter(error) }) as const;
 
