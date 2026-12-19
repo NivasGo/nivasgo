@@ -65,7 +65,7 @@ export function AuthShell({
             <LanguageMenu current={locale} label={t(locale, "language.switch")} outline />
           </div>
         </header>
-        <div className="flex flex-1 flex-col lg:items-center lg:justify-center lg:pb-10">
+        <div className="flex flex-1 flex-col lg:items-center lg:justify-center lg:py-8">
           <div
             className={`flex w-full flex-1 flex-col lg:flex-none ${wide ? "lg:max-w-[27.5rem]" : "lg:max-w-[26.25rem]"}`}
           >

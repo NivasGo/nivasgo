@@ -59,7 +59,9 @@ export async function logIn(
     return signUp(page, phone, { name: options.name, next });
   }
   if (!options.keepUrl) await page.goto(`${baseUrl}/login`);
-  await page.getByLabel(en("auth.emailLabel")).fill(options.email ?? emailFor(phone));
+  await page
+    .getByLabel(en(baseUrl === ADMIN_URL ? "admin.login.email" : "auth.emailLabel"))
+    .fill(options.email ?? emailFor(phone));
   await page.getByLabel(en("password"), { exact: true }).fill(demoPassword());
   await page
     .locator("form")

@@ -165,13 +165,7 @@ export function SignupForm({
         <p className="text-small text-ink-subtle">{tr("signup.mobileHint")}</p>
       </div>
       <div className="flex flex-col gap-1">
-        <PasswordField
-          locale={locale}
-          value={password}
-          onChange={setPassword}
-          isNew
-          help="signup.passwordHelpEmail"
-        />
+        <PasswordField locale={locale} value={password} onChange={setPassword} isNew />
         <FieldError message={errorFor("password")} />
       </div>
       {owner && (

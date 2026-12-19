@@ -440,10 +440,10 @@ export function PasswordField({
         {t(locale, label)}
       </label>
       {help && <p className="text-small text-ink-muted">{t(locale, help)}</p>}
-      <span className="flex items-center gap-2">
+      <span className="relative block">
         <input
           id={id}
-          className={`${ui.input} min-w-0 flex-1`}
+          className={`${ui.input} min-w-0 flex-1 pr-20`}
           type={shown ? "text" : "password"}
           autoComplete={isNew ? "new-password" : "current-password"}
           maxLength={128}
@@ -453,7 +453,7 @@ export function PasswordField({
         />
         <button
           type="button"
-          className="min-h-11 px-2 text-small text-ink"
+          className="absolute right-1 top-1 h-11 px-3.5 text-small font-semibold text-ink"
           aria-pressed={shown}
           onClick={() => setShown(!shown)}
         >
