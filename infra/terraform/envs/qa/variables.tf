@@ -60,6 +60,6 @@ variable "ssm_settings" {
     NOTIFY_ALLOWLIST_MODE    = "on"
     PAYMENTS_PROVIDER        = "simulated"
     ALLOW_SIMULATED_PAYMENTS = "true"
-    MAPS_PROVIDER            = "simulated"
+    MAPS_PROVIDER            = "google"
   }
 }
