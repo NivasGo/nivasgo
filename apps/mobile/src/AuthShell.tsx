@@ -20,6 +20,7 @@ export function LanguageChips() {
         <Pressable
           key={l}
           accessibilityRole="radio"
+          accessibilityLabel={`${tr("language.switch")}: ${localeNames[l]}`}
           accessibilityState={{ selected: l === locale }}
           onPress={() => setLocale(l)}
           style={st.langButton}
