@@ -17,6 +17,37 @@ import tokens from "@nivasgo/ui-tokens/tokens.json";
  * lives) is excluded from iCloud backup. The queue's key is in the keychain/keystore "this device only", so
  * even a copy of the ciphertext cannot be opened on another phone.
  */
+const BLOCKED_PERMISSIONS = [
+  "android.permission.SYSTEM_ALERT_WINDOW",
+  "android.permission.READ_EXTERNAL_STORAGE",
+  "android.permission.WRITE_EXTERNAL_STORAGE",
+  "android.permission.RECORD_AUDIO",
+  "android.permission.USE_BIOMETRIC",
+  "android.permission.USE_FINGERPRINT",
+  "android.permission.RECEIVE_BOOT_COMPLETED",
+  "android.permission.READ_APP_BADGE",
+  "com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE",
+  "com.anddoes.launcher.permission.UPDATE_COUNT",
+  "com.android.launcher.permission.INSTALL_SHORTCUT",
+  "com.android.launcher.permission.UNINSTALL_SHORTCUT",
+  "com.android.launcher.permission.READ_SETTINGS",
+  "com.android.launcher.permission.WRITE_SETTINGS",
+  "com.htc.launcher.permission.READ_SETTINGS",
+  "com.htc.launcher.permission.UPDATE_SHORTCUT",
+  "com.huawei.android.launcher.permission.CHANGE_BADGE",
+  "com.huawei.android.launcher.permission.READ_SETTINGS",
+  "com.huawei.android.launcher.permission.WRITE_SETTINGS",
+  "com.majeur.launcher.permission.UPDATE_BADGE",
+  "com.oppo.launcher.permission.READ_SETTINGS",
+  "com.oppo.launcher.permission.WRITE_SETTINGS",
+  "com.sec.android.provider.badge.permission.READ",
+  "com.sec.android.provider.badge.permission.WRITE",
+  "com.sonyericsson.home.permission.BROADCAST_BADGE",
+  "com.sonymobile.home.permission.PROVIDER_INSERT_BADGE",
+  "me.everything.badger.permission.BADGE_COUNT_READ",
+  "me.everything.badger.permission.BADGE_COUNT_WRITE",
+];
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const variant = process.env.APP_VARIANT ?? "development";
   const production = variant === "production";
@@ -56,6 +87,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...config.android,
       package: `in.nivasgo.app${suffix}`,
       allowBackup: false,
+      // Only what the app uses stays (store/android/PERMISSIONS.md): the rest comes from libraries we pull in
+      // (storage and overlay from the template, biometrics from secure-store, launcher badges from notifications).
+      blockedPermissions: BLOCKED_PERMISSIONS,
       ...(webHost
         ? {
             intentFilters: [
@@ -71,7 +105,15 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     plugins: [
       ...(config.plugins ?? []),
-      ["expo-notifications", { color: tokens.color.ink, defaultChannel: "default" }],
+      [
+        "expo-notifications",
+        {
+          // White mark on transparent (the status bar draws it in this colour), from packages/ui-tokens/brand.
+          icon: "./assets/notification-icon.png",
+          color: tokens.color.ink,
+          defaultChannel: "default",
+        },
+      ],
       [
         "expo-image-picker",
         {
@@ -92,7 +134,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
           isIosBackgroundLocationEnabled: false,
         },
       ],
-      "expo-dev-client",
+      // The developer menu and launcher stay out of the store app.
+      ...(production ? [] : ["expo-dev-client"]),
+      "./plugins/android-release",
     ],
     extra: {
       ...config.extra,
