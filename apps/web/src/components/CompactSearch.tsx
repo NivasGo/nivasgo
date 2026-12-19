@@ -146,7 +146,7 @@ export function CompactSearch({
       <button
         type="submit"
         aria-label={t(locale, "search")}
-        className="col-span-2 mt-1 flex h-12 w-full shrink-0 items-center justify-center self-center rounded-chip bg-ink md:mt-0 md:size-12 md:w-auto text-surface hover:bg-ink-hover"
+        className="col-span-2 mt-1 flex h-12 w-full shrink-0 items-center justify-center self-center rounded-chip bg-ink md:mt-0 md:size-12 text-surface hover:bg-ink-hover"
       >
         <Icon name="search" size={20} />
       </button>
