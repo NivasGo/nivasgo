@@ -1,6 +1,7 @@
 import { t } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { HaveAccount } from "@/components/auth/HaveAccount";
 import { SignupForm } from "@/components/auth/SignupForm";
 import { getLocale } from "@/lib/locale";
 import { authSiteKey } from "@/lib/turnstile";
@@ -17,12 +18,11 @@ export default async function OwnerSignupPage() {
     <AuthShell
       audience="owner"
       locale={locale}
-      title="signup.ownerTitle"
-      other={{
-        question: "signup.haveAccount",
-        href: "/owner/login?next=/list-your-pg",
-        text: "login",
-      }}
+      title="signup.heading"
+      panel="signup"
+      footerOnLaptop={false}
+      topRight={<HaveAccount locale={locale} href="/owner/login?next=/list-your-pg" />}
+      footer={<HaveAccount locale={locale} href="/owner/login?next=/list-your-pg" phone />}
     >
       <SignupForm locale={locale} audience="owner" siteKey={authSiteKey()} />
     </AuthShell>

@@ -9,11 +9,7 @@ export async function ApiStatus({ locale }: { locale: Locale }) {
     <p
       role="status"
       data-testid="api-status"
-      className={`inline-flex items-center gap-2 rounded-chip border px-3 py-1 text-small ${
-        ok
-          ? "border-surface-subtle bg-surface-subtle text-ink-hover"
-          : "border-danger/30 bg-surface text-danger"
-      }`}
+      className={`inline-flex items-center gap-2 text-small ${ok ? "text-ink-subtle" : "text-danger"}`}
     >
       <span aria-hidden className={`size-2 rounded-full ${ok ? "bg-available" : "bg-danger"}`} />
       {ok

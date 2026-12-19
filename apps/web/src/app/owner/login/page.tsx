@@ -1,6 +1,7 @@
 import { t } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import { AuthShell, safeNext, withNext } from "@/components/auth/AuthShell";
+import { LoginFooter } from "@/components/auth/LoginFooter";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { mobileLoginEnabled } from "@/lib/auth-options";
 import { getLocale } from "@/lib/locale";
@@ -27,8 +28,16 @@ export default async function OwnerLoginPage({
     <AuthShell
       audience="owner"
       locale={locale}
-      title="login.ownerTitle"
-      other={{ question: "login.noAccount", href: withNext("/owner/signup", next), text: "signup" }}
+      title="login.welcome"
+      subtitle="login.welcomeText"
+      phoneSubtitle="login.welcomeShort"
+      footer={
+        <LoginFooter
+          locale={locale}
+          signupHref={withNext("/owner/signup", next)}
+          listHref="/owner/signup"
+        />
+      }
     >
       {asOwner && (
         <p role="status" data-testid="login-as-owner" className="text-ink">

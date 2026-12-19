@@ -150,7 +150,12 @@ export default async function HomePage() {
 
         {/* Search card across the band's bottom edge */}
         <div className="page relative z-10 -mt-4 md:-mt-12 lg:-mt-[6.5rem]" data-home-search>
-          <HomeSearch city={slug} locale={locale} popular={popular} />
+          <HomeSearch
+            city={slug}
+            cities={(cities ?? []).map((c) => ({ slug: c.slug, name: c.name, name_te: c.name_te }))}
+            locale={locale}
+            popular={popular}
+          />
         </div>
 
         {/* Trust strip */}

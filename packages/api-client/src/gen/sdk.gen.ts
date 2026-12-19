@@ -875,8 +875,9 @@ export const listShortcuts = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Search Places
  *
- * Autocomplete for the search box: localities, landmarks and listing names in the city (English
- * or Telugu). If fewer than three match and a maps provider is configured, its suggestions follow.
+ * Autocomplete for the search box: areas first, then colleges, offices and metro, then listing names in
+ * the city (English or Telugu), each area or landmark with its count of places. If fewer than three match and a
+ * maps provider is configured, its suggestions follow.
  */
 export const searchPlaces = <ThrowOnError extends boolean = false>(options: Options<SearchPlacesData, ThrowOnError>): RequestResult<SearchPlacesResponses, SearchPlacesErrors, ThrowOnError> => (options.client ?? client).get<SearchPlacesResponses, SearchPlacesErrors, ThrowOnError>({ url: '/v1/public/places', ...options });
 

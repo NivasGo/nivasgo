@@ -67,7 +67,7 @@ export function LoginForm({
   const [error, setError] = useState<{ field: FieldName; message: string } | null>(null);
   const [sentAt, setSentAt] = useState(0);
   const [pending, start] = useTransition();
-  const captcha = useTurnstile(siteKey);
+  const captcha = useTurnstile(siteKey, locale);
   const errorFor = (f: FieldName) => (error?.field === f ? error.message : null);
 
   const fail = (r: ActionResult) => {
@@ -134,7 +134,7 @@ export function LoginForm({
 
   return (
     <form
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         if (channel === "email" || !withCode) passwordLogin();
@@ -178,6 +178,7 @@ export function LoginForm({
                 ? tr("auth.need.password")
                 : tr("login")}
           </button>
+          {captcha.note}
         </>
       ) : !withCode ? (
         <>
@@ -209,6 +210,7 @@ export function LoginForm({
                 ? tr("auth.need.password")
                 : tr("login")}
           </button>
+          {captcha.note}
           <p className="text-center text-small text-ink-muted">{tr("login.noPasswordYet")}</p>
           <button
             type="button"

@@ -29,12 +29,12 @@ const randomEmail = () => `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@
 /** /signup with name, email, mobile (a contact) and password: "Check your email" either way. */
 async function signUp(page: Page, phone: string, email: string, name = "Sravya E2E") {
   await page.goto(`${WEB_URL}/signup`);
-  await page.getByRole("button", { name: en("auth.choose.tenant") }).click();
+  await page.getByRole("radio", { name: en("signup.tenantShort") }).click();
   await page.getByLabel(en("signup.name")).fill(name);
   await page.getByLabel(en("auth.emailLabel")).fill(email);
   await page.getByLabel(en("login.phone")).fill(phone.slice(3));
   await page.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
-  await page.getByLabel(en("login.acceptTerms")).check();
+  await page.getByLabel(en("signup.terms")).check();
   const since = new Date();
   await page.getByRole("button", { name: en("signup.create") }).click();
   await expect(page.getByRole("heading", { name: en("signup.checkEmail") })).toBeVisible();
@@ -269,7 +269,7 @@ test("owner sign-up: email, password and property name; continues to adding the 
   await page.getByLabel(en("login.phone")).fill(phone.slice(3));
   await page.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
   await page.getByLabel(en("signup.businessName")).fill("Owner E2E Residency");
-  await page.getByLabel(en("login.acceptTerms")).check();
+  await page.getByLabel(en("signup.terms")).check();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await shot(page, "owner-signup-360");
   await page.getByRole("button", { name: en("signup.create") }).click();
@@ -295,3 +295,35 @@ for (const [width, height] of [
     await screenshot(page, "accounts", `signup-${width}`);
   });
 }
+
+test("log in and sign up pages: welcome, links, and the Looking for a place / Property owner choice", async ({
+  browser,
+}) => {
+  const page = await newPage(browser);
+  await page.goto(`${WEB_URL}/login`);
+  await expect(page.getByRole("heading", { level: 1, name: en("login.welcome") })).toBeVisible();
+  await expect(page.getByText(en("login.welcomeText"))).toBeVisible();
+  await page
+    .getByRole("link", { name: en("login.createAccount") })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/signup/);
+
+  const tenant = page.getByRole("radio", { name: en("signup.tenantShort") });
+  const owner = page.getByRole("radio", { name: en("signup.ownerShort") });
+  await expect(tenant).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByLabel(en("signup.businessName"))).toHaveCount(0);
+  await owner.click();
+  await expect(owner).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByLabel(en("signup.businessName"))).toBeVisible();
+  await tenant.click();
+  await expect(page.getByLabel(en("signup.businessName"))).toHaveCount(0);
+  await expect(page.getByText(en("signup.emailHint"))).toBeVisible();
+  await expect(page.getByText(en("signup.panel.title"))).toBeVisible(); // the right-hand card, laptop
+  await page
+    .getByRole("link", { name: en("login"), exact: true })
+    .first()
+    .click();
+  await expect(page).toHaveURL(/\/login/);
+  await expect(page.getByRole("link", { name: en("listYourPg") })).toBeVisible();
+});

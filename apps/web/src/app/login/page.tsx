@@ -1,6 +1,7 @@
 import { t } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import { AuthShell, safeNext, withNext } from "@/components/auth/AuthShell";
+import { LoginFooter } from "@/components/auth/LoginFooter";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { mobileLoginEnabled } from "@/lib/auth-options";
 import { getLocale } from "@/lib/locale";
@@ -23,8 +24,16 @@ export default async function LoginPage({
   return (
     <AuthShell
       locale={locale}
-      title="login.title"
-      other={{ question: "login.noAccount", href: withNext("/signup", next), text: "signup" }}
+      title="login.welcome"
+      subtitle="login.welcomeText"
+      phoneSubtitle="login.welcomeShort"
+      footer={
+        <LoginFooter
+          locale={locale}
+          signupHref={withNext("/signup", next)}
+          listHref="/owner/signup"
+        />
+      }
     >
       <LoginForm locale={locale} next={next} mobileLogin={mobileLogin} siteKey={authSiteKey()} />
     </AuthShell>
