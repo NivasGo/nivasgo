@@ -158,3 +158,9 @@ variable "app_env" {
     error_message = "staging (QA) or production (PROD)."
   }
 }
+
+variable "ses_sandbox_recipients" {
+  description = "SES sandbox (QA): also allow sending to the verified recipient identities, still only from an address at this environment's domain."
+  type        = bool
+  default     = false
+}

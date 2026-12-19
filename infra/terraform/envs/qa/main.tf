@@ -55,10 +55,12 @@ module "env" {
 
   ssm_parameters = var.ssm_parameters
   # QA runs the staging rules (ADR 0033, 0028): TOTP off, simulated payments, messages in log + allowlist mode.
-  app_env               = "staging"
-  totp_required         = false
-  s3_lock_days          = 7
-  extra_ssm_parameters  = { PAYMENTS_SIMULATED_SECRET = "SecureString", NOTIFY_ALLOWLIST_PHONES = "String", NOTIFY_ALLOWLIST_EMAILS = "SecureString" }
-  extra_ssm_settings    = var.ssm_settings
-  bootstrap_script_path = "${path.root}/../../../../deploy/bootstrap.sh"
+  app_env       = "staging"
+  totp_required = false
+  # SES sandbox checks permission on each recipient identity too; without this every real send is AccessDenied.
+  ses_sandbox_recipients = true
+  s3_lock_days           = 7
+  extra_ssm_parameters   = { PAYMENTS_SIMULATED_SECRET = "SecureString", NOTIFY_ALLOWLIST_PHONES = "String", NOTIFY_ALLOWLIST_EMAILS = "SecureString" }
+  extra_ssm_settings     = var.ssm_settings
+  bootstrap_script_path  = "${path.root}/../../../../deploy/bootstrap.sh"
 }

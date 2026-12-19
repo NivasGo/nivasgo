@@ -78,6 +78,7 @@ def _payee_is_owner(conn: psycopg.Connection, operator_id, owner_id, admin_id) -
         return
     row = upi_ids.add(conn, operator_id, None, live["upi_id"], name, owner_id)
     upi_ids.mark_matches(conn, row["id"], admin_id)
+    print("qa_accounts: the demo UPI ID's payee name now matches the QA owner")
 
 
 def main() -> None:
