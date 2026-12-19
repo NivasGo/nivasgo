@@ -3,7 +3,7 @@
 # (apps/mobile/.maestro/fixtures/tall-portrait.jpg, pushed to the gallery by scripts/ci/maestro-device.sh) is
 # downscaled to 2400 px and opens in the editor with the best 4:3 part chosen ("This photo is tall..."); Save puts it in
 # the list as "Waiting for review". Demo owner Anjali R. +919000010002 (Orchid House; not Ramesh, whose number is at the 3-codes-per-15-minutes limit after owner-ops, photo-editor and photo-editor-te). Adds one photo that waits for review.
-appId: in.nivasgo.app.preview
+appId: com.nivasgo.app.preview
 env:
   PHONE: "+919000010002"
 ---

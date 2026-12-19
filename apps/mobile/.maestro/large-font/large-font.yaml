@@ -3,7 +3,7 @@
 # flow and back to 1.0 after it. The app follows it up to 1.3x (src/type-core.ts, tokens maxFontScale). Logged out:
 # home, search results, a listing and the login screen, each captured for checking clipped or overlapping text.
 # In its own folder so the normal pass (tenant, owner) doesn't run it.
-appId: in.nivasgo.app.preview
+appId: com.nivasgo.app.preview
 env:
   LISTING: Orchid House
 ---

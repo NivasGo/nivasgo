@@ -64,10 +64,10 @@ notifications OFF" and builds anyway: the app then shows no alerts button and ev
 
 1. Open https://console.firebase.google.com signed in with the Google account that owns the Play Console. **Add
    project**, name `NivasGo`, Google Analytics off (not needed, and the app stays free of analytics).
-2. Project overview, **Add app**, Android: package name `in.nivasgo.app` (exactly; the store build), nickname
+2. Project overview, **Add app**, Android: package name `com.nivasgo.app` (exactly; the store build), nickname
    `NivasGo`, no SHA needed for push. Download `google-services.json` and save it as
    `<main checkout>\.local\google-services.json`. (Builds with another `--api` still use this app id; add
-   `in.nivasgo.app.preview` the same way only if you build the `preview` variant.)
+   `com.nivasgo.app.preview` the same way only if you build the `preview` variant.)
 3. Project settings, **Cloud Messaging**: "Firebase Cloud Messaging API (V1)" must say Enabled (it is on for new
    projects). Do not use the legacy server key.
 4. Project settings, **Service accounts**, **Generate new private key**: a JSON file downloads. Turn it into one

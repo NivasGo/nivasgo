@@ -1,7 +1,7 @@
 # Log in with email + password (docs/adr/0036), from the Account tab. Params: PHONE (+91…: the demo account's email is
 # demo<number>@example.com, as in apps/api/scripts/seed.py). MODE is ignored now (log in has no role tabs; owners tap Owner mode after).
 # DEMO_PASSWORD comes from the CI run (scripts/ci/maestro-device.sh, a fresh one per run).
-appId: in.nivasgo.app.preview
+appId: com.nivasgo.app.preview
 ---
 - tapOn:
     id: tab-account

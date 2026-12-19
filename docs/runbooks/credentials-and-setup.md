@@ -63,7 +63,7 @@ CI use Cloudflare's documented test keys (always pass); the API refuses them in 
 
 ## 5. Push (Firebase Cloud Messaging): later, when push is used
 
-A Firebase project with an Android app (`in.nivasgo.app`): its `google-services.json` for the app build and a
+A Firebase project with an Android app (`com.nivasgo.app`): its `google-services.json` for the app build and a
 service-account key for the API (`FCM_CREDENTIALS_JSON`). Steps: docs/runbooks/android-release.md, "Push
 notifications". No Expo account is needed.
 

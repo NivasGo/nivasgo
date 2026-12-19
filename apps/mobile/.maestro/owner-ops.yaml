@@ -2,7 +2,7 @@
 # claims with a receipt photo (this property, then all properties) and the task due-date calendar.
 # Demo owner from apps/api/scripts/seed.py: Ramesh K. +919000010001, Sri Sai Hostels. Ashoka Men's PG (first by name,
 # so the app opens on it) has the seeded complaints, tasks and claims. Nothing here changes data.
-appId: in.nivasgo.app.preview
+appId: com.nivasgo.app.preview
 env:
   PHONE: "+919000010001"
 ---
