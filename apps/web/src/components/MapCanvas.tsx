@@ -128,10 +128,12 @@ async function draw(
       `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async`,
       "google",
     );
-    const g = w.google.maps;
-    const map = new g.Map(el, { center, zoom, streetViewControl: false, mapTypeControl: false });
+    // With loading=async the classes exist only after importLibrary (the bootstrap defines just that).
+    const { Map: GMap, Circle } = await w.google.maps.importLibrary("maps");
+    const { Marker, Animation } = await w.google.maps.importLibrary("marker");
+    const map = new GMap(el, { center, zoom, streetViewControl: false, mapTypeControl: false });
     for (const c of circles)
-      new g.Circle({
+      new Circle({
         map,
         center: c,
         radius: c.radiusM,
@@ -140,12 +142,12 @@ async function draw(
         fillOpacity: 0.16,
       });
     pins.forEach((p, i) => {
-      const m = new g.Marker({
+      const m = new Marker({
         map,
         position: p,
         title: p.label,
         zIndex: p.selected ? 1000 : undefined,
-        animation: p.selected ? g.Animation.BOUNCE : undefined,
+        animation: p.selected ? Animation.BOUNCE : undefined,
       });
       if (p.href) m.addListener("click", () => (window.location.href = p.href!));
       else if (onPick) m.addListener("click", () => onPick(i));
