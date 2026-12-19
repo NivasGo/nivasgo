@@ -19,6 +19,7 @@ import { useLocale } from "@/locale";
 import {
   AMENITY_FILTERS,
   BUDGETS,
+  activeFilterCount,
   currentBudget,
   hasDistanceFrom,
   istDatePlus,
@@ -44,6 +45,8 @@ type ChipSheet = "kind" | "who" | "budget" | "room" | "food" | "move" | "sort" |
  * chips (Type, Who, Budget, Room, Food, Move in), each opening a sheet of choices, and "More filters" (a bottom
  * sheet: verified only, amenities); the title and counts; "Distance from" and Sort; result cards as on the web;
  * endless list with cursor pages, pull to refresh. The filters live in the route params (as the web's URL).
+ * The chips are collapsed behind one "Filters · N" button, so the results are what the phone shows first; picking
+ * from a chip's sheet collapses them again.
  */
 export default function Search() {
   const { locale, tr } = useLocale();
@@ -77,6 +80,13 @@ export default function Search() {
   const fetchKey = `${qKey}|${tick}|${locale}`;
   const loading = doneKey !== fetchKey;
   const [sheet, setSheet] = useState<ChipSheet>(null);
+  const [showFilters, setShowFilters] = useState(false);
+  // The chips fold away again once a sheet closes (state adjusted while rendering, not in an effect).
+  const [seenSheet, setSeenSheet] = useState<ChipSheet>(null);
+  if (seenSheet !== sheet) {
+    setSeenSheet(sheet);
+    if (!sheet && seenSheet) setShowFilters(false);
+  }
 
   const cities = useApi(() => listCities({ client: publicApi }), "cities");
   const cityRow = cities.data?.find((c) => c.slug === query.city);
@@ -167,6 +177,7 @@ export default function Search() {
   const anchored = !!(query.locality || query.landmark) || hasDistanceFrom(query);
   const sorts = SORTS.filter((x) => x !== "distance" || anchored);
   const more = moreFilterCount(query);
+  const activeCount = activeFilterCount(query);
   const [now] = useState(() => new Date());
 
   const typeLabel = query.kind ? tr(`kinds.${query.kind}`) : tr("kinds.any");
@@ -221,61 +232,71 @@ export default function Search() {
             ))}
           </View>
         )}
-        {/* The chips wrap onto more rows (never cut off at the edge), "More filters" last, as on the web. */}
-        <View style={s.chips} accessibilityLabel={tr("chip.label")}>
-          <FilterChip
-            label={query.kind ? tr(`kind.${query.kind}`) : tr("filters.type")}
-            active={!!query.kind}
-            onPress={() => setSheet("kind")}
-            testID="chip-type"
-          />
-          <FilterChip
-            label={query.gender ? tr(`who.${query.gender}`) : tr("chip.who")}
-            active={!!query.gender}
-            onPress={() => setSheet("who")}
-          />
-          <FilterChip
-            label={
-              budget >= 0
-                ? budgetLabel(BUDGETS[budget]!)
-                : query.rent_min_paise || query.rent_max_paise
-                  ? tr("filters.rent")
-                  : tr("chip.budget")
-            }
-            active={!!(query.rent_min_paise || query.rent_max_paise)}
-            onPress={() => setSheet("budget")}
-          />
-          <FilterChip
-            label={roomCount ? `${tr("filters.room")} · ${roomCount}` : tr("filters.room")}
-            active={roomCount > 0}
-            onPress={() => setSheet("room")}
-          />
-          <FilterChip
-            label={
-              query.veg_only
-                ? tr("food.vegOnly")
-                : query.food === "included"
-                  ? tr("food.included")
-                  : query.food === "not_included"
-                    ? tr("card.noFood")
-                    : tr("filters.food")
-            }
-            active={!!(query.food || query.veg_only)}
-            onPress={() => setSheet("food")}
-          />
-          <FilterChip
-            label={query.move_in ? dayLabel(query.move_in) : tr("chip.moveIn")}
-            active={!!query.move_in}
-            onPress={() => setSheet("move")}
-          />
-          <FilterChip
-            label={more ? tr("filters.count", { count: more }) : tr("chip.more")}
-            active={more > 0}
-            onPress={() => setSheet("more")}
-            caret={false}
-            testID="chip-more"
-          />
-        </View>
+        {/* One button; the chips (wrapping, never cut off at the edge, "More filters" last) open under it. */}
+        <FilterChip
+          label={activeCount ? tr("filters.count", { count: activeCount }) : tr("filters.title")}
+          active={activeCount > 0}
+          caret={false}
+          onPress={() => setShowFilters((v) => !v)}
+          testID="filters-toggle"
+          expanded={showFilters}
+        />
+        {showFilters && (
+          <View style={s.chips} accessibilityLabel={tr("chip.label")}>
+            <FilterChip
+              label={query.kind ? tr(`kind.${query.kind}`) : tr("filters.type")}
+              active={!!query.kind}
+              onPress={() => setSheet("kind")}
+              testID="chip-type"
+            />
+            <FilterChip
+              label={query.gender ? tr(`who.${query.gender}`) : tr("chip.who")}
+              active={!!query.gender}
+              onPress={() => setSheet("who")}
+            />
+            <FilterChip
+              label={
+                budget >= 0
+                  ? budgetLabel(BUDGETS[budget]!)
+                  : query.rent_min_paise || query.rent_max_paise
+                    ? tr("filters.rent")
+                    : tr("chip.budget")
+              }
+              active={!!(query.rent_min_paise || query.rent_max_paise)}
+              onPress={() => setSheet("budget")}
+            />
+            <FilterChip
+              label={roomCount ? `${tr("filters.room")} · ${roomCount}` : tr("filters.room")}
+              active={roomCount > 0}
+              onPress={() => setSheet("room")}
+            />
+            <FilterChip
+              label={
+                query.veg_only
+                  ? tr("food.vegOnly")
+                  : query.food === "included"
+                    ? tr("food.included")
+                    : query.food === "not_included"
+                      ? tr("card.noFood")
+                      : tr("filters.food")
+              }
+              active={!!(query.food || query.veg_only)}
+              onPress={() => setSheet("food")}
+            />
+            <FilterChip
+              label={query.move_in ? dayLabel(query.move_in) : tr("chip.moveIn")}
+              active={!!query.move_in}
+              onPress={() => setSheet("move")}
+            />
+            <FilterChip
+              label={more ? tr("filters.count", { count: more }) : tr("chip.more")}
+              active={more > 0}
+              onPress={() => setSheet("more")}
+              caret={false}
+              testID="chip-more"
+            />
+          </View>
+        )}
       </View>
 
       {loading ? (
@@ -501,23 +522,26 @@ function FilterChip({
   onPress,
   caret = true,
   testID,
+  expanded,
 }: {
   label: string;
   active: boolean;
   onPress: () => void;
   caret?: boolean;
   testID?: string;
+  /** Set on the "Filters" button: whether the chips under it are shown. */
+  expanded?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected: active }}
+      accessibilityState={{ selected: active, ...(expanded === undefined ? {} : { expanded }) }}
       onPress={onPress}
-      style={[s.chip, active && s.chipOn]}
+      style={[s.chip, expanded === undefined ? null : s.toggle, active && s.chipOn]}
       testID={testID}
     >
       <Txt weight="semibold" tone={active ? "onPrimary" : "ink"}>
-        {caret ? `${label} ▾` : label}
+        {expanded !== undefined ? `${label} ${expanded ? "▴" : "▾"}` : caret ? `${label} ▾` : label}
       </Txt>
     </Pressable>
   );
@@ -634,6 +658,7 @@ const s = StyleSheet.create({
     backgroundColor: color.surface,
     justifyContent: "center",
   },
+  toggle: { alignSelf: "flex-start" },
   chipOn: { backgroundColor: color.ink, borderColor: color.ink },
   list: { padding: 16, paddingBottom: 32 },
   listHead: { gap: 4, marginBottom: 16 },

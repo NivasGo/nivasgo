@@ -81,8 +81,9 @@ Terraform sets all of these on AWS (`infra/terraform/modules/app/config.tf`); no
 | `SES_SNS_TOPIC_ARNS`                                                        | P    | Terraform sets it: the SES events topic, the only one `/webhooks/ses` accepts                                                                                                       |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_STARTTLS` | S/P  | Only with `EMAIL_ADAPTER=smtp` (e.g. SES SMTP)                                                                                                                                      |
 | `EMAIL_FROM`                                                                | P    | `NivasGo <no-reply@<domain>>`                                                                                                                                                       |
-| `PUSH_ADAPTER`                                                              | P    | `log` · `expo`                                                                                                                                                                      |
-| `EXPO_ACCESS_TOKEN`                                                         | S    | Only if Expo "enhanced push security" is on                                                                                                                                         |
+| `PUSH_ADAPTER`                                                              | P    | `log` · `fcm`                                                                                                                                                                       |
+| `FCM_CREDENTIALS_JSON`                                                      | S    | Firebase service-account key JSON on one line (SSM SecureString); needed with `PUSH_ADAPTER=fcm`; steps in android-release.md                                                       |
+| `FCM_PROJECT_ID`                                                            | P    | Only if the JSON has no `project_id`; also lets one key serve another project                                                                                                       |
 | `NOTIFICATION_PROVIDER_IDS`                                                 | P    | JSON: `{"auth.otp/sms_dlt/en": "<DLT template id>", …}` (catalog ids marked PLACEHOLDER)                                                                                            |
 
 ### Visits & bookings (phase 4, `app/requests.py`)
@@ -312,19 +313,19 @@ Connections name their process (`application_name`: `nivasgo-api`, `nivasgo-work
 
 ## Mobile (`apps/mobile`)
 
-| Variable              | Kind | Value                                                                     |
-| --------------------- | ---- | ------------------------------------------------------------------------- |
-| `EXPO_PUBLIC_API_URL` | B    | `https://api.<domain>` (dev: your PC's LAN IP)                            |
-| `EXPO_PUBLIC_WEB_URL` | B    | `https://<domain>` (owner sign-up continues to "List your PG" on the web) |
-| `EAS_PROJECT_ID`      | B    | The expo.dev project id (needed for Expo push tokens)                     |
-| `APP_VARIANT`         | B    | Set by `eas.json`: `development`, `preview` or `production`               |
+| Variable               | Kind | Value                                                                                                                                 |
+| ---------------------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `EXPO_PUBLIC_API_URL`  | B    | `https://api.<domain>` (dev: your PC's LAN IP)                                                                                        |
+| `EXPO_PUBLIC_WEB_URL`  | B    | `https://<domain>` (owner sign-up continues to "List your PG" on the web)                                                             |
+| `GOOGLE_SERVICES_FILE` | B    | Path of Firebase's `google-services.json` (never committed): `scripts/android-release.mjs` sets it from `.local/google-services.json` |
+| `APP_VARIANT`          | B    | Set by `eas.json`: `development`, `preview` or `production`                                                                           |
 
 Builds (ADR 0024): `eas.json` profiles `development` / `preview` / `production` select the EAS environment of
 the same name; set the variables above there (expo.dev → project → Environment variables). **Paid / account
 steps, not done:** Expo EAS plan (builds), Apple Developer Program, Google Play developer account; the Play app
-signing key fingerprint goes to `ANDROID_CERT_SHA256` on the web, the Apple team id to `APPLE_TEAM_ID`. Push:
-upload the FCM service-account key (Android) and the APNs key (iOS) to EAS credentials; `EXPO_ACCESS_TOKEN` on
-the API only if "enhanced push security" is turned on.
+signing key fingerprint goes to `ANDROID_CERT_SHA256` on the web, the Apple team id to `APPLE_TEAM_ID`. Push (Android):
+Firebase Cloud Messaging directly, no Expo push service: `google-services.json` for the build and
+`FCM_CREDENTIALS_JSON` on the API (docs/runbooks/android-release.md, "Push notifications"). iOS push (APNs) is not built.
 
 ## Cloudflare origin header
 

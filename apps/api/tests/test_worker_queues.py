@@ -65,7 +65,7 @@ def test_one_worker_pass_sends_a_due_message_on_every_channel(db):
     assert {t[1] for t in templates} == {"whatsapp", "sms_dlt", "email_ses", "push_expo"}
     for i, (tid, channel, priority, variables) in enumerate(templates):
         to = {"email_ses": f"q{i}@example.com",
-              "push_expo": f"ExponentPushToken[q{i}]"}.get(channel, f"+9190000000{i:02d}")
+              "push_expo": f"fcmtoken_q{i}:APA91bExampleExampleExample"}.get(channel, f"+9190000000{i:02d}")
         db.execute(
             """INSERT INTO notifications_outbox (event_key, channel, language, template_id, to_address, variables,
                                                  priority)

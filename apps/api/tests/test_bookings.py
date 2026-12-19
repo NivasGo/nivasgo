@@ -853,15 +853,15 @@ def _owner_channels(db, event, phone=None):
     """(channel, fallback chain) of the messages queued for the owner, in order."""
     return [(r[0], r[1]) for r in db.execute(
         """SELECT channel::text, fallback_channels::text[] FROM notifications_outbox WHERE event_key = %s
-           AND (to_address = %s OR to_address LIKE 'ExponentPushToken%%' OR to_address LIKE '%%@%%') ORDER BY id""",
+           AND (to_address = %s OR to_address LIKE 'fcmtoken%%' OR to_address LIKE '%%@%%') ORDER BY id""",
         (event, phone))]
 
 
 def test_owner_request_goes_to_app_email_and_whatsapp_not_sms(client, db, world, pg):
     owner = world["owner"]
     db.execute("UPDATE users SET email = 'owner@example.com', email_verified_at = now() WHERE id = %s", (owner["id"],))
-    assert client.post("/v1/me/push-tokens", headers=owner["h"],
-                       json={"token": "ExponentPushToken[owner-phone]", "platform": "android"}).status_code == 201
+    phone = {"token": "fcmtoken_owner:APA91bExampleExampleExample", "platform": "android"}
+    assert client.post("/v1/me/push-tokens", headers=owner["h"], json=phone).status_code == 201
     b = client.post("/v1/bookings", headers=pg["tenant"]["h"], json=booking_body(pg)).json()
     sent = _owner_channels(db, "booking.requested", owner["phone"])
     assert sorted(c for c, _ in sent) == ["email_ses", "push_expo", "whatsapp"]  # no SMS queued up front

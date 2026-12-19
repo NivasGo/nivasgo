@@ -113,7 +113,7 @@ variable "ssm_parameters" {
     WA_VERIFY_TOKEN         = "SecureString"
     WA_APP_SECRET           = "SecureString"
     WA_ACCESS_TOKEN         = "SecureString"
-    EXPO_ACCESS_TOKEN       = "SecureString"
+    FCM_CREDENTIALS_JSON    = "SecureString"
     RAZORPAY_KEY_ID         = "SecureString"
     RAZORPAY_KEY_SECRET     = "SecureString"
     RAZORPAY_WEBHOOK_SECRET = "SecureString"

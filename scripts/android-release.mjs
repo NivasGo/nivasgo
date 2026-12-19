@@ -9,6 +9,9 @@
 //            --arch=arm64-v8a,x86_64                  CPU types to build (default: aab all three, apk arm64+x86_64)
 //            --out=<dir>                              where the file is copied (default <main checkout>/.local/release)
 //            --no-prebuild                            reuse the android/ folder of the last run
+//            --google-services=<path>                 Firebase's google-services.json (push notifications); default
+//                                                     <main checkout>/.local/google-services.json if it exists.
+//                                                     Never committed; without it the app builds with push off.
 //            --self-test                              check the pure parts and exit
 //
 // --api sets EXPO_PUBLIC_API_URL and EXPO_PUBLIC_WEB_URL (what the app reads; app links are declared for the web
@@ -161,7 +164,7 @@ function run(cmd, args, opts, secrets) {
  * ignored ones) and the keystore are copied in; the secrets reach the container only as environment variables
  * taken from this process (never on a command line). Returns the folder the built file was copied to.
  */
-async function buildInDocker({ env, secrets, task, archs, sign, outFile }) {
+async function buildInDocker({ env, secrets, task, archs, sign, outFile, googleServices }) {
   const image = "nivasgo-android-build";
   await run(
     "docker",
@@ -219,6 +222,7 @@ async function buildInDocker({ env, secrets, task, archs, sign, outFile }) {
       ...dockerEnv,
       "-e",
       "NIVASGO_UPLOAD_STORE_FILE=/keys-upload.jks",
+      ...(googleServices ? ["-e", "GOOGLE_SERVICES_FILE=/google-services.json"] : []),
       "-v",
       "nivasgo-gradle:/root/.gradle",
       "-v",
@@ -246,6 +250,13 @@ async function buildInDocker({ env, secrets, task, archs, sign, outFile }) {
       { cwd: ROOT, env },
       secrets,
     );
+    if (googleServices)
+      await run(
+        "docker",
+        ["cp", googleServices, `${name}:/google-services.json`],
+        { cwd: ROOT, env },
+        secrets,
+      );
     await run("docker", ["start", "-a", name], { cwd: ROOT, env }, secrets);
     await run(
       "docker",
@@ -298,6 +309,13 @@ async function main() {
   const app = JSON.parse(readFileSync(join(ROOT, "apps/mobile", "app.json"), "utf8")).expo;
   const version = app.version;
   const versionCode = app.android.versionCode;
+  const gsPath =
+    typeof flags["google-services"] === "string"
+      ? resolve(flags["google-services"])
+      : join(main, ".local/google-services.json");
+  const googleServices = existsSync(gsPath) ? gsPath : null;
+  if (!googleServices)
+    console.warn("android-release: no google-services.json: this build has push notifications OFF");
   const out = resolve(typeof flags.out === "string" ? flags.out : join(main, ".local/release"));
 
   const env = {
@@ -311,6 +329,7 @@ async function main() {
     NIVASGO_UPLOAD_KEY_ALIAS: sign.keyAlias,
     NIVASGO_UPLOAD_KEY_PASSWORD: sign.keyPassword,
     NODE_ENV: "production",
+    ...(googleServices ? { GOOGLE_SERVICES_FILE: googleServices } : {}),
   };
   console.log(
     `android-release: ${target}, API ${api.api}, CPUs ${archs}, version ${version} (${versionCode})`,
@@ -320,7 +339,15 @@ async function main() {
     target === "play-aab" ? "bundle/release/app-release.aab" : "apk/release/app-release.apk";
   let built;
   if (process.platform === "win32" && !flags["in-place"]) {
-    const dir = await buildInDocker({ env, secrets, task, archs, sign, outFile });
+    const dir = await buildInDocker({
+      env,
+      secrets,
+      task,
+      archs,
+      sign,
+      outFile,
+      googleServices,
+    });
     built = join(dir, outFile.split("/").pop());
   } else {
     const MOBILE = join(ROOT, "apps/mobile");

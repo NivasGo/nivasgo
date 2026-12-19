@@ -5,19 +5,19 @@ No answer here invents a number, rating or certification.
 
 ## Store settings
 
-| Field                | Answer                                                                                                                                                                                                                                               |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| App name             | NivasGo: PG, Hostel, Co-living (Telugu and Hindi names in `listing-te-IN.md` and `listing-hi-IN.md`)                                                                                                                                                 |
-| Default language     | English (India) en-IN; add Telugu te-IN and Hindi hi-IN                                                                                                                                                                                              |
-| App or game          | App                                                                                                                                                                                                                                                  |
-| Free or paid         | Free (no in-app purchases; NivasGo takes no payment from tenants)                                                                                                                                                                                    |
-| Category             | House & Home                                                                                                                                                                                                                                         |
-| Tags                 | Real estate / rental, Housing (pick what Play offers; no "dating" or "social")                                                                                                                                                                       |
-| Contact email        | NOT FOUND IN THE REPO. Srini: use one mailbox that is read daily (Play shows it publicly). The web footer and `/contact` only offer a form and the Grievance officer address from server config (`GRIEVANCE_OFFICER_EMAIL`), which is unset locally. |
-| Contact website      | https://nivasgo.com                                                                                                                                                                                                                                  |
-| Contact phone        | Optional. Leave empty unless `SUPPORT_PHONE` is live.                                                                                                                                                                                                |
-| Privacy policy URL   | https://nivasgo.com/legal/privacy (the page is `/legal/privacy`; there is no `/privacy`). It is marked draft until counsel signs off (`LEGAL_REVIEWED`), so confirm that before you submit.                                                          |
-| Account deletion URL | https://nivasgo.com/delete-account (public, no login; added in this PR)                                                                                                                                                                              |
+| Field                | Answer                                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| App name             | NivasGo: PG, Hostel, Co-living (Telugu and Hindi names in `listing-te-IN.md` and `listing-hi-IN.md`)                                                                                        |
+| Default language     | English (India) en-IN; add Telugu te-IN and Hindi hi-IN                                                                                                                                     |
+| App or game          | App                                                                                                                                                                                         |
+| Free or paid         | Free (no in-app purchases; NivasGo takes no payment from tenants)                                                                                                                           |
+| Category             | House & Home                                                                                                                                                                                |
+| Tags                 | Real estate / rental, Housing (pick what Play offers; no "dating" or "social")                                                                                                              |
+| Contact email        | nivasgo.in@gmail.com (Play shows it publicly; keep it a mailbox that is read daily).                                                                                                        |
+| Contact website      | https://nivasgo.com                                                                                                                                                                         |
+| Contact phone        | Optional. Leave empty unless `SUPPORT_PHONE` is live.                                                                                                                                       |
+| Privacy policy URL   | https://nivasgo.com/legal/privacy (the page is `/legal/privacy`; there is no `/privacy`). It is marked draft until counsel signs off (`LEGAL_REVIEWED`), so confirm that before you submit. |
+| Account deletion URL | https://nivasgo.com/delete-account (public, no login; added in this PR)                                                                                                                     |
 
 ## App access
 
@@ -104,5 +104,6 @@ Camera, location (while using) and notifications are runtime permissions asked a
 
 ## Not covered here
 
-Push notifications through Expo push tokens need an Expo project id (EAS), which is not set up (no Expo account). Until
-FCM is wired directly, the app asks for the notification permission but a phone will not get a token.
+Push notifications go through Firebase Cloud Messaging directly (no Expo account). They work only in a build made with
+`google-services.json` and with the API's `FCM_CREDENTIALS_JSON` set (docs/runbooks/android-release.md, "Push
+notifications"). Without those a phone gets no token and no alerts.

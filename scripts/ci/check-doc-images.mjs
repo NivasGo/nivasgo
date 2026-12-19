@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Screenshots in the repo come only from seed demo accounts (fake names, emails, numbers); shots from the
 // real QA accounts stay private (Srini, 2026-12-18; the repo is public). This OCRs images added or changed
-// under docs/ and fails on a real QA address ("srinivas3350"), a Gmail address, or an Indian mobile number
+// under docs/ and store/ (the Play listing screenshots) and fails on a real QA address ("srinivas3350"), a Gmail address, or an Indian mobile number
 // outside the fictional +91 9000xxxxxx range (same matcher as check-test-numbers.mjs).
 //
 //   node scripts/ci/check-doc-images.mjs              images changed against the PR base (or the pushed commit)
-//   node scripts/ci/check-doc-images.mjs --all        every image under docs/
+//   node scripts/ci/check-doc-images.mjs --all        every image under docs/ and store/
 //   node scripts/ci/check-doc-images.mjs --self-test  prove the text rules catch planted values
 //
 // Needs tesseract and python3 with Pillow (CI: apt-get install tesseract-ocr python3-pil); PNGs taller than
@@ -17,7 +17,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { findBadNumbers } from "./check-test-numbers.mjs";
 
-const IMAGE = /^docs\/.*\.(png|jpe?g|webp)$/i;
+const ROOTS = ["docs", "store"];
+const IMAGE = /^(docs|store)\/.*\.(png|jpe?g|webp)$/i;
 const WORDS = [
   [/srinivas\s?3350/i, "a real QA account address (srinivas3350)"],
   [/@\s?gmail\s?\.\s?c(om|orn)/i, "a Gmail address"],
@@ -62,7 +63,7 @@ function git(...args) {
 
 function changedImages() {
   if (process.argv.includes("--all"))
-    return git("ls-files", "-z", "docs")
+    return git("ls-files", "-z", ...ROOTS)
       .split("\0")
       .filter((f) => IMAGE.test(f));
   const base = process.env.GITHUB_BASE_REF
@@ -119,7 +120,7 @@ function main() {
     process.exit(1);
   }
   console.log(
-    `check-doc-images: ${files.length} new or changed image(s) under docs/, no real addresses or numbers`,
+    `check-doc-images: ${files.length} new or changed image(s) under docs/ and store/, no real addresses or numbers`,
   );
 }
 

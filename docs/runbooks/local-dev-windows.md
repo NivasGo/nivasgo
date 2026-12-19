@@ -86,7 +86,9 @@ Two things that bite on Windows:
 ### Push, app links and the CCTV camera: a development build (ADR 0024)
 
 Expo Go can't receive pushes on Android, and doesn't open `https://` links. For those, build the
-development client once (needs an expo.dev account; EAS builds are a paid plan beyond the free quota):
+development client once (needs an expo.dev account; EAS builds are a paid plan beyond the free quota). Pushes are
+Firebase Cloud Messaging: the build needs `google-services.json` and the API `FCM_CREDENTIALS_JSON` (docs/runbooks/android-release.md,
+"Push notifications"); locally `PUSH_ADAPTER=log` simulates them:
 
 ```powershell
 cd apps/mobile
@@ -95,7 +97,7 @@ npx eas-cli build --profile development --platform android   # installs as "Niva
 pnpm dev:mobile                                                # then open the dev build, not Expo Go
 ```
 
-Set `EAS_PROJECT_ID` (from expo.dev) in `apps/mobile/.env` for push tokens. Then check on the phone:
+Then check on the phone:
 
 1. **Owner mode.** Log in as the demo owner → Account → **Owner mode**. You should see Today, Requests,
    Beds, Pending rent and More.

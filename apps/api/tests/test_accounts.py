@@ -267,7 +267,7 @@ def test_setting_a_first_password_is_told_by_email_not_sms(client, db):
 def test_password_notices_go_by_push_with_the_app_and_by_sms_only_without_email_or_app(client, db):
     pushed = make_user(db, PHONE, "Priya Reddy", [("tenant", None)], password=PASSWORD, email=False)
     client.post("/v1/me/push-tokens", headers=pushed["h"],
-                json={"token": "ExponentPushToken[abcdefghijklmnop]", "platform": "android"})
+                json={"token": "fcmtoken_abcdefghijklmnop:APA91bExampleExampleExample", "platform": "android"})
     assert client.post("/v1/me/password", headers=pushed["h"],
                        json={"password": "a brand new phrase", "current_password": PASSWORD}).status_code == 200
     assert password_notices(db, pushed["id"]) == [("account.password_changed", "push_expo", [])]

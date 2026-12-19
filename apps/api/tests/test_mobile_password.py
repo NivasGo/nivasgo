@@ -210,7 +210,7 @@ def test_new_device_notice_by_push_when_the_app_is_installed(client, db, world):
     warden = world["warden"]  # no email
     client.post("/v1/me/password", headers=warden["h"], json={"password": PASSWORD})
     client.post("/v1/me/push-tokens", headers=warden["h"],
-                json={"token": "ExponentPushToken[abcdefghijklmnop]", "platform": "android"})
+                json={"token": "fcmtoken_abcdefghijklmnop:APA91bExampleExampleExample", "platform": "android"})
     phone_login(client, phone=warden["phone"], device="a" * 20)
     phone_login(client, phone=warden["phone"], device="b" * 20)
     assert new_device_channels(db, warden["id"]) == ["push_expo"]

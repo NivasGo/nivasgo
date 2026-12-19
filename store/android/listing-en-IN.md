@@ -45,3 +45,7 @@ YOUR DATA
 You can download a copy of your data or delete your account from Account, Your data. Deleting needs you to confirm it is you. Details: nivasgo.com/delete-account
 
 NivasGo is made in Hyderabad for places to live across Telangana and Andhra Pradesh. Questions? Open Help in the app or visit nivasgo.com.
+
+## Feature graphic line (feature/en.png, set in make-feature.mjs)
+
+Verified PGs and hostels with real availability

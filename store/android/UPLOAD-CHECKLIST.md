@@ -15,7 +15,7 @@ Files built for this release (name = `nivasgo-<version>-<versionCode>`):
 ## 0. Before you start (5 minutes)
 
 1. Install the `.apk` on your phone and log in once (tenant search, then owner mode) so you know the build works.
-2. Decide the contact email for the store listing (the repo has none: see `play-console-answers.md`).
+2. The contact email for the store listing is `nivasgo.in@gmail.com` (Play shows it publicly; it must be a mailbox read daily).
 3. Check https://nivasgo.com/delete-account and https://nivasgo.com/legal/privacy open in a private window without
    logging in. Both are web pages from this PR / main: the delete page only exists once this PR is deployed.
 
@@ -40,13 +40,13 @@ Play Console, Create app.
 Main store listing, English (India): paste from `listing-en-IN.md` (name, short, full description).
 
 - App icon: `icon-512.png`
-- Feature graphic: `feature-1024x500.png`
-- Phone screenshots (2 to 8): `captioned/en/` (all seven; the raw ones are in `screenshots/raw/`)
-- Category: House & Home. Contact email, website https://nivasgo.com, privacy policy https://nivasgo.com/legal/privacy.
+- Feature graphic: `feature/en.png` (1024x500; one line of text in English)
+- Phone screenshots (2 to 8): `captioned/en/` (all seven; the raw ones are in `screenshots/raw/en/`)
+- Category: House & Home. Contact email `nivasgo.in@gmail.com`, website https://nivasgo.com, privacy policy https://nivasgo.com/legal/privacy.
 
 Then Manage translations (or "Add languages"), add Telugu (te-IN) and Hindi (hi-IN): paste `listing-te-IN.md` and
-`listing-hi-IN.md`, upload `captioned/te/` and `captioned/hi/` as that language's phone screenshots. The icon and feature
-graphic carry no words, so reuse the same files.
+`listing-hi-IN.md`, upload `captioned/te/` and `captioned/hi/` as that language's phone screenshots and `feature/te.png` /
+`feature/hi.png` as its feature graphic (the app in those shots is switched to that language). The icon has no words: reuse it.
 
 ## 4. App content (Policy, App content)
 
@@ -94,5 +94,6 @@ promote the same release (or build with `--api=prod`, versionCode 2, and upload 
 ## 7. After you upload
 
 - Pre-launch report (Play runs the app on test phones): look at crashes, not at layout warnings.
-- Known gap: push notifications do not register yet (needs an Expo project id, or Firebase set up directly).
-  Everything else works without them.
+- Push notifications work only in a build made with Firebase's `google-services.json` and with the API's
+  `FCM_CREDENTIALS_JSON` set: see "Push notifications" in `docs/runbooks/android-release.md`. The files in this folder were
+  built without them, so those builds show no alerts button; everything else works.
