@@ -17,6 +17,8 @@ name: Infra (AWS)
 #                  "<admin email>,<owner email>,<tenant email>"; prints counts only (apps/api/scripts/qa_accounts.py)
 #   qa-test-emails SES sandbox: verify each address in the QA_TEST_EMAILS secret (AWS mails each one a link) and make
 #                  them QA's message allowlist (/nivasgo/qa/NOTIFY_ALLOWLIST_EMAILS); addresses are never printed
+#   maps-keys      copy the Google Maps keys from the environment secrets MAPS_SERVER_KEY / MAPS_BROWSER_KEY into
+#                  /nivasgo/qa/MAPS_API_KEY and MAPS_BROWSER_KEY (never printed); delete the secrets afterwards
 
 on:
   workflow_dispatch:
@@ -40,6 +42,7 @@ on:
             qa-accounts,
             qa-email-failures,
             ses-events-subscribe,
+            maps-keys,
           ]
 
 concurrency:
@@ -275,6 +278,24 @@ jobs:
             --value "file://$f" >/dev/null
           rm -f "$f"
           echo "NOTIFY_ALLOWLIST_EMAILS: $n addresses (applies at the next QA deploy)"
+
+      - name: Google Maps keys into SSM (never printed)
+        if: inputs.task == 'maps-keys'
+        env:
+          SERVER_KEY: ${{ secrets.MAPS_SERVER_KEY }}
+          BROWSER_KEY: ${{ secrets.MAPS_BROWSER_KEY }}
+        run: |
+          umask 077
+          f="$RUNNER_TEMP/k"
+          trap 'rm -f "$f"' EXIT
+          put() {  # name, type, value
+            if [ -z "$3" ]; then echo "$1: secret not set, kept"; return; fi
+            printf %s "$3" >"$f"
+            aws ssm put-parameter --name "/nivasgo/qa/$1" --type "$2" --overwrite --value "file://$f" >/dev/null
+            echo "$1: stored (${#3} characters; applies at the next QA deploy)"
+          }
+          put MAPS_API_KEY SecureString "$SERVER_KEY"
+          put MAPS_BROWSER_KEY String "$BROWSER_KEY"
 
       - name: QA accounts (verify + grant on the QA box through SSM; addresses never printed)
         if: inputs.task == 'qa-accounts'

@@ -156,6 +156,13 @@ How to obtain:
 - **Google**: Cloud project → enable _Places API (New)_ and _Geocoding API_ (server key, restricted
   by IP to the API) and _Maps JavaScript API_ (browser key, restricted by HTTP referrer to our
   domains). Billing account required (paid; confirm before enabling).
+  **Set up (19 Dec 2026):** Google Cloud project `nivasgo`, on the same billing account as SaaradhiGo. Only
+  these APIs are on: Places API (New), Geocoding, Maps JavaScript, plus API Keys and Billing Budgets for
+  managing it. Keys: `nivasgo-qa-server` (Places + Geocoding, QA box IP only) and `nivasgo-web` (Maps
+  JavaScript; `https://qa.nivasgo.com/*`, `https://nivasgo.com/*`, `https://www.nivasgo.com/*`). Budget
+  "NivasGo monthly", ₹2,000, alerts at 50/90/100% and forecast 100%. QA gets the keys through the infra task
+  `maps-keys` (from the `infra` environment secrets `MAPS_SERVER_KEY` / `MAPS_BROWSER_KEY`, deleted after
+  use). PROD needs its own server key restricted to the PROD box IP.
 - **Ola Maps**: account at maps.olakrutrim.com → project → API key. **VERIFY** with a live key the
   JSON shape of `/places/v1/autocomplete`, `/details` and `/geocode` (docs did not show it); the
   adapter expects Google-style `predictions[] / result.geometry.location`.
