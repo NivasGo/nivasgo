@@ -47,7 +47,7 @@ export function placeParams(p: Place): Record<string, string> | null {
 }
 
 /**
- * The "Where" picker (app follows web PR #255, canvas 2026-12-19): a full-screen sheet with city tabs, the typed
+ * The "Where" picker (app follows web PR 255, canvas 2026-12-19): a full-screen sheet with city tabs, the typed
  * text with bold letters in each row, areas first and then colleges, offices and metro (each with its type and
  * count of places). Empty, it offers Places near me, Recent and Popular in the city. The phone's location never
  * leaves the phone: only the nearest public area's slug is used.

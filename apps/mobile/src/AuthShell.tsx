@@ -38,7 +38,7 @@ export function LanguageChips() {
 }
 
 /**
- * Frame of log in and sign up on phones (app follows web PR #255, canvas 2026-12-19): a dark header (logo,
+ * Frame of log in and sign up on phones (app follows web PR 255, canvas 2026-12-19): a dark header (logo,
  * language, title, one line) with the form on a white rounded sheet over it; `footer` sits at the bottom.
  */
 export function AuthShell({

@@ -18,7 +18,7 @@ const ICONS: Record<string, IconName> = {
 };
 
 /**
- * One suggestion (app follows web PR #255): an icon, the full name (it wraps) with the typed letters in bold, and
+ * One suggestion (app follows web PR 255): an icon, the full name (it wraps) with the typed letters in bold, and
  * under it the type, the city and the count of places ("Area · Hyderabad · 18 places"). 56px or taller.
  */
 export function PlaceRow({
