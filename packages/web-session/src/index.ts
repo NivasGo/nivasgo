@@ -73,6 +73,22 @@ export async function deviceId(config: SessionConfig): Promise<string> {
 }
 
 /**
+ * Server Actions only: the headers for a login call. X-Device-Id (above) and the browser's User-Agent as
+ * X-Client-User-Agent, so a "new login" email can say "Chrome on Windows" (the API sees only this server's own
+ * User-Agent otherwise). The API reads just the browser and system names from it and never stores it.
+ */
+export async function loginHeaders(config: SessionConfig): Promise<Record<string, string>> {
+  const id = await deviceId(config);
+  let agent = "";
+  try {
+    agent = ((await headers()).get("user-agent") ?? "").slice(0, 400);
+  } catch {
+    // outside a request: no browser to describe
+  }
+  return agent ? { "x-device-id": id, "x-client-user-agent": agent } : { "x-device-id": id };
+}
+
+/**
  * Server Actions only: revoke the session at the API and drop the cookies. The access token lasts 15 minutes, so
  * the refresh token ends the session when it has expired; logging out must work even if the API call fails.
  */

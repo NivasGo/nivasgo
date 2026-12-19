@@ -3663,7 +3663,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `booking_open_decline` | కారణం ఎంచుకుని తిరస్కరించడానికి NivasGoలో తెరవండి: {link} | |
 | `booking_not_open` | ఈ అభ్యర్థన ఇప్పటికే పూర్తయింది లేదా గడువు ముగిసింది. | |
 
-## Notification templates (apps/api/app/notifications/catalog.py): 174 to review
+## Notification templates (apps/api/app/notifications/catalog.py): 182 to review
 
 SMS text must match the DLT-registered template exactly; WhatsApp text must match the
 template approved by Meta. Settle the wording here before registering them.
@@ -3687,8 +3687,10 @@ template approved by Meta. Settle the wording here before registering them.
 | `CONSENT_TE` | NivasGo: {property}లో మీ నివాసం కోసం గోప్యతా నోటీసుకు అంగీకరించడానికి మీ కోడ్ {code}. పోలీసులు కోరే నివాసితుల రిజిస్టర్ కోసం PG మరియు NivasGo మీ పేరు, ఫోన్, మాస్క్ చేసిన ID, చిరునామా, అత్యవసర సంప్రదింపు వివరాలు ఉంచుతాయి. ఈ కోడ్‌ను మీ ముందున్న PG సిబ్బందికి మాత్రమే ఇవ్వండి. | |
 | `RENT_REMINDER_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. దయచేసి యజమానికి చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే దీన్ని పట్టించుకోవద్దు. | |
 | `RENT_DUE_TE` | NivasGo: నమస్తే {name}, {property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}. దయచేసి యజమానికి UPI లేదా నగదుతో, లేదా NivasGo యాప్‌లో చెల్లించండి. | |
-| `RENT_DUE_EMAIL_TE` | {property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}.\n\nఅద్దె కాలం: {period}\n\nఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link} | |
+| `RENT_DUE_EMAIL_TE` | {property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}.\n\nఅద్దె కాలం: {period}\nగది: {room}\nబెడ్: {bed}\nఎవరికి చెల్లించాలి: {payee}\nరిఫరెన్స్: {ref}\n\nఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link} | |
 | `RENT_DUE_SUBJECT_TE` | అద్దె చెల్లించాల్సిన తేదీ {date} | |
+| `RENT_DUE_TODAY_EMAIL_TE` | {property}లో మీ అద్దె {amount} ఈరోజు, {date}, చెల్లించాలి.\n\nఅద్దె కాలం: {period}\nగది: {room}\nబెడ్: {bed}\nఎవరికి చెల్లించాలి: {payee}\nరిఫరెన్స్: {ref}\n\nఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link} | |
+| `RENT_DUE_TODAY_SUBJECT_TE` | ఈరోజు అద్దె చెల్లించాల్సిన రోజు | |
 | `RENT_LINK_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link} | |
 | `DEPOSIT_LINK_TE` | NivasGo: నమస్తే {name}, {property}లో మీ డిపాజిట్ {amount}. UPI లేదా కార్డుతో సురక్షితంగా చెల్లించండి: {link} | |
 | `RECEIPT_TE` | NivasGo: {property} కోసం {amount} అందింది. రసీదు {number}. ధన్యవాదాలు. | |
@@ -3782,6 +3784,8 @@ template approved by Meta. Settle the wording here before registering them.
 | `BOOKING_ACCEPTED_EMAIL_TE` | {property} మీ బుకింగ్ అభ్యర్థనను అంగీకరించి మీ కోసం బెడ్ ఉంచారు.\n\nబుకింగ్ మొత్తం: {amount}\nచెల్లించాల్సిన గడువు: {pay_by}\n\nమీ బెడ్ నిర్ధారించడానికి ఆ లోపు బుకింగ్ మొత్తం చెల్లించండి.\n\n{link} | |
 | `UPLOAD_QUARANTINED_TE` | NivasGo: మీ ఖాతా నుండి లేదా మీ ప్రాపర్టీ కోసం అప్‌లోడ్ చేసిన ఒక ఫైల్ మా వైరస్ తనిఖీలో విఫలమైంది, కాబట్టి దాన్ని తొలగించాము. దయచేసి సురక్షితమైన కాపీని అప్‌లోడ్ చేయండి. ఇది మళ్లీ జరిగితే, మీ ఫోన్ లేదా కంప్యూటర్‌ను వైరస్‌ల కోసం స్కాన్ చేయండి. | |
 | `NEW_DEVICE_TE` | NivasGo: మీ ఖాతాలోకి ఇప్పుడే కొత్త పరికరం నుండి లాగిన్ అయ్యారు. అది మీరే అయితే ఈ సందేశాన్ని పట్టించుకోవద్దు. కాకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
+| `NEW_DEVICE_EMAIL_TE` | మీ NivasGo ఖాతాలోకి ఇప్పుడే కొత్త పరికరం నుండి లాగిన్ అయ్యారు.\n\nపరికరం: {device}\nసమయం: {when} IST\n\nఅది మీరే అయితే ఏమీ చేయనక్కర్లేదు. కాకపోతే ఇప్పుడే మీ పాస్‌వర్డ్ రీసెట్ చేయండి: అది మిగతా అన్ని పరికరాల నుండి కూడా లాగ్ అవుట్ చేస్తుంది.\n\n{link} | |
+| `NEW_DEVICE_SUBJECT_TE` | మీ NivasGo ఖాతాలోకి కొత్త లాగిన్ | |
 | `PUSH_UPLOAD_QUARANTINED_TE` | ఒక ఫైల్ వైరస్ తనిఖీలో విఫలమై తొలగించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_NEW_DEVICE_TE` | మీ ఖాతాలోకి కొత్త పరికరం నుండి లాగిన్ అయ్యారు. అది మీరు కాకపోతే NivasGo తెరవండి. | |
 | `MALWARE_ADMIN_TE` | NivasGo అడ్మిన్: వైరస్ తనిఖీ అప్‌లోడ్ {upload} ను ({purpose}, {signature}) క్వారంటైన్ చేసింది. అప్‌లోడ్ చేసినవారికి, యజమానికి తెలియజేశాము. వివరాలు: ఆడిట్ లాగ్, చర్య upload.quarantined. | |
@@ -3837,6 +3841,10 @@ template approved by Meta. Settle the wording here before registering them.
 | `BUTTON_PAY_RENT_TE` | అద్దె చెల్లించండి | |
 | `BUTTON_PAY_DEPOSIT_TE` | డిపాజిట్ చెల్లించండి | |
 | `BUTTON_CONFIRM_PAYOUT_TE` | ఖాతా మార్పును నిర్ధారించండి | |
+| `BUTTON_NOT_YOU_TE` | మీరు కాదా? పాస్‌వర్డ్ రీసెట్ చేయండి | |
+| `DEVICE_ON_TE` | {system}లో {what} | |
+| `DEVICE_BROWSER_TE` | వెబ్ బ్రౌజర్ | |
+| `DEVICE_APP_TE` | NivasGo యాప్ | |
 | `whatsapp.bot_reply` / whatsapp | {text} | |
 | `availability.weekly_check` / whatsapp | {property}: {beds} బెడ్లు ఖాళీగా చూపిస్తున్నాయి. సరైతే 'అవును' అని పంపండి. | |
 | `support.ack` / email_ses | మీ సందేశం మాకు అందింది. మీ టికెట్ నంబర్ {ref}. ఈ ఇమెయిల్‌కే సమాధానం ఇస్తాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |

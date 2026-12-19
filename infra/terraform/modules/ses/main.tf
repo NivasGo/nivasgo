@@ -61,5 +61,5 @@ resource "aws_route53_record" "dmarc" {
   name    = "_dmarc.${var.domain}"
   type    = "TXT"
   ttl     = 1800
-  records = ["v=DMARC1; p=${var.dmarc_policy}"]
+  records = [var.dmarc_rua == "" ? "v=DMARC1; p=${var.dmarc_policy}" : "v=DMARC1; p=${var.dmarc_policy}; rua=mailto:${var.dmarc_rua}"]
 }

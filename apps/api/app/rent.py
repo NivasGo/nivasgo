@@ -140,7 +140,8 @@ def settle_move_out(conn: psycopg.Connection, stay_id: UUID, out_date: date, act
 _OPEN_STAYS = """
     SELECT s.id, s.rent_paise, s.move_in_date, s.rent_day, o.rent_auto_from, res.id AS resident_id, res.phone,
            res.language,
-           split_part(res.full_name, ' ', 1) AS name, p.name AS property, p.id AS property_id, p.operator_id
+           split_part(res.full_name, ' ', 1) AS name, p.name AS property, p.id AS property_id, p.operator_id,
+           r.label AS room, b.label AS bed, s.ref AS stay_ref, coalesce(o.legal_name, o.name) AS operator_name
     FROM stays s JOIN residents res ON res.id = s.resident_id JOIN beds b ON b.id = s.bed_id
     JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id JOIN operators o ON o.id = p.operator_id
     WHERE s.move_out_date IS NULL AND s.move_in_date <= %(on)s AND (%(op)s::uuid IS NULL OR p.operator_id = %(op)s)"""
@@ -170,17 +171,21 @@ def _raise(conn: psycopg.Connection, s: dict, start: date, end: date, actor_id: 
     dedupe = f"rent-due:{s['id']}:{start.isoformat()}"
     notify(conn, event_key="rent.due", channels=["sms_dlt", "whatsapp"], language=s["language"] or "en",
            variables=variables, to_phone=s["phone"], dedupe_key=dedupe)
-    email_resident(conn, s["resident_id"], "rent.due", lambda lang: _due_email(conn, s, amount, due, start, end, lang),
-                   dedupe=f"{dedupe}:email")
+    # The email says "due today" when it is (IST, the app's clock); one email per charge either way.
+    email_event = "rent.due_today" if due == today(conn) else "rent.due"
+    email_resident(conn, s["resident_id"], email_event,
+                   lambda lang: _due_email(conn, s, amount, due, start, end, lang), dedupe=f"{dedupe}:email")
     return True
 
 
 def _due_email(conn: psycopg.Connection, s: dict, amount: int, due: date, start: date, end: date,
                language: str) -> dict:
-    """The rent-due email's variables: the period it covers and, where the resident can pay in NivasGo (online or by
-    UPI to the owner), a pay link for exactly what is pending. Only for a linked, verified account. No link (no
-    button) when nothing is payable here, when the resident owes nothing, or when the owner has already shared a
-    live rent link (a new one would cancel it)."""
+    """The rent-due email's variables: the period it covers, room and bed, who it is paid to (the owner's legal name,
+    with the property when it differs, as on the receipt), a reference (the PY- of a payment already started for
+    this rent, else the stay's MI-: a PY- exists only once someone starts paying) and, where the resident can pay in
+    NivasGo (online or by UPI to the owner), a pay link for exactly what is pending. Only for a linked, verified
+    account. No link (no button) when nothing is payable here, when the resident owes nothing, or when the owner has
+    already shared a live rent link (a new one would cancel it)."""
     from app import pay_options as po
     from app import payments
 
@@ -195,7 +200,14 @@ def _due_email(conn: psycopg.Connection, s: dict, amount: int, due: date, start:
         _, link = payments.create_link(conn, stay_id=s["id"], purpose="rent", amount_paise=pending, actor_id=None)
     first, last = max(start, s["move_in_date"]), end - timedelta(days=1)
     period = f"{datefmt.day(first, language)} – {datefmt.day(last, language)}"
-    return {"property": s["property"], "amount": rupees(amount), "date": due, "period": period, "link": link}
+    started = conn.execute("""SELECT ref FROM payment_orders WHERE stay_id = %s AND purpose = 'rent'
+                              AND status IN ('created', 'pending') AND expires_at > now()
+                              ORDER BY created_at DESC LIMIT 1""", (s["id"],)).fetchone()
+    payee = s["operator_name"] or s["property"]
+    if payee != s["property"]:
+        payee = f"{payee} ({s['property']})"
+    return {"property": s["property"], "amount": rupees(amount), "date": due, "period": period, "room": s["room"],
+            "bed": s["bed"], "payee": payee, "ref": started["ref"] if started else s["stay_ref"], "link": link}
 
 
 def raise_due(conn: psycopg.Connection, on: date | None = None, operator_id: UUID | None = None) -> dict[str, int]:

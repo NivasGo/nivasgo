@@ -338,7 +338,14 @@ DeviceId = Header(default=None, max_length=100, description="The client's random
                   "kept by the BFF; mobile: secure store). Used only for \"New device logged in\" notices.")
 
 
-def _start(conn: psycopg.Connection, user: dict, client: str, device_id: str | None = None) -> AuthResult:
+def _user_agent(request: Request) -> str | None:
+    """The browser's User-Agent (the web/admin BFF forwards it as X-Client-User-Agent; the app calls us itself). Only
+    used to name the device in a "new login" email; never stored or logged."""
+    return request.headers.get("x-client-user-agent") or request.headers.get("user-agent")
+
+
+def _start(conn: psycopg.Connection, user: dict, client: str, device_id: str | None = None,
+           user_agent: str | None = None) -> AuthResult:
     """The one place a session starts (code or password): blocked accounts, admin access, audit. Privileged
     roles still need TOTP in the session before they count."""
     if not user["active"]:
@@ -351,7 +358,7 @@ def _start(conn: psycopg.Connection, user: dict, client: str, device_id: str | N
     tokens = create_session(conn, user["id"], client, privileged=privileged, device_hash=device_hash)
     conn.execute("UPDATE users SET last_login_at = now() WHERE id = %s", (user["id"],))
     audit(conn, user["id"], "auth.login", "auth_session", str(tokens.session_id), {"client": client})
-    devices.note_login(conn, user["id"], device_id, client, tokens.session_id)
+    devices.note_login(conn, user["id"], device_id, client, tokens.session_id, user_agent)
     return _result(conn, tokens, user["id"])
 
 
@@ -408,7 +415,7 @@ def verify_otp(body: OtpVerifyIn, request: Request, x_device_id: str | None = De
         if body.profile:
             accounts.fill_profile(conn, user, name=_name(body.profile.name), email=body.profile.email, ip=ip,
                                   password=pw)
-    return VerifyResult(status="logged_in", auth=_start(conn, user, body.client, x_device_id))
+    return VerifyResult(status="logged_in", auth=_start(conn, user, body.client, x_device_id, _user_agent(request)))
 
 
 @router.post("/signup/finish", response_model=AuthResult)
@@ -431,7 +438,7 @@ def finish_signup(body: FinishIn, request: Request, x_device_id: str | None = De
     elif user["terms_accepted_at"] is None:  # created meanwhile: log into that account
         _accept_terms(conn, user["id"])
     accounts.fill_profile(conn, user, name=name, email=body.email, ip=ip, password=body.password)
-    return _start(conn, user, body.client, x_device_id)
+    return _start(conn, user, body.client, x_device_id, _user_agent(request))
 
 
 @router.get("/options", response_model=AuthOptions)
@@ -457,7 +464,7 @@ def sign_up(body: SignupIn, request: Request, x_device_id: str | None = DeviceId
                             language=body.language, business_name=business or None, ip=client_ip(request))
     if user is None:
         return SignupResult(status="check_email")
-    return SignupResult(status="signed_in", auth=_start(conn, user, body.client, x_device_id))
+    return SignupResult(status="signed_in", auth=_start(conn, user, body.client, x_device_id, _user_agent(request)))
 
 
 @router.post("/email/resend", status_code=202, response_model=Done)
@@ -491,7 +498,7 @@ def password_login(body: PasswordLoginIn, request: Request, x_device_id: str | N
         otp.require_mobile_login(body.client)
     turnstile.check_auth(body.turnstile_token, client_ip(request), body.client)
     user = accounts.login_with_password(conn, body.ident, body.password, client_ip(request))
-    return _start(conn, user, body.client, x_device_id)
+    return _start(conn, user, body.client, x_device_id, _user_agent(request))
 
 
 @router.post("/password/forgot", status_code=202, response_model=Done)
@@ -522,7 +529,7 @@ def reset_password_with_code(body: ResetCodeIn, request: Request, x_device_id: s
     person is told; this device is logged in. 403 mobile_login_off while mobile login is off."""
     otp.require_mobile_login(body.client)
     user = accounts.use_phone_reset(conn, body.phone, body.code, body.password, client_ip(request))
-    return _start(conn, user, body.client, x_device_id)
+    return _start(conn, user, body.client, x_device_id, _user_agent(request))
 
 
 @router.post("/refresh", response_model=AuthResult)

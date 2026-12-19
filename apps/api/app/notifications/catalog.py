@@ -226,14 +226,23 @@ CATALOG += [
 
 # Email copies for a resident whose NivasGo account is linked (invite, docs/adr/0036 §8) and has a verified email:
 # until SMS (DLT) is approved, email is how they hear of rent and receipts.
-RENT_DUE_EMAIL_EN = "Your rent of {amount} at {property} is due on {date}.\n\nRent period: {period}\n\nIf you have already paid, ignore this email.\n\n{link}"
-RENT_DUE_EMAIL_TE = "{property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}.\n\nఅద్దె కాలం: {period}\n\nఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link}"
+# "Pay to": the owner (legal name, with the property when it differs), as on the receipt. Reference: the PY- of a
+# payment already started for this rent, else the stay's MI- (a PY- exists only once someone starts paying).
+RENT_DUE_EMAIL_EN = "Your rent of {amount} at {property} is due on {date}.\n\nRent period: {period}\nRoom: {room}\nBed: {bed}\nPay to: {payee}\nReference: {ref}\n\nIf you have already paid, ignore this email.\n\n{link}"
+RENT_DUE_EMAIL_TE = "{property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}.\n\nఅద్దె కాలం: {period}\nగది: {room}\nబెడ్: {bed}\nఎవరికి చెల్లించాలి: {payee}\nరిఫరెన్స్: {ref}\n\nఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link}"
 RENT_DUE_SUBJECT_TE = "అద్దె చెల్లించాల్సిన తేదీ {date}"
+# The same email when the due date is today (IST).
+RENT_DUE_TODAY_EMAIL_EN = "Your rent of {amount} at {property} is due today, {date}.\n\nRent period: {period}\nRoom: {room}\nBed: {bed}\nPay to: {payee}\nReference: {ref}\n\nIf you have already paid, ignore this email.\n\n{link}"
+RENT_DUE_TODAY_EMAIL_TE = "{property}లో మీ అద్దె {amount} ఈరోజు, {date}, చెల్లించాలి.\n\nఅద్దె కాలం: {period}\nగది: {room}\nబెడ్: {bed}\nఎవరికి చెల్లించాలి: {payee}\nరిఫరెన్స్: {ref}\n\nఇప్పటికే చెల్లించి ఉంటే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link}"
+RENT_DUE_TODAY_SUBJECT_TE = "ఈరోజు అద్దె చెల్లించాల్సిన రోజు"
+RENT_DUE_EMAIL_VARIABLES = ("property", "amount", "date", "period", "room", "bed", "payee", "ref", "link")
 CATALOG += [
-    TemplateDef("rent.due", "email_ses", lang, body, "payments", ("property", "amount", "date", "period", "link"),
-                subject=subject)
-    for lang, body, subject in (("en", RENT_DUE_EMAIL_EN, "Rent due on {date}"),
-                                ("te", RENT_DUE_EMAIL_TE, RENT_DUE_SUBJECT_TE))
+    TemplateDef(event, "email_ses", lang, body, "payments", RENT_DUE_EMAIL_VARIABLES, subject=subject)
+    for event, lang, body, subject in (
+        ("rent.due", "en", RENT_DUE_EMAIL_EN, "Rent due on {date}"),
+        ("rent.due", "te", RENT_DUE_EMAIL_TE, RENT_DUE_SUBJECT_TE),
+        ("rent.due_today", "en", RENT_DUE_TODAY_EMAIL_EN, "Rent due today"),
+        ("rent.due_today", "te", RENT_DUE_TODAY_EMAIL_TE, RENT_DUE_TODAY_SUBJECT_TE))
 ]
 
 # --- payments (phase 6). To residents' phones (they may have no NivasGo account).
@@ -696,6 +705,13 @@ UPLOAD_QUARANTINED_EN = "NivasGo: A file uploaded from your account or for your 
 UPLOAD_QUARANTINED_TE = "NivasGo: మీ ఖాతా నుండి లేదా మీ ప్రాపర్టీ కోసం అప్‌లోడ్ చేసిన ఒక ఫైల్ మా వైరస్ తనిఖీలో విఫలమైంది, కాబట్టి దాన్ని తొలగించాము. దయచేసి సురక్షితమైన కాపీని అప్‌లోడ్ చేయండి. ఇది మళ్లీ జరిగితే, మీ ఫోన్ లేదా కంప్యూటర్‌ను వైరస్‌ల కోసం స్కాన్ చేయండి."
 NEW_DEVICE_EN = "NivasGo: Your account was just logged in on a new device. If this was you, ignore this message. If not, contact NivasGo support at once."
 NEW_DEVICE_TE = "NivasGo: మీ ఖాతాలోకి ఇప్పుడే కొత్త పరికరం నుండి లాగిన్ అయ్యారు. అది మీరే అయితే ఈ సందేశాన్ని పట్టించుకోవద్దు. కాకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి."
+# The new-device email (devices._tell_new_device): which device and when (IST), and the reset button. No IP address
+# and no city (NivasGo has no IP-to-location lookup). SMS and WhatsApp keep the registered no-variable text above.
+NEW_DEVICE_EMAIL_EN = "Your NivasGo account was just logged in on a new device.\n\nDevice: {device}\nWhen: {when} IST\n\nIf this was you, you don't need to do anything. If it wasn't, reset your password now: that also logs you out on every other device.\n\n{link}"
+NEW_DEVICE_EMAIL_TE = "మీ NivasGo ఖాతాలోకి ఇప్పుడే కొత్త పరికరం నుండి లాగిన్ అయ్యారు.\n\nపరికరం: {device}\nసమయం: {when} IST\n\nఅది మీరే అయితే ఏమీ చేయనక్కర్లేదు. కాకపోతే ఇప్పుడే మీ పాస్‌వర్డ్ రీసెట్ చేయండి: అది మిగతా అన్ని పరికరాల నుండి కూడా లాగ్ అవుట్ చేస్తుంది.\n\n{link}"
+NEW_DEVICE_SUBJECT_EN = "New login to your NivasGo account"
+NEW_DEVICE_SUBJECT_TE = "మీ NivasGo ఖాతాలోకి కొత్త లాగిన్"
+NEW_DEVICE_VARIABLES = ("device", "when", "link")
 PUSH_UPLOAD_QUARANTINED_EN = "A file failed our virus check and was removed. Open NivasGo for the details."
 PUSH_UPLOAD_QUARANTINED_TE = "ఒక ఫైల్ వైరస్ తనిఖీలో విఫలమై తొలగించబడింది. వివరాల కోసం NivasGo తెరవండి."
 PUSH_NEW_DEVICE_EN = "Your account was logged in on a new device. Open NivasGo if this was not you."
@@ -717,7 +733,10 @@ for _lang, _upload, _device, _p_upload, _p_device, _admin in (
             TemplateDef(_event, "whatsapp", _lang, _body, "security", (), f"{PLACEHOLDER}_{_slug}_v1",
                         priority="urgent"),
             TemplateDef(_event, "email_ses", _lang, _body, "security", (), subject=f"NivasGo: {_subject}",
-                        priority="urgent"),
+                        priority="urgent") if _event != "account.new_device" else
+            TemplateDef(_event, "email_ses", _lang, NEW_DEVICE_EMAIL_EN if _lang == "en" else NEW_DEVICE_EMAIL_TE,
+                        "security", NEW_DEVICE_VARIABLES, priority="urgent",
+                        subject=NEW_DEVICE_SUBJECT_EN if _lang == "en" else NEW_DEVICE_SUBJECT_TE),
             TemplateDef(_event, "push_expo", _lang, _push, "security", (), subject=PUSH_TITLE, priority="urgent"),
         ]
     CATALOG.append(TemplateDef("admin.malware_found", "email_ses", _lang, _admin, "security",
@@ -1014,6 +1033,15 @@ BUTTON_SEE_BOOKING_TE = "బుకింగ్ చూడండి"
 BUTTON_PAY_RENT_TE = "అద్దె చెల్లించండి"
 BUTTON_PAY_DEPOSIT_TE = "డిపాజిట్ చెల్లించండి"
 BUTTON_CONFIRM_PAYOUT_TE = "ఖాతా మార్పును నిర్ధారించండి"
+BUTTON_NOT_YOU_TE = "మీరు కాదా? పాస్‌వర్డ్ రీసెట్ చేయండి"
+# The device in a new-login email (devices.describe_device): "Chrome on Windows"; browser and system names stay as is.
+DEVICE_ON_TE = "{system}లో {what}"
+DEVICE_BROWSER_TE = "వెబ్ బ్రౌజర్"
+DEVICE_APP_TE = "NivasGo యాప్"
+DEVICE_WORDS = {
+    "en": {"on": "{what} on {system}", "browser": "Web browser", "app": "NivasGo app"},
+    "te": {"on": DEVICE_ON_TE, "browser": DEVICE_BROWSER_TE, "app": DEVICE_APP_TE},
+}
 EMAIL_BUTTONS = {
     "account.verify_email": {"en": "Verify email", "te": BUTTON_VERIFY_EMAIL_TE},
     "account.password_reset": {"en": "Reset password", "te": BUTTON_RESET_PASSWORD_TE},
@@ -1026,6 +1054,8 @@ EMAIL_BUTTONS = {
     "booking.accepted": {"en": "Pay booking amount", "te": BUTTON_PAY_BOOKING_TE},
     "booking.confirmed": {"en": "See booking", "te": BUTTON_SEE_BOOKING_TE},
     "rent.due": {"en": "Pay rent", "te": BUTTON_PAY_RENT_TE},
+    "rent.due_today": {"en": "Pay rent", "te": BUTTON_PAY_RENT_TE},
+    "account.new_device": {"en": "Not you? Reset your password", "te": BUTTON_NOT_YOU_TE},
     "rent.payment_link": {"en": "Pay rent", "te": BUTTON_PAY_RENT_TE},
     "deposit.payment_link": {"en": "Pay deposit", "te": BUTTON_PAY_DEPOSIT_TE},
     "payment_account.confirm_link": {"en": "Confirm account change", "te": BUTTON_CONFIRM_PAYOUT_TE},
@@ -1033,10 +1063,12 @@ EMAIL_BUTTONS = {
 
 
 def _email_subject(t: TemplateDef) -> TemplateDef:
-    """Emails come from NivasGo already: no SMS-style "NivasGo:" in front of the subject."""
+    """Emails come from NivasGo already: no SMS-style "NivasGo:" in front of the subject. Sentence case: the first
+    letter is a capital (the rest is written that way)."""
     if t.channel != "email_ses" or not t.subject:
         return t
-    return replace(t, subject=re.sub(r"^NivasGo(?: admin)?:\s*", "", t.subject))
+    subject = re.sub(r"^NivasGo(?: admin)?:\s*", "", t.subject)
+    return replace(t, subject=subject[:1].upper() + subject[1:])
 
 
 CATALOG = [_email_subject(t) for t in CATALOG]
@@ -1060,9 +1092,10 @@ CATALOG = CATALOG + _hindi_templates()
 
 
 def _hindi_email_words() -> None:
-    from app.notifications.catalog_hi import HI_EMAIL_BUTTONS, HI_EMAIL_LABELS
+    from app.notifications.catalog_hi import HI_DEVICE_WORDS, HI_EMAIL_BUTTONS, HI_EMAIL_LABELS
 
     EMAIL_LABELS["hi"] = HI_EMAIL_LABELS
+    DEVICE_WORDS["hi"] = HI_DEVICE_WORDS
     for event, label in HI_EMAIL_BUTTONS.items():
         EMAIL_BUTTONS[event]["hi"] = label
 

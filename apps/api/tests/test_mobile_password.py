@@ -1,8 +1,12 @@
 """Password login on mobile (docs/adr/0022, amended 2026-12-05): mobile + password logs in with no SMS; codes
 only for the first check of a number, a reset and a fallback; the set-a-password prompt; the new-device notice
 by email/push; the admin SMS counter."""
+from urllib.parse import parse_qs, urlparse
+
 import pytest
 
+from app.config import settings
+from app.devices import describe_device
 from tests.conftest import make_user
 from tests.test_accounts import PASSWORD, audits, bearer, request, stale, verify
 from tests.test_auth import latest_code
@@ -152,6 +156,54 @@ def test_new_device_notice_goes_by_email_not_sms_when_there_is_one(client, db, w
     assert phone_login(client, phone=owner["phone"], device="b" * 20).status_code == 200
     assert new_device_channels(db, owner["id"]) == ["email_ses"]
     assert sms_count(db, owner["phone"]) == before
+
+
+CHROME_WINDOWS = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+                  "Chrome/131.0.0.0 Safari/537.36")
+
+
+def test_new_device_email_names_the_device_and_time_and_its_reset_ends_every_session(client, db, world):
+    """The email: browser/system (the BFF forwards the browser's User-Agent) and the time; no IP address, no city.
+    Its button opens "Forgot password"; the reset that follows logs out every session, the new device's too."""
+    owner = world["owner"]
+    client.post("/v1/me/password", headers=owner["h"], json={"password": PASSWORD})
+    first = phone_login(client, phone=owner["phone"], device="a" * 20)
+    r = client.post("/v1/auth/password/login", json={"phone": owner["phone"], "password": PASSWORD, "client": "web"},
+                    headers={"X-Device-Id": "b" * 20, "X-Client-User-Agent": CHROME_WINDOWS})
+    assert r.status_code == 200
+    row = db.execute("""SELECT to_address, variables FROM notifications_outbox WHERE event_key = 'account.new_device'
+                        AND channel = 'email_ses' AND recipient_user_id = %s""", (owner["id"],)).fetchone()
+    email, v = row
+    assert set(v) == {"device", "when", "link"}  # no IP, no city
+    assert v["device"] == "Chrome on Windows" and v["when"].endswith(("AM", "PM"))
+    assert v["link"] == f"{settings.web_base_url}/forgot-password"
+    assert "testclient" not in str(v) and "127.0.0.1" not in str(v)
+
+    sessions = [owner["h"], bearer(first.json()), bearer(r.json())]
+    assert all(client.get("/v1/me", headers=h).status_code == 200 for h in sessions)
+    assert client.post("/v1/auth/password/forgot", json={"email": email}).status_code == 202
+    link = db.execute("""SELECT variables->>'link' FROM notifications_outbox WHERE event_key = 'account.password_reset'
+                         AND to_address = %s ORDER BY id DESC LIMIT 1""", (email,)).fetchone()[0]
+    token = parse_qs(urlparse(link).query)["token"][0]
+    assert client.post("/v1/auth/password/reset", json={"token": token, "password": "a brand new phrase"}
+                       ).status_code == 200
+    assert [client.get("/v1/me", headers=h).status_code for h in sessions] == [401, 401, 401]
+    assert db.execute("SELECT count(*) FROM auth_sessions WHERE user_id = %s AND revoked_at IS NULL",
+                      (owner["id"],)).fetchone()[0] == 0
+
+
+def test_describe_device_in_each_language():
+    edge_android = ("Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/131.0.0.0 Mobile Safari/537.36 EdgA/131.0.0.0")
+    safari_iphone = ("Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) "
+                     "Version/18.1 Mobile/15E148 Safari/604.1")
+    assert describe_device("web", CHROME_WINDOWS, "en") == "Chrome on Windows"
+    assert describe_device("web", edge_android, "en") == "Edge on Android"
+    assert describe_device("admin", safari_iphone, "en") == "Safari on iPhone"
+    assert describe_device("mobile", "okhttp/4.12.0", "en") == "NivasGo app on Android"
+    assert describe_device("mobile", "NivasGo/12 CFNetwork/1568.200.51 Darwin/24.1.0", "te") == "iPhoneలో NivasGo యాప్"
+    assert describe_device("web", None, "en") == "Web browser"
+    assert describe_device("web", CHROME_WINDOWS, "hi") == "Windows पर Chrome"
 
 
 def test_new_device_notice_by_push_when_the_app_is_installed(client, db, world):
