@@ -1,9 +1,12 @@
-"""SES bounce/complaint notifications via Amazon SNS (HTTPS subscription).
+"""SES events via Amazon SNS (HTTPS subscription).
 
-Setup (production): SES configuration set -> event destination SNS topic (Bounce, Complaint) ->
-HTTPS subscription to https://api.<domain>/webhooks/ses. Put the topic ARN in SES_SNS_TOPIC_ARNS.
-Permanent bounces and complaints add the address (as a hash) to email_suppressions; notify()
-then marks emails to it as 'suppressed' instead of sending.
+Setup (Terraform, modules/ses): SES configuration set (SES_CONFIGURATION_SET) -> event destination SNS topic
+(Send, Delivery, Bounce, Complaint, Reject, DeliveryDelay, RenderingFailure) -> HTTPS subscription to
+https://<domain>/api/webhooks/ses (infra task ses-events-subscribe). The topic ARN is in SES_SNS_TOPIC_ARNS.
+Each event is stored on the email's outbox row (delivery_event, matched by SES message id). A bounce, reject or
+rendering failure marks the row failed and counts as an email failure on the Integrations page. Permanent bounces
+and complaints add the address (as a hash) to email_suppressions; notify() then marks emails to it as
+'suppressed' instead of sending.
 """
 import json
 import logging
@@ -59,8 +62,35 @@ async def ses_events_webhook(request: Request, conn: psycopg.Connection = Depend
         return SesWebhookAck(status="subscribed")
     if msg["Type"] != "Notification":
         return SesWebhookAck(status="ignored")
-    count = await run_in_threadpool(_suppress, conn, json.loads(msg["Message"]))
+    event = json.loads(msg["Message"])
+    count = await run_in_threadpool(_suppress, conn, event)
+    await run_in_threadpool(_record_event, conn, event)
     return SesWebhookAck(status="processed", suppressed=count)
+
+
+# Later events win; Send < DeliveryDelay < Delivery < Complaint < Bounce/Reject/RenderingFailure.
+_ORDER = ["Send", "DeliveryDelay", "Delivery", "Complaint", "Bounce", "Reject", "RenderingFailure"]
+_FAILED = {"Bounce", "Reject", "RenderingFailure"}
+
+
+def _record_event(conn: psycopg.Connection, event: dict) -> None:
+    kind = event.get("eventType") or event.get("notificationType")
+    message_id = (event.get("mail") or {}).get("messageId")
+    if kind not in _ORDER or not message_id:
+        return
+    row = conn.execute(
+        """UPDATE notifications_outbox
+           SET delivery_event = %(kind)s, delivery_event_at = now(),
+               status = CASE WHEN %(failed)s THEN 'failed' ELSE status END,
+               last_error = CASE WHEN %(failed)s THEN 'SesEvent: ' || %(kind)s ELSE last_error END
+           WHERE provider_message_id = %(id)s AND channel = 'email_ses'
+             AND (delivery_event IS NULL
+                  OR array_position(%(order)s::text[], delivery_event) <= array_position(%(order)s::text[], %(kind)s))
+           RETURNING id""",
+        {"kind": kind, "failed": kind in _FAILED, "id": message_id, "order": _ORDER}).fetchone()
+    if row and kind in _FAILED:
+        from app.notifications.service import _record_delivery
+        _record_delivery("email_ses", False, kind)
 
 
 def _suppress(conn: psycopg.Connection, event: dict) -> int:

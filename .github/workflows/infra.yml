@@ -39,6 +39,7 @@ on:
             qa-test-emails,
             qa-accounts,
             qa-email-failures,
+            ses-events-subscribe,
           ]
 
 concurrency:
@@ -314,6 +315,25 @@ jobs:
             --query StandardOutputContent --output text | grep -vE '@' || true
           [ "$status" = Success ] || { echo "::error::qa-accounts ended with status $status"; exit 1; }
 
+      - name: SES delivery events -> QA app (HTTPS subscription to /api/webhooks/ses; run after the app has SES_SNS_TOPIC_ARNS)
+        if: inputs.task == 'ses-events-subscribe'
+        run: |
+          topic=$(aws sns list-topics --region ap-south-2 \
+            --query "Topics[?ends_with(TopicArn, ':nivasgo-qa-nivasgo-com-ses-events')].TopicArn" --output text)
+          [ -n "$topic" ] || { echo "::error::no SES events topic: run apply-qa first"; exit 1; }
+          endpoint=https://qa.nivasgo.com/api/webhooks/ses
+          # Subscribing again re-sends the confirmation to a pending subscription; a confirmed one is unchanged.
+          aws sns subscribe --region ap-south-2 --topic-arn "$topic" --protocol https \
+            --notification-endpoint "$endpoint" >/dev/null
+          for _ in $(seq 1 12); do
+            sleep 10
+            state=$(aws sns list-subscriptions-by-topic --region ap-south-2 --topic-arn "$topic" \
+              --query "Subscriptions[?Endpoint=='$endpoint'].SubscriptionArn | [0]" --output text)
+            [ "$state" != PendingConfirmation ] && break
+          done
+          echo "subscription $endpoint: $([ "$state" = PendingConfirmation ] && echo 'still pending (the app refused or did not answer)' || echo confirmed)"
+          [ "$state" != PendingConfirmation ]
+
       - name: QA email failures (counts by QA account, event and SES code; addresses never printed)
         if: inputs.task == 'qa-email-failures'
         env:
@@ -330,10 +350,12 @@ jobs:
           python3 - "$admin" "$owner" "$tenant" >"$RUNNER_TEMP/acc.json" <<'PY'
           import json, shlex, sys
           a, o, t = (shlex.quote(x) for x in sys.argv[1:4])
-          run = ("cd /opt/nivasgo/current && IMAGE_TAG=$(basename \"$(readlink -f .)\") "
-                 "REGISTRY_PREFIX=\"$NIVASGO_ECR_REGISTRY/\" NIVASGO_ENV_FILE=/opt/nivasgo/.env docker compose -p nivasgo "
-                 "-f docker-compose.yml -f compose.qa.yml --env-file /opt/nivasgo/.env --profile tools run --rm --no-deps "
-                 f"seed python -m scripts.qa_email_failures --admin {a} --owner {o} --tenant {t} 2>&1 | grep -E '^qa_email_failures'")
+          base = ("cd /opt/nivasgo/current && IMAGE_TAG=$(basename \"$(readlink -f .)\") "
+                  "REGISTRY_PREFIX=\"$NIVASGO_ECR_REGISTRY/\" NIVASGO_ENV_FILE=/opt/nivasgo/.env docker compose -p nivasgo "
+                  "-f docker-compose.yml -f compose.qa.yml --env-file /opt/nivasgo/.env --profile tools run --rm --no-deps "
+                  f"seed python -m scripts.qa_email_failures --admin {a} --owner {o} --tenant {t}")
+          # Counts for 48 h, then each email of the last 12 h with its SES delivery event.
+          run = f"{base} 2>&1 | grep -E '^qa_email'; {base} --detail --hours 12 2>&1 | grep -E '^qa_email'"
           print(json.dumps({"commands": ["set -u", "set -a; . /etc/nivasgo/instance.env; set +a",
                                          "[ \"$NIVASGO_ENV\" = qa ] || { echo not a QA box; exit 1; }", run],
                             "executionTimeout": ["600"]}))

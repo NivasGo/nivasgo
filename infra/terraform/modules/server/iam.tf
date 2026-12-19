@@ -163,7 +163,7 @@ data "aws_iam_policy_document" "box" {
   statement {
     sid       = "SendAsOwnIdentity"
     actions   = ["ses:SendEmail", "ses:SendRawEmail"]
-    resources = [var.ses_identity_arn]
+    resources = [var.ses_identity_arn, var.ses_configuration_set_arn]
   }
 
   # In the SES sandbox the recipient (a verified address identity) is authorised too. Still only from an address
