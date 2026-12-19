@@ -1,6 +1,7 @@
 import { t } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import { AuthShell, safeNext, withNext } from "@/components/auth/AuthShell";
+import { HaveAccount } from "@/components/auth/HaveAccount";
 import { SignupForm } from "@/components/auth/SignupForm";
 import { getLocale } from "@/lib/locale";
 import { authSiteKey } from "@/lib/turnstile";
@@ -21,8 +22,11 @@ export default async function SignupPage({
   return (
     <AuthShell
       locale={locale}
-      title="signup.title"
-      other={{ question: "signup.haveAccount", href: withNext("/login", next), text: "login" }}
+      title="signup.heading"
+      panel="signup"
+      footerOnLaptop={false}
+      topRight={<HaveAccount locale={locale} href={withNext("/login", next)} />}
+      footer={<HaveAccount locale={locale} href={withNext("/login", next)} phone />}
     >
       <SignupForm locale={locale} next={next} siteKey={authSiteKey()} />
     </AuthShell>

@@ -34,14 +34,16 @@ export function EmailLoginForm({
   const [pending, start] = useTransition();
   const captcha = useTurnstile(siteKey);
 
-  const input = "h-11 rounded-control border border-line-input px-3 text-body text-ink";
+  const input =
+    "h-12 w-full rounded-control border border-line-input bg-surface px-3.5 text-body text-ink focus:border-2 focus:border-focus focus:outline-none";
   const primary =
-    "h-11 rounded-chip bg-ink px-4 text-body font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover";
-  const label = "flex flex-col gap-1 text-small font-medium text-ink-muted";
+    "h-12 rounded-control bg-ink px-4 text-body font-semibold text-surface disabled:opacity-60 hover:bg-ink-hover";
+  const label = "text-label text-ink";
+  const emailId = `${id}-email`;
 
   return (
     <form
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
@@ -55,27 +57,39 @@ export function EmailLoginForm({
         });
       }}
     >
-      <label className={label}>
-        {tr("auth.emailLabel")}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={emailId} className={label}>
+          {tr("admin.login.email")}
+        </label>
         <input
+          id={emailId}
           className={input}
           type="email"
           inputMode="email"
           autoComplete="username"
+          placeholder="name@nivasgo.com"
           maxLength={254}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
         />
-      </label>
-      <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="text-small font-medium text-ink-muted">
-          {tr("password")}
-        </label>
-        <span className="flex items-center gap-2">
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <div className="flex items-baseline justify-between gap-3">
+          <label htmlFor={id} className={label}>
+            {tr("password")}
+          </label>
+          <a
+            href={forgotHref}
+            className="flex min-h-11 items-center text-small font-medium no-underline"
+          >
+            {tr("password.forgot")}
+          </a>
+        </div>
+        <span className="relative -mt-2.5 block">
           <input
             id={id}
-            className={`${input} min-w-0 flex-1`}
+            className={`${input} pr-20`}
             type={shown ? "text" : "password"}
             autoComplete="current-password"
             maxLength={128}
@@ -85,19 +99,13 @@ export function EmailLoginForm({
           />
           <button
             type="button"
-            className="min-h-11 px-2 text-small text-ink"
+            className="absolute right-1 top-1 h-11 px-3.5 text-small font-semibold text-ink"
             aria-pressed={shown}
             onClick={() => setShown(!shown)}
           >
             {tr(shown ? "password.hide" : "password.show")}
           </button>
         </span>
-        <a
-          href={forgotHref}
-          className="flex min-h-11 items-center self-end text-small font-semibold"
-        >
-          {tr("password.forgot")}
-        </a>
       </div>
       {captcha.widget}
       <button

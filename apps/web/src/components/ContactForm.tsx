@@ -137,7 +137,7 @@ export function ContactForm({
           {tr("contact.messageHint")}
         </span>
       </label>
-      {siteKey && <Turnstile siteKey={siteKey} onToken={setToken} />}
+      {siteKey && <Turnstile siteKey={siteKey} onToken={setToken} locale={locale} />}
       {result && !result.ok && (
         <p role="alert" className="rounded-control bg-danger-bg p-3 text-danger">
           {result.code === "contact_required"

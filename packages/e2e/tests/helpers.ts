@@ -91,12 +91,12 @@ export async function signUp(
   await page.goto(
     `${WEB_URL}/signup${options.next ? `?next=${encodeURIComponent(options.next)}` : ""}`,
   );
-  await page.getByRole("button", { name: en("auth.choose.tenant") }).click();
+  await page.getByRole("radio", { name: en("signup.tenantShort") }).click();
   await page.getByLabel(en("signup.name")).fill(options.name ?? "E2E Tenant");
   await page.getByLabel(en("auth.emailLabel")).fill(email);
   await page.getByLabel(en("login.phone")).fill(phone.replace(/^\+91/, ""));
   await page.getByLabel(en("password"), { exact: true }).fill(demoPassword());
-  await page.getByLabel(en("login.acceptTerms")).check();
+  await page.getByLabel(en("signup.terms")).check();
   await page.getByRole("button", { name: en("signup.create") }).click();
   await page.getByRole("heading", { name: en("signup.checkEmail") }).waitFor();
   existingAccounts.add(phone);

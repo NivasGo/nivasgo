@@ -1,9 +1,10 @@
 "use client";
 
 import type { Place } from "@nivasgo/api-client";
-import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { errorMessage, t, type Locale } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition, type KeyboardEvent } from "react";
+import { PlaceRow } from "@/components/PlaceRow";
 import { locateNearestLocality } from "@/lib/nearest-locality";
 
 /**
@@ -137,31 +138,15 @@ export function SearchBox({
             </li>
           ) : (
             items.map((p, i) => (
-              <li
+              <PlaceRow
                 key={`${p.kind}-${p.slug ?? p.ref ?? i}`}
                 id={`${id}-opt-${i}`}
-                role="option"
-                aria-selected={i === active}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  go(p);
-                }}
-                className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 px-3 ${
-                  i === active ? "bg-surface-subtle" : ""
-                }`}
-              >
-                <span className="min-w-0">
-                  <span className="block truncate">
-                    {locale === "te" && p.name_te ? p.name_te : p.name}
-                  </span>
-                  {p.secondary && (
-                    <span className="block truncate text-small text-ink-muted">{p.secondary}</span>
-                  )}
-                </span>
-                <span className="shrink-0 text-small text-ink-muted">
-                  {t(locale, `place.${p.kind}` as MessageKey)}
-                </span>
-              </li>
+                place={p}
+                locale={locale}
+                q={text}
+                active={i === active}
+                onPick={(x) => void go(x)}
+              />
             ))
           )}
         </ul>

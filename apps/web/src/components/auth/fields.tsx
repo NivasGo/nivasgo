@@ -301,16 +301,19 @@ export function TermsField({
   checked,
   onChange,
   error,
+  notice = false,
 }: {
   locale: Locale;
   checked: boolean;
   onChange: (v: boolean) => void;
   error?: string | null;
+  /** The sign-up wording: "Terms" and "Privacy notice", and NivasGo keeping the details as described. */
+  notice?: boolean;
 }) {
-  const text = t(locale, "login.acceptTerms");
+  const text = t(locale, notice ? "signup.terms" : "login.acceptTerms");
   const links: [string, string][] = [
     [t(locale, "auth.termsLink"), "/legal/terms"],
-    [t(locale, "auth.privacyLink"), "/legal/privacy"],
+    [t(locale, notice ? "signup.privacyWord" : "auth.privacyLink"), "/legal/privacy"],
   ];
   // Link the words where the sentence contains them; otherwise add the links after it.
   const parts: (string | [string, string])[] = [text];

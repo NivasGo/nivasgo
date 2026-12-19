@@ -153,6 +153,13 @@ def list_shortcuts(city: str, conn: psycopg.Connection = Depends(get_conn, scope
 
 class Place(BaseModel):
     kind: Literal["locality", "landmark", "listing", "place"]
+    landmark_kind: Literal["office", "college", "metro", "railway", "bus", "hospital", "area"] | None = Field(
+        default=None, description="Landmarks only: what it is (transit landmarks say metro, railway or bus)")
+    places: int | None = Field(
+        default=None,
+        description="Places search would show (listed, availability confirmed lately, a bed available) in the "
+                    "area, or within 2 km of the landmark (public locations only); null for listings and "
+                    "provider places")
     slug: str | None = Field(description="Locality/landmark/listing slug; null for provider places")
     name: str
     name_te: str | None
@@ -168,14 +175,23 @@ def search_places(
     q: str = Query(min_length=2, max_length=80),
     conn: psycopg.Connection = Depends(get_conn, scope="function"),
 ):
-    """Autocomplete for the search box: localities, landmarks and listing names in the city (English
-    or Telugu). If fewer than three match and a maps provider is configured, its suggestions follow."""
+    """Autocomplete for the search box: areas first, then colleges, offices and metro, then listing names in
+    the city (English or Telugu), each area or landmark with its count of places. If fewer than three match and a
+    maps provider is configured, its suggestions follow."""
     c = listings.city_row(conn, city)
     city = c["slug"]
     needle = q.strip().lower()
     rows = conn.execute(
-        """(SELECT 'locality' AS kind, slug, name, name_te, %(city_name)s AS secondary,
-                   NULL::float8 AS lat, NULL::float8 AS lng,
+        """WITH open AS (  -- the places search would show: listed, availability confirmed lately, a bed available
+                SELECT p.locality_id, p.public_location
+                FROM properties p JOIN property_vacancy pv ON pv.property_id = p.id
+                WHERE p.listed AND pv.last_verified_at > now() - make_interval(days => %(shown)s)
+                  AND EXISTS (SELECT 1 FROM bed_availability ba
+                              WHERE ba.property_id = p.id AND ba.status = 'available'))
+           (SELECT 'locality' AS kind, slug, name, name_te, %(city_name)s AS secondary,
+                   NULL::float8 AS lat, NULL::float8 AS lng, NULL::text AS landmark_kind,
+                   (SELECT count(*)::int FROM open WHERE open.locality_id = localities.id) AS places,
+                   0 AS grp,
                    CASE WHEN lower(name) LIKE %(prefix)s OR name_te LIKE %(prefix_raw)s THEN 0 ELSE 1 END AS rank,
                    similarity(lower(name), %(q)s) AS sim
             FROM localities WHERE city_slug = %(city)s
@@ -183,21 +199,27 @@ def search_places(
                    OR position(%(q_raw)s IN coalesce(name_te, '')) > 0))
            UNION ALL
            (SELECT 'landmark', slug, name, name_te, %(city_name)s, NULL, NULL,
+                   CASE WHEN kind = 'transit' THEN transit_mode ELSE kind::text END,
+                   (SELECT count(*)::int FROM open
+                    WHERE open.public_location IS NOT NULL
+                      AND ST_DWithin(open.public_location, landmarks.location, 2000)),
+                   CASE WHEN kind = 'area' THEN 0 ELSE 1 END,
                    CASE WHEN lower(name) LIKE %(prefix)s THEN 0 ELSE 1 END, similarity(lower(name), %(q)s)
             FROM landmarks WHERE city_slug = %(city)s
               AND (lower(name) %% %(q)s OR position(%(q)s IN lower(name)) > 0
                    OR position(%(q_raw)s IN coalesce(name_te, '')) > 0))
            UNION ALL
-           (SELECT 'listing', p.slug, p.name, NULL, l.name, NULL, NULL,
+           (SELECT 'listing', p.slug, p.name, NULL, l.name, NULL, NULL, NULL, NULL, 2,
                    CASE WHEN lower(p.name) LIKE %(prefix)s THEN 2 ELSE 3 END, similarity(lower(p.name), %(q)s)
             FROM properties p JOIN localities l ON l.id = p.locality_id
             WHERE p.listed AND l.city_slug = %(city)s
               AND (lower(p.name) %% %(q)s OR position(%(q)s IN lower(p.name)) > 0))
-           ORDER BY rank, sim DESC, name LIMIT 8""",
-        {"city": city, "city_name": c["name"], "q": needle, "q_raw": q.strip(),
+           ORDER BY grp, rank, sim DESC, name LIMIT 8""",
+        {"city": city, "city_name": c["name"], "q": needle, "shown": settings.vacancy_hide_days, "q_raw": q.strip(),
          "prefix": needle.replace("%", "").replace("_", "") + "%",
          "prefix_raw": q.strip().replace("%", "").replace("_", "") + "%"}).fetchall()
-    places = [Place(ref=None, **{k: r[k] for k in ("kind", "slug", "name", "name_te", "secondary", "lat", "lng")})
+    places = [Place(ref=None, **{k: r[k] for k in ("kind", "landmark_kind", "places", "slug", "name", "name_te",
+                                                   "secondary", "lat", "lng")})
               for r in rows]
     if len(places) < 3:
         for s in maps.autocomplete(conn, q.strip(), city=c)[: 8 - len(places)]:

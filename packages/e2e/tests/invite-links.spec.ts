@@ -118,12 +118,12 @@ test("owner invites a resident; the resident signs up from the link and sees the
   await tenant.getByTestId("invite-signup").click();
   await expect(tenant).toHaveURL(/\/signup\?next=%2Fi%2F/);
   const phone = randomPhone();
-  await tenant.getByRole("button", { name: en("auth.choose.tenant") }).click();
+  await tenant.getByRole("radio", { name: en("signup.tenantShort") }).click();
   await tenant.getByLabel(en("signup.name")).fill("Divya Resident");
   await tenant.getByLabel(en("auth.emailLabel")).fill(`e2e-invite-${Date.now()}@example.com`);
   await tenant.getByLabel(en("login.phone")).fill(phone.slice(3));
   await tenant.getByLabel(en("password"), { exact: true }).fill(PASSWORD);
-  await tenant.getByLabel(en("login.acceptTerms")).check();
+  await tenant.getByLabel(en("signup.terms")).check();
   await tenant.getByRole("button", { name: en("signup.create") }).click();
   await expect(tenant.getByRole("heading", { name: en("signup.checkEmail") })).toBeVisible();
   await tenant.getByRole("button", { name: en("signup.continue") }).click();

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { DateField } from "@/components/DateField";
-import { SearchBox } from "@/components/SearchBox";
+import { PlacePicker, type PickerCity } from "@/components/PlacePicker";
 import { KINDS, type Kind } from "@/lib/kinds";
 
 const BUDGETS: { min?: number; max?: number }[] = [
@@ -25,10 +25,12 @@ export type PopularLink = { label: string; href: string };
  */
 export function HomeSearch({
   city,
+  cities,
   locale,
   popular,
 }: {
   city: string;
+  cities: PickerCity[];
   locale: Locale;
   popular: PopularLink[];
 }) {
@@ -107,17 +109,16 @@ export function HomeSearch({
         className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2 md:p-5 lg:grid-cols-[1.7fr_1fr_1fr_1fr_auto]"
       >
         <Field label={tr("home.search.where")} htmlFor={`${id}-q`}>
-          <SearchBox
+          <PlacePicker
+            id={`${id}-q`}
             city={city}
+            cities={cities}
             locale={locale}
             extra={filters()}
-            bare={{
-              id: `${id}-q`,
-              value: where,
-              onChange: setWhere,
-              placeholder: tr("home.search.wherePlaceholder"),
-              className: control,
-            }}
+            value={where}
+            onChange={setWhere}
+            placeholder={tr("home.search.wherePlaceholder")}
+            className={control}
           />
         </Field>
         <Field label={tr("home.search.who")} htmlFor={`${id}-who`}>

@@ -27,7 +27,7 @@ test("search: suggestions, locality results, filters, sort, map", async ({ page 
   // The hero's "Where" field suggests localities, landmarks and places as you type.
   const box = page.getByRole("combobox", { name: en("home.search.where") });
   await box.fill("gachi");
-  const option = page.getByRole("option", { name: /^Gachibowli\s*Hyderabad/ });
+  const option = page.getByRole("option", { name: /^Gachibowli\s*Area · Hyderabad · \d+ places?/ });
   await expect(option).toBeVisible();
   await option.click();
 
@@ -65,6 +65,69 @@ test("search: suggestions, locality results, filters, sort, map", async ({ page 
   await page.getByRole("link", { name: en("search.showMap") }).click();
   await expect(page.getByRole("img", { name: en("map.title") })).toBeVisible();
   await expect(page.getByText(en("map.approximate"))).toBeVisible();
+});
+
+test("where picker, laptop: city tabs, areas first, type and count on each row, typed letters in bold", async ({
+  page,
+}) => {
+  await page.goto(`${WEB_URL}/`);
+  const box = page.getByRole("combobox", { name: en("home.search.where") });
+  await box.fill("gachi");
+  const dropdown = page.getByTestId("where-dropdown");
+  await expect(dropdown).toBeVisible();
+  const tabs = dropdown.getByRole("tablist", { name: en("where.city") });
+  await expect(tabs.getByRole("tab", { name: "Hyderabad" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(tabs.getByRole("tab", { name: "Vijayawada" })).toBeVisible();
+
+  const rows = dropdown.getByRole("option");
+  await expect(rows.first()).toContainText(/Area · Hyderabad · \d+ places?/);
+  await expect(rows.first().locator("b")).toHaveText(/^gachi$/i); // the letters typed
+  // Colleges, offices and metro come after the areas, under their own heading, each with its type.
+  await expect(dropdown.getByText(en("where.group"))).toBeVisible();
+  const stop = rows.filter({ hasText: "Gachibowli bus stop" });
+  await expect(stop).toContainText(en("where.kind.bus"));
+  await expect(stop).toContainText(/places? within 2 km/);
+  const order = await rows.evaluateAll((els) => els.map((e) => e.getAttribute("data-kind")));
+  expect(order.indexOf("locality")).toBeLessThan(order.indexOf("bus"));
+  // Names wrap; they are never cut off with "...".
+  const overflow = await rows
+    .first()
+    .locator("span span")
+    .first()
+    .evaluate((e) => getComputedStyle(e).textOverflow);
+  expect(overflow).not.toBe("ellipsis");
+
+  await tabs.getByRole("tab", { name: "Vijayawada" }).click();
+  await expect(dropdown.getByText(en("search.noSuggestions"))).toBeVisible();
+  await tabs.getByRole("tab", { name: "Hyderabad" }).click();
+  await rows.first().click();
+  await expect(page).toHaveURL(/\/search\?.*locality=gachibowli/);
+});
+
+test("where picker, phone: full screen with City, Places near me and Popular; typing lists matches", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 780 } });
+  await useEnglish(context);
+  const page = await context.newPage();
+  await page.goto(`${WEB_URL}/`);
+  await page.getByRole("combobox", { name: en("home.search.where") }).click();
+  const sheet = page.getByTestId("where-sheet");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByText(en("where.city"), { exact: true })).toBeVisible();
+  await expect(sheet.getByRole("tab", { name: "Hyderabad" })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: new RegExp(en("where.nearMe")) })).toBeVisible();
+  await expect(sheet.getByText(en("where.popular", { city: "Hyderabad" }))).toBeVisible();
+  await noHorizontalScroll(page);
+  await page.getByTestId("where-sheet-input").fill("gachi");
+  const first = sheet.getByRole("option").first();
+  await expect(first).toContainText(/Area · Hyderabad · \d+ places?/);
+  await first.click();
+  await expect(page).toHaveURL(/\/search\?.*locality=gachibowli/);
+  await context.close();
 });
 
 test("listing page: rooms, verification, approximate location, no address", async ({ page }) => {
