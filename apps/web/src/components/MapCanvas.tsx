@@ -98,6 +98,32 @@ function loadScript(src: string, globalName: string): Promise<void> {
   });
 }
 
+let googleReady: Promise<void> | null = null;
+
+/**
+ * Google's loader: the script's onload fires before google.maps.importLibrary exists, so wait for the
+ * callback Google calls when it is ready. One load per page, however many maps or re-renders.
+ */
+function loadGoogle(key: string): Promise<void> {
+  const w = window as unknown as Record<string, unknown> & {
+    google?: { maps?: { importLibrary?: unknown } };
+  };
+  if (w.google?.maps?.importLibrary) return Promise.resolve();
+  googleReady ??= new Promise<void>((resolve, reject) => {
+    w.__nivasgoMapsReady = () => resolve();
+    const s = document.createElement("script");
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async&callback=__nivasgoMapsReady`;
+    s.async = true;
+    s.onerror = () => reject(new Error("map sdk failed to load"));
+    document.head.appendChild(s);
+    setTimeout(() => reject(new Error("map sdk timeout")), 10_000);
+  }).catch((e) => {
+    googleReady = null;
+    throw e;
+  });
+  return googleReady;
+}
+
 /** GeoJSON polygon approximating a circle (for SDKs without a circle primitive). */
 function circlePolygon(c: MapCircle, steps = 48): number[][] {
   const out: number[][] = [];
@@ -124,11 +150,8 @@ async function draw(
   const w = window as any;
   const teal = tokens.color.ink;
   if (provider === "google") {
-    await loadScript(
-      `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async`,
-      "google",
-    );
-    // With loading=async the classes exist only after importLibrary (the bootstrap defines just that).
+    await loadGoogle(key);
+    // With loading=async the classes exist only after importLibrary.
     const { Map: GMap, Circle } = await w.google.maps.importLibrary("maps");
     const { Marker, Animation } = await w.google.maps.importLibrary("marker");
     const map = new GMap(el, { center, zoom, streetViewControl: false, mapTypeControl: false });
