@@ -8,7 +8,16 @@ import { localeNames, type Locale } from "@nivasgo/i18n";
 const COOKIE = "nivasgo-admin-locale";
 
 /** EN / తెలుగు switch. Stores the choice in a cookie; server components re-render in that language. */
-export function LanguageSwitch({ current, label }: { current: Locale; label: string }) {
+export function LanguageSwitch({
+  current,
+  label,
+  onDark = false,
+}: {
+  current: Locale;
+  label: string;
+  /** A white outline pill, for the dark log in page. */
+  onDark?: boolean;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const next: Locale = current === "en" ? "te" : "en";
@@ -23,7 +32,11 @@ export function LanguageSwitch({ current, label }: { current: Locale; label: str
         document.cookie = `${COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
         startTransition(() => router.refresh());
       }}
-      className="min-h-11 rounded-control px-2 text-ink hover:text-ink"
+      className={
+        onDark
+          ? "min-h-11 rounded-chip border border-on-ink-border px-4 text-surface hover:bg-on-ink-line"
+          : "min-h-11 rounded-control px-2 text-ink hover:text-ink"
+      }
     >
       {localeNames[next]}
     </button>

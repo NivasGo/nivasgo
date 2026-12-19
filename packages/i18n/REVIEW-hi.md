@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3563 to review
+## UI strings (packages/i18n/src/hi.ts): 3618 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -3572,6 +3572,61 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.invite_conflict` | Another invite was made at the same moment. Try again. | उसी समय एक और इन्वाइट बना। फिर कोशिश करें। | draft, needs native review | |
 | `error.invite_consent_required` | Tick "I agree" to accept the invite. | इन्वाइट स्वीकार करने के लिए "मैं सहमत हूं" पर टिक करें। | draft, needs native review | |
 | `error.team_invite_required` | Add wardens and staff with an invite link. | वार्डन और स्टाफ को इन्वाइट लिंक से जोड़ें। | draft, needs native review | |
+| `login.welcome` | Welcome back | वापसी पर स्वागत है | draft, needs native review | |
+| `login.welcomeText` | Log in to see your bookings, visits and payments. Property owners and staff use the same login. | अपनी बुकिंग, विज़िट और भुगतान देखने के लिए लॉग इन करें। प्रॉपर्टी मालिक और स्टाफ़ भी यही लॉग इन इस्तेमाल करते हैं। | draft, needs native review | |
+| `login.welcomeShort` | Tenants, owners and staff log in here | किराएदार, मालिक और स्टाफ़ यहाँ लॉग इन करें | draft, needs native review | |
+| `login.createAccount` | Create an account | खाता बनाएँ | draft, needs native review | |
+| `login.ownQuestion` | Own a property? | क्या आपकी प्रॉपर्टी है? | draft, needs native review | |
+| `auth.protected` | Protected by Cloudflare | Cloudflare द्वारा सुरक्षित | draft, needs native review | |
+| `auth.protectedNoSms` | Protected by Cloudflare. No SMS code needed. | Cloudflare द्वारा सुरक्षित। SMS कोड की ज़रूरत नहीं। | draft, needs native review | |
+| `auth.panel.title` | Find a place to live you can trust | भरोसेमंद रहने की जगह खोजें | draft, needs native review | |
+| `auth.panel.verified` | Every property checked by NivasGo | हर प्रॉपर्टी की NivasGo जाँच करता है | draft, needs native review | |
+| `auth.panel.availability` | Beds shown are really available | दिखाए गए बेड सच में उपलब्ध हैं | draft, needs native review | |
+| `auth.panel.brokerage` | No brokerage, ever | कभी कोई ब्रोकरेज नहीं | draft, needs native review | |
+| `signup.heading` | Create your account | अपना खाता बनाएँ | draft, needs native review | |
+| `signup.iAm` | I am | मैं हूँ | draft, needs native review | |
+| `signup.tenantShort` | Looking for a place | जगह ढूँढ रहा/रही हूँ | draft, needs native review | |
+| `signup.tenantShortText` | Search, visit, request to book | खोजें, विज़िट करें, बुक करने का अनुरोध करें | draft, needs native review | |
+| `signup.ownerShort` | Property owner | प्रॉपर्टी मालिक | draft, needs native review | |
+| `signup.ownerShortText` | List and run your property | अपनी प्रॉपर्टी जोड़ें और चलाएँ | draft, needs native review | |
+| `signup.emailHint` | We'll send a link to confirm it. | पक्का करने के लिए हम एक लिंक भेजेंगे। | draft, needs native review | |
+| `signup.mobileHint` | Owners use it to call you about visits. Never shown on listings. | मालिक विज़िट के बारे में आपको कॉल करने के लिए इसका उपयोग करते हैं। लिस्टिंग में कभी नहीं दिखता। | draft, needs native review | |
+| `signup.terms` | I agree to the Terms and the Privacy notice, and to NivasGo keeping my details as described there. | मैं शर्तें और गोपनीयता नोटिस स्वीकार करता/करती हूँ, और वहाँ बताए अनुसार NivasGo को मेरी जानकारी रखने की सहमति देता/देती हूँ। | draft, needs native review | |
+| `signup.privacyWord` | Privacy notice | गोपनीयता नोटिस | draft, needs native review | |
+| `signup.panel.title` | One account for everything | सब कुछ एक ही खाते में | draft, needs native review | |
+| `signup.panel.tenants` | Tenants | किराएदार | draft, needs native review | |
+| `signup.panel.tenantsText` | Shortlist places, schedule visits and pay the booking amount by UPI. | जगहें शॉर्टलिस्ट करें, विज़िट शेड्यूल करें और बुकिंग राशि UPI से चुकाएँ। | draft, needs native review | |
+| `signup.panel.owners` | Property owners | प्रॉपर्टी मालिक | draft, needs native review | |
+| `signup.panel.ownersText` | Beds, residents, rent and staff in one place. We'll ask for your property name next. | बेड, निवासी, किराया और स्टाफ़ एक जगह। आगे हम आपकी प्रॉपर्टी का नाम पूछेंगे। | draft, needs native review | |
+| `signup.panel.privacy` | Your data stays private | आपकी जानकारी निजी रहती है | draft, needs native review | |
+| `signup.panel.privacyText` | Your number and address are shared only after you accept a visit or booking. | आपका नंबर और पता तभी साझा होता है जब आप विज़िट या बुकिंग स्वीकार करते हैं। | draft, needs native review | |
+| `admin.login.title` | Admin console | एडमिन कंसोल | draft, needs native review | |
+| `admin.login.sub` | For the NivasGo team only. | केवल NivasGo टीम के लिए। | draft, needs native review | |
+| `admin.login.email` | Work email | काम का ईमेल | draft, needs native review | |
+| `admin.login.badge` | Admin | एडमिन | draft, needs native review | |
+| `admin.login.notice` | Every action here is recorded in the activity log. | यहाँ की हर कार्रवाई गतिविधि लॉग में दर्ज होती है। | draft, needs native review | |
+| `where.city` | City | शहर | draft, needs native review | |
+| `where.nearMe` | Places near me | मेरे पास की जगहें | draft, needs native review | |
+| `where.nearMeText` | Your location stays on your phone | आपकी लोकेशन आपके फ़ोन पर ही रहती है | draft, needs native review | |
+| `where.recent` | Recent | हाल की | draft, needs native review | |
+| `where.popular` | Popular in {city} | {city} में लोकप्रिय | draft, needs native review | |
+| `where.group` | Colleges, offices and metro | कॉलेज, दफ़्तर और मेट्रो | draft, needs native review | |
+| `where.back` | Back | वापस | draft, needs native review | |
+| `where.kind.locality` | Area | इलाका | draft, needs native review | |
+| `where.kind.area` | Area | इलाका | draft, needs native review | |
+| `where.kind.college` | College | कॉलेज | draft, needs native review | |
+| `where.kind.office` | Office | दफ़्तर | draft, needs native review | |
+| `where.kind.metro` | Metro | मेट्रो | draft, needs native review | |
+| `where.kind.railway` | Railway station | रेलवे स्टेशन | draft, needs native review | |
+| `where.kind.bus` | Bus stop | बस स्टॉप | draft, needs native review | |
+| `where.kind.hospital` | Hospital | अस्पताल | draft, needs native review | |
+| `where.kind.listing` | Property | प्रॉपर्टी | draft, needs native review | |
+| `where.kind.place` | Place | जगह | draft, needs native review | |
+| `where.kind.offices` | Offices | दफ़्तर | draft, needs native review | |
+| `where.places` | {count} places | {count} प्रॉपर्टी | draft, needs native review | |
+| `where.places.one` | {count} place | {count} प्रॉपर्टी | draft, needs native review | |
+| `where.within` | {count} places within 2 km | 2 किमी के भीतर {count} प्रॉपर्टी | draft, needs native review | |
+| `where.within.one` | {count} place within 2 km | 2 किमी के भीतर {count} प्रॉपर्टी | draft, needs native review | |
 
 ## Email and push templates (apps/api/app/notifications/catalog_hi.py): 133 to review
 

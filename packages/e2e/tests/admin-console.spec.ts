@@ -177,7 +177,7 @@ test("the console is English unless Telugu was picked in the console (not on the
   ]);
   const page = await context.newPage();
   await page.goto(`${ADMIN_URL}/login`);
-  await expect(page.getByRole("heading", { name: en("admin.title") })).toBeVisible();
+  await expect(page.getByRole("heading", { name: en("admin.login.title") })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   // The console's own switch still gives Telugu.
   await page.getByRole("button", { name: /తెలుగు/ }).click();

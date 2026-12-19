@@ -126,7 +126,7 @@ export function WaitlistForm({ locale, siteKey }: { locale: Locale; siteKey: str
           {t(locale, "app.notify.cta")}
         </button>
       </div>
-      <Turnstile siteKey={siteKey} onToken={setToken} />
+      <Turnstile siteKey={siteKey} onToken={setToken} locale={locale} />
       {alert}
       <p className="text-small text-ink-muted">{t(locale, "app.notify.optIn")}</p>
       <p className="text-small text-ink-muted">{t(locale, "contact.privacy")}</p>

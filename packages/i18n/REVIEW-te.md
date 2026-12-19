@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3561 to review
+## UI strings (packages/i18n/src/te.ts): 3616 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3570,6 +3570,61 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.invite_conflict` | Another invite was made at the same moment. Try again. | అదే సమయంలో మరో ఆహ్వానం చేశారు. మళ్లీ ప్రయత్నించండి. | |
 | `error.invite_consent_required` | Tick "I agree" to accept the invite. | ఆహ్వానాన్ని అంగీకరించడానికి "నేను అంగీకరిస్తున్నాను" టిక్ చేయండి. | |
 | `error.team_invite_required` | Add wardens and staff with an invite link. | వార్డెన్‌లు, సిబ్బందిని ఆహ్వాన లింక్‌తో జోడించండి. | |
+| `login.welcome` | Welcome back | తిరిగి స్వాగతం | |
+| `login.welcomeText` | Log in to see your bookings, visits and payments. Property owners and staff use the same login. | మీ బుకింగ్‌లు, సందర్శనలు, చెల్లింపులు చూడటానికి లాగిన్ అవ్వండి. ప్రాపర్టీ యజమానులు, సిబ్బంది కూడా ఇదే లాగిన్ వాడతారు. | |
+| `login.welcomeShort` | Tenants, owners and staff log in here | అద్దెదారులు, యజమానులు, సిబ్బంది ఇక్కడ లాగిన్ అవ్వండి | |
+| `login.createAccount` | Create an account | ఖాతా సృష్టించండి | |
+| `login.ownQuestion` | Own a property? | మీకు ప్రాపర్టీ ఉందా? | |
+| `auth.protected` | Protected by Cloudflare | Cloudflare ద్వారా రక్షణ | |
+| `auth.protectedNoSms` | Protected by Cloudflare. No SMS code needed. | Cloudflare ద్వారా రక్షణ. SMS కోడ్ అవసరం లేదు. | |
+| `auth.panel.title` | Find a place to live you can trust | నమ్మకంగా ఉండగల నివాసం కనుగొనండి | |
+| `auth.panel.verified` | Every property checked by NivasGo | ప్రతి ప్రాపర్టీని NivasGo తనిఖీ చేసింది | |
+| `auth.panel.availability` | Beds shown are really available | చూపిన బెడ్లు నిజంగా ఖాళీగా ఉన్నాయి | |
+| `auth.panel.brokerage` | No brokerage, ever | ఎప్పటికీ బ్రోకరేజ్ లేదు | |
+| `signup.heading` | Create your account | మీ ఖాతాను సృష్టించండి | |
+| `signup.iAm` | I am | నేను | |
+| `signup.tenantShort` | Looking for a place | నివాసం కోసం చూస్తున్నాను | |
+| `signup.tenantShortText` | Search, visit, request to book | వెతకండి, సందర్శించండి, బుక్ చేయడానికి అభ్యర్థించండి | |
+| `signup.ownerShort` | Property owner | ప్రాపర్టీ యజమాని | |
+| `signup.ownerShortText` | List and run your property | మీ ప్రాపర్టీని జత చేసి నడపండి | |
+| `signup.emailHint` | We'll send a link to confirm it. | నిర్ధారించడానికి మేము లింక్ పంపుతాము. | |
+| `signup.mobileHint` | Owners use it to call you about visits. Never shown on listings. | సందర్శనల గురించి యజమానులు మీకు కాల్ చేయడానికి వాడతారు. లిస్టింగ్‌లలో ఎప్పుడూ చూపించము. | |
+| `signup.terms` | I agree to the Terms and the Privacy notice, and to NivasGo keeping my details as described there. | నేను నిబంధనలు, గోప్యతా నోటీసు అంగీకరిస్తున్నాను, అక్కడ వివరించినట్లు NivasGo నా వివరాలు ఉంచుకోవడానికి అంగీకరిస్తున్నాను. | |
+| `signup.privacyWord` | Privacy notice | గోప్యతా నోటీసు | |
+| `signup.panel.title` | One account for everything | అన్నిటికీ ఒకే ఖాతా | |
+| `signup.panel.tenants` | Tenants | అద్దెదారులు | |
+| `signup.panel.tenantsText` | Shortlist places, schedule visits and pay the booking amount by UPI. | ప్రాపర్టీలను షార్ట్‌లిస్ట్ చేయండి, సందర్శనలు షెడ్యూల్ చేయండి, బుకింగ్ మొత్తాన్ని UPI తో చెల్లించండి. | |
+| `signup.panel.owners` | Property owners | ప్రాపర్టీ యజమానులు | |
+| `signup.panel.ownersText` | Beds, residents, rent and staff in one place. We'll ask for your property name next. | బెడ్లు, నివాసితులు, అద్దె, సిబ్బంది అన్నీ ఒకే చోట. తర్వాత మీ ప్రాపర్టీ పేరు అడుగుతాము. | |
+| `signup.panel.privacy` | Your data stays private | మీ వివరాలు గోప్యంగా ఉంటాయి | |
+| `signup.panel.privacyText` | Your number and address are shared only after you accept a visit or booking. | మీరు సందర్శన లేదా బుకింగ్ అంగీకరించిన తర్వాతే మీ నంబర్, చిరునామా పంచుకుంటాము. | |
+| `admin.login.title` | Admin console | అడ్మిన్ కన్సోల్ | |
+| `admin.login.sub` | For the NivasGo team only. | NivasGo బృందానికి మాత్రమే. | |
+| `admin.login.email` | Work email | పని ఇమెయిల్ | |
+| `admin.login.badge` | Admin | అడ్మిన్ | |
+| `admin.login.notice` | Every action here is recorded in the activity log. | ఇక్కడ చేసే ప్రతి చర్య కార్యాచరణ లాగ్‌లో నమోదవుతుంది. | |
+| `where.city` | City | నగరం | |
+| `where.nearMe` | Places near me | నా దగ్గర ఉన్న ప్రదేశాలు | |
+| `where.nearMeText` | Your location stays on your phone | మీ లొకేషన్ మీ ఫోన్‌లోనే ఉంటుంది | |
+| `where.recent` | Recent | ఇటీవలివి | |
+| `where.popular` | Popular in {city} | {city} లో ప్రసిద్ధి చెందినవి | |
+| `where.group` | Colleges, offices and metro | కళాశాలలు, కార్యాలయాలు, మెట్రో | |
+| `where.back` | Back | వెనుకకు | |
+| `where.kind.locality` | Area | ప్రాంతం | |
+| `where.kind.area` | Area | ప్రాంతం | |
+| `where.kind.college` | College | కళాశాల | |
+| `where.kind.office` | Office | కార్యాలయం | |
+| `where.kind.metro` | Metro | మెట్రో | |
+| `where.kind.railway` | Railway station | రైల్వే స్టేషన్ | |
+| `where.kind.bus` | Bus stop | బస్ స్టాప్ | |
+| `where.kind.hospital` | Hospital | ఆసుపత్రి | |
+| `where.kind.listing` | Property | ప్రాపర్టీ | |
+| `where.kind.place` | Place | ప్రదేశం | |
+| `where.kind.offices` | Offices | కార్యాలయాలు | |
+| `where.places` | {count} places | {count} ప్రాపర్టీలు | |
+| `where.places.one` | {count} place | {count} ప్రాపర్టీ | |
+| `where.within` | {count} places within 2 km | 2 కి.మీ లోపల {count} ప్రాపర్టీలు | |
+| `where.within.one` | {count} place within 2 km | 2 కి.మీ లోపల {count} ప్రాపర్టీ | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 13 to review
 

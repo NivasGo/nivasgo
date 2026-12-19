@@ -7,109 +7,199 @@ import { LanguageMenu } from "@/components/LanguageMenu";
 import { OwnerArt } from "@/components/auth/OwnerArt";
 import { Logo } from "@/components/Logo";
 
-/**
- * Frame of the log in, sign up and verify-email pages. Desktop: the form on the left (max 27.5rem) and a
- * photo (owners: a drawing of a shared room) on the right with three reasons over a soft overlay. Phones: the form only, the photo as a slim
- * banner on top. The link to the other page ("New to NivasGo? Sign up") sits under the form.
+const CHECK = "M5 12.5l4.5 4.5L19 7.5";
+
+/** Frame of the log in, sign up and verify-email pages (approved canvas 2026-12-19).
+ *  Laptop: the form centred in the left column (logo and language on top), a rounded panel on the right. Phones:
+ *  the same page with a dark header (logo, language, title), the form on a white sheet over it, `footer` pinned
+ *  at the bottom of the sheet. `panel`: "reasons" = the room photo (owners: a drawing of a shared room) with a
+ *  title and three checks; "signup" = the dark card "One account for everything". The link to the other page
+ *  sits under the form (`other`, or the richer `footer`).
  */
 export function AuthShell({
   locale,
   title,
+  subtitle,
+  phoneSubtitle,
   children,
   other,
+  footer,
+  footerOnLaptop = true,
+  topRight,
+  panel = "reasons",
   audience = "tenant",
 }: {
   locale: Locale;
   title: MessageKey;
+  /** Under the title on laptops, and on phones unless `phoneSubtitle` is given. */
+  subtitle?: MessageKey;
+  phoneSubtitle?: MessageKey;
   children: ReactNode;
   other?: { question: MessageKey; href: string; text: MessageKey };
+  /** Links under the form: after a divider on laptops, pinned to the bottom of the sheet on phones. */
+  footer?: ReactNode;
+  /** false: the footer is for phones only (sign up: "Have an account?" is top right on laptops). */
+  footerOnLaptop?: boolean;
+  /** Laptop only: next to the language menu, e.g. "Have an account? Log in". */
+  topRight?: ReactNode;
+  panel?: "reasons" | "signup";
   /** owner: the shared-room drawing instead of the room photo (owner walk fixes 2026-12-07). */
   audience?: "tenant" | "owner";
 }) {
   const owner = audience === "owner";
+  const wide = panel === "signup";
+  return (
+    <div className="flex min-h-dvh flex-col bg-surface lg:flex-row">
+      <div className="flex min-w-0 flex-1 flex-col lg:px-14">
+        <header className="flex h-header items-center justify-between bg-ink px-5 text-surface lg:bg-transparent lg:px-0 lg:text-ink">
+          <Link href="/" className="flex min-h-11 items-center no-underline" aria-label="NivasGo">
+            <span className="lg:hidden">
+              <Logo onDark height={26} />
+            </span>
+            <span className="hidden lg:block">
+              <Logo />
+            </span>
+          </Link>
+          <div className="flex items-center gap-4">
+            {topRight && <div className="hidden text-ink-muted lg:block">{topRight}</div>}
+            <LanguageMenu current={locale} label={t(locale, "language.switch")} outline />
+          </div>
+        </header>
+        <div className="flex flex-1 flex-col lg:items-center lg:justify-center lg:py-8">
+          <div
+            className={`flex w-full flex-1 flex-col lg:flex-none ${wide ? "lg:max-w-[27.5rem]" : "lg:max-w-[26.25rem]"}`}
+          >
+            <div className="flex flex-col gap-1 bg-ink px-5 pb-8 pt-2 text-surface lg:gap-1.5 lg:bg-transparent lg:px-0 lg:pb-5 lg:pt-0 lg:text-ink">
+              <h1 className="type-h1">{t(locale, title)}</h1>
+              {subtitle && (
+                <p
+                  className={`text-on-ink-muted lg:text-ink-muted ${phoneSubtitle ? "hidden lg:block" : ""}`}
+                >
+                  {t(locale, subtitle)}
+                </p>
+              )}
+              {phoneSubtitle && (
+                <p className="text-on-ink-muted lg:hidden">{t(locale, phoneSubtitle)}</p>
+              )}
+            </div>
+            <main
+              id="main"
+              className="relative -mt-4 flex flex-1 flex-col gap-5 rounded-t-panel bg-surface px-5 pb-8 pt-7 lg:mt-0 lg:flex-none lg:px-0 lg:pb-0 lg:pt-0"
+            >
+              {children}
+              {other && (
+                <p className="flex flex-wrap items-center gap-1 text-ink-muted">
+                  {t(locale, other.question)}
+                  <Link
+                    href={other.href}
+                    className="flex min-h-11 items-center font-semibold text-accent-text"
+                  >
+                    {t(locale, other.text)}
+                  </Link>
+                </p>
+              )}
+              {footer && (
+                <div
+                  className={`mt-auto flex flex-col gap-3 lg:mt-0 ${footerOnLaptop ? "lg:border-t lg:border-line lg:pt-5" : "lg:hidden"}`}
+                >
+                  {footer}
+                </div>
+              )}
+            </main>
+          </div>
+        </div>
+      </div>
+      <aside
+        className={`relative m-4 ml-0 hidden overflow-hidden rounded-hero lg:block lg:w-[42%] ${wide ? "bg-ink xl:w-[35rem]" : "xl:w-[37.5rem]"}`}
+        aria-hidden
+      >
+        {wide ? <SignupPanel locale={locale} /> : <ReasonsPanel locale={locale} owner={owner} />}
+      </aside>
+    </div>
+  );
+}
+
+function ReasonsPanel({ locale, owner }: { locale: Locale; owner: boolean }) {
   const reasons: MessageKey[] = [
-    "auth.reason.verified",
-    "auth.reason.availability",
-    "auth.reason.brokerage",
+    "auth.panel.verified",
+    "auth.panel.availability",
+    "auth.panel.brokerage",
   ];
   return (
-    <div className="grid min-h-dvh bg-surface lg:grid-cols-2">
-      <div className="flex min-w-0 flex-col">
-        <header className="flex h-header items-center justify-between px-5 md:px-10">
-          <Link href="/" className="flex min-h-11 items-center no-underline" aria-label="NivasGo">
-            <Logo />
-          </Link>
-          <LanguageMenu current={locale} label={t(locale, "language.switch")} />
-        </header>
-        <div
-          data-testid="auth-art"
-          className="relative mx-5 h-28 overflow-hidden rounded-panel lg:hidden"
-        >
-          {owner ? (
-            <OwnerArt crop className="absolute inset-0 size-full" />
-          ) : (
-            <Image
-              src={PHOTO}
-              alt=""
-              fill
-              sizes="100vw"
-              priority
-              unoptimized
-              className="object-cover"
-            />
-          )}
-        </div>
-        <main
-          id="main"
-          className="mx-auto w-full max-w-[27.5rem] flex-1 px-5 pb-10 pt-6 md:pb-14 md:pt-8"
-        >
-          <h1 className="type-h1 mb-8">{t(locale, title)}</h1>
-          {children}
-          {other && (
-            <p className="mt-8 flex flex-wrap items-center gap-1 text-ink-muted">
-              {t(locale, other.question)}
-              <Link href={other.href} className="flex min-h-11 items-center font-semibold text-ink">
-                {t(locale, other.text)}
-              </Link>
-            </p>
-          )}
-        </main>
-      </div>
-      <aside className="relative m-4 hidden overflow-hidden rounded-hero lg:block" aria-hidden>
-        {owner ? (
-          <OwnerArt className="absolute inset-0 size-full" />
-        ) : (
-          <Image
-            src={PHOTO}
-            alt=""
-            fill
-            sizes="50vw"
-            priority
-            unoptimized
-            className="object-cover"
-          />
-        )}
-        <div className="absolute inset-0 bg-linear-to-t from-ink/80 via-ink/20 to-transparent" />
-        <ul className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-10 text-surface">
+    <>
+      {owner ? (
+        <OwnerArt className="absolute inset-0 size-full" />
+      ) : (
+        <Image src={PHOTO} alt="" fill sizes="50vw" priority unoptimized className="object-cover" />
+      )}
+      <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3.5 bg-overlay-strong p-10 text-surface">
+        <p className="type-h2">{t(locale, "auth.panel.title")}</p>
+        <ul className="flex flex-col gap-2 text-on-ink-muted">
           {reasons.map((r) => (
-            <li key={r} className="flex items-center gap-3 text-lead font-semibold">
-              <span className="flex size-8 items-center justify-center rounded-chip bg-surface/15">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                >
-                  <path d="M5 12l5 5 9-10" />
-                </svg>
-              </span>
+            <li key={r} className="flex items-center gap-2.5">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                className="shrink-0 text-accent-on-ink"
+              >
+                <path d={CHECK} />
+              </svg>
               {t(locale, r)}
             </li>
           ))}
         </ul>
-      </aside>
+      </div>
+    </>
+  );
+}
+
+function SignupPanel({ locale }: { locale: Locale }) {
+  const items: { icon: string; title: MessageKey; text: MessageKey }[] = [
+    {
+      icon: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5",
+      title: "signup.panel.tenants",
+      text: "signup.panel.tenantsText",
+    },
+    {
+      icon: "M4 20V10l8-6 8 6v10M10 20v-6h4v6",
+      title: "signup.panel.owners",
+      text: "signup.panel.ownersText",
+    },
+    {
+      icon: "M8 11V8a4 4 0 0 1 8 0v3M7 11h10a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z",
+      title: "signup.panel.privacy",
+      text: "signup.panel.privacyText",
+    },
+  ];
+  return (
+    <div className="absolute inset-0 flex flex-col justify-end gap-7 p-12 text-surface">
+      <p className="type-h2">{t(locale, "signup.panel.title")}</p>
+      <ul className="flex flex-col gap-5">
+        {items.map((i) => (
+          <li key={i.title} className="flex gap-4">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-on-ink-line text-accent-on-ink">
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d={i.icon} />
+              </svg>
+            </span>
+            <span className="flex flex-col">
+              <b className="font-semibold">{t(locale, i.title)}</b>
+              <span className="text-on-ink-muted">{t(locale, i.text)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

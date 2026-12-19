@@ -322,10 +322,32 @@ def test_places_autocomplete(client, db, op, monkeypatch):
     got = client.get("/v1/public/places", params={"city": "hyderabad", "q": "some tower"}).json()
     assert got[0]["kind"] == "landmark"          # our own data first (trigram: Cyber Towers)
     assert got[-1:] == [{"kind": "place", "slug": None, "name": "Some Tower", "name_te": None, "secondary": "Raidurg",
-                    "ref": "google:abc123", "lat": None, "lng": None}]
+                    "ref": "google:abc123", "lat": None, "lng": None, "landmark_kind": None,
+                         "places": None}]
     assert client.get("/v1/public/places/resolve", params={"ref": "google:abc123"}).json() == \
         {"lat": 17.43, "lng": 78.38}
     assert client.get("/v1/public/places/resolve", params={"ref": "ola:abc123"}).json()["code"] == "place_not_found"
+
+
+def test_places_say_what_they_are_and_how_many_places_are_there(client, db, op):
+    make_listing(db, op, "Gachibowli Grand PG")
+    got = client.get("/v1/public/places", params={"city": "hyderabad", "q": "gachi"}).json()
+    # Areas first, then landmarks, then listing names.
+    order = [p["kind"] for p in got]
+    assert order == sorted(order, key=["locality", "landmark", "listing"].index)
+    area = next(p for p in got if p["kind"] == "locality")
+    assert area["places"] >= 1 and area["landmark_kind"] is None
+    stop = next(p for p in got if p["kind"] == "landmark")
+    assert stop["landmark_kind"] == "bus" and isinstance(stop["places"], int)
+    assert next(p for p in got if p["kind"] == "listing")["places"] is None
+    # Public data only: no property location, address or owner in a suggestion.
+    assert set(got[0]) == {"kind", "landmark_kind", "places", "slug", "name", "name_te", "secondary", "ref",
+                           "lat", "lng"}
+    # Counts follow what search shows: an unlisted place is not counted.
+    before = area["places"]
+    db.execute("UPDATE properties SET listed = false WHERE name = 'Gachibowli Grand PG'")
+    again = client.get("/v1/public/places", params={"city": "hyderabad", "q": "gachi"}).json()
+    assert next(p for p in again if p["kind"] == "locality")["places"] == before - 1
 
 
 def test_maps_provider_failure_degrades_and_is_recorded(client, db, op, monkeypatch):

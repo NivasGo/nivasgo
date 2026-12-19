@@ -20,12 +20,15 @@ export function LanguageMenu({
   label,
   block = false,
   compact = false,
+  outline = false,
 }: {
   current: Locale;
   label: string;
   block?: boolean;
   /** Below 768px show the globe and chevron only (the owner console's phone header). */
   compact?: boolean;
+  /** A bordered pill (log in and sign up pages); on the dark phone header it turns white-on-ink. */
+  outline?: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -66,9 +69,11 @@ export function LanguageMenu({
         aria-label={`${label}: ${localeNames[current]}`}
         disabled={pending}
         onClick={() => setOpen((o) => !o)}
-        className={`flex min-h-11 items-center gap-2 rounded-chip px-3 font-medium text-ink hover:bg-surface-subtle ${
-          block ? "w-full border border-line" : ""
-        }`}
+        className={`flex min-h-11 items-center gap-2 rounded-chip px-3 font-medium ${
+          outline
+            ? "border border-on-ink-border text-surface hover:bg-on-ink-line lg:border-line lg:text-ink lg:hover:bg-surface-subtle"
+            : "text-ink hover:bg-surface-subtle"
+        } ${block ? "w-full border border-line" : ""}`}
       >
         <svg
           width="18"

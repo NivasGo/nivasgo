@@ -301,16 +301,19 @@ export function TermsField({
   checked,
   onChange,
   error,
+  notice = false,
 }: {
   locale: Locale;
   checked: boolean;
   onChange: (v: boolean) => void;
   error?: string | null;
+  /** The sign-up wording: "Terms" and "Privacy notice", and NivasGo keeping the details as described. */
+  notice?: boolean;
 }) {
-  const text = t(locale, "login.acceptTerms");
+  const text = t(locale, notice ? "signup.terms" : "login.acceptTerms");
   const links: [string, string][] = [
     [t(locale, "auth.termsLink"), "/legal/terms"],
-    [t(locale, "auth.privacyLink"), "/legal/privacy"],
+    [t(locale, notice ? "signup.privacyWord" : "auth.privacyLink"), "/legal/privacy"],
   ];
   // Link the words where the sentence contains them; otherwise add the links after it.
   const parts: (string | [string, string])[] = [text];
@@ -437,10 +440,10 @@ export function PasswordField({
         {t(locale, label)}
       </label>
       {help && <p className="text-small text-ink-muted">{t(locale, help)}</p>}
-      <span className="flex items-center gap-2">
+      <span className="relative block">
         <input
           id={id}
-          className={`${ui.input} min-w-0 flex-1`}
+          className={`${ui.input} min-w-0 flex-1 pr-20`}
           type={shown ? "text" : "password"}
           autoComplete={isNew ? "new-password" : "current-password"}
           maxLength={128}
@@ -450,7 +453,7 @@ export function PasswordField({
         />
         <button
           type="button"
-          className="min-h-11 px-2 text-small text-ink"
+          className="absolute right-1 top-1 h-11 px-3.5 text-small font-semibold text-ink"
           aria-pressed={shown}
           onClick={() => setShown(!shown)}
         >

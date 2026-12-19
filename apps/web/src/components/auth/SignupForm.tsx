@@ -21,24 +21,14 @@ import {
 
 type Audience = "tenant" | "owner";
 
-const CHOICES: { value: Audience; title: MessageKey; text: MessageKey; icon: string }[] = [
-  {
-    value: "tenant",
-    title: "auth.choose.tenant",
-    text: "auth.choose.tenantText",
-    icon: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",
-  },
-  {
-    value: "owner",
-    title: "auth.choose.owner",
-    text: "auth.choose.ownerText",
-    icon: "M4 20V10l8-6 8 6v10h-5v-6H9v6z",
-  },
+const CHOICES: { value: Audience; title: MessageKey; text: MessageKey }[] = [
+  { value: "tenant", title: "signup.tenantShort", text: "signup.tenantShortText" },
+  { value: "owner", title: "signup.ownerShort", text: "signup.ownerShortText" },
 ];
 
 /**
- * Sign up (docs/adr/0036 §4). First a choice of two cards ("I'm looking for a place" / "I own a property") unless
- * the page fixes it (/owner/signup). Then name, email (the login), mobile (a contact for owners, not for logging
+ * Sign up (docs/adr/0036 §4; layout approved 2026-12-19). A two-way choice at the top ("Looking for a place" /
+ * "Property owner"; /owner/signup opens on owner), then name, email (the login), mobile (a contact for owners, not for logging
  * in), a password, and for owners "Property name or legal name"; one consent line. No SMS. The next screen says
  * "Check your email" whatever happened (a new account is signed in; an email that already has one is told by
  * email instead), so nothing is revealed here. Errors show under their field; a disabled button says what is
@@ -52,13 +42,13 @@ export function SignupForm({
 }: {
   locale: Locale;
   next?: string;
-  /** Fixed by the page (/owner/signup); otherwise the person chooses first. */
+  /** Which choice is on when the page opens (/owner/signup: owner); the person can switch. */
   audience?: Audience;
   /** Turnstile site key (TURNSTILE_SITE_KEY). */
   siteKey?: string | null;
 }) {
   const router = useRouter();
-  const [chosen, setChosen] = useState<Audience | null>(audience ?? null);
+  const [chosen, setChosen] = useState<Audience>(audience ?? "tenant");
   const owner = chosen === "owner";
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -69,7 +59,7 @@ export function SignupForm({
   const [checkEmail, setCheckEmail] = useState<string | null>(null);
   const [error, setError] = useState<{ field: FieldName; message: string } | null>(null);
   const [pending, start] = useTransition();
-  const captcha = useTurnstile(siteKey);
+  const captcha = useTurnstile(siteKey, locale, "auth.protectedNoSms");
   const tr = (k: MessageKey, p?: Record<string, string | number>) => t(locale, k, p);
   const errorFor = (f: FieldName) => (error?.field === f ? error.message : null);
   const fail = (code: string, retryAfter?: number) =>
@@ -116,41 +106,6 @@ export function SignupForm({
     );
   }
 
-  if (!chosen) {
-    return (
-      <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-lead text-ink-muted">{tr("auth.choose.title")}</legend>
-        {CHOICES.map((c) => (
-          <button
-            key={c.value}
-            type="button"
-            onClick={() => setChosen(c.value)}
-            className="flex items-start gap-4 rounded-card border border-line-input bg-surface p-5 text-left hover:border-ink hover:bg-surface-subtle"
-          >
-            <span className="flex size-11 flex-none items-center justify-center rounded-chip bg-surface-subtle text-ink">
-              <svg
-                width="22"
-                height="22"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinejoin="round"
-              >
-                <path d={c.icon} />
-              </svg>
-            </span>
-            <span className="flex flex-col gap-1">
-              <span className="text-lead font-semibold">{tr(c.title)}</span>
-              <span className="text-ink-muted">{tr(c.text)}</span>
-            </span>
-          </button>
-        ))}
-      </fieldset>
-    );
-  }
-
   // What is still missing, in order: shown on the disabled button.
   const missing: MessageKey | null =
     name.trim().length < 2
@@ -175,28 +130,42 @@ export function SignupForm({
         submit();
       }}
     >
-      {!audience && (
-        <p className="flex flex-wrap items-center gap-2 text-small text-ink-muted">
-          {tr(owner ? "auth.choose.owner" : "auth.choose.tenant")}
-          <button type="button" className={`${ui.link} text-small`} onClick={() => setChosen(null)}>
-            {tr("auth.choose.change")}
-          </button>
-        </p>
-      )}
+      <div
+        role="radiogroup"
+        aria-label={tr("signup.iAm")}
+        className="grid grid-cols-1 gap-2.5 min-[26rem]:grid-cols-2"
+      >
+        {CHOICES.map((c) => {
+          const on = chosen === c.value;
+          return (
+            <button
+              key={c.value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              data-testid={`signup-as-${c.value}`}
+              onClick={() => setChosen(c.value)}
+              className={`flex min-h-[4.5rem] flex-col items-start gap-0.5 rounded-control border px-3.5 py-3 text-left ${
+                on ? "border-2 border-ink bg-surface-subtle" : "border-line bg-surface"
+              }`}
+            >
+              <span className="font-semibold">{tr(c.title)}</span>
+              <span className="text-small text-ink-muted">{tr(c.text)}</span>
+            </button>
+          );
+        })}
+      </div>
       <NameField locale={locale} value={name} onChange={setName} />
-      <EmailField locale={locale} value={email} onChange={setEmail} error={errorFor("email")} />
       <div className="flex flex-col gap-1">
-        <MobileField locale={locale} value={phone} onChange={setPhone} error={errorFor("phone")} />
-        <p className="text-small text-ink-muted">{tr("signup.mobileHelp")}</p>
+        <EmailField locale={locale} value={email} onChange={setEmail} error={errorFor("email")} />
+        <p className="text-small text-ink-subtle">{tr("signup.emailHint")}</p>
       </div>
       <div className="flex flex-col gap-1">
-        <PasswordField
-          locale={locale}
-          value={password}
-          onChange={setPassword}
-          isNew
-          help="signup.passwordHelpEmail"
-        />
+        <MobileField locale={locale} value={phone} onChange={setPhone} error={errorFor("phone")} />
+        <p className="text-small text-ink-subtle">{tr("signup.mobileHint")}</p>
+      </div>
+      <div className="flex flex-col gap-1">
+        <PasswordField locale={locale} value={password} onChange={setPassword} isNew />
         <FieldError message={errorFor("password")} />
       </div>
       {owner && (
@@ -214,11 +183,18 @@ export function SignupForm({
           />
         </label>
       )}
-      <TermsField locale={locale} checked={terms} onChange={setTerms} error={errorFor("terms")} />
+      <TermsField
+        locale={locale}
+        checked={terms}
+        onChange={setTerms}
+        error={errorFor("terms")}
+        notice
+      />
       {captcha.widget}
       <button type="submit" className={ui.primary} disabled={pending || missing !== null}>
         {missing ? tr(missing) : tr("signup.create")}
       </button>
+      {captcha.note}
       <ErrorNote message={errorFor("form")} />
     </form>
   );

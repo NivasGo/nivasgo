@@ -8246,6 +8246,18 @@ export type Place = {
      */
     kind: 'locality' | 'landmark' | 'listing' | 'place';
     /**
+     * Landmark Kind
+     *
+     * Landmarks only: what it is (transit landmarks say metro, railway or bus)
+     */
+    landmark_kind?: 'office' | 'college' | 'metro' | 'railway' | 'bus' | 'hospital' | 'area' | null;
+    /**
+     * Places
+     *
+     * Places search would show (listed, availability confirmed lately, a bed available) in the area, or within 2 km of the landmark (public locations only); null for listings and provider places
+     */
+    places?: number | null;
+    /**
      * Slug
      *
      * Locality/landmark/listing slug; null for provider places

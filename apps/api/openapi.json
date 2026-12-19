@@ -7737,7 +7737,7 @@
           "public"
         ],
         "summary": "Search Places",
-        "description": "Autocomplete for the search box: localities, landmarks and listing names in the city (English\nor Telugu). If fewer than three match and a maps provider is configured, its suggestions follow.",
+        "description": "Autocomplete for the search box: areas first, then colleges, offices and metro, then listing names in\nthe city (English or Telugu), each area or landmark with its count of places. If fewer than three match and a\nmaps provider is configured, its suggestions follow.",
         "operationId": "search_places",
         "parameters": [
           {
@@ -61139,6 +61139,39 @@
               "place"
             ],
             "title": "Kind"
+          },
+          "landmark_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "office",
+                  "college",
+                  "metro",
+                  "railway",
+                  "bus",
+                  "hospital",
+                  "area"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landmark Kind",
+            "description": "Landmarks only: what it is (transit landmarks say metro, railway or bus)"
+          },
+          "places": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Places",
+            "description": "Places search would show (listed, availability confirmed lately, a bed available) in the area, or within 2 km of the landmark (public locations only); null for listings and provider places"
           },
           "slug": {
             "anyOf": [
