@@ -322,38 +322,7 @@ class WhatsAppCloudAdapter:
 
 
 class PushTokenGone(Exception):
-    """Expo says the app was uninstalled or the token is no longer valid: stop using it."""
-
-
-class ExpoPushAdapter:
-    URL = "https://exp.host/--/api/v2/push/send"
-
-    def __init__(self, s: Settings = settings):
-        self.token = s.expo_access_token
-
-    @staticmethod
-    def payload(msg: OutgoingMessage) -> dict:
-        """Title, text and, when the message has one, the web link it points to; the app opens the matching
-        screen (docs/adr/0024). Links hold no personal data."""
-        data = {"event": msg.event_key}  # e.g. "booking.requested": the app opens the owner inbox
-        link = msg.variables.get("link")
-        if isinstance(link, str) and link.startswith(("https://", "http://", "/")):
-            data["url"] = link
-        return {"to": msg.to, "title": msg.subject or "NivasGo", "body": msg.text, "sound": "default", "data": data}
-
-    def send(self, msg: OutgoingMessage) -> str:
-        data = json.dumps(self.payload(msg)).encode()
-        headers = {"Content-Type": "application/json"}
-        if self.token:
-            headers["Authorization"] = f"Bearer {self.token}"
-        req = urllib.request.Request(self.URL, data=data, method="POST", headers=headers)
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            ticket = json.loads(resp.read())["data"]
-        if ticket.get("status") == "error":
-            if (ticket.get("details") or {}).get("error") == "DeviceNotRegistered":
-                raise PushTokenGone()
-            raise RuntimeError(f"expo push error: {ticket.get('details', {}).get('error', 'unknown')}")
-        return ticket["id"]
+    """FCM says the app was uninstalled or the token is no longer valid: stop using it."""
 
 
 def build_adapters(s: Settings = settings) -> dict[str, Adapter]:
@@ -369,7 +338,8 @@ def build_adapters(s: Settings = settings) -> dict[str, Adapter]:
                 else MailpitInboxAdapter(s, "whatsapp") if s.whatsapp_adapter == "mailpit"
                 else WhatsAppCloudAdapter(s))
     email = {"log": log_adapter, "smtp": SmtpEmailAdapter(s)}.get(s.email_adapter) or SesEmailAdapter(s)
-    push = log_adapter if s.push_adapter == "log" else ExpoPushAdapter(s)
+    from app.notifications.fcm import FcmPushAdapter  # imports this module's names: so not at the top
+    push = log_adapter if s.push_adapter == "log" else FcmPushAdapter(s)
     if s.allowlist_active:
         sms = AllowlistAdapter(sms, s.notify_allowlist_phones)
         whatsapp = AllowlistAdapter(whatsapp, s.notify_allowlist_phones)

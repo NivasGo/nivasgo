@@ -101,7 +101,7 @@ Why the data has to be in India:
 
 ## Processors outside this boundary (by design, no stored personal data of ours)
 
-- **Messaging.** Meta's WhatsApp Cloud API, DLT SMS operators and Expo, APNs and FCM pushes carry message
+- **Messaging.** Meta's WhatsApp Cloud API, DLT SMS operators and FCM (Android) pushes carry message
   text to the recipient. Templates carry the minimum, and lock-screen pushes are generic (ADR 0015, 0024).
 - **Payments.** The payment gateway is regulated by the RBI, whose storage-localisation rule applies to it.
 - **Maps.** The maps vendor gets no personal data; device location never leaves the browser (ADR 0016).

@@ -243,8 +243,10 @@ def update_notification_settings(body: NotificationSettings, user: CurrentUser =
 
 
 # --- push tokens ----------------------------------------------------------------------------------
+FCM_TOKEN = r"^[A-Za-z0-9_:.-]{20,4096}$"  # the native FCM registration token the app gets from Firebase
+
 class PushTokenIn(BaseModel):
-    token: str = Field(pattern=r"^Expo(nent)?PushToken\[.+\]$")
+    token: str = Field(pattern=FCM_TOKEN)
     platform: Literal["ios", "android"]
 
 
@@ -255,7 +257,7 @@ class PushTokenOut(BaseModel):
 
 
 class PushTokenRef(BaseModel):
-    token: str = Field(pattern=r"^Expo(nent)?PushToken\[.+\]$")
+    token: str = Field(pattern=FCM_TOKEN)
 
 
 class PushTokenRemoved(BaseModel):

@@ -169,6 +169,17 @@ export function moreFilterCount(q: Partial<SearchQuery>): number {
   return (q.verified_only ? 1 : 0) + (q.amenities?.length ?? 0);
 }
 
+/** How many filters are set, for the collapsed "Filters · N" button (type, who, budget, room, food, move in, more). */
+export function activeFilterCount(q: Partial<SearchQuery>): number {
+  const room = (q.sharing?.length ?? 0) + (q.ac ? 1 : 0) + (q.attached_bath ? 1 : 0) > 0;
+  const budget = !!(q.rent_min_paise || q.rent_max_paise);
+  const food = !!(q.food || q.veg_only);
+  return (
+    [!!q.kind, !!q.gender, budget, room, food, !!q.move_in].filter(Boolean).length +
+    moreFilterCount(q)
+  );
+}
+
 /** The budget choice the query matches, if any. */
 export function currentBudget(q: Partial<SearchQuery>): number {
   return BUDGETS.findIndex(

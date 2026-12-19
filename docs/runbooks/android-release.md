@@ -41,6 +41,44 @@ Off Windows the same script builds on the host (JDK 17 and `ANDROID_HOME` needed
 rating answers, the permissions list and `UPLOAD-CHECKLIST.md` (what to click in Play Console). The brand images come
 from `packages/ui-tokens/brand/build_brand.py`.
 
-## Known gap
+## Push notifications (Firebase Cloud Messaging, no Expo push service)
 
-Expo push tokens need an Expo project id (`EAS_PROJECT_ID`); without an Expo account, push notifications do not register.
+The phone gets its own FCM token (`expo-notifications`, `getDevicePushTokenAsync`) and registers it at `POST
+/v1/me/push-tokens`; the API sends through the FCM HTTP v1 adapter (`apps/api/app/notifications/fcm.py`, chosen with
+`PUSH_ADAPTER=fcm`; `log` is the simulated one). SaaradhiGo does the same with Flutter's `firebase_messaging` and
+`firebase_admin` on the server: native FCM token, service-account JSON from an environment variable, a dead token is
+forgotten, a refreshed token is registered again, the token is never logged. Nothing here needs an Expo account.
+
+Two files come from Firebase and **neither is ever committed**:
+
+| File                     | Used by                          | Where it goes                                                                |
+| ------------------------ | -------------------------------- | ---------------------------------------------------------------------------- |
+| `google-services.json`   | the app build (client config)    | `<main checkout>/.local/google-services.json`, or `--google-services=<path>` |
+| service-account key JSON | the API (`FCM_CREDENTIALS_JSON`) | SSM parameter `/nivasgo/<env>/FCM_CREDENTIALS_JSON` (one line, SecureString) |
+
+`scripts/android-release.mjs` copies `google-services.json` into the build (the container on Windows) and sets
+`GOOGLE_SERVICES_FILE` for `app.config.ts` (`android.googleServicesFile`). Without the file it prints "push
+notifications OFF" and builds anyway: the app then shows no alerts button and everything else works.
+
+### Google-side steps (once; needs a Google login)
+
+1. Open https://console.firebase.google.com signed in with the Google account that owns the Play Console. **Add
+   project**, name `NivasGo`, Google Analytics off (not needed, and the app stays free of analytics).
+2. Project overview, **Add app**, Android: package name `in.nivasgo.app` (exactly; the store build), nickname
+   `NivasGo`, no SHA needed for push. Download `google-services.json` and save it as
+   `<main checkout>\.local\google-services.json`. (Builds with another `--api` still use this app id; add
+   `in.nivasgo.app.preview` the same way only if you build the `preview` variant.)
+3. Project settings, **Cloud Messaging**: "Firebase Cloud Messaging API (V1)" must say Enabled (it is on for new
+   projects). Do not use the legacy server key.
+4. Project settings, **Service accounts**, **Generate new private key**: a JSON file downloads. Turn it into one
+   line and store it as a SecureString, then delete the download:
+   `aws ssm put-parameter --name /nivasgo/qa/FCM_CREDENTIALS_JSON --type SecureString --overwrite --value "$(jq -c . key.json)"`
+   (repeat for `prod` with the production project or the same one), and set `PUSH_ADAPTER=fcm` for that
+   environment, then redeploy so the API and worker pick both up.
+5. Rebuild the app with the file in place (`pnpm android:release play-aab --api=prod`) and, if that version was already
+   uploaded, raise `versionCode` first.
+6. Check: sign in on a real phone, Account, "Get alerts on this phone", then Admin, Integrations, send a test push.
+   The Integrations page shows `fcm_not_configured`, `fcm_bad_credentials` or `http_<status>` codes if it fails.
+
+The one step only Srini can do is 1 to 4: signing in to Firebase with his Google account and creating the project,
+the Android app and the two downloads. Everything after is a file copy or a command.

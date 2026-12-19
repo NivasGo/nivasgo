@@ -61,10 +61,11 @@ In the Cloudflare dashboard, Turnstile → Add widget for the web domain (mode: 
 the web app as `TURNSTILE_SITE_KEY`, the secret to the API as `TURNSTILE_SECRET_KEY` (Secrets Manager). Dev and
 CI use Cloudflare's documented test keys (always pass); the API refuses them in production.
 
-## 5. Push (Expo): later, when push is used
+## 5. Push (Firebase Cloud Messaging): later, when push is used
 
-Expo account and project (EAS), `EXPO_ACCESS_TOKEN` if "enhanced push security" is enabled, FCM
-credentials (Android) and an APNs key (iOS) uploaded to EAS.
+A Firebase project with an Android app (`in.nivasgo.app`): its `google-services.json` for the app build and a
+service-account key for the API (`FCM_CREDENTIALS_JSON`). Steps: docs/runbooks/android-release.md, "Push
+notifications". No Expo account is needed.
 
 ## 6. Generated secrets (no provider)
 

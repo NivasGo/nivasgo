@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  activeFilterCount,
   currentBudget,
   daysSince,
   firstOpenRoom,
@@ -131,5 +132,23 @@ describe("listing", () => {
     expect(daysSince("2026-12-04T01:00:00Z", now)).toBe(0);
     expect(daysSince("2026-12-02T23:00:00Z", now)).toBe(2);
     expect(daysSince(null, now)).toBeNull();
+  });
+});
+
+describe("activeFilterCount", () => {
+  it("counts the chips that are set, with each More filters choice", () => {
+    expect(activeFilterCount({})).toBe(0);
+    expect(activeFilterCount({ kind: "pg" })).toBe(1);
+    expect(
+      activeFilterCount({
+        kind: "pg",
+        gender: "girls",
+        sharing: [2, 3],
+        ac: true,
+        food: "included",
+      }),
+    ).toBe(4); // room counts once, whatever is picked in it
+    expect(activeFilterCount({ verified_only: true, amenities: ["wifi", "lift"] })).toBe(3);
+    expect(activeFilterCount({ rent_max_paise: 600000, move_in: "2026-12-20" })).toBe(2);
   });
 });

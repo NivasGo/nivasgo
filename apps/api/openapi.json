@@ -63509,7 +63509,7 @@
         "properties": {
           "token": {
             "type": "string",
-            "pattern": "^Expo(nent)?PushToken\\[.+\\]$",
+            "pattern": "^[A-Za-z0-9_:.-]{20,4096}$",
             "title": "Token"
           },
           "platform": {
@@ -63561,7 +63561,7 @@
         "properties": {
           "token": {
             "type": "string",
-            "pattern": "^Expo(nent)?PushToken\\[.+\\]$",
+            "pattern": "^[A-Za-z0-9_:.-]{20,4096}$",
             "title": "Token"
           }
         },

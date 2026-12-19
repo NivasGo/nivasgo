@@ -1,4 +1,4 @@
-// Builds the captioned Play screenshots (1080x1920) from screenshots/raw/*.png.
+// Builds the captioned Play screenshots (1080x1920) from screenshots/raw/<lang>/*.png.
 // Run: node store/android/make-captioned.mjs   (needs Playwright from packages/e2e)
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync } from "node:fs";
@@ -59,12 +59,12 @@ for (const [lang, lines] of Object.entries(CAPTIONS)) {
   for (let i = 0; i < FILES.length; i++) {
     const img =
       "data:image/png;base64," +
-      readFileSync(join(here, "screenshots/raw", FILES[i] + ".png")).toString("base64");
+      readFileSync(join(here, "screenshots/raw", lang, FILES[i] + ".png")).toString("base64");
     await page.setContent(`<style>
       @font-face{font-family:IS;src:url("${font}");font-weight:100 900}
       html,body{margin:0;width:1080px;height:1920px;background:${NAVY};overflow:hidden}
       .cap{height:330px;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 70px;box-sizing:border-box;
-        font:700 68px/1.2 IS,"Nirmala UI","Noto Sans Telugu","Noto Sans Devanagari",sans-serif;color:#fff}
+        font:700 64px/1.35 IS,"Nirmala UI","Noto Sans Telugu","Noto Sans Devanagari",sans-serif;color:#fff}
       .shot{position:absolute;left:100px;top:360px;width:880px;height:1566px;border-radius:44px 44px 0 0;overflow:hidden;background:#fff}
       .shot img{width:880px;display:block}
     </style><div class="cap">${lines[i]}</div><div class="shot"><img src="${img}"></div>`);

@@ -101,7 +101,7 @@ flowchart LR
   end
   subgraph Third["Third parties"]
     PG["Payment gateway"]
-    MSG["SMS, WhatsApp, SES, Expo push"]
+    MSG["SMS, WhatsApp, SES, FCM push"]
   end
   B -->|HTTPS| CF --> ALB
   ALB --> WEB

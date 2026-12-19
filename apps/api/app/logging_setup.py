@@ -19,8 +19,9 @@ _PATTERNS = [
     # Pay-link and invite-link tokens travel in the URL path (/v1/pay/<token>, /v1/invite-links/<token>, /i/<token>):
     # access logs must not keep them
     (re.compile(r"(/(?:pay|invite-links|i)/)[A-Za-z0-9_-]{8,}"), r"\1[REDACTED]"),
-    # Expo push tokens identify a phone
+    # Push tokens identify a phone (FCM: "<id>:APA91b..."; Expo's older form too)
     (re.compile(r"Expo(?:nent)?PushToken\[[^\]]*\]"), "[REDACTED_PUSH_TOKEN]"),
+    (re.compile(r"[A-Za-z0-9_-]{6,}:[A-Za-z0-9_-]{60,}"), "[REDACTED_PUSH_TOKEN]"),
     # Email addresses
     (re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"), "[REDACTED_EMAIL]"),
     # Indian mobile numbers: +91 / 91 / 0 prefix optional, 10 digits starting 6-9

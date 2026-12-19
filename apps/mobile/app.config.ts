@@ -11,7 +11,8 @@ import tokens from "@nivasgo/ui-tokens/tokens.json";
  * - EXPO_PUBLIC_WEB_URL: the web domain. App links (Android) and universal links (iOS) are declared for it,
  *   so https links in SMS, WhatsApp and email open the app; the web serves the matching
  *   /.well-known/assetlinks.json and apple-app-site-association.
- * - EAS_PROJECT_ID: needed for Expo push tokens.
+ * - GOOGLE_SERVICES_FILE: path of Firebase's google-services.json (never committed; scripts/android-release.mjs
+ *   supplies it from .local/). Without it the app builds and runs, with push notifications off.
  *
  * Backups (#15 review): Android auto-backup is off, and AsyncStorage (where the encrypted offline queue
  * lives) is excluded from iCloud backup. The queue's key is in the keychain/keystore "this device only", so
@@ -87,6 +88,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...config.android,
       package: `in.nivasgo.app${suffix}`,
       allowBackup: false,
+      ...(process.env.GOOGLE_SERVICES_FILE
+        ? { googleServicesFile: process.env.GOOGLE_SERVICES_FILE }
+        : {}),
       // Only what the app uses stays (store/android/PERMISSIONS.md): the rest comes from libraries we pull in
       // (storage and overlay from the template, biometrics from secure-store, launcher badges from notifications).
       blockedPermissions: BLOCKED_PERMISSIONS,

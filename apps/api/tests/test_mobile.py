@@ -9,15 +9,15 @@ import psycopg
 import pytest
 from psycopg.rows import dict_row
 
-from app.notifications import adapters as ad
-from app.notifications.adapters import ExpoPushAdapter, OutgoingMessage, PushTokenGone
+from app.notifications.adapters import OutgoingMessage, PushTokenGone
 from app.notifications.catalog import CATALOG, REQUEST_EVENTS
+from app.notifications.fcm import FcmPushAdapter
 from app.notifications.service import drain
 from jobs import cleanup
 from tests.conftest import TEST_DSN, make_user, resident
 from tests.test_bookings import booking_body, pg  # noqa: F401  (fixture)
 
-TOKEN = "ExponentPushToken[phone-one]"
+TOKEN = "fcmtoken_phone_one:APA91bExampleExampleExample"
 
 
 def register(client, who, token=TOKEN, platform="android"):
@@ -55,8 +55,8 @@ def test_a_push_token_lives_only_as_long_as_its_session(client, db, world):
     assert not live(db)
     # A token not tied to a session can't be live, even in raw SQL.
     with pytest.raises(psycopg.errors.CheckViolation):
-        db.execute("INSERT INTO push_tokens (user_id, token, platform) VALUES (%s, 'ExponentPushToken[x]', 'ios')",
-                   (again["id"],))
+        db.execute("INSERT INTO push_tokens (user_id, token, platform) VALUES (%s, %s, 'ios')",
+                   (again["id"], "fcmtoken_x:APA91bExampleExampleExample"))
 
 
 def test_unregister_stops_pushes_and_only_for_your_own_token(client, db, world):
@@ -89,7 +89,7 @@ def test_booking_events_push_to_live_phones_with_a_link(client, db, world, pg): 
     msg = OutgoingMessage(channel="push_expo", to=TOKEN, language="en", event_key="booking.declined",
                           provider_template_id=None, kind="session", subject=row[1], text="x", values=[],
                           variables=row[0], sensitive=False)
-    payload = ExpoPushAdapter.payload(msg)
+    payload = FcmPushAdapter.payload(msg)["message"]
     assert payload["data"]["event"] == "booking.declined"
     assert payload["data"]["url"].endswith(f"/bookings?ref={b2['ref']}")  # opens that request in the app
     assert "+91" not in json.dumps(payload["data"])
@@ -138,27 +138,7 @@ def test_an_uninstalled_app_token_is_dropped(client, db, world, pg, monkeypatch)
     assert db.execute("SELECT status, last_error FROM notifications_outbox WHERE channel = 'push_expo'"
                       ).fetchone() == ("failed", "DeviceNotRegistered")
 
-    class Resp:
-        def __init__(self, body):
-            self.body = body
-
-        def __enter__(self):
-            return self
-
-        def __exit__(self, *a):
-            return False
-
-        def read(self):
-            return json.dumps(self.body).encode()
-
-    ticket = {"data": {"status": "error", "details": {"error": "DeviceNotRegistered"}}}
-    monkeypatch.setattr(ad.urllib.request, "urlopen", lambda *a, **k: Resp(ticket))
-    msg = OutgoingMessage(channel="push_expo", to=TOKEN, language="en", event_key="x", provider_template_id=None,
-                          kind="session", subject="s", text="t", values=[], variables={}, sensitive=False)
-    with pytest.raises(PushTokenGone):
-        ExpoPushAdapter().send(msg)
-    monkeypatch.setattr(ad.urllib.request, "urlopen", lambda *a, **k: Resp({"data": {"status": "ok", "id": "T1"}}))
-    assert ExpoPushAdapter().send(msg) == "T1"
+    # The provider-side "gone" answers (404 UNREGISTERED and the like) are covered in test_fcm.py.
 
 
 # --- Idempotency-Key ------------------------------------------------------------------------------------

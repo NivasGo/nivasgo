@@ -208,7 +208,8 @@ class Settings:
     wa_app_secret: str = field(default_factory=lambda: _env("WA_APP_SECRET", "change-me"))
     wa_phone_number_id: str = field(default_factory=lambda: _env("WA_PHONE_NUMBER_ID"))
     wa_access_token: str = field(default_factory=lambda: _env("WA_ACCESS_TOKEN"))
-    expo_access_token: str = field(default_factory=lambda: _env("EXPO_ACCESS_TOKEN"))
+    fcm_credentials_json: str = field(default_factory=lambda: _env("FCM_CREDENTIALS_JSON"))  # secret: service account
+    fcm_project_id: str = field(default_factory=lambda: _env("FCM_PROJECT_ID"))
 
     # --- malware scanning (docs/adr/0026, app/scanning.py) ---------------------------------------
     # guardduty (reads the GuardDutyMalwareScanStatus tag that GuardDuty Malware Protection for S3 writes; QA and

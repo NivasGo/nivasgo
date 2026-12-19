@@ -10,7 +10,7 @@ Outputs:
   apps/web/public, apps/admin/public     icon-192.png, icon-512.png (web manifest)
   apps/mobile/assets   icon.png (1024), android-icon-{foreground,background,monochrome}.png, splash-icon.png,
                        notification-icon.png (96, white on transparent), favicon.png
-  store/android        icon-512.png, feature-1024x500.png (Google Play listing; no device frames, no claims)
+  store/android        icon-512.png (Google Play listing; the feature graphics are store/android/make-feature.mjs)
 
 Run in Docker (Python runs in Docker only), from the repo root:
   docker run --rm -v "$PWD:/w" -w /w python:3.12-slim sh -c "apt-get update -qq && \
@@ -138,20 +138,11 @@ def main() -> None:
     # Notification icon: Android wants a white silhouette on transparent (the keyhole is a hole in the door).
     png(tile_svg(96, 0.84, None, WHITE).replace(f'fill="{ACCENT}"', f'fill="{WHITE}"'),
         mobile / "notification-icon.png", 96)
-    # Google Play listing: icon 512 (a full square, Play rounds it) and the 1024x500 feature graphic (the white
-    # lockup on navy: no device frames, no claims).
+    # Google Play listing: icon 512 (a full square, Play rounds it). The 1024x500 feature graphics carry a line of
+    # text in three languages: store/android/make-feature.mjs.
     store = ROOT / "store/android"
     store.mkdir(parents=True, exist_ok=True)
     png(tile_svg(512, 0.62, INK, WHITE), store / "icon-512.png", 512)
-    lock = lockup_svg(WHITE, WHITE)
-    lw = float(lock.split('viewBox="0 0 ')[1].split(" ")[0])
-    k = 1024 * 0.46 / lw
-    inner = lock.split('aria-label="NivasGo">')[1].replace("</svg>\n", "")
-    feature = (f'<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">'
-               f'<rect width="1024" height="500" fill="{INK}"/>'
-               f'<g transform="translate({(1024 - lw * k) / 2} {(500 - 30 * k) / 2}) scale({k})">{inner}</g></svg>')
-    cairosvg.svg2png(bytestring=feature.encode(), write_to=str(store / "feature-1024x500.png"),
-                     output_width=1024, output_height=500)
     # The lockup for the app (React Native has no SVG here): 3x, 90px tall.
     for name, svg in (("lockup.png", lockup_svg(INK, INK)), ("lockup-white.png", lockup_svg(WHITE, WHITE))):
         out = mobile / "brand" / name

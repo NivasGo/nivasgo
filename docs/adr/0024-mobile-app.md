@@ -31,7 +31,11 @@ Each of these touches the session or personal data on a device someone may lose,
 - **Logout runs hooks first.** It unregisters this phone's push token and discards the offline queue
   and its photos, after warning if actions are still waiting. Then it ends the session on the server.
 
-**Push (Expo).**
+**Push (Firebase Cloud Messaging, direct; changed 2026-12-19 from the Expo push service, which needs an Expo account).**
+
+- The app registers its native FCM token; the API's FCM HTTP v1 adapter (`app/notifications/fcm.py`, `PUSH_ADAPTER=fcm`)
+  sends with a service-account key from `FCM_CREDENTIALS_JSON`. The channel is still named `push_expo` in the database
+  and templates (renaming an enum value buys nothing).
 
 - **The token belongs to a session.** `push_tokens.session_id` is set at `POST /v1/me/push-tokens`.
   Delivery reads the `live_push_tokens` view: the token is not revoked, and its session is neither
@@ -133,8 +137,8 @@ Each of these touches the session or personal data on a device someone may lose,
 - `production`: store builds, auto-incremented.
 
 Each selects an EAS environment whose variables are set on expo.dev (`EXPO_PUBLIC_API_URL`,
-`EXPO_PUBLIC_WEB_URL`, `EAS_PROJECT_ID`). `APP_VARIANT` gives non-production builds their own app id and
-name. Pushes need a development or store build: Expo Go cannot receive them on Android.
+`EXPO_PUBLIC_WEB_URL`). `APP_VARIANT` gives non-production builds their own app id and
+name. Pushes need a development or store build made with Firebase's `google-services.json`: Expo Go cannot receive them on Android.
 
 ## Consequences
 
