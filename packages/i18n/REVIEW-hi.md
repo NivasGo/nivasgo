@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3616 to review
+## UI strings (packages/i18n/src/hi.ts): 3618 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -1302,6 +1302,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.le.transit.unreviewed` | Not checked yet | अभी जाँचा नहीं | draft, needs native review | |
 | `oc.le.transit.confirmed` | Confirmed | पुष्टि हुई | draft, needs native review | |
 | `oc.le.transit.hidden` | Hidden from your listing | आपकी लिस्टिंग से छिपाया गया | draft, needs native review | |
+| `oc.le.mapLabel` | Map of this property's location | इस प्रॉपर्टी की जगह का नक्शा | draft, needs native review | |
+| `oc.le.pinCurrent` | Current pin | मौजूदा पिन | draft, needs native review | |
 | `oc.le.noPin` | No map pin yet. Search the address to set one. | अभी नक्शे का पिन नहीं। पिन लगाने के लिए पता खोजें। | draft, needs native review | |
 | `oc.le.noMatches` | No matching place found. Try the locality or a landmark. | कोई मिलती जगह नहीं मिली। इलाका या लैंडमार्क आज़माएँ। | draft, needs native review | |
 | `oc.le.manager` | Name shown as manager | मैनेजर के रूप में दिखने वाला नाम | draft, needs native review | |

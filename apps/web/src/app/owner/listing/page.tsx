@@ -53,6 +53,8 @@ export default async function ListingEditorPage() {
           transit={transit.data ?? []}
           localities={localities ?? []}
           isOwner={ctx.isOwner}
+          mapsProvider={process.env.MAPS_PROVIDER ?? ""}
+          mapsKey={process.env.MAPS_BROWSER_KEY ?? ""}
         />
       )}
     </OwnerShell>

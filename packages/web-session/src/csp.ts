@@ -28,10 +28,16 @@ export type CspInput = {
   mapsProvider?: string;
 };
 
-const MAPS: Record<string, { connect: string[]; img: string[] }> = {
+const MAPS: Record<
+  string,
+  { connect: string[]; img: string[]; style?: string[]; font?: string[] }
+> = {
   google: {
     connect: ["https://maps.googleapis.com", "https://*.googleapis.com", "https://*.gstatic.com"],
     img: ["https://*.googleapis.com", "https://*.gstatic.com", "https://*.google.com"],
+    // Google's map controls load their stylesheet and Roboto from these.
+    style: ["https://fonts.googleapis.com"],
+    font: ["https://fonts.gstatic.com"],
   },
   ola: {
     connect: ["https://api.olamaps.io", "https://www.unpkg.com"],
@@ -72,6 +78,8 @@ export function contentSecurityPolicy(i: CspInput): string {
   const maps = web
     ? (MAPS[i.mapsProvider ?? ""] ?? { connect: [], img: [] })
     : { connect: [], img: [] };
+  const mapStyle = "style" in maps ? (maps.style ?? []) : [];
+  const mapFont = "font" in maps ? (maps.font ?? []) : [];
   const storage = origin(i.storageOrigin);
   const media = origin(i.mediaOrigin);
   const directives: [string, string[]][] = [
@@ -81,9 +89,9 @@ export function contentSecurityPolicy(i: CspInput): string {
       ["'self'", `'nonce-${i.nonce}'`, "'strict-dynamic'", ...(i.dev ? ["'unsafe-eval'"] : [])],
     ],
     // Inline styles: Next.js, next/font and the map SDKs inject them; scripts stay nonce-only.
-    ["style-src", ["'self'", "'unsafe-inline'"]],
+    ["style-src", ["'self'", "'unsafe-inline'", ...mapStyle]],
     ["img-src", ["'self'", "data:", "blob:", ...storage, ...media, ...maps.img]],
-    ["font-src", ["'self'", "data:"]],
+    ["font-src", ["'self'", "data:", ...mapFont]],
     [
       "connect-src",
       [

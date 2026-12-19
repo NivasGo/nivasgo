@@ -10,12 +10,13 @@ import type {
 import { errorMessage, formatDistance, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useCallback, useMemo, useState, useTransition } from "react";
 import { geocodeAction, ownerOp } from "@/app/owner/actions";
 import { AddPhotos, EditPhotoButton } from "@/components/owner/PhotoActions";
 import { Alert, Card, PrefixedInput, btn, input } from "@/components/owner/ui";
 import { KINDS, type Kind } from "@/lib/kinds";
 import { photoSrcSet } from "@/lib/photo-sizes";
+import { MapCanvas, type MapPin } from "@/components/MapCanvas";
 import { ResendLink } from "@/components/auth/VerifyEmailBanner";
 
 const AMENITIES = [
@@ -64,6 +65,8 @@ export function ListingEditor({
   transit,
   localities,
   isOwner,
+  mapsProvider,
+  mapsKey,
 }: {
   locale: Locale;
   s: PropertySettings;
@@ -72,6 +75,9 @@ export function ListingEditor({
   transit: OwnerTransitPoint[];
   localities: LocalitySummary[];
   isOwner: boolean;
+  /** Browser map vendor and key, read on the server by the page (as MapView does). */
+  mapsProvider: string;
+  mapsKey: string;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const router = useRouter();
@@ -109,6 +115,27 @@ export function ListingEditor({
   const [pins, setPins] = useState<{ name: string; lat: number; lng: number }[] | null>(null);
   const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // The owner's own pin and the address matches (index 0 is the current pin when there is one).
+  const current = s.location ?? null;
+  const mapPins = useMemo<MapPin[]>(
+    () => [
+      ...(current ? [{ ...current, label: t(locale, "oc.le.pinCurrent"), selected: !pin }] : []),
+      ...(pins ?? []).map((p) => ({
+        lat: p.lat,
+        lng: p.lng,
+        label: p.name,
+        selected: pin?.lat === p.lat && pin?.lng === p.lng,
+      })),
+    ],
+    [current, pin, pins, locale],
+  );
+  const pickPin = useCallback(
+    (i: number) => {
+      const c = pins?.[current ? i - 1 : i];
+      if (c) setPin({ lat: c.lat, lng: c.lng });
+    },
+    [pins, current],
+  );
   const [pending, start] = useTransition();
   const toggle = <T extends string>(list: T[], v: T) =>
     list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -430,6 +457,17 @@ export function ListingEditor({
                 {tr("oc.le.findOnMap")}
               </button>
             </div>
+            {mapPins.length > 0 && (
+              <MapCanvas
+                pins={mapPins}
+                label={tr("oc.le.mapLabel")}
+                failedNote={tr("map.unavailable")}
+                height={280}
+                provider={mapsProvider}
+                apiKey={mapsKey}
+                onPick={pickPin}
+              />
+            )}
             {pins &&
               (pins.length === 0 ? (
                 <p className="text-ink-muted">{tr("oc.le.noMatches")}</p>

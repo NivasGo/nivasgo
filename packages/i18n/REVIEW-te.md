@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3614 to review
+## UI strings (packages/i18n/src/te.ts): 3616 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1300,6 +1300,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.le.transit.unreviewed` | Not checked yet | ఇంకా చూడలేదు | |
 | `oc.le.transit.confirmed` | Confirmed | నిర్ధారించారు | |
 | `oc.le.transit.hidden` | Hidden from your listing | మీ లిస్టింగ్ నుండి దాచారు | |
+| `oc.le.mapLabel` | Map of this property's location | ఈ ప్రాపర్టీ స్థానం మ్యాప్ | |
+| `oc.le.pinCurrent` | Current pin | ప్రస్తుత పిన్ | |
 | `oc.le.noPin` | No map pin yet. Search the address to set one. | ఇంకా మ్యాప్ పిన్ లేదు. చిరునామా వెతికి పెట్టండి. | |
 | `oc.le.noMatches` | No matching place found. Try the locality or a landmark. | సరిపోయే స్థలం కనిపించలేదు. ప్రాంతం లేదా గుర్తుతో ప్రయత్నించండి. | |
 | `oc.le.manager` | Name shown as manager | మేనేజర్‌గా చూపే పేరు | |

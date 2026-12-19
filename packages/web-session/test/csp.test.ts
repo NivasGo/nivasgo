@@ -49,6 +49,17 @@ describe("content security policy", () => {
     expect(contentSecurityPolicy(base)).not.toContain("?x=1");
   });
 
+  it("google also allows its map controls' stylesheet and font, and only google does", () => {
+    const g = directives(contentSecurityPolicy({ ...base, mapsProvider: "google" }));
+    expect(g.get("style-src")).toContain("https://fonts.googleapis.com");
+    expect(g.get("font-src")).toContain("https://fonts.gstatic.com");
+    const o = directives(contentSecurityPolicy(base));
+    expect(o.get("style-src")).toEqual(["'self'", "'unsafe-inline'"]);
+    expect(o.get("font-src")).toEqual(["'self'", "data:"]);
+    const a = directives(contentSecurityPolicy({ ...base, app: "admin", mapsProvider: "google" }));
+    expect(a.get("font-src")).toEqual(["'self'", "data:"]);
+  });
+
   it("admin has no gateways and no maps; its only frame is Turnstile on login", () => {
     const csp = contentSecurityPolicy({ ...base, app: "admin" });
     const d = directives(csp);
