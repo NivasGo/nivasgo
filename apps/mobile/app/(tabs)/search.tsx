@@ -9,6 +9,7 @@ import { errorMessage, formatDate, formatPaise, type MessageKey } from "@nivasgo
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { PlaceRow } from "@/PlaceRow";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DistanceFrom, type From } from "@/DistanceFrom";
 import { ResultCard } from "@/ListingCard";
@@ -216,18 +217,7 @@ export default function Search() {
         {places.length > 0 && (
           <View style={s.suggestions} accessibilityRole="list">
             {places.map((p) => (
-              <Pressable
-                key={`${p.kind}${p.slug ?? p.ref}`}
-                onPress={() => choose(p)}
-                style={s.suggestion}
-                accessibilityRole="button"
-              >
-                <Txt>{placeName(locale, p)}</Txt>
-                <Txt size="small" tone="muted">
-                  {tr(`place.${p.kind}` as MessageKey)}
-                  {p.secondary ? ` · ${p.secondary}` : ""}
-                </Txt>
-              </Pressable>
+              <PlaceRow key={`${p.kind}${p.slug ?? p.ref}`} place={p} q={text} onPick={choose} />
             ))}
           </View>
         )}
@@ -633,13 +623,6 @@ const s = StyleSheet.create({
     borderColor: color.line,
     borderRadius: tokens.radius.control,
     backgroundColor: color.surface,
-  },
-  suggestion: {
-    minHeight: 48,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: color.line,
   },
   chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
   chip: {

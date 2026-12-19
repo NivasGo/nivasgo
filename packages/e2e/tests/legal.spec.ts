@@ -52,3 +52,22 @@ test.describe("phone (360px)", () => {
     expect(overflow).toBeLessThanOrEqual(0);
   });
 });
+
+test("delete-account: public page says what is erased, what is kept and how to ask", async ({
+  page,
+  context,
+}) => {
+  await useEnglish(context);
+  await page.goto(`${WEB_URL}/delete-account`);
+  await expect(
+    page.getByRole("heading", { level: 1, name: en("deleteAccount.title") }),
+  ).toBeVisible();
+  for (const h of ["erased.h", "kept.h", "how.h", "wait.h", "help.h"] as const)
+    await expect(
+      page.getByRole("heading", { level: 2, name: en(`deleteAccount.${h}`) }),
+    ).toBeVisible();
+  await expect(page.getByText(en("deleteAccount.how.4"))).toBeVisible();
+  // The footer links to it from every public page.
+  await page.goto(`${WEB_URL}/`);
+  await expect(page.locator('footer a[href="/delete-account"]').first()).toBeAttached();
+});

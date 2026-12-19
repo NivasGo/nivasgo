@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3618 to review
+## UI strings (packages/i18n/src/hi.ts): 3637 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -3627,6 +3627,25 @@ registration, and a Hindi reader gets the English text on those channels.
 | `where.places.one` | {count} place | {count} प्रॉपर्टी | draft, needs native review | |
 | `where.within` | {count} places within 2 km | 2 किमी के भीतर {count} प्रॉपर्टी | draft, needs native review | |
 | `where.within.one` | {count} place within 2 km | 2 किमी के भीतर {count} प्रॉपर्टी | draft, needs native review | |
+| `deleteAccount.title` | Delete your NivasGo account and data | अपना NivasGo खाता और डेटा मिटाएं | draft, needs native review | |
+| `deleteAccount.lead` | You can ask us to delete your NivasGo account and the personal data linked to it. You can read this page and send your request without the app. | आप हमसे अपना NivasGo खाता और उससे जुड़ा निजी डेटा मिटाने को कह सकते हैं। यह पेज पढ़ने और अनुरोध भेजने के लिए ऐप की ज़रूरत नहीं है। | draft, needs native review | |
+| `deleteAccount.erased.h` | What we delete | हम क्या मिटाते हैं | draft, needs native review | |
+| `deleteAccount.erased.p` | Your name, mobile number and email; your saved places, shortlist and preferences; the text and photos of your reviews (they show as Former resident); the details you shared with owners on past bookings and your notes on visits; your sign-in sessions and codes; and the addresses in messages we sent you. | आपका नाम, मोबाइल नंबर और ईमेल; आपके सेव किए स्थान, शॉर्टलिस्ट और पसंद; आपकी समीक्षाओं का टेक्स्ट और फ़ोटो (वे Former resident के रूप में दिखती हैं); पिछली बुकिंग में मालिकों के साथ साझा की गई जानकारी और विज़िट पर आपके नोट; आपके साइन-इन सेशन और कोड; और हमने आपको जो संदेश भेजे उनके पते। | draft, needs native review | |
+| `deleteAccount.kept.h` | What we keep, and why | हम क्या रखते हैं, और क्यों | draft, needs native review | |
+| `deleteAccount.kept.p1` | Payment and invoice records, because tax law requires it, and the activity log, so that actions on accounts can be traced. Your account stays only as an empty record with no personal details, so these records still add up. | भुगतान और इनवॉइस रिकॉर्ड, क्योंकि कर कानून इसकी मांग करता है, और गतिविधि लॉग, ताकि खातों पर हुई कार्रवाई का पता लगाया जा सके। आपका खाता केवल बिना निजी जानकारी के एक खाली रिकॉर्ड के रूप में रहता है, ताकि ये रिकॉर्ड मेल खाते रहें। | draft, needs native review | |
+| `deleteAccount.kept.p2` | If you stayed at a property, the resident register is kept by that property, as police rules require: ask the property about it. Where NivasGo holds it, ID document images are deleted 90 days after your last move-out, and the register details are removed 3 years after your last move-out, unless the law requires longer. | अगर आप किसी प्रॉपर्टी में रहे हैं, तो पुलिस नियमों के अनुसार निवासी रजिस्टर वही प्रॉपर्टी रखती है; उसके बारे में प्रॉपर्टी से पूछें। जहां NivasGo के पास है, वहां ID दस्तावेज़ की तस्वीरें आपके आखिरी मूव-आउट के 90 दिन बाद और रजिस्टर का विवरण 3 साल बाद हटा दिया जाता है, जब तक कानून इससे लंबी अवधि न मांगे। | draft, needs native review | |
+| `deleteAccount.how.h` | How to ask | कैसे कहें | draft, needs native review | |
+| `deleteAccount.how.1` | Log in to the NivasGo app or to nivasgo.com. | NivasGo ऐप या nivasgo.com में लॉग इन करें। | draft, needs native review | |
+| `deleteAccount.how.2` | Open Account, then Your data. | खाता खोलें, फिर आपका डेटा। | draft, needs native review | |
+| `deleteAccount.how.3` | Choose Delete my account and data. You will be asked to Confirm it's you with your password or a code. | मेरा खाता और डेटा मिटाएं चुनें। आपसे पासवर्ड या कोड से पुष्टि करने को कहा जाएगा कि यह आप हैं। | draft, needs native review | |
+| `deleteAccount.how.4` | We finish within 30 days and tell you by email or message. You can see the request on the same screen. | हम 30 दिनों के भीतर पूरा करके ईमेल या संदेश से बताते हैं। अनुरोध उसी स्क्रीन पर दिखता है। | draft, needs native review | |
+| `deleteAccount.wait.h` | When we cannot delete yet | जब हम अभी नहीं मिटा सकते | draft, needs native review | |
+| `deleteAccount.wait.p` | Deletion waits while you have an open visit, booking, payment or dispute, or an owner, warden or staff role. We tell you which one. Close it, then ask again. | जब तक आपकी कोई खुली विज़िट, बुकिंग, भुगतान या विवाद है, या मालिक, वार्डन या स्टाफ की भूमिका है, तब तक मिटाना रुका रहता है। हम बताते हैं कि कौन सी बाधा है। उसे पूरा करें, फिर दोबारा कहें। | draft, needs native review | |
+| `deleteAccount.help.h` | Cannot log in? | लॉग इन नहीं हो पा रहा? | draft, needs native review | |
+| `deleteAccount.help.p` | Write to us from the Contact us page and say it is a deletion request. We will check it is you before we do anything. | हमसे संपर्क करें पेज से हमें लिखें और बताएं कि यह मिटाने का अनुरोध है। कुछ भी करने से पहले हम जांचेंगे कि यह आप ही हैं। | draft, needs native review | |
+| `deleteAccount.help.email` | Email: {email} | ईमेल: {email} | draft, needs native review | |
+| `deleteAccount.help.contact` | Contact us | हमसे संपर्क करें | draft, needs native review | |
+| `deleteAccount.footer` | Delete my account | मेरा खाता मिटाएं | draft, needs native review | |
 
 ## Email and push templates (apps/api/app/notifications/catalog_hi.py): 133 to review
 

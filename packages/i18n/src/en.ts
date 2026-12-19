@@ -4027,6 +4027,33 @@ export const en = {
   "where.places.one": "{count} place",
   "where.within": "{count} places within 2 km",
   "where.within.one": "{count} place within 2 km",
+  "deleteAccount.title": "Delete your NivasGo account and data",
+  "deleteAccount.lead":
+    "You can ask us to delete your NivasGo account and the personal data linked to it. You can read this page and send your request without the app.",
+  "deleteAccount.erased.h": "What we delete",
+  "deleteAccount.erased.p":
+    "Your name, mobile number and email; your saved places, shortlist and preferences; the text and photos of your reviews (they show as Former resident); the details you shared with owners on past bookings and your notes on visits; your sign-in sessions and codes; and the addresses in messages we sent you.",
+  "deleteAccount.kept.h": "What we keep, and why",
+  "deleteAccount.kept.p1":
+    "Payment and invoice records, because tax law requires it, and the activity log, so that actions on accounts can be traced. Your account stays only as an empty record with no personal details, so these records still add up.",
+  "deleteAccount.kept.p2":
+    "If you stayed at a property, the resident register is kept by that property, as police rules require: ask the property about it. Where NivasGo holds it, ID document images are deleted 90 days after your last move-out, and the register details are removed 3 years after your last move-out, unless the law requires longer.",
+  "deleteAccount.how.h": "How to ask",
+  "deleteAccount.how.1": "Log in to the NivasGo app or to nivasgo.com.",
+  "deleteAccount.how.2": "Open Account, then Your data.",
+  "deleteAccount.how.3":
+    "Choose Delete my account and data. You will be asked to Confirm it's you with your password or a code.",
+  "deleteAccount.how.4":
+    "We finish within 30 days and tell you by email or message. You can see the request on the same screen.",
+  "deleteAccount.wait.h": "When we cannot delete yet",
+  "deleteAccount.wait.p":
+    "Deletion waits while you have an open visit, booking, payment or dispute, or an owner, warden or staff role. We tell you which one. Close it, then ask again.",
+  "deleteAccount.help.h": "Cannot log in?",
+  "deleteAccount.help.p":
+    "Write to us from the Contact us page and say it is a deletion request. We will check it is you before we do anything.",
+  "deleteAccount.help.email": "Email: {email}",
+  "deleteAccount.help.contact": "Contact us",
+  "deleteAccount.footer": "Delete my account",
 } as const;
 
 export type MessageKey = keyof typeof en;

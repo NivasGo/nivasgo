@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3616 to review
+## UI strings (packages/i18n/src/te.ts): 3635 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3625,6 +3625,25 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `where.places.one` | {count} place | {count} ప్రాపర్టీ | |
 | `where.within` | {count} places within 2 km | 2 కి.మీ లోపల {count} ప్రాపర్టీలు | |
 | `where.within.one` | {count} place within 2 km | 2 కి.మీ లోపల {count} ప్రాపర్టీ | |
+| `deleteAccount.title` | Delete your NivasGo account and data | మీ NivasGo ఖాతా, డేటాను తొలగించండి | |
+| `deleteAccount.lead` | You can ask us to delete your NivasGo account and the personal data linked to it. You can read this page and send your request without the app. | మీ NivasGo ఖాతాను, దానికి అనుసంధానమైన వ్యక్తిగత డేటాను తొలగించమని మమ్మల్ని అడగవచ్చు. యాప్ లేకుండానే ఈ పేజీని చదివి, మీ అభ్యర్థనను పంపవచ్చు. | |
+| `deleteAccount.erased.h` | What we delete | మేము తొలగించేవి | |
+| `deleteAccount.erased.p` | Your name, mobile number and email; your saved places, shortlist and preferences; the text and photos of your reviews (they show as Former resident); the details you shared with owners on past bookings and your notes on visits; your sign-in sessions and codes; and the addresses in messages we sent you. | మీ పేరు, మొబైల్ నంబర్, ఇమెయిల్; మీరు సేవ్ చేసిన ప్రదేశాలు, షార్ట్‌లిస్ట్, ఇష్టాలు; మీ రివ్యూల టెక్స్ట్, ఫోటోలు (అవి Former resident గా కనిపిస్తాయి); గత బుకింగ్‌లలో యజమానులతో పంచుకున్న వివరాలు, సందర్శనలపై మీ గమనికలు; మీ లాగిన్ సెషన్లు, కోడ్‌లు; మేము మీకు పంపిన సందేశాలలోని చిరునామాలు. | |
+| `deleteAccount.kept.h` | What we keep, and why | మేము ఉంచేవి, ఎందుకు | |
+| `deleteAccount.kept.p1` | Payment and invoice records, because tax law requires it, and the activity log, so that actions on accounts can be traced. Your account stays only as an empty record with no personal details, so these records still add up. | చెల్లింపు, ఇన్వాయిస్ రికార్డులను పన్ను చట్టం కోరుతుంది కాబట్టి ఉంచుతాము; ఖాతాలపై చర్యలను గుర్తించేందుకు యాక్టివిటీ లాగ్‌ను కూడా ఉంచుతాము. మీ ఖాతా వ్యక్తిగత వివరాలు లేని ఖాళీ రికార్డుగా మాత్రమే ఉంటుంది, కాబట్టి ఈ రికార్డుల లెక్కలు సరిపోతాయి. | |
+| `deleteAccount.kept.p2` | If you stayed at a property, the resident register is kept by that property, as police rules require: ask the property about it. Where NivasGo holds it, ID document images are deleted 90 days after your last move-out, and the register details are removed 3 years after your last move-out, unless the law requires longer. | మీరు ఒక ప్రాపర్టీలో ఉన్నట్లయితే, పోలీసు నిబంధనల ప్రకారం రెసిడెంట్ రిజిస్టర్‌ను ఆ ప్రాపర్టీయే ఉంచుతుంది; దాని గురించి ప్రాపర్టీని అడగండి. NivasGo వద్ద ఉన్నచోట, ID పత్రాల చిత్రాలను మీ చివరి వెళ్లిపోవడం తర్వాత 90 రోజులకు, రిజిస్టర్ వివరాలను 3 సంవత్సరాలకు తొలగిస్తాము; చట్టం ఎక్కువ కాలం కోరితే తప్ప. | |
+| `deleteAccount.how.h` | How to ask | ఎలా అడగాలి | |
+| `deleteAccount.how.1` | Log in to the NivasGo app or to nivasgo.com. | NivasGo యాప్‌లో లేదా nivasgo.com లో లాగిన్ అవ్వండి. | |
+| `deleteAccount.how.2` | Open Account, then Your data. | ఖాతా, ఆపై మీ డేటా తెరవండి. | |
+| `deleteAccount.how.3` | Choose Delete my account and data. You will be asked to Confirm it's you with your password or a code. | నా ఖాతా, డేటాను తొలగించండి ఎంచుకోండి. మీ పాస్‌వర్డ్ లేదా కోడ్‌తో ఇది మీరేనని నిర్ధారించమని అడుగుతాము. | |
+| `deleteAccount.how.4` | We finish within 30 days and tell you by email or message. You can see the request on the same screen. | 30 రోజుల్లోపు పూర్తి చేసి, ఇమెయిల్ లేదా సందేశం ద్వారా తెలియజేస్తాము. అదే స్క్రీన్‌లో మీ అభ్యర్థనను చూడవచ్చు. | |
+| `deleteAccount.wait.h` | When we cannot delete yet | ఇంకా తొలగించలేనప్పుడు | |
+| `deleteAccount.wait.p` | Deletion waits while you have an open visit, booking, payment or dispute, or an owner, warden or staff role. We tell you which one. Close it, then ask again. | మీకు తెరిచి ఉన్న సందర్శన, బుకింగ్, చెల్లింపు లేదా వివాదం ఉన్నా, లేదా యజమాని, వార్డెన్, సిబ్బంది పాత్ర ఉన్నా తొలగింపు ఆగుతుంది. ఏది అడ్డుపడుతుందో మేము చెబుతాము. దాన్ని ముగించి, మళ్లీ అడగండి. | |
+| `deleteAccount.help.h` | Cannot log in? | లాగిన్ కాలేకపోతున్నారా? | |
+| `deleteAccount.help.p` | Write to us from the Contact us page and say it is a deletion request. We will check it is you before we do anything. | మమ్మల్ని సంప్రదించండి పేజీ నుండి మాకు రాసి, ఇది తొలగింపు అభ్యర్థన అని చెప్పండి. ఏదైనా చేసే ముందు ఇది మీరేనని తనిఖీ చేస్తాము. | |
+| `deleteAccount.help.email` | Email: {email} | ఇమెయిల్: {email} | |
+| `deleteAccount.help.contact` | Contact us | మమ్మల్ని సంప్రదించండి | |
+| `deleteAccount.footer` | Delete my account | నా ఖాతాను తొలగించండి | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 13 to review
 

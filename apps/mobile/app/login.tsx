@@ -1,6 +1,4 @@
-import { localeNames } from "@nivasgo/i18n";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -14,6 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useApiStatus } from "@/api";
 import { safeReturnPath } from "@/links";
 import { LoginFlow } from "@/LoginFlow";
+import { AuthShell, LanguageChips } from "@/AuthShell";
 import { Logo } from "@/Logo";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
@@ -23,20 +22,18 @@ import { VerifyEmailBanner } from "@/VerifyBanner";
 import { Row } from "@/screen";
 import { useSession } from "@/session";
 import { color, font, tokens, TEXT_SCALING } from "@/theme";
+import { Button, Txt } from "@/ui";
 
-type Mode = "tenant" | "owner";
 const OPERATOR_ROLES = ["owner", "warden", "staff"];
 
 // Log in with a code to a mobile, or with email + password (docs/adr/0022). One app, two modes: tenants
 // find a bed, owners run their PG.
 export default function LoginScreen() {
-  const { locale, setLocale, tr } = useLocale();
+  const { locale, tr } = useLocale();
   const session = useSession();
   const api = useApiStatus();
-  const other = locale === "en" ? "te" : "en";
   // The API badge is for developers; people see it only when the server can't be reached.
   const showStatus = __DEV__ || (api !== null && api.state !== "connected");
-  const [mode, setMode] = useState<Mode>("tenant");
 
   const { items: queued } = useOffline();
   const user = session.user;
@@ -56,22 +53,50 @@ export default function LoginScreen() {
   // Came here from a link to an owner screen: once logged in, go back to it (the request with its sheet open).
   if (user && returnTo) return <Redirect href={returnTo as never} />;
 
+  if (session.ready && !user) {
+    const nextQuery = returnTo ? `&next=${encodeURIComponent(returnTo)}` : "";
+    return (
+      <AuthShell
+        title="login.welcome"
+        subtitle="login.welcomeShort"
+        footer={
+          <>
+            <Button
+              kind="secondary"
+              label={tr("login.createAccount")}
+              onPress={() => router.push(`/signup?mode=tenant${nextQuery}`)}
+              testID="login-create-account"
+            />
+            <View style={styles.ownRow}>
+              <Txt size="small" tone="muted">
+                {tr("login.ownQuestion")}
+              </Txt>
+              <Pressable
+                style={styles.link}
+                accessibilityRole="link"
+                onPress={() => router.push(`/signup?mode=owner${nextQuery}`)}
+              >
+                <Txt weight="semibold" size="small" style={{ color: color["accent-text"] }}>
+                  {tr("listYourPg")}
+                </Txt>
+              </Pressable>
+            </View>
+            {showStatus && <ApiBadge />}
+          </>
+        }
+      >
+        <LoginFlow mode="tenant" />
+      </AuthShell>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.topBar}>
         <View style={styles.brand}>
           <Logo />
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${tr("language.switch")}: ${localeNames[other]}`}
-          onPress={() => setLocale(other)}
-          style={styles.langButton}
-        >
-          <Text {...TEXT_SCALING} style={[font(other, "medium"), styles.ink]}>
-            {localeNames[other]}
-          </Text>
-        </Pressable>
+        <LanguageChips />
       </View>
 
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
@@ -128,82 +153,60 @@ export default function LoginScreen() {
               </Text>
             </Pressable>
           </>
-        ) : (
-          <>
-            <Text {...TEXT_SCALING} style={[font(locale, "bold", "h2"), styles.ink]}>
-              {tr("login.title")}
-            </Text>
-            <View style={styles.tabs} accessibilityRole="tablist">
-              {(["tenant", "owner"] as const).map((m) => (
-                <Pressable
-                  key={m}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: mode === m }}
-                  onPress={() => setMode(m)}
-                  style={[styles.tab, mode === m && styles.tabSelected]}
-                >
-                  <Text
-                    {...TEXT_SCALING}
-                    style={[
-                      font(locale, mode === m ? "semibold" : "regular"),
-                      { color: mode === m ? color.surface : color.ink },
-                    ]}
-                  >
-                    {tr(m === "tenant" ? "mode.tenant" : "mode.owner")}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+        ) : null}
 
-            <LoginFlow mode={mode} />
-          </>
-        )}
-
-        {showStatus && (
-          <View
-            testID="api-status"
-            accessibilityRole="text"
-            style={[styles.status, api?.state === "connected" ? styles.statusOk : styles.statusOff]}
-          >
-            <View
-              style={[
-                styles.dot,
-                {
-                  backgroundColor:
-                    api?.state === "connected"
-                      ? color.available
-                      : api
-                        ? color.danger
-                        : color["ink-muted"],
-                },
-              ]}
-            />
-            <Text
-              {...TEXT_SCALING}
-              style={[
-                font(locale, "medium", "small"),
-                {
-                  color:
-                    api?.state === "connected"
-                      ? color["ink-hover"]
-                      : api
-                        ? color.danger
-                        : color["ink-muted"],
-                },
-              ]}
-            >
-              {api === null
-                ? tr("api.checking")
-                : api.state === "connected"
-                  ? `${tr("api.connected")} · v${api.version}`
-                  : __DEV__
-                    ? `${tr("api.unreachable")} · ${api.reason}`
-                    : tr("api.unreachable")}
-            </Text>
-          </View>
-        )}
+        {showStatus && <ApiBadge />}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/** Shows whether the server can be reached (developers always; people only when it cannot). */
+function ApiBadge() {
+  const { locale, tr } = useLocale();
+  const api = useApiStatus();
+  return (
+    <View
+      testID="api-status"
+      accessibilityRole="text"
+      style={[styles.status, api?.state === "connected" ? styles.statusOk : styles.statusOff]}
+    >
+      <View
+        style={[
+          styles.dot,
+          {
+            backgroundColor:
+              api?.state === "connected"
+                ? color.available
+                : api
+                  ? color.danger
+                  : color["ink-muted"],
+          },
+        ]}
+      />
+      <Text
+        {...TEXT_SCALING}
+        style={[
+          font(locale, "medium", "small"),
+          {
+            color:
+              api?.state === "connected"
+                ? color["ink-hover"]
+                : api
+                  ? color.danger
+                  : color["ink-muted"],
+          },
+        ]}
+      >
+        {api === null
+          ? tr("api.checking")
+          : api.state === "connected"
+            ? `${tr("api.connected")} · v${api.version}`
+            : __DEV__
+              ? `${tr("api.unreachable")} · ${api.reason}`
+              : tr("api.unreachable")}
+      </Text>
+    </View>
   );
 }
 
@@ -271,6 +274,13 @@ const styles = StyleSheet.create({
     borderColor: color.line,
     borderRadius: tokens.radius.control,
     overflow: "hidden",
+  },
+  ownRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    flexWrap: "wrap",
   },
   disabled: { opacity: 0.6 },
   status: {
