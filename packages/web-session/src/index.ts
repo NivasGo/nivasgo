@@ -7,6 +7,7 @@ import { cookies, headers } from "next/headers";
 import {
   createApiClient,
   logout,
+  logoutWithRefreshToken,
   me,
   type AuthResult,
   type Client,
@@ -71,11 +72,21 @@ export async function deviceId(config: SessionConfig): Promise<string> {
   return id;
 }
 
-/** Server Actions only: revoke the session at the API and drop the cookies. */
+/**
+ * Server Actions only: revoke the session at the API and drop the cookies. The access token lasts 15 minutes, so
+ * the refresh token ends the session when it has expired; logging out must work even if the API call fails.
+ */
 export async function endSession(config: SessionConfig): Promise<void> {
   const jar = await cookies();
   const token = jar.get(config.accessCookie)?.value;
-  if (token) await logout({ client: await apiClient(token) });
+  const refresh = jar.get(config.refreshCookie)?.value;
+  const client = await apiClient();
+  await Promise.all([
+    token ? logout({ client: await apiClient(token) }).catch(() => undefined) : undefined,
+    refresh
+      ? logoutWithRefreshToken({ client, body: { refresh_token: refresh } }).catch(() => undefined)
+      : undefined,
+  ]);
   jar.delete(config.accessCookie);
   jar.delete(config.refreshCookie);
 }

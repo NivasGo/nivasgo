@@ -10,6 +10,7 @@ from pypdf import PdfReader
 
 from app.pdf import document_pdf
 from tests.conftest import resident
+from tests.test_authority import zone  # noqa: F401  (a fixture)
 
 
 @pytest.fixture()
@@ -75,3 +76,77 @@ def test_the_hindi_resident_register_and_rent_roll_render_in_devanagari(client, 
     other = client.get(f"/v1/properties/{pg['id']}/exports/resident-register.pdf", headers=world["other_owner"]["h"],
                        params={"language": "hi"})
     assert other.status_code == 404
+
+
+# --- move-out settlement, income & expenses, authority exports and the plan invoice (Hindi, draft) -------------
+
+ENGLISH_MONTHS = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b")
+
+
+def test_the_hindi_move_out_settlement_renders_in_devanagari(client, world, pg):
+    from app.routers.stays import today_ist
+    from tests.test_stays_and_vacancy import move_in
+
+    h = world["owner"]["h"]
+    stay = move_in(client, h, pg["r101"]["beds"][0]["id"]).json()
+    client.post("/v1/billing/run", headers=h, json={"period": today_ist().strftime("%Y-%m")})
+    out = client.post(f"/v1/stays/{stay['id']}/move-out", headers=h, json={
+        "deductions": [{"amount_paise": 50000, "reason": "Broken cupboard lock"}],
+        "refund_paise": 950000, "refund_method": "upi", "refund_ref": "UPI-REFUND-1"})
+    assert out.status_code == 200, out.text
+    r = client.get(f"/v1/stays/{stay['id']}/settlement.pdf", headers=h, params={"language": "hi"})
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
+    text, fonts = read(r.content)
+    for hindi in ("मूव-आउट सेटलमेंट", "बकाया किराया", "जमा डिपॉज़िट", "कटौती", "वापसी"):
+        assert skeleton(hindi) in skeleton(text), hindi
+    assert "Move-out settlement" not in text and "Deposit held" not in text and "₹9,500" in text
+    assert not ENGLISH_MONTHS.search(text) and "Noto-Sans-Devanagari" in fonts
+
+
+def test_the_hindi_income_and_expenses_pdf_renders_in_devanagari(client, world, pg):
+    from tests.test_money_book import add
+
+    h = world["owner"]["h"]
+    add(client, h, pg["id"], "out", 245000, "groceries")
+    add(client, h, pg["id"], "in", 30000, "laundry")
+    r = client.get("/v1/book/export.pdf", headers=h, params={"property_id": pg["id"], "language": "hi"})
+    assert r.status_code == 200
+    text, fonts = read(r.content)
+    for hindi in ("आय और खर्च", "किराना / मेस", "प्राप्त से ज़्यादा खर्च", "तारीख़"):
+        assert skeleton(hindi) in skeleton(text), hindi
+    assert "Income & expenses" not in text and "Groceries" not in text and "-₹" not in text
+    assert not ENGLISH_MONTHS.search(text) and "Noto-Sans-Devanagari" in fonts
+
+
+def test_the_hindi_plan_invoice_renders_in_devanagari(client, world):
+    from tests.test_pricing import place
+
+    owner = world["owner"]
+    place(client, owner["h"])
+    inv = client.post("/v1/owner/plan", headers=owner["h"], json={"plan_key": "basic"}).json()["invoice"]
+    r = client.get(f"/v1/owner/plan/invoices/{inv['id']}/invoice.pdf", headers=owner["h"], params={"language": "hi"})
+    assert r.status_code == 200
+    text, fonts = read(r.content)
+    for hindi in ("टैक्स इनवॉइस", "विवरण", "कर योग्य मूल्य", "देय"):
+        assert skeleton(hindi) in skeleton(text), hindi
+    assert "Tax invoice" not in text and "Taxable value" not in text and "Place of supply" not in text
+    assert not ENGLISH_MONTHS.search(text) and "Noto-Sans-Devanagari" in fonts
+    # The Telugu invoice is Telugu too (it used to be English whatever the language).
+    te, _ = read(client.get(f"/v1/owner/plan/invoices/{inv['id']}/invoice.pdf", headers=owner["h"],
+                            params={"language": "te"}).content)
+    assert "Tax invoice" not in te and "Taxable value" not in te
+
+
+def test_the_hindi_authority_exports_render_in_devanagari(client, db, zone):  # noqa: F811
+    from tests.test_authority import approved
+
+    a = zone["officer_a"]
+    rid = approved(client, zone)
+    for url, expect in ((f"/v1/authority/requests/{rid}/residents.pdf?language=hi", "निवासी"),
+                        ("/v1/authority/properties/export.pdf?language=hi", "अनुपालन")):
+        r = client.get(url, headers=a["h"])
+        assert r.status_code == 200 and r.headers["x-export-id"], url
+        text, fonts = read(r.content)
+        assert skeleton(expect) in skeleton(text) and skeleton("गोपनीय") in skeleton(text), url
+        assert "Confidential" not in text and "Export EX" not in text
+        assert not ENGLISH_MONTHS.search(text) and "Noto-Sans-Devanagari" in fonts

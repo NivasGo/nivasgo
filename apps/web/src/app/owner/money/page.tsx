@@ -69,7 +69,11 @@ export default async function OwnerMoneyPage() {
             <b
               className={`type-h2 tabular-nums ${s.month_totals.profit_paise < 0 ? "text-danger" : "text-ink"}`}
             >
-              {formatPaise(Math.abs(s.month_totals.profit_paise))}
+              {s.month_totals.profit_paise < 0
+                ? t(locale, "money.loss", {
+                    amount: formatPaise(Math.abs(s.month_totals.profit_paise)),
+                  })
+                : formatPaise(s.month_totals.profit_paise)}
             </b>
             {s.month_totals.profit_paise < 0 && (
               <span className="font-medium text-danger">

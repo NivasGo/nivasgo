@@ -38,6 +38,7 @@ on:
             qa-seed,
             qa-test-emails,
             qa-accounts,
+            qa-email-failures,
           ]
 
 concurrency:
@@ -175,7 +176,22 @@ jobs:
           terraform -chdir=infra/terraform/envs/qa output -no-color public_ip || true
           echo "== SES"
           aws sesv2 get-email-identity --region ap-south-2 --email-identity qa.nivasgo.com \
-            --query "{sending:VerifiedForSendingStatus,dkim:DkimAttributes.Status}" --output table || true
+            --query "{sending:VerifiedForSendingStatus,dkim:DkimAttributes.Status,status:VerificationStatus}" --output table || true
+          echo "== SES identities in ap-south-2 (addresses masked: first 2 characters, +tag and domain)"
+          aws sesv2 list-email-identities --region ap-south-2 \
+            --query "EmailIdentities[].[IdentityName,IdentityType,VerificationStatus,SendingEnabled]" --output text |
+            while read -r name type status sending; do
+              if [ "$type" = EMAIL_ADDRESS ]; then
+                l=${name%@*}; b=${l%%+*}; t=""; [ "$l" != "$b" ] && t="+${l#*+}"; name="${b:0:2}…$t@${name#*@}"
+              fi
+              echo "$name  $type  verification=$status  sending=$sending"
+            done || true
+          echo "== DKIM signing zone SES expects the CNAMEs to point into"
+          aws sesv2 get-email-identity --region ap-south-2 --email-identity qa.nivasgo.com \
+            --query "DkimAttributes.SigningHostedZone" --output text || true
+          echo "== SES verification detail (why still pending, when SES last looked)"
+          aws sesv2 get-email-identity --region ap-south-2 --email-identity qa.nivasgo.com \
+            --query "VerificationInfo" --output json || true
           echo "== DKIM records in public DNS (CNAME to amazonses.com expected; tokens are public DNS names)"
           for t in $(aws sesv2 get-email-identity --region ap-south-2 --email-identity qa.nivasgo.com \
               --query "DkimAttributes.Tokens" --output text 2>/dev/null); do
@@ -233,14 +249,19 @@ jobs:
           for a in "${addresses[@]}"; do
             [ -n "$a" ] || continue
             n=$((n + 1))
+            l=${a%@*}; b=${l%%+*}; t=""; [ "$l" != "$b" ] && t="+${l#*+}"
+            echo "address $n is ${b:0:2}…$t@${a#*@} (masked: first 2 characters, +tag and domain)"
             if aws sesv2 get-email-identity --region ap-south-2 --email-identity "$a" >/dev/null 2>&1; then
               state=$(aws sesv2 get-email-identity --region ap-south-2 --email-identity "$a" \
                 --query VerifiedForSendingStatus --output text)
               if [ "$state" = "True" ]; then
                 echo "address $n: verified"
               else  # not clicked yet: AWS sends a fresh verification e-mail (SES v1 call; v2 has no resend)
-                aws ses verify-email-identity --region ap-south-2 --email-address "$a" >/dev/null
-                echo "address $n: not verified yet; verification e-mail sent again by AWS"
+                if aws ses verify-email-identity --region ap-south-2 --email-address "$a" >/dev/null; then
+                  echo "address $n: not verified yet; AWS accepted the request and sent the verification e-mail again"
+                else
+                  echo "::error::address $n: AWS refused to re-send the verification e-mail"
+                fi
               fi
             else
               aws sesv2 create-email-identity --region ap-south-2 --email-identity "$a" >/dev/null
@@ -292,3 +313,42 @@ jobs:
           aws ssm get-command-invocation --command-id "$cid" --instance-id "${instances[0]}" \
             --query StandardOutputContent --output text | grep -vE '@' || true
           [ "$status" = Success ] || { echo "::error::qa-accounts ended with status $status"; exit 1; }
+
+      - name: QA email failures (counts by QA account, event and SES code; addresses never printed)
+        if: inputs.task == 'qa-email-failures'
+        env:
+          QA_ACCOUNTS: ${{ secrets.QA_ACCOUNTS }}
+        run: |
+          IFS=, read -r admin owner tenant <<<"$(printf %s "$QA_ACCOUNTS" | tr -d ' ')"
+          if [ -z "$admin" ] || [ -z "$owner" ] || [ -z "$tenant" ]; then
+            echo "::error::Set QA_ACCOUNTS on the infra environment: admin,owner,tenant e-mails"; exit 1
+          fi
+          ids=$(aws ec2 describe-instances --filters "Name=tag:nivasgo:env,Values=qa" "Name=tag:nivasgo:role,Values=app" \
+            "Name=instance-state-name,Values=running" --query 'Reservations[].Instances[].InstanceId' --output text)
+          read -r -a instances <<<"$ids"
+          [ "${#instances[@]}" -eq 1 ] || { echo "::error::expected one running QA instance, found ${#instances[@]}"; exit 1; }
+          python3 - "$admin" "$owner" "$tenant" >"$RUNNER_TEMP/acc.json" <<'PY'
+          import json, shlex, sys
+          a, o, t = (shlex.quote(x) for x in sys.argv[1:4])
+          run = ("cd /opt/nivasgo/current && IMAGE_TAG=$(basename \"$(readlink -f .)\") "
+                 "REGISTRY_PREFIX=\"$NIVASGO_ECR_REGISTRY/\" NIVASGO_ENV_FILE=/opt/nivasgo/.env docker compose -p nivasgo "
+                 "-f docker-compose.yml -f compose.qa.yml --env-file /opt/nivasgo/.env --profile tools run --rm --no-deps "
+                 f"seed python -m scripts.qa_email_failures --admin {a} --owner {o} --tenant {t} 2>&1 | grep -E '^qa_email_failures'")
+          print(json.dumps({"commands": ["set -u", "set -a; . /etc/nivasgo/instance.env; set +a",
+                                         "[ \"$NIVASGO_ENV\" = qa ] || { echo not a QA box; exit 1; }", run],
+                            "executionTimeout": ["600"]}))
+          PY
+          cid=$(aws ssm send-command --instance-ids "${instances[0]}" --document-name AWS-RunShellScript \
+            --comment "qa-email-failures (infra run ${GITHUB_RUN_ID})" --parameters "file://$RUNNER_TEMP/acc.json" \
+            --query Command.CommandId --output text)
+          rm -f "$RUNNER_TEMP/acc.json"
+          status=Pending
+          for _ in $(seq 1 40); do
+            sleep 15
+            status=$(aws ssm get-command-invocation --command-id "$cid" --instance-id "${instances[0]}" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in Pending | InProgress | Delayed) continue ;; *) break ;; esac
+          done
+          aws ssm get-command-invocation --command-id "$cid" --instance-id "${instances[0]}" \
+            --query StandardOutputContent --output text | grep -vE '@' || true
+          [ "$status" = Success ] || { echo "::error::qa-email-failures ended with status $status"; exit 1; }

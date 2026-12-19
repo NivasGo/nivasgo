@@ -227,3 +227,14 @@ export async function acceptRequestToBook(card: Locator): Promise<string> {
   await confirm.click();
   return bed;
 }
+
+/** Women-only places ask the tenant to confirm before a request goes; tick it when it is shown. */
+export async function confirmWomenOnly(page: Page): Promise<void> {
+  const box = page.getByLabel(en("request.womenOnly"));
+  if (await box.count()) await box.check();
+}
+
+/** Below 768px the search box and filter chips sit behind one "Filters" button; open it. */
+export async function openPhoneFilters(page: Page): Promise<void> {
+  await page.getByRole("button", { name: new RegExp(`^${en("filters.title")}`) }).click();
+}

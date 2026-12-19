@@ -2897,6 +2897,18 @@ export type ContactCodeIn = {
 };
 
 /**
+ * ContactPhoneIn
+ */
+export type ContactPhoneIn = {
+    /**
+     * Phone
+     *
+     * Indian mobile number in E.164, e.g. +919000443210
+     */
+    phone: string;
+};
+
+/**
  * ContactVerifyIn
  */
 export type ContactVerifyIn = {
@@ -3685,6 +3697,26 @@ export type FinanceSummary = {
      * PAYMENTS_PROVIDER for new orders
      */
     provider: string;
+};
+
+/**
+ * FindUserIn
+ *
+ * Exactly one of phone or email. In the body, never in a URL (no personal data in URLs or access logs).
+ */
+export type FindUserIn = {
+    /**
+     * Phone
+     *
+     * Exact phone number, E.164
+     */
+    phone?: string | null;
+    /**
+     * Email
+     *
+     * Exact email address (any case)
+     */
+    email?: string | null;
 };
 
 /**
@@ -5427,6 +5459,12 @@ export type Me = {
      * Phone
      */
     phone: string;
+    /**
+     * Phone Verified
+     *
+     * Proven by a code. False: a contact number typed in while mobile login is off (not used to log in)
+     */
+    phone_verified?: boolean;
     /**
      * Name
      */
@@ -15522,6 +15560,55 @@ export type LogoutResponses = {
 
 export type LogoutResponse = LogoutResponses[keyof LogoutResponses];
 
+export type LogoutWithRefreshTokenData = {
+    body: RefreshIn;
+    path?: never;
+    query?: never;
+    url: '/v1/auth/logout/refresh-token';
+};
+
+export type LogoutWithRefreshTokenErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type LogoutWithRefreshTokenError = LogoutWithRefreshTokenErrors[keyof LogoutWithRefreshTokenErrors];
+
+export type LogoutWithRefreshTokenResponses = {
+    /**
+     * Successful Response
+     */
+    200: LogoutResult;
+};
+
+export type LogoutWithRefreshTokenResponse = LogoutWithRefreshTokenResponses[keyof LogoutWithRefreshTokenResponses];
+
 export type TotpEnrollData = {
     body?: never;
     path?: never;
@@ -15864,6 +15951,55 @@ export type SendContactCodeResponses = {
 };
 
 export type SendContactCodeResponse = SendContactCodeResponses[keyof SendContactCodeResponses];
+
+export type EditContactPhoneData = {
+    body: ContactPhoneIn;
+    path?: never;
+    query?: never;
+    url: '/v1/me/contact/phone';
+};
+
+export type EditContactPhoneErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type EditContactPhoneError = EditContactPhoneErrors[keyof EditContactPhoneErrors];
+
+export type EditContactPhoneResponses = {
+    /**
+     * Successful Response
+     */
+    200: Me;
+};
+
+export type EditContactPhoneResponse = EditContactPhoneResponses[keyof EditContactPhoneResponses];
 
 export type VerifyContactData = {
     body: ContactVerifyIn;
@@ -17129,7 +17265,7 @@ export type SettlementStatementPdfData = {
         /**
          * Language
          */
-        language?: 'en' | 'te';
+        language?: 'en' | 'te' | 'hi';
     };
     url: '/v1/stays/{stay_id}/settlement.pdf';
 };
@@ -26509,7 +26645,7 @@ export type AuditLogResponses = {
 export type AuditLogResponse = AuditLogResponses[keyof AuditLogResponses];
 
 export type FindUserData = {
-    body?: never;
+    body: FindUserIn;
     headers?: {
         /**
          * X-Operator-Id
@@ -26519,21 +26655,8 @@ export type FindUserData = {
         'x-operator-id'?: string | null;
     };
     path?: never;
-    query?: {
-        /**
-         * Phone
-         *
-         * Exact phone number, E.164
-         */
-        phone?: string | null;
-        /**
-         * Email
-         *
-         * Exact email address (any case)
-         */
-        email?: string | null;
-    };
-    url: '/v1/admin/users';
+    query?: never;
+    url: '/v1/admin/users/find';
 };
 
 export type FindUserErrors = {
@@ -27108,7 +27231,7 @@ export type ExportAuthorityPropertiesData = {
         /**
          * Language
          */
-        language?: 'en' | 'te';
+        language?: 'en' | 'te' | 'hi';
         /**
          * Gender Policy
          */
@@ -27428,7 +27551,7 @@ export type ExportRequestResidentsData = {
         /**
          * Language
          */
-        language?: 'en' | 'te';
+        language?: 'en' | 'te' | 'hi';
     };
     url: '/v1/authority/requests/{request_id}/residents.pdf';
 };
@@ -29914,7 +30037,7 @@ export type MyInvoicePdfData = {
         /**
          * Language
          */
-        language?: 'en' | 'te';
+        language?: 'en' | 'te' | 'hi';
     };
     url: '/v1/owner/plan/invoices/{invoice_id}/invoice.pdf';
 };
@@ -31266,7 +31389,7 @@ export type BookExportPdfData = {
         /**
          * Language
          */
-        language?: 'en' | 'te';
+        language?: 'en' | 'te' | 'hi';
     };
     url: '/v1/book/export.pdf';
 };

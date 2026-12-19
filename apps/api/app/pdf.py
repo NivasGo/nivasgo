@@ -66,7 +66,7 @@ def table_html(*, title: str, subtitle: str, columns: Sequence[tuple[str, bool]]
 
 def generated_line(language: str, who: str) -> str:
     now = datetime.now(IST)
-    when = f"{now.day} {now:%b %Y}, {now.hour % 12 or 12}:{now:%M} {'PM' if now.hour >= 12 else 'AM'}"
+    when = f"{datefmt.full_day(now, language)}, {datefmt.clock(now)}"
     return label("GENERATED", language).format(when=when, who=who)
 
 

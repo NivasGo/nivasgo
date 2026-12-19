@@ -42,6 +42,7 @@ PUBLIC = {
     "reset_password": "single-use, expiring reset token",
     "reset_password_with_code": "reset code bound to the account's own mobile (5 tries, per-IP limit)",
     "refresh": "rotates the refresh token it is given (reuse revokes the family)",
+    "logout_with_refresh_token": "ends only the session of the refresh token it is given; same answer always",
     "auth_options": "which login screens to show; no data",
     "sign_up": "creates an account; rate-limited per IP and email, same answer for a used email",
     "request_visit_as_guest": "held until the emailed link is opened; rate-limited per IP and email",
@@ -95,7 +96,7 @@ _OWN = "the caller's own account; nothing in the request names another person"
 SELF_SERVICE = {
     **{name: _OWN for name in (
         "logout", "totp_enroll", "totp_confirm", "totp_verify", "totp_disable", "me", "update_me",
-        "send_contact_code", "verify_contact", "set_my_password",
+        "send_contact_code", "verify_contact", "edit_contact_phone", "set_my_password",
         "dismiss_password_prompt", "send_reauth_code", "reauthenticate", "resend_verify_link",
         "get_notification_settings", "update_notification_settings", "register_push_token",
         "unregister_push_token")},

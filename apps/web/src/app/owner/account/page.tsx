@@ -35,6 +35,7 @@ export default async function OwnerAccountPage() {
         <ContactDetails
           locale={locale}
           phone={user.phone}
+          phoneVerified={user.phone_verified}
           email={user.email}
           emailVerified={user.email_verified}
           hasPassword={user.has_password}

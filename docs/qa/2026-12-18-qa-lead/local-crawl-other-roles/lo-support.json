@@ -1,0 +1,398 @@
+[
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "LOGIN",
+    "final": "/dashboard"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/dashboard",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/verification",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/listings",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/photos",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/users",
+    "status": 200,
+    "final": "/users",
+    "h1": "Users & data requests"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/bookings",
+    "status": 200,
+    "final": "/bookings",
+    "h1": "Bookings & disputes"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/support",
+    "status": 200,
+    "final": "/support",
+    "h1": "Support tickets"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/finance",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/pricing",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/reviews",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/flags",
+    "status": 200,
+    "final": "/flags",
+    "h1": "Feature switches"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/integrations",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/templates",
+    "status": 200,
+    "final": "/templates",
+    "h1": "Messages (SMS · WhatsApp · email)"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/sms-usage",
+    "status": 200,
+    "final": "/sms-usage",
+    "h1": "SMS sent per day"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/audit",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/authority-orgs",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/authority-requests",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/authority",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/authority/requests",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo admin console"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/bookings?view=disputes",
+    "status": 200,
+    "final": "/bookings?view=disputes",
+    "h1": "Bookings & disputes"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/users?view=requests",
+    "status": 200,
+    "final": "/users?view=requests",
+    "h1": "Users & data requests"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/bookings?view=refunds",
+    "status": 200,
+    "final": "/bookings?view=refunds",
+    "h1": "Bookings & disputes"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/support?status=closed",
+    "status": 200,
+    "final": "/support?status=closed",
+    "h1": "Support tickets"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/bookings?view=disputes&state=open",
+    "status": 200,
+    "final": "/bookings?view=disputes&state=open",
+    "h1": "Bookings & disputes"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/bookings?view=disputes&state=resolved",
+    "status": 200,
+    "final": "/bookings?view=disputes&state=resolved",
+    "h1": "Bookings & disputes"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/users?view=requests&state=requested",
+    "status": 200,
+    "final": "/users?view=requests&state=requested",
+    "h1": "Users & data requests"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/users?view=requests&state=closed",
+    "status": 200,
+    "final": "/users?view=requests&state=closed",
+    "h1": "Users & data requests"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/bookings?view=refunds&state=open",
+    "status": 200,
+    "final": "/bookings?view=refunds&state=open",
+    "h1": "Bookings & disputes"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "en",
+    "url": "/bookings?view=refunds&state=cleared",
+    "status": 200,
+    "final": "/bookings?view=refunds&state=cleared",
+    "h1": "Bookings & disputes"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "LOGIN",
+    "final": "/dashboard"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/dashboard",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/verification",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/listings",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/photos",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/users",
+    "status": 200,
+    "final": "/users",
+    "h1": "వినియోగదారులు & డేటా అభ్యర్థనలు"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/bookings",
+    "status": 200,
+    "final": "/bookings",
+    "h1": "బుకింగ్‌లు & వివాదాలు"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/support",
+    "status": 200,
+    "final": "/support",
+    "h1": "సపోర్ట్ టికెట్లు"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/finance",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/pricing",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/reviews",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/flags",
+    "status": 200,
+    "final": "/flags",
+    "h1": "ఫీచర్ స్విచ్‌లు"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/integrations",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/templates",
+    "status": 200,
+    "final": "/templates",
+    "h1": "సందేశాలు (SMS · WhatsApp · ఇమెయిల్)"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/sms-usage",
+    "status": 200,
+    "final": "/sms-usage",
+    "h1": "రోజువారీ పంపిన SMSలు"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/audit",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/authority-orgs",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/authority-requests",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/authority",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  },
+  {
+    "persona": "lo-support",
+    "lang": "te",
+    "url": "/authority/requests",
+    "status": 200,
+    "final": "/dashboard",
+    "h1": "NivasGo అడ్మిన్ కన్సోల్"
+  }
+]

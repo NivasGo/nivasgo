@@ -455,7 +455,7 @@ def statement(stay_id: UUID, user: CurrentUser = Depends(require("ledger.read"))
 @router.get("/stays/{stay_id}/settlement.pdf", response_class=Response,
             responses={200: {"description": "Move-out settlement statement (PDF)",
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
-def settlement_statement_pdf(stay_id: UUID, language: Literal["en", "te"] = "en",
+def settlement_statement_pdf(stay_id: UUID, language: Language = "en",
                              user: CurrentUser = Depends(require("ledger.read")),
                              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """The final settlement after move-out: rent, deposit held, deductions with reasons, refund. Audited."""

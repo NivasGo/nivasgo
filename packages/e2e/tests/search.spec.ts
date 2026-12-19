@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WEB_URL, randomPhone } from "../stack";
-import { en, logIn, useEnglish, screenshot } from "./helpers";
+import { en, logIn, useEnglish, screenshot, openPhoneFilters } from "./helpers";
 
 // Phase 3: search and listings on the tenant site, against the seeded stack.
 // Screenshots of key screens go to screenshots/ (helpers.ts: screenshot; CI uploads them as ci-screenshots).
@@ -172,6 +172,7 @@ test.describe("phone (360px)", () => {
 
     await page.goto(`${WEB_URL}/search?city=hyderabad&locality=gachibowli`);
     await noHorizontalScroll(page);
+    await openPhoneFilters(page);
     await page.getByRole("button", { name: en("chip.more") }).click();
     const dialog = page.getByRole("dialog", { name: en("filters.title") });
     await expect(dialog).toBeVisible();
@@ -181,7 +182,9 @@ test.describe("phone (360px)", () => {
       .getByRole("button", { name: /^Show (\d+ places|1 place|results)$|^No places match$/ })
       .click();
     await expect(page).toHaveURL(/verified=1/);
-    await expect(page.getByRole("button", { name: `${en("chip.more")} · 1` })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: en("filters.count", { count: 1 }), exact: true }),
+    ).toBeVisible();
 
     await page.locator("main article h2 a").first().click();
     await expect(page).toHaveURL(/\/listing\//);

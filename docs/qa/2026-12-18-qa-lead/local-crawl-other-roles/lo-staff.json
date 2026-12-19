@@ -1,0 +1,350 @@
+[
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "LOGIN",
+    "final": "/owner/beds"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/residents",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/rooms",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/requests",
+    "status": 200,
+    "final": "/owner/requests",
+    "h1": "Requests"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/payments",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/money",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/book",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/more",
+    "status": 200,
+    "final": "/owner/more",
+    "h1": "More"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/team",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/staff",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/tasks",
+    "status": 200,
+    "final": "/owner/tasks",
+    "h1": "Tasks"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/complaints",
+    "status": 200,
+    "final": "/owner/complaints",
+    "h1": "Complaints"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/compliance",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/listing",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/reports",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/billing",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/account",
+    "status": 200,
+    "final": "/owner/account",
+    "h1": "Account"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/beds",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/move-in",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "Bed map"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/tasks?view=today",
+    "status": 200,
+    "final": "/owner/tasks?view=today",
+    "h1": "Tasks"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/tasks?view=upcoming",
+    "status": 200,
+    "final": "/owner/tasks?view=upcoming",
+    "h1": "Tasks"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/tasks?view=done",
+    "status": 200,
+    "final": "/owner/tasks?view=done",
+    "h1": "Tasks"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "en",
+    "url": "/owner/complaints/6ba8b073-5abc-4b17-9f86-c18233cf23fb",
+    "status": 200,
+    "final": "/owner/complaints/6ba8b073-5abc-4b17-9f86-c18233cf23fb",
+    "h1": "Cleaning · Room 201, bed A"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "LOGIN",
+    "final": "/owner/beds"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/residents",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/rooms",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/requests",
+    "status": 200,
+    "final": "/owner/requests",
+    "h1": "అభ్యర్థనలు"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/payments",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/money",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/book",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/more",
+    "status": 200,
+    "final": "/owner/more",
+    "h1": "మరిన్ని"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/team",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/staff",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/tasks",
+    "status": 200,
+    "final": "/owner/tasks",
+    "h1": "పనులు"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/complaints",
+    "status": 200,
+    "final": "/owner/complaints",
+    "h1": "ఫిర్యాదులు"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/compliance",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/listing",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/reports",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/billing",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/account",
+    "status": 200,
+    "final": "/owner/account",
+    "h1": "ఖాతా"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/beds",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  },
+  {
+    "persona": "lo-staff",
+    "lang": "te",
+    "url": "/owner/move-in",
+    "status": 200,
+    "final": "/owner/beds",
+    "h1": "బెడ్ మ్యాప్"
+  }
+]

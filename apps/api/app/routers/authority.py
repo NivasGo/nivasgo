@@ -29,6 +29,7 @@ from app import permissions as perm
 from app.auth import CurrentUser, audit, require
 from app.db import get_conn
 from app.errors import ApiError
+from app.languages import Language
 from app.listings import PropertyKind
 from app.pagination import Page, PageParams, decode_cursor, make_page, page_params
 from app.security import ratelimit
@@ -291,7 +292,7 @@ def authority_properties(gender_policy: Literal["boys", "girls", "coed"] | None 
 @router.get("/properties/export.pdf", response_class=Response,
             responses={200: {"description": "Watermarked PDF of the compliance list",
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
-def export_authority_properties(language: Literal["en", "te"] = "en",
+def export_authority_properties(language: Language = "en",
                                 gender_policy: Literal["boys", "girls", "coed"] | None = None,
                                 user: CurrentUser = Depends(require("authority.read")),
                                 conn: psycopg.Connection = Depends(get_conn, scope="function")):
@@ -354,7 +355,7 @@ def request_residents(request_id: UUID, user: CurrentUser = Depends(require("aut
 @router.get("/requests/{request_id}/residents.pdf", response_class=Response,
             responses={200: {"description": "Watermarked PDF of the residents the request covers",
                              "content": {"application/pdf": {"schema": {"type": "string", "format": "binary"}}}}})
-def export_request_residents(request_id: UUID, language: Literal["en", "te"] = "en",
+def export_request_residents(request_id: UUID, language: Language = "en",
                              user: CurrentUser = Depends(require("authority.residents")),
                              conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """The same data as a PDF, watermarked with REQ-number, organisation, officer, time and export id (also in

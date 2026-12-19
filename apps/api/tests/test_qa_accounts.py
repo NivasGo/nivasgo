@@ -45,3 +45,23 @@ def test_refuses_an_old_unverified_account(db):
     with pytest.raises(SystemExit):
         run()
     assert "platform_admin" not in roles(db, EMAILS["admin"])
+
+
+def test_demo_payee_name_becomes_the_owners_name(db):
+    from app import upi_ids
+
+    accounts(db)
+    db.execute("UPDATE users SET name = 'Anil Rao' WHERE email = %s", (EMAILS["owner"],))
+    op = db.execute("SELECT id FROM operators WHERE name = 'QA Test Homes'").fetchone()[0]
+    seed_owner = db.execute("SELECT id FROM users WHERE email = %s", (EMAILS["owner"],)).fetchone()[0]
+    admin = db.execute("SELECT id FROM users WHERE email = %s", (EMAILS["admin"],)).fetchone()[0]
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as conn:  # the seed's payee, as in scripts/seed.py
+        row = upi_ids.add(conn, op, None, "ramesh.demo@nivasgo", "Ramesh Kumar", seed_owner)
+        upi_ids.mark_matches(conn, row["id"], admin)
+        conn.commit()
+    run()
+    rows = db.execute("""SELECT upi_id, upi_name FROM operator_upi_ids
+                         WHERE operator_id = %s AND status = 'active'""", (op,)).fetchall()
+    assert rows == [("ramesh.demo@nivasgo", "Anil Rao")]  # the demo handle stays; only the name changes
+    run()  # idempotent: nothing more is added
+    assert db.execute("SELECT count(*) FROM operator_upi_ids WHERE operator_id = %s", (op,)).fetchone()[0] == 2

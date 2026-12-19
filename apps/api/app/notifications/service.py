@@ -14,6 +14,7 @@
 """
 import hashlib
 import logging
+import re
 from collections.abc import Mapping, Sequence
 from datetime import datetime, time, timedelta
 from typing import Any
@@ -29,6 +30,38 @@ from app.notifications.email_layout import email_text
 from app.notifications.quick_reply import email_actions
 
 log = logging.getLogger(__name__)
+
+# Outbox channel -> the Integrations page's service (app/routers/admin.py) and the setting naming its adapter.
+CHANNEL_SERVICE = {"sms_dlt": ("sms", "sms_adapter"), "whatsapp": ("whatsapp", "whatsapp_adapter"),
+                   "email_ses": ("email", "email_adapter"), "push_expo": ("push", "push_adapter")}
+_EMAIL = re.compile(r"[^\s@<>\"',;:]+@[^\s@<>\"',;:]+")
+_NUMBER = re.compile(r"\+?\d[\d\s-]{6,}\d|\b\d{4,8}\b")  # phone numbers, and codes a provider might echo
+
+
+def failure_code(exc: BaseException) -> str:
+    """A provider's own error code when it gives one (SES: MessageRejected, AccountSendingPausedException), else
+    the HTTP status or the exception's name. Codes only: never the message, which may echo the address."""
+    error = getattr(exc, "response", None)
+    if isinstance(error, dict) and isinstance(error.get("Error"), dict) and error["Error"].get("Code"):
+        return str(error["Error"]["Code"])[:40]
+    from app.integrations import health
+    return health.code_for(exc)
+
+
+def _stored_error(exc: BaseException) -> str:
+    """outbox.last_error: type, code and the message with any email address or phone number masked (SES's
+    'not verified' message names the address)."""
+    text = _NUMBER.sub("<number>", _EMAIL.sub("<email>", str(exc)))[:240]
+    return f"{type(exc).__name__}: {failure_code(exc)}: {text}"
+
+
+def _record_delivery(channel: str, ok: bool, code: str | None = None) -> None:
+    """One integration event per final failure (and sampled successes), so the Integrations page's
+    "Failures (24 h)" counts the same messages as its "failed"."""
+    from app.config import settings
+    from app.integrations import health
+    service, setting = CHANNEL_SERVICE.get(channel, (channel, ""))
+    health.record(service, str(getattr(settings, setting, "") or channel), ok, code)
 IST = ZoneInfo("Asia/Kolkata")
 CHANNELS = ("whatsapp", "sms_dlt", "email_ses", "push_expo")
 SCRUBBED = "[scrubbed]"
@@ -221,13 +254,15 @@ def drain(conn: psycopg.Connection, adapters: Mapping[str, Adapter], batch: int 
             conn.execute("""UPDATE notifications_outbox SET status = 'failed', attempts = attempts + 1,
                                 last_error = 'DeviceNotRegistered', variables = %s WHERE id = %s""",
                          (Jsonb(_scrub(r)), r["id"]))
+            _record_delivery(r["channel"], False, "DeviceNotRegistered")
             continue
         except Exception as exc:  # noqa: BLE001 — record, back off, maybe fall back
             attempts = r["attempts"] + 1
-            error = f"{type(exc).__name__}: {str(exc)[:300]}"
+            error = _stored_error(exc)
             if attempts >= r["max_attempts"]:
                 log.warning("notify #%s %s/%s to %s failed finally: %s", r["id"], r["event_key"], r["channel"],
-                            mask_address(r["to_address"]), type(exc).__name__)
+                            mask_address(r["to_address"]), failure_code(exc))
+                _record_delivery(r["channel"], False, failure_code(exc))
                 _fallback(conn, r)
                 conn.execute("""UPDATE notifications_outbox SET status = 'failed', attempts = %s, last_error = %s,
                                     variables = %s WHERE id = %s""",
@@ -241,6 +276,8 @@ def drain(conn: psycopg.Connection, adapters: Mapping[str, Adapter], batch: int 
         conn.execute("""UPDATE notifications_outbox SET status = 'sent', sent_at = now(), attempts = attempts + 1,
                             provider_message_id = %s, last_error = NULL, variables = %s WHERE id = %s""",
                      (provider_id, Jsonb(_scrub(r)), r["id"]))
+        if not str(provider_id).startswith("allowlist-skipped-"):  # QA: only real deliveries count as health
+            _record_delivery(r["channel"], True)
         sent += 1
     return sent
 

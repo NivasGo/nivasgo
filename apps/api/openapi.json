@@ -1416,6 +1416,108 @@
         ]
       }
     },
+    "/v1/auth/logout/refresh-token": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Logout With Refresh Token",
+        "description": "Log out when the access token has already expired: the refresh token alone ends its session on the\nserver. Same answer whether or not the token was known (nothing to learn from it).",
+        "operationId": "logout_with_refresh_token",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/auth/totp/enroll": {
       "post": {
         "tags": [
@@ -2060,6 +2162,113 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OtpRequested"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/contact/phone": {
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Edit Contact Phone",
+        "description": "While mobile login is off: change your mobile number as a contact detail, without an SMS code. It is saved\nas not verified (it logs nobody in). Needs a recent \"Confirm it's you\" (403 reauth_required); your verified\nemail is told. While mobile login is on, use POST /me/contact/code (403 phone_needs_code).",
+        "operationId": "edit_contact_phone",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactPhoneIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
                 }
               }
             }
@@ -4832,7 +5041,8 @@
             "schema": {
               "enum": [
                 "en",
-                "te"
+                "te",
+                "hi"
               ],
               "type": "string",
               "default": "en",
@@ -25118,13 +25328,13 @@
         }
       }
     },
-    "/v1/admin/users": {
-      "get": {
+    "/v1/admin/users/find": {
+      "post": {
         "tags": [
           "admin"
         ],
         "summary": "Find User",
-        "description": "Look a person up by their exact phone number or exact email (no browsing or partial search). An\nemail matches a verified address or one waiting for verification. Logged, and rate limited per admin (429\nrate_limited) so it can't be used to sweep through numbers or addresses.",
+        "description": "Look a person up by their exact phone number or exact email (no browsing or partial search). An\nemail matches a verified address or one waiting for verification. Logged, and rate limited per admin (429\nrate_limited) so it can't be used to sweep through numbers or addresses. A POST: the phone or email is\nnever part of a URL.",
         "operationId": "find_user",
         "security": [
           {
@@ -25132,45 +25342,6 @@
           }
         ],
         "parameters": [
-          {
-            "name": "phone",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "pattern": "^\\+[1-9][0-9]{7,14}$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exact phone number, E.164",
-              "title": "Phone"
-            },
-            "description": "Exact phone number, E.164"
-          },
-          {
-            "name": "email",
-            "in": "query",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "maxLength": 254,
-                  "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Exact email address (any case)",
-              "title": "Email"
-            },
-            "description": "Exact email address (any case)"
-          },
           {
             "name": "x-operator-id",
             "in": "header",
@@ -25191,6 +25362,16 @@
             "description": "Active operator, when the user works for more than one"
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindUserIn"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -26419,7 +26600,8 @@
             "schema": {
               "enum": [
                 "en",
-                "te"
+                "te",
+                "hi"
               ],
               "type": "string",
               "default": "en",
@@ -27112,7 +27294,8 @@
             "schema": {
               "enum": [
                 "en",
-                "te"
+                "te",
+                "hi"
               ],
               "type": "string",
               "default": "en",
@@ -32463,7 +32646,8 @@
             "schema": {
               "enum": [
                 "en",
-                "te"
+                "te",
+                "hi"
               ],
               "type": "string",
               "default": "en",
@@ -35509,7 +35693,8 @@
             "schema": {
               "enum": [
                 "en",
-                "te"
+                "te",
+                "hi"
               ],
               "type": "string",
               "default": "en",
@@ -50991,6 +51176,21 @@
         "title": "ContactCodeIn",
         "description": "The new mobile number or email address."
       },
+      "ContactPhoneIn": {
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+91[6-9]\\d{9}$",
+            "title": "Phone",
+            "description": "Indian mobile number in E.164, e.g. +919000443210"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phone"
+        ],
+        "title": "ContactPhoneIn"
+      },
       "ContactVerifyIn": {
         "properties": {
           "phone": {
@@ -52422,6 +52622,40 @@
           "provider"
         ],
         "title": "FinanceSummary"
+      },
+      "FindUserIn": {
+        "properties": {
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\+[1-9][0-9]{7,14}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone",
+            "description": "Exact phone number, E.164"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email",
+            "description": "Exact email address (any case)"
+          }
+        },
+        "type": "object",
+        "title": "FindUserIn",
+        "description": "Exactly one of phone or email. In the body, never in a URL (no personal data in URLs or access logs)."
       },
       "FinishIn": {
         "properties": {
@@ -55779,6 +56013,12 @@
           "phone": {
             "type": "string",
             "title": "Phone"
+          },
+          "phone_verified": {
+            "type": "boolean",
+            "title": "Phone Verified",
+            "description": "Proven by a code. False: a contact number typed in while mobile login is off (not used to log in)",
+            "default": true
           },
           "name": {
             "anyOf": [

@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, compose, randomPhone } from "../stack";
-import { en, expectNoRawIds, logIn, useEnglish } from "./helpers";
+import { en, expectNoRawIds, logIn, useEnglish, confirmWomenOnly } from "./helpers";
 
 // Accept / Decline in the owner's WhatsApp or email never act (Srini, 2026-12-08; ADR 0017): they open the console
 // at that request. On a 390 phone, logged out: Accept → owner login → back at the request with the Accept sheet
@@ -71,6 +71,7 @@ async function requestToBook(browser: Browser): Promise<string> {
   await expect(tenant).toHaveURL(/\/request\?type=book/);
   await tenant.getByLabel(en("book.occupation")).fill("Student");
   await tenant.getByLabel(en("book.consent")).check();
+  await confirmWomenOnly(tenant);
   await tenant
     .locator("form")
     .getByRole("button", { name: en("requestToBook") })

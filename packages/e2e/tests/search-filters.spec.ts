@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WEB_URL } from "../stack";
-import { en, useEnglish } from "./helpers";
+import { en, useEnglish, openPhoneFilters } from "./helpers";
 
 // Section 8: typed search finds the same places as choosing the place; every filter applies, shows as a
 // removable chip and is reflected in the URL; sort; the phone filter sheet says "Show N places".
@@ -116,6 +116,7 @@ test.describe("phone (390px)", () => {
       await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
     ).toBeLessThanOrEqual(0);
 
+    await openPhoneFilters(page);
     await page.getByRole("button", { name: new RegExp(en("chip.more")) }).click();
     const sheet = page.getByRole("dialog", { name: en("filters.title") });
     await sheet.getByLabel(en("kind.hostel")).check();
@@ -133,6 +134,7 @@ test("search at 360px: every filter chip is fully visible and no field is cut of
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto(`${WEB_URL}/search?city=hyderabad`);
+  await openPhoneFilters(page);
   const chips = page.getByRole("group", { name: en("chip.label") });
   await expect(chips).toBeVisible();
   const clipped = await chips.evaluate((g) => {

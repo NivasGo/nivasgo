@@ -99,6 +99,7 @@ export function UpiStateCard({
   locale,
   link = false,
   payLinkToken,
+  mobileLogin = false,
 }: {
   order: UpiPayment;
   disputes: Dispute[];
@@ -106,6 +107,8 @@ export function UpiStateCard({
   link?: boolean;
   /** Shown on a pay link's page (no login): Pay again goes through the link; no Report a problem. */
   payLinkToken?: string;
+  /** SMS and WhatsApp are on only with mobile login (MOBILE_LOGIN_ENABLED); off, the copy says email. */
+  mobileLogin?: boolean;
 }) {
   const state = upiStateOf(order);
   const name = ownerFirstName(order.upi_name);
@@ -181,7 +184,7 @@ export function UpiStateCard({
               <li>
                 {t(locale, booking ? "upay.wait.n1.booking" : "upay.wait.n1.other", { name })}
               </li>
-              <li>{t(locale, "upay.wait.n2")}</li>
+              <li>{t(locale, mobileLogin ? "upay.wait.n2" : "upay.wait.n2.email")}</li>
             </ul>
           </div>
         </>

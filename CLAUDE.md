@@ -100,6 +100,9 @@ docs/adr/           Decision records. docs/runbooks/ how-tos. docs/design/ the U
 - Never store a full Aadhaar number (masked + KYC reference only; a DB CHECK enforces it).
 - Keep a consent version + timestamp per resident.
 - No personal data in public endpoints, logs, analytics, URLs or error messages.
+- Screenshots in the repo (docs/qa and anywhere under docs/) are taken only with seed demo accounts (fake
+  names, emails, +91 9000 numbers), never the real QA accounts (srinivas3350…). Shots from real accounts stay
+  in the private scratchpad folder. CI OCRs new images under docs/ (`scripts/ci/check-doc-images.mjs`).
 - Public listings show locality only (no address, no coordinates) until a visit or booking is accepted.
   Distances, distance sorts and map circles use `properties.public_location` (fuzzed 150–400 m by a
   trigger, ADR 0016), never the real location. Device location never leaves the browser.

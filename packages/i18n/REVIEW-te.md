@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3525 to review
+## UI strings (packages/i18n/src/te.ts): 3559 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -48,6 +48,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `updatedToday` | Updated today | ఈరోజు అప్‌డేట్ చేయబడింది | |
 | `updatedYesterday` | Updated yesterday | నిన్న అప్‌డేట్ చేయబడింది | |
 | `updatedDaysAgo` | Updated {days} days ago | {days} రోజుల క్రితం అప్‌డేట్ చేయబడింది | |
+| `updatedDaysAgo.one` | Updated 1 day ago | 1 రోజు క్రితం అప్‌డేట్ చేయబడింది | |
 | `verified` | ✓ Verified | ✓ ధృవీకరించబడింది | |
 | `verificationPending` | Verification pending · {reason} | ధృవీకరణ పెండింగ్‌లో ఉంది · {reason} | |
 | `perBedMonth` | per bed / month | ఒక బెడ్‌కు / నెలకు | |
@@ -73,6 +74,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `login.acceptTerms` | I agree to the Terms and Privacy Policy | నేను నిబంధనలు మరియు గోప్యతా విధానం అంగీకరిస్తున్నాను | |
 | `login.changeNumber` | Change number | నంబర్ మార్చండి | |
 | `login.resend` | Send a new code | కొత్త కోడ్ పంపండి | |
+| `header.hi` | Hi, {name} | నమస్తే, {name} | |
 | `login.loggedInAs` | Logged in as {name} | {name} గా లాగిన్ అయ్యారు | |
 | `login.yourRoles` | Your roles | మీ పాత్రలు | |
 | `logout` | Log out | లాగ్ అవుట్ | |
@@ -722,6 +724,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `deposit.oneMonth` | 1 month's rent | 1 నెల అద్దె | |
 | `deposit.varies` | Varies by room (see Rooms & rent) | గదిని బట్టి మారుతుంది (గదులు & అద్దె చూడండి) | |
 | `days.n` | {n} days | {n} రోజులు | |
+| `days.n.one` | 1 day | 1 రోజు | |
 | `meal.breakfast` | Breakfast | అల్పాహారం | |
 | `meal.lunch` | Lunch | మధ్యాహ్న భోజనం | |
 | `meal.dinner` | Dinner | రాత్రి భోజనం | |
@@ -781,6 +784,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `rule.gate` | Gate closes at {time} | గేట్ {time}కి మూస్తారు | |
 | `rule.visitors` | Visitors in the lobby until {time} | {time} వరకు లాబీలో సందర్శకులు | |
 | `rule.notice` | Notice period: {days} days | నోటీసు వ్యవధి: {days} రోజులు | |
+| `rule.notice.one` | Notice period: 1 day | నోటీసు వ్యవధి: 1 రోజు | |
 | `check.police_registration` | Police registration | పోలీసు నమోదు | |
 | `check.trade_licence` | Trade licence | ట్రేడ్ లైసెన్స్ | |
 | `check.fssai` | FSSAI (food licence) | FSSAI (ఆహార లైసెన్స్) | |
@@ -806,6 +810,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `listing.bedsUpdated.today` | Beds updated today | బెడ్లు ఈరోజు అప్‌డేట్ అయ్యాయి | |
 | `listing.bedsUpdated.yesterday` | Beds updated yesterday | బెడ్లు నిన్న అప్‌డేట్ అయ్యాయి | |
 | `listing.bedsUpdated.days` | Beds updated {days} days ago | బెడ్లు {days} రోజుల క్రితం అప్‌డేట్ అయ్యాయి | |
+| `listing.bedsUpdated.days.one` | Beds updated 1 day ago | బెడ్లు 1 రోజు క్రితం అప్‌డేట్ అయ్యాయి | |
 | `listing.outOfDate` | Availability may be out of date | ఖాళీల సమాచారం పాతదై ఉండవచ్చు | |
 | `kf.title` | Key facts | ముఖ్య వివరాలు | |
 | `kf.meals` | Meals | భోజనం | |
@@ -832,6 +837,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `kf.depositAmount` | Deposit {amount} | డిపాజిట్ {amount} | |
 | `kf.depositVaries` | Deposit varies by room | డిపాజిట్ గదిని బట్టి | |
 | `kf.notice` | {days} days notice | {days} రోజుల నోటీసు | |
+| `kf.notice.one` | 1 day notice | 1 రోజు నోటీసు | |
 | `room.choose` | Choose a room | గదిని ఎంచుకోండి | |
 | `room.select` | Select | ఎంచుకోండి | |
 | `room.selected` | Selected | ఎంచుకున్నారు | |
@@ -912,6 +918,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `visit.video` | Video call | వీడియో కాల్ | |
 | `visit.note` | Bringing a parent? Add a note (optional) | తల్లిదండ్రులతో వస్తున్నారా? గమనిక జోడించండి (ఐచ్ఛికం) | |
 | `visit.replyInfo` | The owner replies within {hours} hours. You get the exact address and phone number once the visit is confirmed. | యజమాని {hours} గంటల్లో స్పందిస్తారు. సందర్శన నిర్ధారించిన తర్వాత పూర్తి చిరునామా, ఫోన్ నంబర్ వస్తాయి. | |
+| `visit.replyInfo.one` | The owner replies within 1 hour. You get the exact address and phone number once the visit is confirmed. | యజమాని 1 గంటలో స్పందిస్తారు. సందర్శన నిర్ధారించిన తర్వాత పూర్తి చిరునామా, ఫోన్ నంబర్ వస్తాయి. | |
 | `visit.submit` | Schedule visit · {when} | సందర్శన షెడ్యూల్ · {when} | |
 | `visit.pickTime` | Pick a day and time | రోజు మరియు సమయం ఎంచుకోండి | |
 | `visit.ownerSuggests` | Owner suggests {when} | యజమాని సూచన: {when} | |
@@ -929,8 +936,11 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `book.rent` | Monthly rent | నెలవారీ అద్దె | |
 | `book.deposit` | Security deposit | సెక్యూరిటీ డిపాజిట్ | |
 | `book.payInfo` | Pay nothing now. If the owner accepts, you get {hours} hours to pay the booking amount; it is adjusted against your first month's rent. | ఇప్పుడు ఏమీ చెల్లించవద్దు. యజమాని అంగీకరిస్తే బుకింగ్ మొత్తం చెల్లించడానికి {hours} గంటలు ఉంటాయి; అది మొదటి నెల అద్దెలో సర్దుబాటు అవుతుంది. | |
+| `book.payInfo.one` | Pay nothing now. If the owner accepts, you get 1 hour to pay the booking amount; it is adjusted against your first month's rent. | ఇప్పుడు ఏమీ చెల్లించవద్దు. యజమాని అంగీకరిస్తే బుకింగ్ మొత్తం చెల్లించడానికి 1 గంట ఉంటాయి; అది మొదటి నెల అద్దెలో సర్దుబాటు అవుతుంది. | |
 | `book.consent` | I agree to share my name, phone and occupation with this owner for this booking. | ఈ బుకింగ్ కోసం నా పేరు, ఫోన్, వృత్తిని ఈ యజమానితో పంచుకోవడానికి అంగీకరిస్తున్నాను. | |
 | `book.noRooms` | No room type has a bed available now. Schedule a visit to ask about upcoming beds. | ఇప్పుడు ఏ గది రకంలోనూ ఖాళీ బెడ్ లేదు. రాబోయే బెడ్ల గురించి అడగడానికి సందర్శన షెడ్యూల్ చేయండి. | |
+| `request.womenOnly` | This place is for women only. I confirm that I am a woman and that the request is for a woman. | ఈ ప్రదేశం మహిళలకు మాత్రమే. నేను మహిళనని, ఈ అభ్యర్థన మహిళ కోసమేనని నిర్ధారిస్తున్నాను. | |
+| `request.womenOnlyNeeded` | Please confirm this place is for women only before you send. | పంపే ముందు ఈ ప్రదేశం మహిళలకు మాత్రమే అని నిర్ధారించండి. | |
 | `book.consentNeeded` | Please agree to share your details with the owner. | దయచేసి మీ వివరాలు యజమానితో పంచుకోవడానికి అంగీకరించండి. | |
 | `request.kind.visit` | Visit | సందర్శన | |
 | `request.kind.booking` | Booking | బుకింగ్ | |
@@ -993,6 +1003,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `owner.bedOption` | Room {room} · Bed {bed} | గది {room} · బెడ్ {bed} | |
 | `owner.noBeds` | No bed of this room type is available. Decline with a reason, or choose another room type. | ఈ గది రకంలో ఖాళీ బెడ్ లేదు. కారణంతో తిరస్కరించండి లేదా వేరే గది రకం ఎంచుకోండి. | |
 | `owner.holdInfo` | When you accept, the bed is held for {hours} hours and {name} is asked to pay a {amount} booking amount. | మీరు అంగీకరిస్తే బెడ్ {hours} గంటలు ఉంచబడుతుంది, {name}ను {amount} బుకింగ్ మొత్తం చెల్లించమని అడుగుతాం. | |
+| `owner.holdInfo.one` | When you accept, the bed is held for 1 hour and {name} is asked to pay a {amount} booking amount. | మీరు అంగీకరిస్తే బెడ్ 1 గంట ఉంచబడుతుంది, {name}ను {amount} బుకింగ్ మొత్తం చెల్లించమని అడుగుతాం. | |
 | `owner.declineWhy` | Declining? Tell them why | తిరస్కరిస్తున్నారా? కారణం చెప్పండి | |
 | `decline.bed_taken` | Bed just got taken | బెడ్ ఇప్పుడే నిండిపోయింది | |
 | `decline.dates` | Dates don't work | తేదీలు సరిపోవు | |
@@ -1512,15 +1523,20 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `review.value` | Worth the rent | అద్దెకు తగిన విలువ | |
 | `review.depositOnTime` | Deposit returned in full | డిపాజిట్ పూర్తిగా తిరిగి ఇచ్చారు | |
 | `review.stayed` | Stayed {months} months | {months} నెలలు ఉన్నారు | |
+| `review.stayed.one` | Stayed 1 month | 1 నెల ఉన్నారు | |
 | `review.livingFor` | Living here {months} months | {months} నెలలుగా ఇక్కడ ఉంటున్నారు | |
+| `review.livingFor.one` | Living here 1 month | 1 నెలగా ఇక్కడ ఉంటున్నారు | |
 | `review.ownerReply` | Owner: | యజమాని: | |
 | `review.photoAlt` | Photo from a resident's review | నివాసి సమీక్షలోని ఫోటో | |
 | `review.readAll` | Read all {count} reviews | మొత్తం {count} సమీక్షలు చదవండి | |
 | `review.none` | No reviews yet. Only residents who actually stayed here can review. | ఇంకా సమీక్షలు లేవు. ఇక్కడ నిజంగా ఉన్న నివాసితులు మాత్రమే సమీక్షించగలరు. | |
 | `review.allTitle` | Reviews of {name} | {name} సమీక్షలు | |
 | `review.replyMinutes` | Usually replies within {n} minutes | సాధారణంగా {n} నిమిషాల్లో జవాబిస్తారు | |
+| `review.replyMinutes.one` | Usually replies within 1 minute | సాధారణంగా 1 నిమిషంలో జవాబిస్తారు | |
 | `review.replyHours` | Usually replies within {n} hours | సాధారణంగా {n} గంటల్లో జవాబిస్తారు | |
+| `review.replyHours.one` | Usually replies within 1 hour | సాధారణంగా 1 గంటలో జవాబిస్తారు | |
 | `review.replyDays` | Usually replies within {n} days | సాధారణంగా {n} రోజుల్లో జవాబిస్తారు | |
+| `review.replyDays.one` | Usually replies within 1 day | సాధారణంగా 1 రోజులో జవాబిస్తారు | |
 | `review.mine` | Your reviews | మీ సమీక్షలు | |
 | `review.title` | Review your stay | మీ నివాసాన్ని సమీక్షించండి | |
 | `review.youStayed` | You stayed {from} – {to} · verified stay | మీరు {from} – {to} ఉన్నారు · ధృవీకరించిన నివాసం | |
@@ -1874,6 +1890,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `email.verified` | Your email is verified. | మీ ఇమెయిల్ ధృవీకరించబడింది. | |
 | `account.contact` | Mobile and email | మొబైల్ మరియు ఇమెయిల్ | |
 | `account.contactHelp` | A new email gets a link to verify it (a new mobile, a code), and we tell the old one. | కొత్త ఇమెయిల్‌కు ధృవీకరణ లింక్ (కొత్త మొబైల్‌కు కోడ్) పంపి, పాతదానికి తెలియజేస్తాము. | |
+| `account.contactHelp.email` | A new email gets a link to verify it, and we tell the old one. Your mobile is a contact number: change it here, no code needed. | కొత్త ఇమెయిల్‌కు ధృవీకరణ లింక్ పంపి, పాతదానికి తెలియజేస్తాము. మీ మొబైల్ సంప్రదింపు నంబర్ మాత్రమే: ఇక్కడే మార్చండి, కోడ్ అవసరం లేదు. | |
+| `account.saveMobile` | Save mobile number | మొబైల్ నంబర్ సేవ్ చేయండి | |
+| `account.mobileSaved` | Saved. We emailed you about the change. | సేవ్ అయింది. మార్పు గురించి మీకు ఇమెయిల్ పంపాము. | |
 | `account.change` | Change | మార్చండి | |
 | `account.addEmail` | Add email | ఇమెయిల్ జోడించండి | |
 | `account.newMobile` | New mobile number | కొత్త మొబైల్ నంబర్ | |
@@ -1895,6 +1914,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.phone_in_use` | Another account already uses this mobile number. | ఈ మొబైల్ నంబర్‌ను మరో ఖాతా ఇప్పటికే వాడుతోంది. | |
 | `error.email_verify_by_link` | Open the link we emailed you to verify this email address. | ఈ ఇమెయిల్‌ను ధృవీకరించడానికి మేము పంపిన లింక్ తెరవండి. | |
 | `error.mobile_login_off` | Log in with your email and password. Mobile login and SMS codes are not available yet. | మీ ఇమెయిల్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. మొబైల్ లాగిన్, SMS కోడ్‌లు ఇంకా అందుబాటులో లేవు. | |
+| `error.phone_needs_code` | Mobile login is on: change your mobile number with the code we send to it. | మొబైల్ లాగిన్ ఆన్‌లో ఉంది: మేము కొత్త నంబర్‌కు పంపే కోడ్‌తో మీ మొబైల్ నంబర్ మార్చండి. | |
+| `error.phone_not_verified` | This mobile number is not verified. Use your password instead. | ఈ మొబైల్ నంబర్ ధృవీకరించబడలేదు. బదులుగా మీ పాస్‌వర్డ్ వాడండి. | |
+| `error.phone_ambiguous` | More than one account has this mobile number and none has verified it. Find the person by email instead. | ఈ మొబైల్ నంబర్ ఒకటి కంటే ఎక్కువ ఖాతాల్లో ఉంది, ఏదీ దాన్ని ధృవీకరించలేదు. బదులుగా ఇమెయిల్‌తో వ్యక్తిని వెతకండి. | |
 | `error.email_not_verified` | Verify your email first: open the link we sent you, or ask for a new one. | ముందుగా మీ ఇమెయిల్‌ను ధృవీకరించండి: మేము పంపిన లింక్‌ను తెరవండి, లేదా కొత్తది అడగండి. | |
 | `error.data_request_closed` | This data request is already closed. | ఈ డేటా అభ్యర్థన ఇప్పటికే ముగిసింది. | |
 | `password` | Password | పాస్‌వర్డ్ | |
@@ -1934,11 +1956,15 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `prompt.password.notNow` | Not now | ఇప్పుడు కాదు | |
 | `prompt.password.saved` | Password set. Next time, log in with your mobile number and password. | పాస్‌వర్డ్ పెట్టారు. తదుపరిసారి మీ మొబైల్ నంబర్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. | |
 | `sent.replyWithin` | The owner usually replies within {hours} hours (by {when}). | యజమాని సాధారణంగా {hours} గంటల్లో ({when} లోపు) జవాబిస్తారు. | |
+| `sent.replyWithin.one` | The owner usually replies within 1 hour (by {when}). | యజమాని సాధారణంగా 1 గంటలో ({when} లోపు) జవాబిస్తారు. | |
 | `sent.next` | What happens next | తర్వాత ఏమి జరుగుతుంది | |
 | `sent.book.step1` | The owner accepts or declines. We'll tell you by SMS. | యజమాని అంగీకరిస్తారు లేదా తిరస్కరిస్తారు. SMS ద్వారా తెలియజేస్తాం. | |
+| `sent.book.step1.email` | The owner accepts or declines. We'll tell you by email and in the app. | యజమాని అంగీకరిస్తారు లేదా తిరస్కరిస్తారు. ఇమెయిల్ ద్వారా, యాప్‌లో తెలియజేస్తాం. | |
 | `sent.book.step2` | If they accept, your bed is held: pay the {amount} booking amount within {hours} hours. | వారు అంగీకరిస్తే మీ బెడ్ ఉంచబడుతుంది: {hours} గంటల్లో {amount} బుకింగ్ మొత్తం చెల్లించండి. | |
+| `sent.book.step2.one` | If they accept, your bed is held: pay the {amount} booking amount within 1 hour. | వారు అంగీకరిస్తే మీ బెడ్ ఉంచబడుతుంది: 1 గంటలో {amount} బుకింగ్ మొత్తం చెల్లించండి. | |
 | `sent.book.step3` | Move in on {date}: ID check and consent at the property. | {date}న చేరిక: ప్రాపర్టీ వద్ద ID తనిఖీ, సమ్మతి. | |
 | `sent.visit.step1` | The owner confirms the time or suggests another. We'll tell you by SMS. | యజమాని సమయాన్ని నిర్ధారిస్తారు లేదా మరో సమయం సూచిస్తారు. SMS ద్వారా తెలియజేస్తాం. | |
+| `sent.visit.step1.email` | The owner confirms the time or suggests another. We'll tell you by email and in the app. | యజమాని సమయాన్ని నిర్ధారిస్తారు లేదా మరో సమయం సూచిస్తారు. ఇమెయిల్ ద్వారా, యాప్‌లో తెలియజేస్తాం. | |
 | `sent.visit.step2` | Once it's confirmed, the exact address and phone number appear here. | నిర్ధారించిన తర్వాత, ఖచ్చితమైన చిరునామా, ఫోన్ నంబర్ ఇక్కడ కనిపిస్తాయి. | |
 | `sent.visit.step3` | Visit on {when}. | {when}న సందర్శన. | |
 | `sent.room` | Room | గది | |
@@ -2062,6 +2088,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `authp.hostelAny` | Any hostel in my zone (one named person only) | నా జోన్‌లో ఏ హాస్టల్ అయినా (ఒక వ్యక్తికి మాత్రమే) | |
 | `authp.accessFor` | Access for | యాక్సెస్ వ్యవధి | |
 | `authp.hours` | {hours} hours | {hours} గంటలు | |
+| `authp.hours.one` | 1 hour | 1 గంట | |
 | `authp.confidential` | Keep confidential: don't notify the hostel owner (reason required) | గోప్యంగా ఉంచండి: హాస్టల్ యజమానికి తెలియజేయవద్దు (కారణం అవసరం) | |
 | `authp.confidentialReason` | Reason for keeping it confidential | గోప్యంగా ఉంచడానికి కారణం | |
 | `authp.confidentialShort` | Confidential | గోప్యం | |
@@ -2326,7 +2353,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.pr.fromDate` | From {from} | {from} నుండి | |
 | `admin.pr.untilDate` | Until {to} | {to} వరకు | |
 | `admin.pr.firstDaysLine` | First {n} days after joining | చేరిన తర్వాత మొదటి {n} రోజులు | |
+| `admin.pr.firstDaysLine.one` | First 1 day after joining | చేరిన తర్వాత మొదటి 1 రోజు | |
 | `admin.pr.firstMonthsLine` | First {n} months after joining | చేరిన తర్వాత మొదటి {n} నెలలు | |
+| `admin.pr.firstMonthsLine.one` | First 1 month after joining | చేరిన తర్వాత మొదటి 1 నెల | |
 | `admin.pr.limitLine` | First {n} owners ({used} so far) | మొదటి {n} యజమానులు (ఇప్పటివరకు {used}) | |
 | `admin.pr.promoLine` | Promo code {code} | ప్రోమో కోడ్ {code} | |
 | `admin.pr.stackableTag` | Stackable | కలిపి వర్తిస్తుంది | |
@@ -3005,6 +3034,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.res.actions` | Actions | చర్యలు | |
 | `money.soFar` | So far this month | ఈ నెల ఇప్పటివరకు | |
 | `money.profitSoFar` | Profit so far this month | ఈ నెల ఇప్పటివరకు లాభం | |
+| `money.loss` | Loss {amount} | నష్టం {amount} | |
 | `money.spentMore` | Spent more than received so far | ఇప్పటివరకు వచ్చిన దానికంటే ఖర్చు ఎక్కువ | |
 | `money.why.salaries` | salaries were paid on {date} | {date}న జీతాలు చెల్లించారు | |
 | `money.why.pendingRent` | {amount} rent still to collect | ఇంకా {amount} అద్దె రావాలి | |
@@ -3095,6 +3125,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.due.today` | Due from today | ఈరోజు నుండి బాకీ | |
 | `uo.due.oneDay` | Due for 1 day | 1 రోజుగా బాకీ | |
 | `uo.due.days` | Due for {days} days | {days} రోజులుగా బాకీ | |
+| `uo.due.days.one` | Due for 1 day | 1 రోజుగా బాకీ | |
 | `uo.due.escalated` | NivasGo support is following this up. Booking amounts go online only until it is cleared. | NivasGo సపోర్ట్ దీనిని చూస్తోంది. ఇది క్లియర్ అయ్యే వరకు బుకింగ్ మొత్తాలు ఆన్‌లైన్‌లో మాత్రమే. | |
 | `uo.ps.title` | Payment settings | చెల్లింపు సెట్టింగ్‌లు | |
 | `uo.ps.upiCard` | Your UPI ID | మీ UPI ID | |
@@ -3131,7 +3162,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.ps.rentDayDate` | Date of the month | నెలలో తేదీ | |
 | `uo.ps.dayOfMonth` | {n} of every month | ప్రతి నెలా {n}వ తేదీ | |
 | `uo.ps.rentDayHelp` | NivasGo adds the rent on this day and tells the resident by SMS or WhatsApp. A change applies to residents who move in from now on. | ఈ రోజున NivasGo అద్దెను జోడించి, నివాసికి SMS లేదా WhatsApp ద్వారా తెలియజేస్తుంది. మార్పు ఇప్పటి నుండి చేరే నివాసితులకు వర్తిస్తుంది. | |
+| `uo.ps.rentDayHelp.email` | NivasGo adds the rent on this day and tells the resident by email and in the app. A change applies to residents who move in from now on. | ఈ రోజున NivasGo అద్దెను జోడించి, నివాసికి ఇమెయిల్ ద్వారా, యాప్‌లో తెలియజేస్తుంది. మార్పు ఇప్పటి నుండి చేరే నివాసితులకు వర్తిస్తుంది. | |
 | `uo.ps.hours` | {n} hours | {n} గంటలు | |
+| `uo.ps.hours.one` | 1 hour | 1 గంట | |
 | `uo.ps.saved` | Saved | సేవ్ అయింది | |
 | `uo.ps.progress` | {moveIns} of 3 move-ins · {days} of 60 days | {moveIns} / 3 చేరికలు · {days} / 60 రోజులు | |
 | `uo.reason.off_by_owner` | Turned off by you | మీరు ఆఫ్ చేశారు | |
@@ -3452,6 +3485,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.receipt` | Receipt {number} | రసీదు {number} | |
 | `upay.noApp` | No UPI app opened. Use Show QR or Copy UPI ID. | UPI యాప్ తెరుచుకోలేదు. QR చూపించండి లేదా UPI ID కాపీ చేయండి. | |
 | `upay.wait.n2` | You get a message here and on WhatsApp. | మీకు ఇక్కడ, వాట్సాప్‌లో సందేశం వస్తుంది. | |
+| `upay.wait.n2.email` | You get a message here and by email. | మీకు ఇక్కడ, ఇమెయిల్‌లో సందేశం వస్తుంది. | |
 | `upay.wait.ref` | UPI reference {ref} | UPI రిఫరెన్స్ {ref} | |
 | `upay.confirmed.booking` | {name} confirmed your payment. Your booking is confirmed. | {name} మీ చెల్లింపును నిర్ధారించారు. మీ బుకింగ్ నిర్ధారణ అయింది. | |
 | `upay.confirmed.other` | {name} confirmed your payment of {amount}. | {name} మీ {amount} చెల్లింపును నిర్ధారించారు. | |
@@ -3735,7 +3769,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `app_waitlist.confirm` / email_ses | NivasGo యజమాని యాప్ యాప్ స్టోర్లలోకి వచ్చినప్పుడు తెలియాలంటే నిర్ధారించండి: {link} . మీరు అడగకపోతే ఈ  | |
 | `app_waitlist.code` / sms_dlt | యజమాని యాప్ వెయిట్‌లిస్ట్ నిర్ధారణకు మీ NivasGo కోడ్ {code}. ఎవరికీ చెప్పకండి. | |
 
-## PDF labels (apps/api/app/pdf_text.py): 129 to review
+## PDF labels (apps/api/app/pdf_text.py): 144 to review
 
 | Label | Telugu draft | Corrected Telugu |
 |---|---|---|
@@ -3868,3 +3902,18 @@ template approved by Meta. Settle the wording here before registering them.
 | `BOOK_METHOD_UPI_TE` | UPI | |
 | `BOOK_METHOD_BANK_TE` | బ్యాంక్ | |
 | `BOOK_METHOD_CARD_TE` | కార్డ్ | |
+| `PLAN_INV_TITLE_TE` | పన్ను ఇన్వాయిస్ | |
+| `PLAN_INV_DESC_TE` | వివరణ | |
+| `PLAN_INV_AMOUNT_TE` | మొత్తం | |
+| `PLAN_INV_LINE_TE` | NivasGo {plan} ({cycle}) {start} – {end} | |
+| `PLAN_INV_MONTHLY_TE` | నెలవారీ | |
+| `PLAN_INV_ANNUAL_TE` | వార్షిక | |
+| `PLAN_INV_DISCOUNT_TE` | తగ్గింపు / క్రెడిట్ | |
+| `PLAN_INV_TAXABLE_TE` | పన్ను విధించదగిన విలువ | |
+| `PLAN_INV_DUE_TE` | చెల్లించాలి | |
+| `PLAN_INV_PAID_TE` | చెల్లించారు | |
+| `PLAN_INV_VOID_TE` | రద్దు | |
+| `PLAN_INV_FROM_TE` | జారీ చేసినవారు | |
+| `PLAN_INV_TO_TE` | ఎవరికి | |
+| `PLAN_INV_APPLIED_TE` | దరఖాస్తు చేశారు | |
+| `PLAN_INV_PLACE_TE` | సరఫరా ప్రదేశం | |

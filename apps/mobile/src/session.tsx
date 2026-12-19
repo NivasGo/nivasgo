@@ -4,6 +4,7 @@ import {
   createApiClient,
   finishSignup,
   logout as apiLogout,
+  logoutWithRefreshToken,
   me as getMe,
   mergeShortlist,
   passwordLogin as passwordLoginApi,
@@ -430,6 +431,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
             await hook(client).catch(() => undefined); // best effort: logging out must always work
           }
           await apiLogout({ client }).catch(() => undefined);
+        }
+        // The access token may have expired: the stored refresh token still ends the session on the server.
+        const refresh = await SecureStore.getItemAsync(REFRESH_KEY).catch(() => null);
+        if (refresh) {
+          await logoutWithRefreshToken({
+            client: anonymous(),
+            body: { refresh_token: refresh },
+          }).catch(() => undefined);
         }
         await endSession(
           queue,

@@ -1,6 +1,14 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, randomPhone } from "../stack";
-import { en, logIn, openOwnerPage, useEnglish, screenshot, acceptRequestToBook } from "./helpers";
+import {
+  en,
+  logIn,
+  openOwnerPage,
+  useEnglish,
+  screenshot,
+  acceptRequestToBook,
+  confirmWomenOnly,
+} from "./helpers";
 
 const PG = "Sri Sai Ladies Hostel";
 
@@ -53,6 +61,7 @@ test("request to book: owner holds a bed, tenant sees the hold and address, owne
   );
 
   await tenant.getByLabel(en("book.occupation")).fill("Designer");
+  await confirmWomenOnly(tenant);
   // Consent is required: without it the request is not sent.
   await tenant
     .locator("form")
@@ -119,6 +128,7 @@ test("schedule visit: owner confirms, tenant gets the address; tenant can cancel
   await times.first().click();
   await tenant.getByLabel(en("visit.note")).fill("Coming with my father");
   await shot(tenant, "schedule-visit");
+  await confirmWomenOnly(tenant);
   await tenant.getByRole("button", { name: /^Schedule visit · / }).click();
   await expect(tenant).toHaveURL(/\/bookings\?sent=1/);
 
