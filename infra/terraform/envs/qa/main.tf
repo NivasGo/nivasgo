@@ -58,7 +58,7 @@ module "env" {
   app_env               = "staging"
   totp_required         = false
   s3_lock_days          = 7
-  extra_ssm_parameters  = { PAYMENTS_SIMULATED_SECRET = "SecureString", NOTIFY_ALLOWLIST_PHONES = "String", NOTIFY_ALLOWLIST_EMAILS = "String" }
+  extra_ssm_parameters  = { PAYMENTS_SIMULATED_SECRET = "SecureString", NOTIFY_ALLOWLIST_PHONES = "String", NOTIFY_ALLOWLIST_EMAILS = "SecureString" }
   extra_ssm_settings    = var.ssm_settings
   bootstrap_script_path = "${path.root}/../../../../deploy/bootstrap.sh"
 }
