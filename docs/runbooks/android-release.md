@@ -72,9 +72,10 @@ notifications OFF" and builds anyway: the app then shows no alerts button and ev
    projects). Do not use the legacy server key.
 4. Project settings, **Service accounts**, **Generate new private key**: a JSON file downloads. Turn it into one
    line and store it as a SecureString, then delete the download:
-   `aws ssm put-parameter --name /nivasgo/qa/FCM_CREDENTIALS_JSON --type SecureString --overwrite --value "$(jq -c . key.json)"`
-   (repeat for `prod` with the production project or the same one), and set `PUSH_ADAPTER=fcm` for that
-   environment, then redeploy so the API and worker pick both up.
+   QA without local AWS access: `gh secret set FCM_CREDENTIALS_JSON --env infra < key.json`, run the infra.yml task
+   `fcm-key` (stores it on one line, never printed), then `gh secret delete FCM_CREDENTIALS_JSON --env infra`.
+   With AWS access: `aws ssm put-parameter --name /nivasgo/<env>/FCM_CREDENTIALS_JSON --type SecureString --overwrite --value "$(jq -c . key.json)"`.
+   QA has `PUSH_ADAPTER=fcm` (envs/qa); prod sets it the same way. Redeploy so the API and worker pick both up.
 5. Rebuild the app with the file in place (`pnpm android:release play-aab --api=prod`) and, if that version was already
    uploaded, raise `versionCode` first.
 6. Check: sign in on a real phone, Account, "Get alerts on this phone", then Admin, Integrations, send a test push.

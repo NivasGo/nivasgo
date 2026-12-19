@@ -56,7 +56,7 @@ variable "ssm_settings" {
   default = {
     SMS_ADAPTER              = "log"
     WHATSAPP_ADAPTER         = "log"
-    PUSH_ADAPTER             = "log"
+    PUSH_ADAPTER             = "fcm"
     NOTIFY_ALLOWLIST_MODE    = "on"
     PAYMENTS_PROVIDER        = "simulated"
     ALLOW_SIMULATED_PAYMENTS = "true"
