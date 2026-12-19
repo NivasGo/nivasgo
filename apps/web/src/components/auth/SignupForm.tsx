@@ -133,7 +133,7 @@ export function SignupForm({
       <div
         role="radiogroup"
         aria-label={tr("signup.iAm")}
-        className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2"
+        className="grid grid-cols-1 gap-2.5 min-[26rem]:grid-cols-2"
       >
         {CHOICES.map((c) => {
           const on = chosen === c.value;
