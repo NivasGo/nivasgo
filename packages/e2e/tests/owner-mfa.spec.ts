@@ -4,7 +4,7 @@ import { WEB_URL, clearRateLimits, messageFromMailpit } from "../stack";
 import { cookieNamed, en, logIn, useEnglish } from "./helpers";
 
 // Owners: an optional authenticator app from Account, then required on owner screens after each login, and a
-// "New device logged in" notice. Uses the third seeded owner (no other spec logs in as them) and removes the
+// "New login to your NivasGo account" notice. Uses the third seeded owner (no other spec logs in as them) and removes the
 // authenticator again at the end, so the test can run repeatedly.
 const OWNER = "+919000010003";
 
@@ -47,8 +47,8 @@ test("owner: add an authenticator, log in on a new device, verify, remove it", a
   // The owner has a verified email, so the notice is an email, not an SMS (ADR 0022, 2026-12-05).
   // Its subject is in the owner's language (this seed owner's is Telugu).
   const notice = await Promise.any([
-    messageFromMailpit("new device logged in", since),
-    messageFromMailpit("కొత్త పరికరం నుండి లాగిన్", since),
+    messageFromMailpit("New login to your NivasGo account", since),
+    messageFromMailpit("మీ NivasGo ఖాతాలోకి కొత్త లాగిన్", since),
   ]);
   expect(notice).toBeTruthy();
 
