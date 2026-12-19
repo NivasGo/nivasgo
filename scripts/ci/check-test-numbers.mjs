@@ -25,6 +25,7 @@ const SKIP = [
   /^apps\/api\/db\/migrations\//,
   /^infra\/terraform\//,
   /^scripts\/ci\/check-test-numbers\.mjs$/, // its own canaries
+  /^scripts\/ci\/check-doc-images\.mjs$/, // its canaries (OCR check of doc screenshots)
 ];
 
 export function findBadNumbers(text) {
