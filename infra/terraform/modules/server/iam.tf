@@ -166,6 +166,22 @@ data "aws_iam_policy_document" "box" {
     resources = [var.ses_identity_arn]
   }
 
+  # In the SES sandbox the recipient (a verified address identity) is authorised too. Still only from an address
+  # at this environment's domain, so the box cannot send as anyone else.
+  dynamic "statement" {
+    for_each = var.ses_sandbox_recipients ? [1] : []
+    content {
+      sid       = "SandboxRecipients"
+      actions   = ["ses:SendEmail", "ses:SendRawEmail"]
+      resources = [replace(var.ses_identity_arn, "/identity\\/.*$/", "identity/*")]
+      condition {
+        test     = "StringLike"
+        variable = "ses:FromAddress"
+        values   = ["*@${element(split("/", var.ses_identity_arn), 1)}"]
+      }
+    }
+  }
+
   # --- ECR: pull the nivasgo/* images -------------------------------------------------------------------------
   statement {
     sid       = "EcrLogin"

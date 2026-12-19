@@ -81,6 +81,7 @@ module "server" {
   termination_protection = var.termination_protection
   bucket_arns            = module.storage.bucket_arns
   ses_identity_arn       = module.ses.identity_arn
+  ses_sandbox_recipients = var.ses_sandbox_recipients
   ssm_parameters         = local.placeholders
   ssm_settings           = local.app_settings
   bootstrap_script_path  = var.bootstrap_script_path

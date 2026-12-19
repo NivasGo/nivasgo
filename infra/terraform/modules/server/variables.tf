@@ -138,3 +138,9 @@ variable "bootstrap_script_path" {
   description = "Path to deploy/bootstrap.sh in this checkout. Embedded in user_data at apply time; plan fails if it is missing."
   type        = string
 }
+
+variable "ses_sandbox_recipients" {
+  description = "SES sandbox (QA): also allow sending to the verified recipient identities, still only from an address at this environment's domain."
+  type        = bool
+  default     = false
+}
