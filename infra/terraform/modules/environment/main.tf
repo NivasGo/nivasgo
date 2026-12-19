@@ -34,6 +34,8 @@ locals {
     EMAIL_ADAPTER          = "ses"
     EMAIL_FROM             = "NivasGo <no-reply@${var.site_domain}>"
     SES_REGION             = var.ses_region
+    SES_CONFIGURATION_SET  = module.ses.configuration_set_name
+    SES_SNS_TOPIC_ARNS     = module.ses.events_topic_arn
   }, var.extra_ssm_settings)
 
   placeholders = { for k, v in merge(var.ssm_parameters, var.extra_ssm_parameters) : k => v if !contains(keys(local.app_settings), k) }
@@ -67,24 +69,25 @@ module "ses" {
 }
 
 module "server" {
-  source                 = "../server"
-  env                    = var.env
-  site_domain            = var.site_domain
-  site_hostnames         = local.site_hostnames
-  zone_id                = data.aws_route53_zone.this.zone_id
-  instance_type          = var.instance_type
-  cpu_credits            = var.cpu_credits
-  root_volume_gb         = var.root_volume_gb
-  vpc_cidr               = var.vpc_cidr
-  log_retention_days     = var.log_retention_days
-  daily_snapshots        = var.daily_snapshots
-  termination_protection = var.termination_protection
-  bucket_arns            = module.storage.bucket_arns
-  ses_identity_arn       = module.ses.identity_arn
-  ses_sandbox_recipients = var.ses_sandbox_recipients
-  ssm_parameters         = local.placeholders
-  ssm_settings           = local.app_settings
-  bootstrap_script_path  = var.bootstrap_script_path
+  source                    = "../server"
+  env                       = var.env
+  site_domain               = var.site_domain
+  site_hostnames            = local.site_hostnames
+  zone_id                   = data.aws_route53_zone.this.zone_id
+  instance_type             = var.instance_type
+  cpu_credits               = var.cpu_credits
+  root_volume_gb            = var.root_volume_gb
+  vpc_cidr                  = var.vpc_cidr
+  log_retention_days        = var.log_retention_days
+  daily_snapshots           = var.daily_snapshots
+  termination_protection    = var.termination_protection
+  bucket_arns               = module.storage.bucket_arns
+  ses_identity_arn          = module.ses.identity_arn
+  ses_configuration_set_arn = module.ses.configuration_set_arn
+  ses_sandbox_recipients    = var.ses_sandbox_recipients
+  ssm_parameters            = local.placeholders
+  ssm_settings              = local.app_settings
+  bootstrap_script_path     = var.bootstrap_script_path
 }
 
 module "monitoring" {

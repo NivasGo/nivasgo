@@ -144,3 +144,8 @@ variable "ses_sandbox_recipients" {
   type        = bool
   default     = false
 }
+
+variable "ses_configuration_set_arn" {
+  description = "The SES configuration set the box sends with (delivery events)."
+  type        = string
+}

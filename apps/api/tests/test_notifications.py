@@ -232,6 +232,46 @@ def test_ses_webhook_rejects_bad_signatures_and_untrusted_certs(client, sns_sign
     assert client.post("/webhooks/ses", content=json.dumps(other_topic)).status_code == 403
 
 
+def _ses_event(kind, message_id):
+    return {"Type": "Notification", "MessageId": f"sns-{kind}", "Timestamp": "2026-12-19T00:00:00Z",
+            "TopicArn": "arn:aws:sns:ap-south-1:123456789012:ses-events",
+            "Message": json.dumps({"eventType": kind, "mail": {"messageId": message_id}})}
+
+
+def _sent_email(conn, message_id):
+    notify(conn, event_key="system.test_email", channels=["email_ses"], language="en", variables={"env": "t"},
+           to_email="someone@example.com")
+    conn.execute("UPDATE notifications_outbox SET status = 'sent', provider_message_id = %s", (message_id,))
+    conn.commit()
+
+
+def test_ses_delivery_events_are_stored_on_the_email_and_a_late_send_does_not_undo_delivery(
+        client, conn, sns_signer):
+    _sent_email(conn, "ses-1")
+    for kind in ("Delivery", "Send"):  # SNS may deliver them out of order
+        r = client.post("/webhooks/ses", content=json.dumps(sns_signer(_ses_event(kind, "ses-1"))))
+        assert r.status_code == 200 and r.json()["status"] == "processed"
+    row = conn.execute("SELECT status, delivery_event, delivery_event_at FROM notifications_outbox").fetchone()
+    assert row["status"] == "sent" and row["delivery_event"] == "Delivery" and row["delivery_event_at"]
+
+
+def test_an_ses_bounce_or_reject_marks_the_email_failed_and_counts_on_the_integrations_page(
+        client, conn, sns_signer):
+    _sent_email(conn, "ses-2")
+    before = conn.execute("SELECT count(*) AS n FROM integration_events WHERE service = 'email' AND NOT ok"
+                          ).fetchone()["n"]
+    r = client.post("/webhooks/ses", content=json.dumps(sns_signer(_ses_event("Reject", "ses-2"))))
+    assert r.status_code == 200
+    row = conn.execute("SELECT status, delivery_event, last_error FROM notifications_outbox").fetchone()
+    assert row == {"status": "failed", "delivery_event": "Reject", "last_error": "SesEvent: Reject"}
+    after = conn.execute("SELECT count(*) AS n FROM integration_events WHERE service = 'email' AND NOT ok"
+                         ).fetchone()["n"]
+    assert after == before + 1
+    # An event for a message we never sent changes nothing.
+    r = client.post("/webhooks/ses", content=json.dumps(sns_signer(_ses_event("Delivery", "unknown"))))
+    assert r.status_code == 200
+
+
 def test_every_email_template_renders_subject_and_body_without_placeholders():
     """Each email (and any template with a subject) fills every {variable} in its subject and body."""
     from app.notifications.catalog import CATALOG
