@@ -16,9 +16,9 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
 } from "react-native";
+import { placeParams, WherePicker } from "@/WherePicker";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon, type IconName } from "@/Icon";
 import { ListingCard } from "@/ListingCard";
@@ -28,7 +28,7 @@ import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
 import { BUDGETS, istDatePlus, KINDS, toParams, type Kind } from "@/search-core";
 import { Option, Sheet } from "@/Sheet";
-import { color, font, tokens, TEXT_SCALING } from "@/theme";
+import { color, tokens } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
 // docs/design/photos through app/photos.py (apps/api/scripts/site_photos.py). No people.
@@ -239,6 +239,8 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
   const { locale, tr } = useLocale();
   const [kind, setKind] = useState<Kind | "all">("all");
   const [where, setWhere] = useState("");
+  const [picker, setPicker] = useState(false);
+  const { city, setCity } = useCity();
   const [who, setWho] = useState<"" | "girls" | "boys">("");
   const [moveIn, setMoveIn] = useState("");
   const [budget, setBudget] = useState(-1);
@@ -295,22 +297,41 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
           );
         })}
       </ScrollView>
+      <WherePicker
+        open={picker}
+        onClose={() => setPicker(false)}
+        city={city}
+        onCity={setCity}
+        initial={where}
+        onSubmitText={(text, c) => {
+          setPicker(false);
+          setWhere(text);
+          setCity(c);
+        }}
+        onPickPlace={(p, c) => {
+          setPicker(false);
+          setCity(c);
+          if (p.kind === "listing" && p.slug) return router.push(`/listing/${p.slug}`);
+          const params = placeParams(p);
+          if (params) router.push({ pathname: "/search", params: { city: c, ...params } });
+        }}
+      />
       <View style={s.fields}>
         <View style={s.field}>
           <Txt size="label" tone="muted">
             {tr("home.search.where")}
           </Txt>
-          <TextInput
-            {...TEXT_SCALING}
-            value={where}
-            onChangeText={(v) => setWhere(v.slice(0, 80))}
-            placeholder={tr("home.search.wherePlaceholder")}
-            placeholderTextColor={color["ink-subtle"]}
+          <Pressable
+            accessibilityRole="button"
             accessibilityLabel={tr("home.search.where")}
-            returnKeyType="search"
-            onSubmitEditing={submit}
-            style={[font(locale, "regular", "value"), s.input]}
-          />
+            onPress={() => setPicker(true)}
+            style={s.input}
+            testID="home-where"
+          >
+            <Txt tone={where ? "ink" : "muted"} numberOfLines={1}>
+              {where || tr("home.search.wherePlaceholder")}
+            </Txt>
+          </Pressable>
         </View>
         <PickField
           label={tr("home.search.who")}

@@ -44,6 +44,7 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
         { href: "/contact", label: label("footer.contact") },
         { href: "/safety", label: label("footer.safety") },
         { href: "/legal/grievance", label: label("legal.nav.grievance") },
+        { href: "/delete-account", label: label("deleteAccount.footer") },
       ],
     },
   ];

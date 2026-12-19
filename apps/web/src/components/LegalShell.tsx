@@ -20,6 +20,7 @@ const NAV = [
   { href: "/legal/privacy", key: "legal.nav.privacy" },
   { href: "/legal/refunds", key: "legal.nav.refunds" },
   { href: "/legal/grievance", key: "legal.nav.grievance" },
+  { href: "/delete-account", key: "deleteAccount.footer" },
 ] as const;
 
 export type LegalSection = { id: string; title: string };

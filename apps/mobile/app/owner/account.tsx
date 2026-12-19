@@ -3,7 +3,8 @@ import { AuthenticatorSettings } from "@/Authenticator";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import { PasswordSettings } from "@/PasswordSettings";
-import { Screen } from "@/screen";
+import { router } from "expo-router";
+import { Row, Screen } from "@/screen";
 import { useSession } from "@/session";
 import { Button, Txt } from "@/ui";
 
@@ -30,6 +31,7 @@ export default function OwnerAccount() {
           {tr("login.loggedInAs", { name: user.name ?? user.phone })}
         </Txt>
       )}
+      <Row label={tr("account.data")} onPress={() => router.push("/account/privacy")} />
       <PasswordSettings />
       <AuthenticatorSettings />
       <Button kind="secondary" label={tr("logout")} onPress={logout} />
