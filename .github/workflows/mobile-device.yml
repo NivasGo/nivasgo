@@ -29,7 +29,7 @@ env:
   MAESTRO_CLI_NO_ANALYTICS: "1"
   MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED: "true"
   MAESTRO_DRIVER_STARTUP_TIMEOUT: "180000"
-  # Built as the preview variant (app id in.nivasgo.app.preview; apps/mobile/app.config.ts), release mode: the
+  # Built as the preview variant (app id com.nivasgo.app.preview; apps/mobile/app.config.ts), release mode: the
   # JavaScript is bundled into the APK, so no Metro server is needed.
   APP_VARIANT: preview
   # The emulator reaches the host's API through 10.0.2.2.

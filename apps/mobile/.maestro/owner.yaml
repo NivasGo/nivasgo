@@ -1,6 +1,6 @@
 # Owner: log in, accept the tenant's request to book (tenant.yaml runs first), record rent.
 # Demo owner from apps/api/scripts/seed.py: Anjali R. +919000010002, Green Nest Living (owns Orchid House).
-appId: in.nivasgo.app.preview
+appId: com.nivasgo.app.preview
 env:
   PHONE: "+919000010002"
 ---

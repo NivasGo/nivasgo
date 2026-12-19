@@ -73,7 +73,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     slug: config.slug ?? "nivasgo",
     ios: {
       ...config.ios,
-      bundleIdentifier: `in.nivasgo.app${suffix}`,
+      bundleIdentifier: `com.nivasgo.app${suffix}`,
       ...(webHost ? { associatedDomains: [`applinks:${webHost}`] } : {}),
       infoPlist: {
         ...config.ios?.infoPlist,
@@ -86,7 +86,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     android: {
       ...config.android,
-      package: `in.nivasgo.app${suffix}`,
+      package: `com.nivasgo.app${suffix}`,
       allowBackup: false,
       ...(process.env.GOOGLE_SERVICES_FILE
         ? { googleServicesFile: process.env.GOOGLE_SERVICES_FILE }

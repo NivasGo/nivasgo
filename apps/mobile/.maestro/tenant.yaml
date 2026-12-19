@@ -4,7 +4,7 @@
 # Every POST here (code, visit, booking) must arrive with its body, or the next wait fails (#53).
 # Demo data from apps/api/scripts/seed.py: Demo Tenant +919000019997; Orchid House (Green Nest Living); Garden View
 # PG (a PG with this week's menu and a full room type: 3 sharing, non-AC, common bathroom).
-appId: in.nivasgo.app.preview
+appId: com.nivasgo.app.preview
 env:
   LISTING: Orchid House
   PG: Garden View PG
