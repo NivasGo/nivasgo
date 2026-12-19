@@ -32,6 +32,6 @@ env:
 - tapOn:
     id: tab-account
 - extendedWaitUntil:
-    visible: Log in to NivasGo
+    visible: Welcome back
     timeout: 30000
 - takeScreenshot: ${output.shot}-largefont-4-login
