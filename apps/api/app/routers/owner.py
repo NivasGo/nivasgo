@@ -225,6 +225,11 @@ class ListingEdit(BaseModel):
         return self
 
 
+class OwnLocation(BaseModel):
+    lat: float
+    lng: float
+
+
 class PropertySettings(BaseModel):
     id: UUID
     slug: str
@@ -236,6 +241,8 @@ class PropertySettings(BaseModel):
     locality_slug: str
     city_slug: str
     has_location: bool
+    location: OwnLocation | None = Field(
+        description="The exact pin, for the owner's own operator only (never on public endpoints; ADR 0016)")
     listed: bool
     suspension_reason: str | None = Field(description="Set while NivasGo has suspended the listing: why")
     food_included: bool
@@ -262,10 +269,14 @@ class PropertySettings(BaseModel):
 
 
 def _settings(conn, property_id: UUID) -> dict:
-    return conn.execute(
+    row = conn.execute(
         """SELECT p.*, p.kind::text AS kind, p.gender_policy::text AS gender_policy, l.slug AS locality_slug,
-                  l.city_slug, p.location IS NOT NULL AS has_location
+                  l.city_slug, p.location IS NOT NULL AS has_location,
+                  ST_Y(p.location::geometry) AS loc_lat, ST_X(p.location::geometry) AS loc_lng
            FROM properties p JOIN localities l ON l.id = p.locality_id WHERE p.id = %s""", (property_id,)).fetchone()
+    lat, lng = row.pop("loc_lat"), row.pop("loc_lng")
+    row["location"] = {"lat": lat, "lng": lng} if lat is not None and lng is not None else None
+    return row
 
 
 @router.get("/properties/{property_id}/settings", response_model=PropertySettings)

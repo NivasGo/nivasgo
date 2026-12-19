@@ -253,3 +253,28 @@ def test_owner_sees_waitlist_counts_per_room_type_only(client, db, world):
     assert client.get(url, headers=world["other"]["h"]).status_code == 404
     assert client.get(url, headers=world["staff"]["h"]).status_code == 403
     assert client.get(url).status_code == 401
+
+
+# --- the owner's own pin ------------------------------------------------------------------------------------
+
+def test_owner_sees_the_exact_pin_of_their_own_property_and_nobody_else_does(client, db, world):
+    listing = make_listing(db, world["op"], "Pinned PG", locality="ameerpet", point=AMEERPET_METRO)
+    url = f"/v1/properties/{listing['id']}/settings"
+    s = client.get(url, headers=world["owner"]["h"]).json()
+    assert s["has_location"] is True
+    assert s["location"] == pytest.approx({"lat": AMEERPET_METRO[0], "lng": AMEERPET_METRO[1]})
+    # Another operator: 404 and no body with a location.
+    r = client.get(url, headers=world["other"]["h"])
+    assert r.status_code == 404 and "location" not in r.text.replace("location_", "")
+    # No pin yet: null.
+    db.execute("UPDATE properties SET location = NULL WHERE id = %s", (listing["id"],))
+    assert client.get(url, headers=world["owner"]["h"]).json()["location"] is None
+
+
+def test_public_listing_endpoints_never_carry_the_exact_pin(client, db, world):
+    listing = make_listing(db, world["op"], "Public PG", locality="ameerpet", point=AMEERPET_METRO)
+    exact = f"{AMEERPET_METRO[0]}"
+    for path in ("/v1/public/listings?city=hyderabad", f"/v1/public/listings/{listing['slug']}"):
+        r = client.get(path)
+        assert r.status_code == 200, path
+        assert exact not in r.text and "has_location" not in r.text

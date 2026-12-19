@@ -1394,6 +1394,8 @@ export const hi: Record<MessageKey, string> = {
   "oc.le.transit.unreviewed": "अभी जाँचा नहीं",
   "oc.le.transit.confirmed": "पुष्टि हुई",
   "oc.le.transit.hidden": "आपकी लिस्टिंग से छिपाया गया",
+  "oc.le.mapLabel": "इस प्रॉपर्टी की जगह का नक्शा",
+  "oc.le.pinCurrent": "मौजूदा पिन",
   "oc.le.noPin": "अभी नक्शे का पिन नहीं। पिन लगाने के लिए पता खोजें।",
   "oc.le.noMatches": "कोई मिलती जगह नहीं मिली। इलाका या लैंडमार्क आज़माएँ।",
   "oc.le.manager": "मैनेजर के रूप में दिखने वाला नाम",

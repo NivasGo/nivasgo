@@ -1446,6 +1446,8 @@ export const en = {
   "oc.le.transit.unreviewed": "Not checked yet",
   "oc.le.transit.confirmed": "Confirmed",
   "oc.le.transit.hidden": "Hidden from your listing",
+  "oc.le.mapLabel": "Map of this property's location",
+  "oc.le.pinCurrent": "Current pin",
   "oc.le.noPin": "No map pin yet. Search the address to set one.",
   "oc.le.noMatches": "No matching place found. Try the locality or a landmark.",
   "oc.le.manager": "Name shown as manager",

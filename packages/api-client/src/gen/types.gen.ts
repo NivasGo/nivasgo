@@ -6848,6 +6848,20 @@ export type Overview = {
 };
 
 /**
+ * OwnLocation
+ */
+export type OwnLocation = {
+    /**
+     * Lat
+     */
+    lat: number;
+    /**
+     * Lng
+     */
+    lng: number;
+};
+
+/**
  * OwnerFactsOut
  */
 export type OwnerFactsOut = {
@@ -9183,6 +9197,10 @@ export type PropertySettings = {
      * Has Location
      */
     has_location: boolean;
+    /**
+     * The exact pin, for the owner's own operator only (never on public endpoints; ADR 0016)
+     */
+    location: OwnLocation | null;
     /**
      * Listed
      */

@@ -3,7 +3,7 @@
 import { tokens } from "@nivasgo/ui-tokens";
 import { useEffect, useRef, useState } from "react";
 
-export type MapPin = { lat: number; lng: number; label: string; href?: string };
+export type MapPin = { lat: number; lng: number; label: string; href?: string; selected?: boolean };
 export type MapCircle = { lat: number; lng: number; radiusM: number };
 
 type Provider = "google" | "ola" | "mappls";
@@ -24,6 +24,7 @@ export function MapCanvas({
   height = 320,
   provider: providerName,
   apiKey: key,
+  onPick,
 }: {
   pins: MapPin[];
   circles?: MapCircle[];
@@ -35,6 +36,8 @@ export function MapCanvas({
   provider: string;
   /** Browser key restricted to our domains (public by design; never the API's server key). */
   apiKey: string;
+  /** Clicking a pin calls this with its index (pins without href). */
+  onPick?: (index: number) => void;
 }) {
   const provider = providerName as Provider | "";
   const live = (provider === "google" || provider === "ola" || provider === "mappls") && key !== "";
@@ -52,18 +55,18 @@ export function MapCanvas({
         }
       : { lat: 17.385, lng: 78.4867 };
     const zoom = circles.length === 1 && pins.length === 0 ? 14 : 12;
-    draw(provider as Provider, key, el.current, center, zoom, pins, circles).catch(() => {
+    draw(provider as Provider, key, el.current, center, zoom, pins, circles, onPick).catch(() => {
       if (!cancelled) setFailed(true);
     });
     return () => {
       cancelled = true;
     };
-  }, [live, provider, key, pins, circles]);
+  }, [live, provider, key, pins, circles, onPick]);
 
   if (!live || failed) {
     return (
       <figure className="flex flex-col gap-2">
-        <SchematicMap pins={pins} circles={circles} label={label} height={height} />
+        <SchematicMap pins={pins} circles={circles} label={label} height={height} onPick={onPick} />
         <figcaption className="text-small text-ink-muted">
           {failed ? failedNote : fallbackNote}
         </figcaption>
@@ -116,12 +119,13 @@ async function draw(
   zoom: number,
   pins: MapPin[],
   circles: MapCircle[],
+  onPick?: (index: number) => void,
 ) {
   const w = window as any;
   const teal = tokens.color.ink;
   if (provider === "google") {
     await loadScript(
-      `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly`,
+      `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async`,
       "google",
     );
     const g = w.google.maps;
@@ -135,10 +139,17 @@ async function draw(
         fillColor: teal,
         fillOpacity: 0.16,
       });
-    for (const p of pins) {
-      const m = new g.Marker({ map, position: p, title: p.label });
+    pins.forEach((p, i) => {
+      const m = new g.Marker({
+        map,
+        position: p,
+        title: p.label,
+        zIndex: p.selected ? 1000 : undefined,
+        animation: p.selected ? g.Animation.BOUNCE : undefined,
+      });
       if (p.href) m.addListener("click", () => (window.location.href = p.href!));
-    }
+      else if (onPick) m.addListener("click", () => onPick(i));
+    });
     return;
   }
   if (provider === "ola") {
@@ -217,11 +228,13 @@ function SchematicMap({
   circles,
   label,
   height,
+  onPick,
 }: {
   pins: MapPin[];
   circles: MapCircle[];
   label: string;
   height: number;
+  onPick?: (index: number) => void;
 }) {
   const W = 800;
   const H = Math.round((height / 320) * 400);
@@ -270,8 +283,8 @@ function SchematicMap({
             <circle
               cx={sx(p.lng)}
               cy={sy(p.lat)}
-              r="7"
-              className="fill-ink stroke-surface"
+              r={p.selected ? 10 : 7}
+              className={p.selected ? "fill-available stroke-ink" : "fill-ink stroke-surface"}
               strokeWidth="2"
             />
             <text
@@ -289,6 +302,10 @@ function SchematicMap({
           <a key={i} href={p.href} aria-label={p.label}>
             {body}
           </a>
+        ) : onPick ? (
+          <g key={i} onClick={() => onPick(i)} className="cursor-pointer">
+            {body}
+          </g>
         ) : (
           <g key={i}>{body}</g>
         );

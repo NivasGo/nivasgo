@@ -1383,6 +1383,8 @@ export const te: Record<MessageKey, string> = {
   "oc.le.transit.unreviewed": "ఇంకా చూడలేదు",
   "oc.le.transit.confirmed": "నిర్ధారించారు",
   "oc.le.transit.hidden": "మీ లిస్టింగ్ నుండి దాచారు",
+  "oc.le.mapLabel": "ఈ ప్రాపర్టీ స్థానం మ్యాప్",
+  "oc.le.pinCurrent": "ప్రస్తుత పిన్",
   "oc.le.noPin": "ఇంకా మ్యాప్ పిన్ లేదు. చిరునామా వెతికి పెట్టండి.",
   "oc.le.noMatches": "సరిపోయే స్థలం కనిపించలేదు. ప్రాంతం లేదా గుర్తుతో ప్రయత్నించండి.",
   "oc.le.manager": "మేనేజర్‌గా చూపే పేరు",

@@ -58538,6 +58538,24 @@
         ],
         "title": "Overview"
       },
+      "OwnLocation": {
+        "properties": {
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lng": {
+            "type": "number",
+            "title": "Lng"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "title": "OwnLocation"
+      },
       "OwnerFactsOut": {
         "properties": {
           "operator_id": {
@@ -62934,6 +62952,17 @@
             "type": "boolean",
             "title": "Has Location"
           },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OwnLocation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The exact pin, for the owner's own operator only (never on public endpoints; ADR 0016)"
+          },
           "listed": {
             "type": "boolean",
             "title": "Listed"
@@ -63145,6 +63174,7 @@
           "locality_slug",
           "city_slug",
           "has_location",
+          "location",
           "listed",
           "suspension_reason",
           "food_included",
