@@ -1,0 +1,5 @@
+#!/bin/sh
+# Refuses a commit whose staged images show a real QA account, a Gmail address or a real mobile number (OCR), or
+# sit in a private folder. Installed by `pnpm install` (the root "prepare" script sets core.hooksPath=.githooks).
+git diff --cached --name-only --diff-filter=AM | grep -qiE '\.(png|jpe?g|webp|gif)$' || exit 0
+exec node scripts/ci/check-doc-images.mjs --staged

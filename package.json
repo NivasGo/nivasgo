@@ -6,6 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "dev": "node scripts/dev.mjs",
     "dev:down": "docker compose -f infra/docker-compose.yml down",
     "dev:mobile": "pnpm --filter @nivasgo/mobile dev",

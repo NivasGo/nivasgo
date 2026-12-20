@@ -57,3 +57,13 @@ packages/e2e/screenshots/
 .local/
 .shots/
 lighthouse-a11y.json
+
+# Private screenshots (real QA accounts) never enter the repo: keep them in the session scratchpad. The pre-commit
+# hook and CI (scripts/ci/check-doc-images.mjs) also refuse images in these folders if they are forced in.
+**/private/
+**/_private/
+**/scratchpad/
+# Past private shot folders (real QA accounts), in case a copy turns up again.
+docs/qa/2026-12-08-tenant-link/
+docs/qa/2026-12-17-qa-aws/
+docs/qa/2026-12-17-qa-walk/
