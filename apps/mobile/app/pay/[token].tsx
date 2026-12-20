@@ -7,9 +7,10 @@ import {
   type PayLink,
   type UpiPayment,
 } from "@nivasgo/api-client";
-import { errorMessage, formatPaise } from "@nivasgo/i18n";
+import { errorMessage, formatMonthName, formatPaise } from "@nivasgo/i18n";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
+import { View } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import { publicApi } from "@/data";
 import { useLocale } from "@/locale";
@@ -100,6 +101,33 @@ export default function PayLinkScreen() {
           <Txt weight="bold" size="h2">
             {formatPaise(link.amount_paise)}
           </Txt>
+          {link.purpose === "rent" && link.pending && link.pending.electricity.length > 0 && (
+            <View style={{ gap: 4 }} testID="pay-parts">
+              <Txt tone="muted">
+                {tr("pay.rentPart", { amount: formatPaise(link.pending.rent_paise) })}
+              </Txt>
+              {link.pending.electricity.map((e) => (
+                <View
+                  key={e.month}
+                  style={{
+                    flexDirection: "row",
+                    flexWrap: "wrap",
+                    justifyContent: "space-between",
+                    gap: 8,
+                  }}
+                >
+                  <Txt tone="muted" style={{ flexShrink: 1 }}>
+                    {tr("pay.electricityLine", {
+                      month: formatMonthName(locale, e.month),
+                      units: e.units,
+                      rate: formatPaise(e.unit_paise),
+                    })}
+                  </Txt>
+                  <Txt tone="muted">{formatPaise(e.unpaid_paise)}</Txt>
+                </View>
+              ))}
+            </View>
+          )}
           {link.status === "paid" && link.receipt_number && (
             <Note>{tr("pay.paid", { number: link.receipt_number })}</Note>
           )}

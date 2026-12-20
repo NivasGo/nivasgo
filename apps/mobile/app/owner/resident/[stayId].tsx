@@ -21,6 +21,7 @@ import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import type { PoliceStatus } from "@/queue-core";
 import { useOwner, canSeeResidents } from "@/owner";
+import { MeterCard } from "@/MeterCard";
 import { RecordPayment } from "@/RecordPayment";
 import { ResidentInvite } from "@/ResidentInvite";
 import { Field, Note, QueueBanner, Screen, s } from "@/screen";
@@ -266,6 +267,8 @@ export default function ResidentScreen() {
               consentPending={res.consent_method === "pending"}
             />
           )}
+
+          {!res.move_out_date && <MeterCard stayId={stayId} onSaved={load} />}
 
           <View style={s.panel}>
             <Txt weight="semibold">{tr("oc.col.police")}</Txt>
