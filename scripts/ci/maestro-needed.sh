@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Does a pull request need the Maestro flows on the Android emulator (.github/workflows/mobile-device.yml)?
+# Does a change set need the Maestro flows on the Android emulator (run on this PC before merging; docs/runbooks/mobile-device-tests.md)?
 #
 # Reads the changed file paths (one per line) on stdin and prints "true" or "false". When unsure it says true:
 # only a change made entirely of files that cannot reach the app skips the emulator (Srini, 2026-12-07). Those are

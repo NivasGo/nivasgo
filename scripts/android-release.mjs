@@ -36,6 +36,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -113,6 +114,18 @@ function selfTest() {
   assert(redact("pw is s3cretpw ok", ["s3cretpw", "ab"]) === "pw is *** ok", "redact");
   assert(outputName("play-aab", "1.0.0", 1) === "NivasGo-1.0.0-v1.aab", "aab name");
   assert(outputName("qa-apk", "1.0.0", 1) === "NivasGo-1.0.0-v1.apk", "apk name");
+  const files = [
+    "NivasGo-1.0.0-v2.aab",
+    "NivasGo-1.0.0-v2.txt",
+    "NivasGo-1.0.0-v10.apk",
+    "NivasGo-1.1.0-v9.aab",
+    "NivasGo-1.0.0-v3.apk",
+    "notes.md",
+  ];
+  assert(
+    buildsToDelete(files, 3).join() === "NivasGo-1.0.0-v2.aab,NivasGo-1.0.0-v2.txt",
+    "keep the last 3 builds",
+  );
   console.log("android-release self-test ok");
 }
 
@@ -312,23 +325,33 @@ async function main() {
   const app = JSON.parse(readFileSync(join(ROOT, "apps/mobile", "app.json"), "utf8")).expo;
   const version = app.version;
   const versionCode = app.android.versionCode;
+  // --variant=preview: the emulator check before merging app changes (com.nivasgo.app.preview, what the Maestro
+  // flows open; docs/runbooks/mobile-device-tests.md). Local API only, no push, never in .local/release.
+  const preview = flags.variant === "preview";
+  if (flags.variant && !preview) throw new Error("--variant takes only preview");
+  if (preview && (target !== "qa-apk" || flags.api !== "local"))
+    throw new Error("--variant=preview needs qa-apk and --api=local");
   const gsPath =
     typeof flags["google-services"] === "string"
       ? resolve(flags["google-services"])
       : join(main, ".local/google-services.json");
-  const googleServices = existsSync(gsPath) ? gsPath : null;
+  const googleServices = !preview && existsSync(gsPath) ? gsPath : null;
   if (!googleServices)
     console.warn("android-release: no google-services.json: this build has push notifications OFF");
-  const out = resolve(typeof flags.out === "string" ? flags.out : join(main, ".local/release"));
+  const out = resolve(
+    typeof flags.out === "string"
+      ? flags.out
+      : join(main, preview ? ".local/emulator-check" : ".local/release"),
+  );
   // Older builds are kept: each new build needs the next versionCode (apps/mobile/app.json).
-  if (existsSync(join(out, outputName(target, version, versionCode))))
+  if (!preview && existsSync(join(out, outputName(target, version, versionCode))))
     throw new Error(
       `${outputName(target, version, versionCode)} already exists: raise android.versionCode in apps/mobile/app.json`,
     );
 
   const env = {
     ...process.env,
-    APP_VARIANT: "production",
+    APP_VARIANT: preview ? "preview" : "production",
     EXPO_PUBLIC_API_URL: api.api,
     EXPO_PUBLIC_WEB_URL: api.web,
     NIVASGO_ALLOW_CLEARTEXT: api.cleartext ? "1" : "0",
@@ -376,15 +399,43 @@ async function main() {
   }
   if (!existsSync(built)) throw new Error(`Gradle finished but ${built} is missing`);
   mkdirSync(out, { recursive: true });
-  const dest = join(out, outputName(target, version, versionCode));
+  const dest = join(
+    out,
+    preview ? `NivasGo-${version}-preview.apk` : outputName(target, version, versionCode),
+  );
   copyFileSync(built, dest);
-  writeSidecar(dest, { target, api: api.api, version, versionCode });
+  if (!preview) {
+    writeSidecar(dest, { target, api: api.api, version, versionCode });
+    keepLastBuilds(out, 3);
+  }
   console.log(
     `android-release: wrote ${dest} (${Math.round(statSync(dest).size / 1024 / 1024)} MB)`,
   );
 }
 
 /** NivasGo-<version>-build<n>.txt next to the file: one line per built file (commit, API, checksum, time). */
+/** Keeps the files of the newest `keep` builds (by versionCode) in the release folder; deletes older ones. */
+export function buildsToDelete(names, keep) {
+  const re = /^NivasGo-.+-v(\d+)\.(aab|apk|txt)$/;
+  const codes = [
+    ...new Set(
+      names
+        .map((n) => re.exec(n)?.[1])
+        .filter(Boolean)
+        .map(Number),
+    ),
+  ].sort((a, b) => b - a);
+  const old = new Set(codes.slice(keep));
+  return names.filter((n) => old.has(Number(re.exec(n)?.[1])));
+}
+
+function keepLastBuilds(dir, keep) {
+  for (const name of buildsToDelete(readdirSync(dir), keep)) {
+    rmSync(join(dir, name));
+    console.log(`android-release: removed old build ${name} (keeping the last ${keep})`);
+  }
+}
+
 function writeSidecar(dest, { target, api, version, versionCode }) {
   const git = (...a) => spawnSync("git", a, { cwd: ROOT, encoding: "utf8" }).stdout.trim();
   const commit = git("rev-parse", "HEAD");

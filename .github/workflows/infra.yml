@@ -69,7 +69,7 @@ jobs:
   infra:
     name: ${{ inputs.task }}
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, nivasgo]
     environment: infra
     timeout-minutes: 45
     steps:

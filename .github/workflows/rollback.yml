@@ -30,7 +30,7 @@ permissions:
 jobs:
   rollback:
     name: Redeploy ${{ inputs.sha }} to ${{ inputs.env }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, nivasgo]
     environment:
       name: ${{ inputs.env }}
       url: https://${{ vars.SITE_DOMAIN || (inputs.env == 'prod' && 'nivasgo.com' || 'qa.nivasgo.com') }}

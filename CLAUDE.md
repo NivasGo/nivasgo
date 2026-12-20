@@ -11,7 +11,11 @@ Platform for PGs and hostels in Telangana and Andhra Pradesh (Hyderabad, Vijayaw
 ## Working rules
 
 - Run only the tests for files you changed; CI runs the full suite.
-- One PR per feature.
+- Fewer, bigger PRs: group related fixes into one PR per batch.
+- CI runs on the self-hosted runner on this PC (docs/runbooks/ci-runner.md; Actions budget $0, no GitHub-hosted
+  runners): only the jobs a change needs, no re-run after merge, no artifacts, no extra jobs "just to check".
+- Before merging any batch that touches `apps/mobile`, run the emulator check on this PC (Maestro;
+  docs/runbooks/mobile-device-tests.md) and put the result in the PR. It is not in CI.
 - Reports to Srini: 15 lines max. What shipped (PR + commit), what needs Srini, what's next.
 - A report says what you saw on screen at which sizes, with the screenshot paths. Test counts are supporting evidence only.
 - Ask Srini before starting anything you estimate at over 2 hours: give the estimate and the plan in a few lines.
@@ -248,7 +252,7 @@ Override with `NIVASGO_*_PORT` env vars. See `docs/runbooks/local-dev-windows.md
 
 ## Merging pull requests
 
-- `main` is protected: changes land only through PRs with every CI job green.
+- Changes land on `main` only through PRs with every CI job green.
 - Claude may merge its own PR (merge commit, not squash) when **all** of these hold: CI is fully
   green, the definition of done above is met, and the PR description lists what was skipped,
   stubbed or assumed.
@@ -257,3 +261,5 @@ Override with `NIVASGO_*_PORT` env vars. See `docs/runbooks/local-dev-windows.md
   or rewrites migrations that have run on a shared environment. Open the PR, say why it needs the
   user's OK, and stop.
 - Never force-push to `main`, never rewrite published history, never commit secrets.
+- The private repository on GitHub Free has no branch protection: nothing enforces the checks, so never merge
+  with a failing or pending check.

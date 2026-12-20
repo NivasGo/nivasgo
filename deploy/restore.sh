@@ -32,7 +32,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-[ -n "$mode" ] && [ -n "$into" ] || { sed -n 2,18p "$0"; exit 2; }
+if [ -z "$mode" ] || [ -z "$into" ]; then sed -n 2,18p "$0"; exit 2; fi
 [ -f "$envfile" ] || { echo "missing $envfile"; exit 1; }
 
 # Read the few variables we need without sourcing the whole file (it holds secrets and may not be shell-safe).

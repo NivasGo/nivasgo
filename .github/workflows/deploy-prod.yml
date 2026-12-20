@@ -23,7 +23,7 @@ permissions:
 jobs:
   deploy:
     name: Deploy to PROD (SSM) and smoke
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, nivasgo]
     environment:
       name: prod
       url: https://${{ vars.SITE_DOMAIN || 'nivasgo.com' }}

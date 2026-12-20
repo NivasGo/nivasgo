@@ -1,7 +1,8 @@
 """Site artwork from CI screenshots (PLAYBOOK H1: real, `ci-` named).
 
-Download the `ci-screenshots` artifact (e2e, packages/e2e/tests/site-artwork.spec.ts) and the Maestro artifact
-(apps/mobile/.maestro/owner.yaml, `ci-site-app-owner-*`) of one green run on main, then:
+CI keeps no artifacts (self-hosted runner, 2026-12-20): collect the shots on this PC instead, from
+`pnpm e2e:spec packages/e2e/tests/site-artwork.spec.ts` (packages/e2e/screenshots) and the Maestro owner flow
+(apps/mobile/.maestro/owner.yaml, `*-site-app-owner-*`; docs/runbooks/mobile-device-tests.md), then:
 
     python scripts/site-artwork.py <folder with both artifacts>
 

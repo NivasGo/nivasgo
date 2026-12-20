@@ -145,21 +145,20 @@ emails (all fictional):
 
 ## 6. Browser smoke tests (Playwright) and the manual phone check
 
-`packages/e2e` drives the web and admin apps in Chromium against the running stack. CI runs the
-same tests on every PR, split into three parallel shards (`playwright test --shard=i/3`), each on its own fresh
-stack; the required check "E2E smoke (Playwright on the Docker stack)" passes only when all three did, and merges
-their screenshots into the one `ci-screenshots` artifact. A failed shard uploads `ci-playwright-report-shard-<i>`.
+`packages/e2e` drives the web and admin apps in Chromium against the running stack. CI runs the same tests on
+NivasGo's self-hosted runner on this PC (docs/runbooks/ci-runner.md): one job, "E2E smoke (Playwright on the Docker
+stack)", on every PR that touches server code, and nightly on `main` if it changed that day. CI keeps no artifacts:
+screenshots and reports are deleted with the job's workspace; run the spec locally (`pnpm e2e:spec`) to look at them.
 
 What else CI runs, and when:
 
-| Check                                                                       | When                                                                                                                                                                                                                                                 |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "CI" (API, web, mobile lint, generated code, images, security, stacks, E2E) | Every PR and every push to `main`                                                                                                                                                                                                                    |
-| "Mobile on a device" (Maestro on an Android emulator)                       | PRs that can change the app (anything except web/admin, `packages/web-session`, `packages/e2e`, `apps/api/tests`, docs and `*.md`: `scripts/ci/maestro-needed.sh`); nightly on `main`; release tags `v*`; by hand. Details: `mobile-device-tests.md` |
+| Check                                                                       | When                                                                                             |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| "CI" (API, web, mobile lint, generated code, images, security, stacks, E2E) | Every PR, only the jobs its files need (`scripts/ci/ci-needed.sh`); no re-run after merge        |
+| Maestro flows on an Android emulator                                        | Not in CI: on this PC before merging a batch that touches `apps/mobile` (mobile-device-tests.md) |
 
-Caches: the API image's Docker layers (GitHub Actions cache, scope `api-dev`), Playwright's Chromium, Gradle
-(dependencies and build cache), the Android NDK/CMake, and the built test APK (reused when the app's sources, its
-packages and the lockfile are unchanged). `main` does not require a branch to be up to date before merging, so a
+Caches live on the runner (Docker layers, pnpm store, uv, Playwright's Chromium), capped at 25 GB in total.
+`main` does not require a branch to be up to date before merging, so a
 merge to `main` doesn't restart the other PRs' runs; each PR's run tests the PR merged onto `main` as it was
 when the run started, and `main`'s own run after the merge tests the result.
 

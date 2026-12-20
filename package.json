@@ -22,7 +22,10 @@
     "typecheck": "turbo run typecheck",
     "gen:api": "pnpm --filter @nivasgo/api gen:openapi && pnpm --filter @nivasgo/api-client generate",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "runner:up": "node scripts/ci-runner.mjs up",
+    "runner:status": "node scripts/ci-runner.mjs status",
+    "runner:down": "node scripts/ci-runner.mjs down"
   },
   "devDependencies": {
     "prettier": "3.10.1",
