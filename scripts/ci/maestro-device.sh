@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs the app on the running Android emulator and runs the Maestro flows in apps/mobile/.maestro.
-# CI: .github/workflows/mobile-device.yml (inside android-emulator-runner). Locally: docs/runbooks/mobile-device-tests.md.
+# Runs on this PC before merging app changes (not in CI): docs/runbooks/mobile-device-tests.md.
 #
 # Login codes: the flows type the codes they read from Mailpit, and Maestro echoes typed text. Every 6-digit
 # number in Maestro's console output and saved files is replaced with [code] before anything is kept, so no
@@ -14,7 +14,7 @@ redact() { sed -E 's/\b[0-9]{6}\b/[code]/g'; }
 
 mkdir -p "$OUT"
 # The emulator has booted and the flows begin: from here on a failure is the flows' own, and CI never retries it
-# (mobile-device.yml retries only a failed emulator boot, i.e. when this file does not exist).
+# (a wrapper may retry only a failed emulator boot, i.e. when this file does not exist).
 if [ -n "${MAESTRO_STARTED_MARKER:-}" ]; then touch "$MAESTRO_STARTED_MARKER"; fi
 adb install -r "$APK"
 # The google_apis image's launcher hangs on CI and its "Pixel Launcher isn't responding" dialog covers the app
@@ -33,7 +33,7 @@ adb reverse tcp:9100 tcp:9100
 
 status=0
 # The exit status is kept (not hidden) and returned after the output is redacted.
-# DEMO_PASSWORD: the seed's demo password for this run only (mobile-device.yml makes a fresh, masked one).
+# DEMO_PASSWORD: the seed's demo password for this run (SEED_DEMO_PASSWORD).
 maestro test apps/mobile/.maestro \
   -e SHOT_PREFIX="$PREFIX" \
   -e DEMO_PASSWORD="${SEED_DEMO_PASSWORD:?SEED_DEMO_PASSWORD is not set}" \

@@ -9,7 +9,7 @@
 #   terraform=true|false  Terraform fmt + validate
 # When unsure it says true: an empty list, a workflow or CI script change, or any path not listed below runs
 # everything. Docs-only means docs/, store/ (Play listing files) and *.md. Mobile-only (apps/mobile/) skips the
-# server jobs; the mobile job and the emulator flows (mobile-device.yml) cover it.
+# server jobs; the mobile job and the emulator check on the PC (docs/runbooks/mobile-device-tests.md) cover it.
 #
 #   printf 'docs/a.md\n' | scripts/ci/ci-needed.sh     -> server=false code=false terraform=false
 #   scripts/ci/ci-needed.sh --self-test                -> checks the rules on known cases

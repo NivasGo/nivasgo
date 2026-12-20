@@ -1,0 +1,47 @@
+# NivasGo's self-hosted runner on Srini's PC (docs/runbooks/ci-runner.md). Start with `pnpm runner:up`.
+# Two containers sharing one network namespace: a private Docker daemon (dind) and the runner. Jobs' containers,
+# images and build cache live in the "docker" volume, checkouts and tool caches in the "work" volume (mounted at the
+# same path in both, so bind mounts from jobs resolve). Registration, the stamp files and the runner's logs live in
+# RUNNER_HOST_DIR (default %USERPROFILE%\nivasgo-runner). The hooks cap the total at 25 GB and stop a job when
+# the drive has under 30 GB free.
+name: nivasgo-runner
+
+services:
+  docker:
+    image: docker:29-dind
+    privileged: true
+    restart: unless-stopped
+    command: ["dockerd", "--host=tcp://127.0.0.1:2375", "--tls=false"]
+    environment:
+      DOCKER_TLS_CERTDIR: ""
+    volumes:
+      - docker:/var/lib/docker
+      - work:/work
+
+  runner:
+    build: .
+    image: nivasgo-ci-runner
+    restart: unless-stopped
+    network_mode: service:docker
+    depends_on: [docker]
+    shm_size: 2gb # Chromium (Playwright, Lighthouse)
+    environment:
+      RUNNER_REPO_URL: https://github.com/NivasGo/nivasgo
+      RUNNER_TOKEN: ${RUNNER_TOKEN:-} # only at the first start (registration); the entrypoint drops it
+      DOCKER_HOST: tcp://127.0.0.1:2375
+      ACTIONS_RUNNER_HOOK_JOB_STARTED: /usr/local/lib/ci-runner/job-started.sh
+      ACTIONS_RUNNER_HOOK_JOB_COMPLETED: /usr/local/lib/ci-runner/job-completed.sh
+      RUNNER_CAP_GB: "25"
+      RUNNER_MIN_FREE_GB: "30"
+      RUNNER_TOOL_CACHE: /work/_tool
+      XDG_CACHE_HOME: /work/_cache
+      PLAYWRIGHT_BROWSERS_PATH: /work/_cache/ms-playwright
+      UV_CACHE_DIR: /work/_cache/uv
+      npm_config_store_dir: /work/_cache/pnpm-store
+    volumes:
+      - work:/work
+      - ${RUNNER_HOST_DIR:-${USERPROFILE}/nivasgo-runner}:/host
+
+volumes:
+  docker:
+  work:

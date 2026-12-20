@@ -1,9 +1,12 @@
 name: CI
 
+# Runs on NivasGo's self-hosted runner on Srini's PC (docs/runbooks/ci-runner.md; Actions budget $0). Pull requests
+# run what they touch (job "changes"). No re-run on main after a merge: the PR already tested the same code. Nightly:
+# only the e2e suite, and only if main changed in the last day.
 on:
   pull_request:
-  push:
-    branches: [main]
+  schedule:
+    - cron: "0 21 * * *" # 02:30 IST
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -23,7 +26,7 @@ jobs:
     # it tests changed. Pull requests: the PR's files. Pushes to main: the merge's files. If this job fails, the
     # outputs are empty and every job runs (each job checks "!= 'false'").
     name: What does this change touch?
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, nivasgo]
     timeout-minutes: 5
     permissions:
       contents: read
@@ -32,6 +35,7 @@ jobs:
       server: ${{ steps.decide.outputs.server }}
       code: ${{ steps.decide.outputs.code }}
       terraform: ${{ steps.decide.outputs.terraform }}
+      e2e: ${{ steps.decide.outputs.e2e }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -44,18 +48,26 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           bash scripts/ci/ci-needed.sh --self-test
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            # Nightly: only the e2e suite, and only if main changed in the last day.
+            recent=$(git log -1 --since="26 hours ago" --format=%H origin/main 2>/dev/null || git log -1 --since="26 hours ago" --format=%H)
+            printf 'server=false\ncode=false\nterraform=false\ne2e=%s\n' "$([ -n "$recent" ] && echo true || echo false)" \
+              | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           if [ -n "$PR" ]; then
             files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)') || files=""
           else
             files=$(git diff --name-only HEAD^1 HEAD) || files=""
           fi
-          printf '%s\n' "$files" | bash scripts/ci/ci-needed.sh | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+          out=$(printf '%s\n' "$files" | bash scripts/ci/ci-needed.sh)
+          printf '%s\n%s\n' "$out" "e2e=$(printf '%s\n' "$out" | sed -n 's/^server=//p')" | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
 
   api:
     name: API (ruff + pytest on Postgres/PostGIS + MinIO)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, nivasgo]
     defaults:
       run:
         working-directory: apps/api
@@ -95,7 +107,6 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: ${{ env.UV_VERSION }}
-          enable-cache: true
       - run: uv sync --locked
       - run: uv run ruff check .
       - name: "pytest (skipped tests fail the job: storage tests must run in CI)"
@@ -108,14 +119,13 @@ jobs:
     name: Web, admin and packages (lint, typecheck, test, build)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, nivasgo]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - name: Design tokens only (no colours, font sizes or fonts outside packages/ui-tokens; canary first)
@@ -137,7 +147,7 @@ jobs:
     name: Docker images (${{ matrix.app }}; built, not pushed)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, nivasgo]
     strategy:
       fail-fast: false
       matrix:
@@ -145,6 +155,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4.4.1
+        with:
+          driver: docker # the runner's own daemon and its build cache
       - name: Build apps/${{ matrix.app }}/Dockerfile (context = repo root, no build args)
         uses: docker/build-push-action@v7.4.0
         with:
@@ -152,8 +164,6 @@ jobs:
           file: apps/${{ matrix.app }}/Dockerfile
           push: false
           tags: nivasgo-${{ matrix.app }}:${{ github.sha }}
-          cache-from: type=gha,scope=${{ matrix.app }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
   images-arm64:
     # AWS runs every task on ARM64 (Graviton, ADR 0030): prove the three images build natively for linux/arm64
@@ -161,7 +171,7 @@ jobs:
     name: Docker images arm64 (${{ matrix.app }}; built, not pushed)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: ubuntu-24.04-arm
+    runs-on: [self-hosted, nivasgo]
     strategy:
       fail-fast: false
       matrix:
@@ -172,6 +182,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4.4.1
+        with:
+          driver: docker # the runner's own daemon and its build cache
       - name: Build ${{ matrix.file }} for linux/arm64
         uses: docker/build-push-action@v7.4.0
         with:
@@ -181,36 +193,28 @@ jobs:
           push: false
           load: true
           tags: nivasgo-${{ matrix.app }}:arm64
-          cache-from: type=gha,scope=${{ matrix.app }}-arm64
-          cache-to: type=gha,mode=max,scope=${{ matrix.app }}-arm64
       - name: Native modules load on arm64 (api)
         if: matrix.app == 'api'
         run: >-
           docker run --rm --entrypoint python nivasgo-api:arm64 -c
           "import platform, psycopg, PIL.Image, argon2; assert platform.machine() == 'aarch64', platform.machine(); print('ok', platform.machine())"
 
-  # E2E in three parallel shards, each on its own fresh stack (Srini, 2026-12-07: CI speed). Branch protection
-  # requires the "E2E smoke (Playwright on the Docker stack)" check, which is the e2e summary job below; the shards
-  # themselves are not required checks, the summary fails unless all three passed.
-  e2e-shard:
-    name: E2E smoke shard ${{ matrix.shard }}/3 (Playwright on the Docker stack)
+  e2e:
+    name: E2E smoke (Playwright on the Docker stack)
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3]
+    if: ${{ !cancelled() && needs.changes.outputs.e2e != 'false' }}
+    runs-on: [self-hosted, nivasgo]
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - uses: docker/setup-buildx-action@v4.4.1
+        with:
+          driver: docker # the runner's own daemon and its build cache
       - name: Build the API image (nivasgo-api:dev, as infra/docker-compose.yml builds it) with cached layers
         uses: docker/build-push-action@v7.4.0
         with:
@@ -219,9 +223,6 @@ jobs:
           load: true
           push: false
           tags: nivasgo-api:dev
-          cache-from: type=gha,scope=api-dev
-          # One writer per run: the three shards build the same layers.
-          cache-to: ${{ matrix.shard == 1 && 'type=gha,mode=max,scope=api-dev' || '' }}
       - name: A demo password for this run (masked; the seed, scripts/bootstrap and Playwright read it, docs/adr/0036)
         run: |
           p="Ng-$(openssl rand -hex 8)-Test"
@@ -232,28 +233,13 @@ jobs:
         run: |
           docker compose -f infra/docker-compose.yml up -d --wait db minio mailpit api worker
           docker compose -f infra/docker-compose.yml run --rm seed
-      - name: Playwright version (the browser cache key)
-        id: pw
-        run: echo "version=$(pnpm --filter @nivasgo/e2e exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
-      - name: Cache Playwright's Chromium
-        id: pw-cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-chromium-${{ runner.os }}-${{ steps.pw.outputs.version }}
-      - name: Install Chromium
-        if: steps.pw-cache.outputs.cache-hit != 'true'
+      - name: Chromium and its system libraries (the browser stays in the runner's cache)
         run: pnpm --filter @nivasgo/e2e exec playwright install --with-deps chromium
-      - name: Chromium's system libraries (the browser itself came from the cache)
-        if: steps.pw-cache.outputs.cache-hit == 'true'
-        run: pnpm --filter @nivasgo/e2e exec playwright install-deps chromium
       - name: Build web and admin
         run: pnpm turbo run build --filter=@nivasgo/web --filter=@nivasgo/admin
-      - name: Playwright shard ${{ matrix.shard }}/3 (starts both apps with their standalone servers, as in the Docker images)
-        run: pnpm --filter @nivasgo/e2e exec playwright test --shard=${{ matrix.shard }}/3
+      - name: Playwright (starts both apps with their standalone servers, as in the Docker images)
+        run: pnpm --filter @nivasgo/e2e exec playwright test
       - name: Lighthouse accessibility of the public pages (report only, target 95; see the job summary)
-        # Once per run, on shard 2 (its Playwright part was the shortest of the three).
-        if: matrix.shard == 2
         continue-on-error: true
         run: |
           pnpm --filter @nivasgo/web start > /tmp/web.log 2>&1 &
@@ -263,43 +249,6 @@ jobs:
       - name: Stack logs (metadata only; OTP codes and tokens are never logged)
         if: failure()
         run: docker compose -f infra/docker-compose.yml logs --no-color --tail 200 api worker
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          # Merged into ci-screenshots by the e2e job below; this per-shard copy is deleted after the merge.
-          name: ci-screenshots-shard-${{ matrix.shard }}
-          path: packages/e2e/screenshots
-          if-no-files-found: warn
-          retention-days: 1
-      - uses: actions/upload-artifact@v7
-        if: failure()
-        with:
-          # ci- prefix: screenshots and traces in it are CI captures (PLAYBOOK H1).
-          name: ci-playwright-report-shard-${{ matrix.shard }}
-          path: packages/e2e/playwright-report
-          retention-days: 7
-
-  e2e:
-    # The required check (branch protection on main). Passes only when every shard passed.
-    name: E2E smoke (Playwright on the Docker stack)
-    needs: [changes, e2e-shard]
-    if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Every shard passed
-        run: |
-          echo "shards: ${{ needs.e2e-shard.result }}"
-          test "${{ needs.e2e-shard.result }}" = "success"
-      - name: One ci-screenshots artifact from the three shards
-        uses: actions/upload-artifact/merge@v7
-        with:
-          # Every screenshot the specs take (packages/e2e/tests/helpers.ts: screenshot), each named ci-*.jpg: the
-          # screenshots docs and PR descriptions link to (PLAYBOOK H1; docs/screenshots/README.md).
-          name: ci-screenshots
-          pattern: ci-screenshots-shard-*
-          retention-days: 90
-          delete-merged: true
 
   # The stack the way .railway/railway.ts runs it (docs/PLAYBOOK.md rule 35; docs/runbooks/railway-deploy.md):
   # Railway's Postgres image + PostGIS with no init script, migrations as a pre-deploy step, API and worker
@@ -309,7 +258,7 @@ jobs:
     name: Railway-shaped stack (ci-railway)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, nivasgo]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -355,7 +304,7 @@ jobs:
     name: Deploy stack (compose, Caddy, login roles)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, nivasgo]
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -378,20 +327,20 @@ jobs:
     name: Mobile (typecheck, lint)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, nivasgo]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run typecheck lint test --filter=@nivasgo/mobile
 
   security:
     name: Dependency audit, secret scan and SBOM
-    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    runs-on: [self-hosted, nivasgo]
     permissions:
       contents: read
       issues: write # dev/build-only advisories open an issue with a 14-day deadline (docs/PLAYBOOK.md N30)
@@ -418,12 +367,10 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: ${{ env.UV_VERSION }}
-          enable-cache: true
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: pnpm audit, runtime dependencies (high and critical fail; reviewed exceptions in pnpm-workspace.yaml)
         run: pnpm audit --prod --audit-level high
@@ -442,13 +389,13 @@ jobs:
           path: .
           format: cyclonedx-json
           output-file: sbom.cdx.json
-          artifact-name: sbom.cdx.json
+          upload-artifact: false
 
   terraform:
     name: Terraform (fmt + validate, never applied)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.terraform != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, nivasgo]
     steps:
       - uses: actions/checkout@v7
       - name: fmt -check
@@ -464,18 +411,16 @@ jobs:
     name: Generated code is up to date (gen:api, tokens, Telugu review list)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, nivasgo]
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: ${{ env.UV_VERSION }}
-          enable-cache: true
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Export OpenAPI from the API (no server, no database)
         working-directory: apps/api
