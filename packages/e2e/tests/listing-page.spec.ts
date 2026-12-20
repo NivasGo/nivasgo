@@ -20,6 +20,9 @@ async function openListing(page: Page, name: string): Promise<void> {
 test("choosing a room updates the panel; the cost box adds up", async ({ page }) => {
   await openListing(page, "Sri Sai Ladies Hostel");
   await expect(page.getByText(en("listing.bedsUpdated.today")).first()).toBeVisible();
+  // Room choices on a listing no other spec books (Sri Sai's beds are held by the booking specs that run
+  // earlier in the same suite): Kaveri keeps four bookable rooms and one full one from the seed.
+  await openListing(page, "Kaveri Ladies Hostel");
 
   // A full room has no Select button (it shows "Full" and Notify me): only bookable rooms are choices.
   const selectButton = page.getByRole("button", { name: /^(Select|Selected)$/ });
