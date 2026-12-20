@@ -49,6 +49,8 @@ EXPENSES_SUBMIT = "expenses.submit"          # send an out-of-pocket expense wit
 EXPENSES_APPROVE = "expenses.approve"        # approve (into the book) or reject with a reason
 STAFF_MANAGE = "staff.manage"                # staff members, their salary and advances
 COMPLAINTS_MANAGE = "complaints.manage"      # complaints: owners/wardens all; staff only those assigned (0032 §4)
+METER_READINGS_READ = "meter_readings.read"  # monthly electricity meter readings and their charges (0038)
+METER_READINGS_WRITE = "meter_readings.write"  # record or correct a reading (charges electricity in Pending rent)
 
 # Self scope: the tenant's own records.
 # Schedule visit and request to book need no permission: any signed-in account, never at its own property
@@ -106,7 +108,8 @@ class Role:
 
 _OPS = {PROPERTIES_READ, PROPERTIES_MANAGE, RESIDENTS_READ, RESIDENTS_MANAGE, LEDGER_READ, LEDGER_WRITE,
         BOOKINGS_MANAGE, COMPLIANCE_READ, COMPLIANCE_RECORD, DASHBOARD_READ, REVIEWS_READ, BOOK_READ, BOOK_WRITE,
-        EXPENSES_SUBMIT, TASKS_READ, TASKS_MANAGE, COMPLAINTS_MANAGE, PAYMENTS_RECEIVE}
+        EXPENSES_SUBMIT, TASKS_READ, TASKS_MANAGE, COMPLAINTS_MANAGE, PAYMENTS_RECEIVE, METER_READINGS_READ,
+        METER_READINGS_WRITE}
 _SUPPORT_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, BOOKINGS_CANCEL, DISPUTES_RESOLVE, TEMPLATES_READ,
                       USERS_READ, DATA_REQUESTS_MANAGE, FILES_REVIEW, SUPPORT_TICKETS}
 _FINANCE_AND_ADMIN = {PLATFORM_OVERVIEW, BOOKINGS_SUPPORT, FINANCE_READ, FINANCE_RECONCILE, PAYMENTS_REFUND,

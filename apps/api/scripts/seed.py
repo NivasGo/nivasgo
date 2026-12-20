@@ -516,6 +516,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
     seed_tasks(conn, owners[0]["user_id"])
     resident_phone = seed_complaints(conn)
     seed_cash_counts(conn)  # last: the book is complete, so each count's "book says" is right
+    seed_meter_readings(conn)
     if resident_phone:
         logins.append(f"{resident_phone}  Demo Resident (tenant)  web /complaints or the app: lives at Ashoka Men's PG")
 
@@ -862,6 +863,33 @@ def seed_cash_counts(conn: psycopg.Connection) -> None:
                             note, created_by, created_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
                      (prop["operator_id"], prop["id"], d, max(0, expected + diff * 100), expected,
                       "Short by ₹200: change given for the tanker" if diff < 0 else None, owner, when))
+
+
+METER_PROPERTY = "Orchid House"  # co-living, metered at ₹9 a unit (listing_content)
+
+
+def seed_meter_readings(conn: psycopg.Connection) -> None:
+    """Meter readings (docs/adr/0038) at Orchid House: every current resident who moved in before this month has last
+    month's reading (their starting reading); every other one also has this month's, so their Pending rent shows
+    electricity (units x ₹9) and the rest are left for the owner to enter."""
+    prop = conn.execute("SELECT id, operator_id FROM properties WHERE name = %s", (METER_PROPERTY,)).fetchone()
+    if not prop:
+        return
+    owner = conn.execute("""SELECT user_id FROM role_grants WHERE operator_id = %s AND role = 'owner'
+                            ORDER BY granted_at LIMIT 1""", (prop["operator_id"],)).fetchone()["user_id"]
+    this_month = now_ist().date().replace(day=1)
+    last_month = (this_month - timedelta(days=1)).replace(day=1)
+    stays = conn.execute(
+        """SELECT s.id FROM stays s JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
+           WHERE r.property_id = %s AND s.move_out_date IS NULL AND s.move_in_date < %s
+           ORDER BY r.label, b.label""", (prop["id"], this_month)).fetchall()
+    for n, s in enumerate(stays):
+        start = 3000 + 211 * n
+        conn.execute("INSERT INTO meter_readings (stay_id, month, reading, created_by) VALUES (%s, %s, %s, %s)",
+                     (s["id"], last_month, start, owner))
+        if n % 2 == 0:
+            conn.execute("INSERT INTO meter_readings (stay_id, month, reading, created_by) VALUES (%s, %s, %s, %s)",
+                         (s["id"], this_month, start + 48 + 7 * n, owner))
 
 
 # Staff (docs/adr/0032 §2) at Ashoka Men's PG: a cook, a cleaner, the demo warden and a security guard, with last

@@ -3396,6 +3396,48 @@ export type Electricity = {
 };
 
 /**
+ * ElectricityLine
+ *
+ * One month's electricity charge still (partly) unpaid: units x rate.
+ */
+export type ElectricityLine = {
+    /**
+     * Month
+     *
+     * First day of the reading's month
+     */
+    month: string;
+    /**
+     * Previous Reading
+     */
+    previous_reading: number;
+    /**
+     * Reading
+     */
+    reading: number;
+    /**
+     * Units
+     */
+    units: number;
+    /**
+     * Unit Paise
+     */
+    unit_paise: number;
+    /**
+     * Charged Paise
+     *
+     * units x unit_paise
+     */
+    charged_paise: number;
+    /**
+     * Unpaid Paise
+     *
+     * The part still in Pending rent (payments settle the oldest charges first)
+     */
+    unpaid_paise: number;
+};
+
+/**
  * EntryIn
  */
 export type EntryIn = {
@@ -4521,6 +4563,24 @@ export type LastCctvCheck = {
 };
 
 /**
+ * LastReading
+ */
+export type LastReading = {
+    /**
+     * Month
+     */
+    month: string;
+    /**
+     * Reading
+     */
+    reading: number;
+    /**
+     * Created At
+     */
+    created_at: string;
+};
+
+/**
  * LateConfirmed
  */
 export type LateConfirmed = {
@@ -4615,7 +4675,7 @@ export type LedgerEntry = {
     /**
      * Entry Type
      */
-    entry_type: 'rent_due' | 'payment' | 'deposit_received' | 'deposit_deduction' | 'deposit_refund' | 'adjustment' | 'reversal';
+    entry_type: 'rent_due' | 'electricity_due' | 'payment' | 'deposit_received' | 'deposit_deduction' | 'deposit_refund' | 'adjustment' | 'reversal';
     /**
      * Amount Paise
      */
@@ -5364,6 +5424,50 @@ export type LogoutResult = {
 };
 
 /**
+ * ManyReadingIn
+ */
+export type ManyReadingIn = {
+    /**
+     * Stay Id
+     */
+    stay_id: string;
+    /**
+     * Reading
+     */
+    reading: number;
+};
+
+/**
+ * ManyReadingsIn
+ */
+export type ManyReadingsIn = {
+    /**
+     * Month
+     *
+     * YYYY-MM
+     */
+    month: string;
+    /**
+     * Readings
+     */
+    readings: Array<ManyReadingIn>;
+};
+
+/**
+ * ManyReadingsResult
+ */
+export type ManyReadingsResult = {
+    /**
+     * Saved
+     */
+    saved: Array<SavedReading>;
+    /**
+     * Not Saved
+     */
+    not_saved: Array<NotSaved>;
+};
+
+/**
  * MapBed
  */
 export type MapBed = {
@@ -5550,6 +5654,60 @@ export type MealDayIn = {
      * Dinner
      */
     dinner?: string | null;
+};
+
+/**
+ * MeterReading
+ */
+export type MeterReading = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Month
+     *
+     * First day of the month the reading is for
+     */
+    month: string;
+    /**
+     * Reading
+     */
+    reading: number;
+    /**
+     * Previous Reading
+     *
+     * Null for the stay's first (starting) reading
+     */
+    previous_reading: number | null;
+    /**
+     * Units
+     *
+     * reading - previous_reading; null for the starting reading
+     */
+    units: number | null;
+    /**
+     * Unit Paise
+     *
+     * Rate per unit charged; null for the starting reading
+     */
+    unit_paise: number | null;
+    /**
+     * Amount Paise
+     *
+     * units x unit_paise, in Pending rent; 0 for the starting reading
+     */
+    amount_paise: number;
+    /**
+     * Correction Reason
+     *
+     * Set when this reading corrects an earlier one
+     */
+    correction_reason: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
 };
 
 /**
@@ -5856,9 +6014,15 @@ export type MoveOutSettlement = {
     /**
      * Rent Charged Paise
      *
-     * All rent charged for the stay
+     * All rent charged for the stay, electricity included (Pending rent counts both)
      */
     rent_charged_paise: number;
+    /**
+     * Electricity Charged Paise
+     *
+     * The electricity part of rent_charged_paise (meter readings, docs/adr/0038)
+     */
+    electricity_charged_paise?: number;
     /**
      * Rent Paid Paise
      *
@@ -6350,6 +6514,22 @@ export type NotReceivedIn = {
      * Told to the tenant as typed
      */
     reason?: string | null;
+};
+
+/**
+ * NotSaved
+ */
+export type NotSaved = {
+    /**
+     * Stay Id
+     */
+    stay_id: string;
+    /**
+     * Code
+     *
+     * Error code, as a single save would answer (e.g. meter_reading_decreased)
+     */
+    code: string;
 };
 
 /**
@@ -7473,6 +7653,10 @@ export type PayLink = {
      * Receipt Number
      */
     receipt_number: string | null;
+    /**
+     * Rent link that asks for exactly the Pending rent now: its rent and electricity (units x rate). Null otherwise.
+     */
+    pending?: PendingParts | null;
 };
 
 /**
@@ -7673,7 +7857,7 @@ export type PaymentResult = {
     /**
      * Entry Type
      */
-    entry_type: 'rent_due' | 'payment' | 'deposit_received' | 'deposit_deduction' | 'deposit_refund' | 'adjustment' | 'reversal';
+    entry_type: 'rent_due' | 'electricity_due' | 'payment' | 'deposit_received' | 'deposit_deduction' | 'deposit_refund' | 'adjustment' | 'reversal';
     /**
      * Amount Paise
      */
@@ -7945,6 +8129,26 @@ export type PendingItem = {
 };
 
 /**
+ * PendingParts
+ *
+ * Pending rent split into rent and electricity; the parts add up to pending_paise.
+ */
+export type PendingParts = {
+    /**
+     * Pending Paise
+     */
+    pending_paise: number;
+    /**
+     * Rent Paise
+     */
+    rent_paise: number;
+    /**
+     * Electricity
+     */
+    electricity: Array<ElectricityLine>;
+};
+
+/**
  * PendingRentPage
  */
 export type PendingRentPage = {
@@ -8000,6 +8204,12 @@ export type PendingRentRow = {
      * Rent Outstanding Paise
      */
     rent_outstanding_paise: number;
+    /**
+     * Electricity Paise
+     *
+     * The electricity part of rent_outstanding_paise (meter readings)
+     */
+    electricity_paise: number;
 };
 
 /**
@@ -9166,6 +9376,60 @@ export type PropertyIn = {
 };
 
 /**
+ * PropertyMeterReadings
+ */
+export type PropertyMeterReadings = {
+    /**
+     * Month
+     */
+    month: string;
+    /**
+     * Metered
+     */
+    metered: boolean;
+    /**
+     * Unit Paise
+     */
+    unit_paise: number | null;
+    /**
+     * Rows
+     *
+     * Current residents by room and bed (a property's beds: no paging needed)
+     */
+    rows: Array<PropertyMeterRow>;
+};
+
+/**
+ * PropertyMeterRow
+ */
+export type PropertyMeterRow = {
+    /**
+     * Stay Id
+     */
+    stay_id: string;
+    /**
+     * Room
+     */
+    room: string;
+    /**
+     * Bed
+     */
+    bed: string;
+    /**
+     * First Name
+     */
+    first_name: string;
+    /**
+     * The latest reading before the month asked for
+     */
+    last: LastReading | null;
+    /**
+     * The reading for the month asked for, when recorded
+     */
+    this_month: MeterReading | null;
+};
+
+/**
  * PropertySettings
  */
 export type PropertySettings = {
@@ -9613,6 +9877,30 @@ export type QueueDocumentPage = {
      * Pass as `cursor` to get the next page; null on the last page
      */
     next_cursor: string | null;
+};
+
+/**
+ * ReadingIn
+ */
+export type ReadingIn = {
+    /**
+     * Month
+     *
+     * YYYY-MM
+     */
+    month: string;
+    /**
+     * Reading
+     *
+     * The meter's number (whole units)
+     */
+    reading: number;
+    /**
+     * Correction Reason
+     *
+     * Correct this month's reading (only the latest one can be): why. Its charge goes back and the new amount is charged.
+     */
+    correction_reason?: string | null;
 };
 
 /**
@@ -10121,6 +10409,10 @@ export type RentReminder = {
      * The resident's pay link for exactly the pending rent (/pay/<token>, no id or reference in it), only while online payment is on for this operator; earlier rent links are replaced
      */
     pay_url: string | null;
+    /**
+     * amount_paise split into rent and electricity (units x rate)
+     */
+    pending: PendingParts;
 };
 
 /**
@@ -11480,6 +11772,64 @@ export type SavedPlaceIn = {
 };
 
 /**
+ * SavedReading
+ */
+export type SavedReading = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Month
+     *
+     * First day of the month the reading is for
+     */
+    month: string;
+    /**
+     * Reading
+     */
+    reading: number;
+    /**
+     * Previous Reading
+     *
+     * Null for the stay's first (starting) reading
+     */
+    previous_reading: number | null;
+    /**
+     * Units
+     *
+     * reading - previous_reading; null for the starting reading
+     */
+    units: number | null;
+    /**
+     * Unit Paise
+     *
+     * Rate per unit charged; null for the starting reading
+     */
+    unit_paise: number | null;
+    /**
+     * Amount Paise
+     *
+     * units x unit_paise, in Pending rent; 0 for the starting reading
+     */
+    amount_paise: number;
+    /**
+     * Correction Reason
+     *
+     * Set when this reading corrects an earlier one
+     */
+    correction_reason: string | null;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Stay Id
+     */
+    stay_id: string;
+};
+
+/**
  * SearchAnchor
  */
 export type SearchAnchor = {
@@ -12212,7 +12562,7 @@ export type StatementEntry = {
     /**
      * Entry Type
      */
-    entry_type: 'rent_due' | 'payment' | 'deposit_received' | 'deposit_deduction' | 'deposit_refund' | 'adjustment' | 'reversal';
+    entry_type: 'rent_due' | 'electricity_due' | 'payment' | 'deposit_received' | 'deposit_deduction' | 'deposit_refund' | 'adjustment' | 'reversal';
     /**
      * Amount Paise
      */
@@ -12319,6 +12669,47 @@ export type StayBalances = {
      * Deposit Deducted Paise
      */
     deposit_deducted_paise: number;
+};
+
+/**
+ * StayMeter
+ */
+export type StayMeter = {
+    /**
+     * Stay Id
+     */
+    stay_id: string;
+    /**
+     * Metered
+     *
+     * The property charges electricity by meter, with a rate per unit
+     */
+    metered: boolean;
+    /**
+     * Unit Paise
+     *
+     * The property's rate per unit now
+     */
+    unit_paise: number | null;
+    /**
+     * This Month
+     *
+     * First day of this month (IST): the month a new reading is for
+     */
+    this_month: string;
+    /**
+     * Can Record
+     *
+     * Metered, the stay is current and this month has no reading yet
+     */
+    can_record: boolean;
+    /**
+     * Readings
+     *
+     * Readings as they stand (corrections applied), latest first, at most 12
+     */
+    readings: Array<MeterReading>;
+    pending: PendingParts;
 };
 
 /**
@@ -35800,6 +36191,261 @@ export type AcceptInviteResponses = {
 };
 
 export type AcceptInviteResponse = AcceptInviteResponses[keyof AcceptInviteResponses];
+
+export type StayMeterReadingsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Stay Id
+         */
+        stay_id: string;
+    };
+    query?: never;
+    url: '/v1/stays/{stay_id}/meter-readings';
+};
+
+export type StayMeterReadingsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type StayMeterReadingsError = StayMeterReadingsErrors[keyof StayMeterReadingsErrors];
+
+export type StayMeterReadingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: StayMeter;
+};
+
+export type StayMeterReadingsResponse = StayMeterReadingsResponses[keyof StayMeterReadingsResponses];
+
+export type RecordMeterReadingData = {
+    body: ReadingIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Stay Id
+         */
+        stay_id: string;
+    };
+    query?: never;
+    url: '/v1/stays/{stay_id}/meter-readings';
+};
+
+export type RecordMeterReadingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RecordMeterReadingError = RecordMeterReadingErrors[keyof RecordMeterReadingErrors];
+
+export type RecordMeterReadingResponses = {
+    /**
+     * Successful Response
+     */
+    201: MeterReading;
+};
+
+export type RecordMeterReadingResponse = RecordMeterReadingResponses[keyof RecordMeterReadingResponses];
+
+export type PropertyMeterReadingsData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: {
+        /**
+         * Month
+         *
+         * YYYY-MM; this month by default
+         */
+        month?: string | null;
+    };
+    url: '/v1/properties/{property_id}/meter-readings';
+};
+
+export type PropertyMeterReadingsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type PropertyMeterReadingsError = PropertyMeterReadingsErrors[keyof PropertyMeterReadingsErrors];
+
+export type PropertyMeterReadingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: PropertyMeterReadings;
+};
+
+export type PropertyMeterReadingsResponse = PropertyMeterReadingsResponses[keyof PropertyMeterReadingsResponses];
+
+export type RecordMeterReadingsData = {
+    body: ManyReadingsIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Property Id
+         */
+        property_id: string;
+    };
+    query?: never;
+    url: '/v1/properties/{property_id}/meter-readings';
+};
+
+export type RecordMeterReadingsErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RecordMeterReadingsError = RecordMeterReadingsErrors[keyof RecordMeterReadingsErrors];
+
+export type RecordMeterReadingsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ManyReadingsResult;
+};
+
+export type RecordMeterReadingsResponse = RecordMeterReadingsResponses[keyof RecordMeterReadingsResponses];
 
 export type HealthData = {
     body?: never;

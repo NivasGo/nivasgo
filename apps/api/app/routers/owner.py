@@ -14,7 +14,20 @@ from fastapi.responses import Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from app import accounts, book, clock, consent, datefmt, flags, listings, payments, pdf, photo_edits, plan_limits
+from app import (
+    accounts,
+    book,
+    clock,
+    consent,
+    datefmt,
+    electricity,
+    flags,
+    listings,
+    payments,
+    pdf,
+    photo_edits,
+    plan_limits,
+)
 from app import permissions as perm
 from app import requests as rq
 from app import upi_payments as upi
@@ -30,6 +43,7 @@ from app.auth import (
 )
 from app.config import settings
 from app.db import get_conn
+from app.electricity import PendingParts
 from app.errors import ApiError
 from app.idempotency import IdempotencyKey, Idempotent
 from app.integrations import maps
@@ -1213,7 +1227,8 @@ def needs_you_now(conn: psycopg.Connection, user: CurrentUser, operator_id: UUID
                dues AS (
                  SELECT e.stay_id, e.period,
                         sum(e.amount_paise) OVER (PARTITION BY e.stay_id ORDER BY e.period DESC) AS from_here
-                 FROM ledger_effective e JOIN owed o ON o.stay_id = e.stay_id WHERE e.entry_type = 'rent_due')
+                 FROM ledger_effective e JOIN owed o ON o.stay_id = e.stay_id
+                 WHERE e.entry_type IN ('rent_due', 'electricity_due'))
                SELECT o.*, coalesce(max(d.period) FILTER (WHERE d.from_here >= o.amount), min(d.period),
                                     %(t)s::date) AS since
                FROM owed o LEFT JOIN dues d ON d.stay_id = o.stay_id
@@ -1662,6 +1677,7 @@ class RentReminder(BaseModel):
     pay_url: str | None = Field(
         description="The resident's pay link for exactly the pending rent (/pay/<token>, no id or reference in "
                     "it), only while online payment is on for this operator; earlier rent links are replaced")
+    pending: PendingParts = Field(description="amount_paise split into rent and electricity (units x rate)")
 
 
 @router.post("/stays/{stay_id}/rent-reminder", response_model=RentReminder)
@@ -1693,7 +1709,7 @@ def prepare_rent_reminder(stay_id: UUID, user: CurrentUser = Depends(require("le
           {"amount_paise": pending, "pay_link": pay_url is not None})
     return {"phone": info["phone"], "first_name": info["first_name"], "language": info["language"],
             "property_name": info["property"], "amount_paise": pending, "month": _today().strftime("%Y-%m"),
-            "pay_url": pay_url}
+            "pay_url": pay_url, "pending": electricity.pending_parts(conn, stay_id)}
 
 
 # --- onboarding ----------------------------------------------------------------------------------------

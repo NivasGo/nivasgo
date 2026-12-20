@@ -45187,6 +45187,553 @@
         }
       }
     },
+    "/v1/stays/{stay_id}/meter-readings": {
+      "get": {
+        "tags": [
+          "money"
+        ],
+        "summary": "Stay Meter Readings",
+        "description": "A resident's meter readings, the rate, and the electricity in their Pending rent.",
+        "operationId": "stay_meter_readings",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "stay_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Stay Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StayMeter"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "money"
+        ],
+        "summary": "Record Meter Reading",
+        "description": "Record this month's reading (the first one of a stay is its starting reading: nothing is charged), or correct\nthe latest one with a reason. Units x the rate per unit is added to Pending rent. Audited.",
+        "operationId": "record_meter_reading",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "stay_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Stay Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeterReading"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/properties/{property_id}/meter-readings": {
+      "get": {
+        "tags": [
+          "money"
+        ],
+        "summary": "Property Meter Readings",
+        "description": "Every current resident of a property with their last reading and this month's (to enter many at once).",
+        "operationId": "property_meter_readings",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          },
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "YYYY-MM; this month by default",
+              "title": "Month"
+            },
+            "description": "YYYY-MM; this month by default"
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyMeterReadings"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "money"
+        ],
+        "summary": "Record Meter Readings",
+        "description": "Several residents' readings for one month at once. Each row is saved or refused on its own (refused rows come\nback with their error code). Each saved reading is audited.",
+        "operationId": "record_meter_readings",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "property_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Property Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManyReadingsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManyReadingsResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/health": {
       "get": {
         "tags": [
@@ -52100,6 +52647,54 @@
         ],
         "title": "Electricity"
       },
+      "ElectricityLine": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month",
+            "description": "First day of the reading's month"
+          },
+          "previous_reading": {
+            "type": "integer",
+            "title": "Previous Reading"
+          },
+          "reading": {
+            "type": "integer",
+            "title": "Reading"
+          },
+          "units": {
+            "type": "integer",
+            "title": "Units"
+          },
+          "unit_paise": {
+            "type": "integer",
+            "title": "Unit Paise"
+          },
+          "charged_paise": {
+            "type": "integer",
+            "title": "Charged Paise",
+            "description": "units x unit_paise"
+          },
+          "unpaid_paise": {
+            "type": "integer",
+            "title": "Unpaid Paise",
+            "description": "The part still in Pending rent (payments settle the oldest charges first)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "previous_reading",
+          "reading",
+          "units",
+          "unit_paise",
+          "charged_paise",
+          "unpaid_paise"
+        ],
+        "title": "ElectricityLine",
+        "description": "One month's electricity charge still (partly) unpaid: units x rate."
+      },
       "EntryIn": {
         "properties": {
           "property_id": {
@@ -54117,6 +54712,31 @@
         ],
         "title": "LastCctvCheck"
       },
+      "LastReading": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "reading": {
+            "type": "integer",
+            "title": "Reading"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "reading",
+          "created_at"
+        ],
+        "title": "LastReading"
+      },
       "LateConfirmed": {
         "properties": {
           "payment_id": {
@@ -54243,6 +54863,7 @@
             "type": "string",
             "enum": [
               "rent_due",
+              "electricity_due",
               "payment",
               "deposit_received",
               "deposit_deduction",
@@ -55862,6 +56483,76 @@
         ],
         "title": "LogoutResult"
       },
+      "ManyReadingIn": {
+        "properties": {
+          "stay_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Stay Id"
+          },
+          "reading": {
+            "type": "integer",
+            "maximum": 99999999.0,
+            "minimum": 0.0,
+            "title": "Reading"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stay_id",
+          "reading"
+        ],
+        "title": "ManyReadingIn"
+      },
+      "ManyReadingsIn": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Month",
+            "description": "YYYY-MM"
+          },
+          "readings": {
+            "items": {
+              "$ref": "#/components/schemas/ManyReadingIn"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Readings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "readings"
+        ],
+        "title": "ManyReadingsIn"
+      },
+      "ManyReadingsResult": {
+        "properties": {
+          "saved": {
+            "items": {
+              "$ref": "#/components/schemas/SavedReading"
+            },
+            "type": "array",
+            "title": "Saved"
+          },
+          "not_saved": {
+            "items": {
+              "$ref": "#/components/schemas/NotSaved"
+            },
+            "type": "array",
+            "title": "Not Saved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "saved",
+          "not_saved"
+        ],
+        "title": "ManyReadingsResult"
+      },
       "MapBed": {
         "properties": {
           "bed_id": {
@@ -56202,6 +56893,95 @@
         },
         "type": "object",
         "title": "MealDayIn"
+      },
+      "MeterReading": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month",
+            "description": "First day of the month the reading is for"
+          },
+          "reading": {
+            "type": "integer",
+            "title": "Reading"
+          },
+          "previous_reading": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Reading",
+            "description": "Null for the stay's first (starting) reading"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units",
+            "description": "reading - previous_reading; null for the starting reading"
+          },
+          "unit_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Paise",
+            "description": "Rate per unit charged; null for the starting reading"
+          },
+          "amount_paise": {
+            "type": "integer",
+            "title": "Amount Paise",
+            "description": "units x unit_paise, in Pending rent; 0 for the starting reading"
+          },
+          "correction_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction Reason",
+            "description": "Set when this reading corrects an earlier one"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "month",
+          "reading",
+          "previous_reading",
+          "units",
+          "unit_paise",
+          "amount_paise",
+          "correction_reason",
+          "created_at"
+        ],
+        "title": "MeterReading"
       },
       "MfaState": {
         "properties": {
@@ -56719,7 +57499,13 @@
           "rent_charged_paise": {
             "type": "integer",
             "title": "Rent Charged Paise",
-            "description": "All rent charged for the stay"
+            "description": "All rent charged for the stay, electricity included (Pending rent counts both)"
+          },
+          "electricity_charged_paise": {
+            "type": "integer",
+            "title": "Electricity Charged Paise",
+            "description": "The electricity part of rent_charged_paise (meter readings, docs/adr/0038)",
+            "default": 0
           },
           "rent_paid_paise": {
             "type": "integer",
@@ -57700,6 +58486,26 @@
         ],
         "title": "NotReceivedIn",
         "description": "A ready reason (reason_code) or the owner's own words (reason, 5 to 300 characters): exactly one."
+      },
+      "NotSaved": {
+        "properties": {
+          "stay_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Stay Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Error code, as a single save would answer (e.g. meter_reading_decreased)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stay_id",
+          "code"
+        ],
+        "title": "NotSaved"
       },
       "NoticeIn": {
         "properties": {
@@ -59767,6 +60573,17 @@
               }
             ],
             "title": "Receipt Number"
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PendingParts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rent link that asks for exactly the Pending rent now: its rent and electricity (units x rate). Null otherwise."
           }
         },
         "type": "object",
@@ -60118,6 +60935,7 @@
             "type": "string",
             "enum": [
               "rent_due",
+              "electricity_due",
               "payment",
               "deposit_received",
               "deposit_deduction",
@@ -60619,6 +61437,33 @@
         ],
         "title": "PendingItem"
       },
+      "PendingParts": {
+        "properties": {
+          "pending_paise": {
+            "type": "integer",
+            "title": "Pending Paise"
+          },
+          "rent_paise": {
+            "type": "integer",
+            "title": "Rent Paise"
+          },
+          "electricity": {
+            "items": {
+              "$ref": "#/components/schemas/ElectricityLine"
+            },
+            "type": "array",
+            "title": "Electricity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pending_paise",
+          "rent_paise",
+          "electricity"
+        ],
+        "title": "PendingParts",
+        "description": "Pending rent split into rent and electricity; the parts add up to pending_paise."
+      },
       "PendingRentPage": {
         "properties": {
           "items": {
@@ -60684,6 +61529,11 @@
           "rent_outstanding_paise": {
             "type": "integer",
             "title": "Rent Outstanding Paise"
+          },
+          "electricity_paise": {
+            "type": "integer",
+            "title": "Electricity Paise",
+            "description": "The electricity part of rent_outstanding_paise (meter readings)"
           }
         },
         "type": "object",
@@ -60694,7 +61544,8 @@
           "bed",
           "resident",
           "phone",
-          "rent_outstanding_paise"
+          "rent_outstanding_paise",
+          "electricity_paise"
         ],
         "title": "PendingRentRow",
         "description": "Owner/warden only. Contains resident name and phone; never exposed publicly."
@@ -62935,6 +63786,99 @@
         "title": "PropertyIn",
         "description": "A property: name, who it's for, type and where. Give the locality as `city_slug` + `locality_slug` (the\nconsole's Add property, from GET /v1/cities), or as `locality` + `city` names (older clients)."
       },
+      "PropertyMeterReadings": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "metered": {
+            "type": "boolean",
+            "title": "Metered"
+          },
+          "unit_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Paise"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/PropertyMeterRow"
+            },
+            "type": "array",
+            "title": "Rows",
+            "description": "Current residents by room and bed (a property's beds: no paging needed)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "metered",
+          "unit_paise",
+          "rows"
+        ],
+        "title": "PropertyMeterReadings"
+      },
+      "PropertyMeterRow": {
+        "properties": {
+          "stay_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Stay Id"
+          },
+          "room": {
+            "type": "string",
+            "title": "Room"
+          },
+          "bed": {
+            "type": "string",
+            "title": "Bed"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "last": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastReading"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The latest reading before the month asked for"
+          },
+          "this_month": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MeterReading"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The reading for the month asked for, when recorded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stay_id",
+          "room",
+          "bed",
+          "first_name",
+          "last",
+          "this_month"
+        ],
+        "title": "PropertyMeterRow"
+      },
       "PropertySettings": {
         "properties": {
           "id": {
@@ -63741,6 +64685,43 @@
           "next_cursor"
         ],
         "title": "QueueDocumentPage"
+      },
+      "ReadingIn": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Month",
+            "description": "YYYY-MM"
+          },
+          "reading": {
+            "type": "integer",
+            "maximum": 99999999.0,
+            "minimum": 0.0,
+            "title": "Reading",
+            "description": "The meter's number (whole units)"
+          },
+          "correction_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 5
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction Reason",
+            "description": "Correct this month's reading (only the latest one can be): why. Its charge goes back and the new amount is charged."
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "reading"
+        ],
+        "title": "ReadingIn"
       },
       "Reason": {
         "properties": {
@@ -64555,6 +65536,10 @@
             ],
             "title": "Pay Url",
             "description": "The resident's pay link for exactly the pending rent (/pay/<token>, no id or reference in it), only while online payment is on for this operator; earlier rent links are replaced"
+          },
+          "pending": {
+            "$ref": "#/components/schemas/PendingParts",
+            "description": "amount_paise split into rent and electricity (units x rate)"
           }
         },
         "type": "object",
@@ -64565,7 +65550,8 @@
           "property_name",
           "amount_paise",
           "month",
-          "pay_url"
+          "pay_url",
+          "pending"
         ],
         "title": "RentReminder",
         "description": "What one \"Remind\" needs (Srini, owner walk fixes 2026-12-07). The owner's own WhatsApp sends it: the apps\ncompose the text from @nivasgo/i18n and open wa.me on the owner's phone or browser. NivasGo sends nothing\nhere and never stores or logs the text."
@@ -67004,6 +67990,101 @@
         ],
         "title": "SavedPlaceIn"
       },
+      "SavedReading": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month",
+            "description": "First day of the month the reading is for"
+          },
+          "reading": {
+            "type": "integer",
+            "title": "Reading"
+          },
+          "previous_reading": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Reading",
+            "description": "Null for the stay's first (starting) reading"
+          },
+          "units": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Units",
+            "description": "reading - previous_reading; null for the starting reading"
+          },
+          "unit_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Paise",
+            "description": "Rate per unit charged; null for the starting reading"
+          },
+          "amount_paise": {
+            "type": "integer",
+            "title": "Amount Paise",
+            "description": "units x unit_paise, in Pending rent; 0 for the starting reading"
+          },
+          "correction_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Correction Reason",
+            "description": "Set when this reading corrects an earlier one"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "stay_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Stay Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "month",
+          "reading",
+          "previous_reading",
+          "units",
+          "unit_paise",
+          "amount_paise",
+          "correction_reason",
+          "created_at",
+          "stay_id"
+        ],
+        "title": "SavedReading"
+      },
       "SearchAnchor": {
         "properties": {
           "kind": {
@@ -68229,6 +69310,7 @@
             "type": "string",
             "enum": [
               "rent_due",
+              "electricity_due",
               "payment",
               "deposit_received",
               "deposit_deduction",
@@ -68444,6 +69526,65 @@
           "deposit_deducted_paise"
         ],
         "title": "StayBalances"
+      },
+      "StayMeter": {
+        "properties": {
+          "stay_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Stay Id"
+          },
+          "metered": {
+            "type": "boolean",
+            "title": "Metered",
+            "description": "The property charges electricity by meter, with a rate per unit"
+          },
+          "unit_paise": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Paise",
+            "description": "The property's rate per unit now"
+          },
+          "this_month": {
+            "type": "string",
+            "format": "date",
+            "title": "This Month",
+            "description": "First day of this month (IST): the month a new reading is for"
+          },
+          "can_record": {
+            "type": "boolean",
+            "title": "Can Record",
+            "description": "Metered, the stay is current and this month has no reading yet"
+          },
+          "readings": {
+            "items": {
+              "$ref": "#/components/schemas/MeterReading"
+            },
+            "type": "array",
+            "title": "Readings",
+            "description": "Readings as they stand (corrections applied), latest first, at most 12"
+          },
+          "pending": {
+            "$ref": "#/components/schemas/PendingParts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stay_id",
+          "metered",
+          "unit_paise",
+          "this_month",
+          "can_record",
+          "readings",
+          "pending"
+        ],
+        "title": "StayMeter"
       },
       "StaySummary": {
         "properties": {

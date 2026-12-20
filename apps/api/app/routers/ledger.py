@@ -32,8 +32,8 @@ class BillingRunIn(BaseModel):
     period: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$", description="YYYY-MM")
 
 
-LedgerEntryType = Literal["rent_due", "payment", "deposit_received", "deposit_deduction", "deposit_refund",
-                          "adjustment", "reversal"]
+LedgerEntryType = Literal["rent_due", "electricity_due", "payment", "deposit_received", "deposit_deduction",
+                          "deposit_refund", "adjustment", "reversal"]
 
 
 class LedgerEntry(BaseModel):
@@ -69,6 +69,7 @@ class PendingRentRow(BaseModel):
     resident: str
     phone: str
     rent_outstanding_paise: int
+    electricity_paise: int = Field(description="The electricity part of rent_outstanding_paise (meter readings)")
 
 
 class PendingRentPage(Page[PendingRentRow]):
@@ -149,7 +150,9 @@ def pending_rent(page: PageParams = Depends(page_params), property_id: UUID | No
     after = decode_cursor(page.cursor, scope="pending_rent")
     rows = conn.execute(
         """SELECT s.id AS stay_id, p.name AS property, r.label AS room, b.label AS bed,
-                  res.full_name AS resident, res.phone, sb.rent_outstanding_paise
+                  res.full_name AS resident, res.phone, sb.rent_outstanding_paise,
+                  coalesce((SELECT sum(pe.unpaid_paise) FROM pending_electricity pe WHERE pe.stay_id = s.id), 0)::bigint
+                      AS electricity_paise
            FROM stay_balances sb JOIN stays s ON s.id = sb.stay_id
            JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
            JOIN properties p ON p.id = r.property_id JOIN residents res ON res.id = s.resident_id
