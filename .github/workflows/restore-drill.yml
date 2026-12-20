@@ -37,6 +37,11 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: pnpm install --frozen-lockfile
+      - name: A demo password for this run (masked; the seed and Playwright read it, docs/adr/0036)
+        run: |
+          p="Ng-$(openssl rand -hex 8)-Test"
+          echo "::add-mask::$p"
+          echo "SEED_DEMO_PASSWORD=$p" >> "$GITHUB_ENV"
 
       - name: Source - start the stack and seed it
         run: |
