@@ -1,6 +1,6 @@
 # Android permissions (release build)
 
-Final list of the merged manifest of the `in.nivasgo.app` release (checked with `aapt2 dump permissions`).
+Final list of the merged manifest of the `com.nivasgo.app` release (checked with `aapt2 dump permissions`).
 Anything not listed is blocked in `apps/mobile/app.config.ts` (`BLOCKED_PERMISSIONS`) so a library cannot add it back.
 
 | Permission                                                | Why the app needs it                                                                                                                    |

@@ -1,5 +1,4 @@
 import { registerPushToken, unregisterPushToken } from "@nivasgo/api-client";
-import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
@@ -38,7 +37,8 @@ export type PushState = "unsupported" | "off" | "asking" | "on" | "denied";
 
 /** The phone's FCM token; "denied" if the person said no; null when this phone or build cannot get one. */
 async function deviceToken(ask: boolean): Promise<string | "denied" | null> {
-  if (!Device.isDevice || Platform.OS !== "android") return null; // iOS would need APNs: not built yet
+  // Android only (iOS would need APNs: not built yet). Emulators with Google Play services get FCM tokens too.
+  if (Platform.OS !== "android") return null;
   await Notifications.setNotificationChannelAsync("default", {
     name: "NivasGo",
     // eslint-disable-next-line import/namespace -- exported by expo-notifications (tsc checks it); the rule misreads the re-export
@@ -56,9 +56,7 @@ const PushContext = createContext<PushValue | null>(null);
 /** Registers this phone for pushes after login (silently if allowed before; asks on "enable"). */
 export function PushProvider({ children }: { children: ReactNode }) {
   const { user, withAuth, onLogout } = useSession();
-  const [state, setState] = useState<PushState>(
-    Device.isDevice && Platform.OS === "android" ? "off" : "unsupported",
-  );
+  const [state, setState] = useState<PushState>(Platform.OS === "android" ? "off" : "unsupported");
 
   const register = useCallback(
     async (ask: boolean) => {
@@ -71,8 +69,7 @@ export function PushProvider({ children }: { children: ReactNode }) {
         return setState("unsupported"); // a build without Firebase (no google-services.json)
       }
       if (token === "denied") return setState("denied");
-      if (!token)
-        return setState(Device.isDevice && Platform.OS === "android" ? "off" : "unsupported");
+      if (!token) return setState(Platform.OS === "android" ? "off" : "unsupported");
       const r = await withAuth((client) =>
         registerPushToken({ client, body: { token, platform: "android" } }),
       );
@@ -86,7 +83,7 @@ export function PushProvider({ children }: { children: ReactNode }) {
 
   // FCM replaces a token now and then (reinstall, restore, long idle): tell the API the new one.
   useEffect(() => {
-    if (!user || !Device.isDevice || Platform.OS !== "android") return;
+    if (!user || Platform.OS !== "android") return;
     const sub = Notifications.addPushTokenListener(() => void register(false));
     return () => sub.remove();
   }, [user, register]);

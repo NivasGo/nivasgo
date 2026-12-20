@@ -1,6 +1,6 @@
 name: Phone APK (on demand)
 
-# A release APK for a real Android phone (arm64-v8a), preview variant (in.nivasgo.app.preview), for manual phone
+# A release APK for a real Android phone (arm64-v8a), preview variant (com.nivasgo.app.preview), for manual phone
 # passes against the local stack. Windows can't build it: React Native's native paths pass 260 characters
 # (2026-12-11). Runbook: docs/runbooks/mobile-device-tests.md "Phone runs with a fresh build".
 #

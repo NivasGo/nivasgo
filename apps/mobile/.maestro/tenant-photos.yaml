@@ -2,7 +2,7 @@
 # cards (4:3, no bars), a listing's photo carousel, the shortlist; then the same screens in Telugu (the language button
 # on the Account tab). Changes nothing but the shortlist heart on one listing.
 # Demo data from apps/api/scripts/seed.py: Demo Tenant +919000019997; Orchid House (Green Nest Living).
-appId: in.nivasgo.app.preview
+appId: com.nivasgo.app.preview
 env:
   LISTING: Orchid House
 ---

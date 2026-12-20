@@ -5,7 +5,7 @@
 # 1200x3600 image, pushed by scripts/ci/maestro-device.sh) goes through the downscale and the editor as a new upload.
 # Demo owner from apps/api/scripts/seed.py: Ramesh K. +919000010001 (Ashoka Men's PG: photos with unchecked crops).
 # Saves one re-edit and one new photo; both wait for review and change nothing else.
-appId: in.nivasgo.app.preview
+appId: com.nivasgo.app.preview
 env:
   PHONE: "+919000010001"
 ---

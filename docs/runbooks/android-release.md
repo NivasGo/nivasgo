@@ -64,17 +64,18 @@ notifications OFF" and builds anyway: the app then shows no alerts button and ev
 
 1. Open https://console.firebase.google.com signed in with the Google account that owns the Play Console. **Add
    project**, name `NivasGo`, Google Analytics off (not needed, and the app stays free of analytics).
-2. Project overview, **Add app**, Android: package name `in.nivasgo.app` (exactly; the store build), nickname
+2. Project overview, **Add app**, Android: package name `com.nivasgo.app` (exactly; the store build), nickname
    `NivasGo`, no SHA needed for push. Download `google-services.json` and save it as
    `<main checkout>\.local\google-services.json`. (Builds with another `--api` still use this app id; add
-   `in.nivasgo.app.preview` the same way only if you build the `preview` variant.)
+   `com.nivasgo.app.preview` the same way only if you build the `preview` variant.)
 3. Project settings, **Cloud Messaging**: "Firebase Cloud Messaging API (V1)" must say Enabled (it is on for new
    projects). Do not use the legacy server key.
 4. Project settings, **Service accounts**, **Generate new private key**: a JSON file downloads. Turn it into one
    line and store it as a SecureString, then delete the download:
-   `aws ssm put-parameter --name /nivasgo/qa/FCM_CREDENTIALS_JSON --type SecureString --overwrite --value "$(jq -c . key.json)"`
-   (repeat for `prod` with the production project or the same one), and set `PUSH_ADAPTER=fcm` for that
-   environment, then redeploy so the API and worker pick both up.
+   QA without local AWS access: `gh secret set FCM_CREDENTIALS_JSON --env infra < key.json`, run the infra.yml task
+   `fcm-key` (stores it on one line, never printed), then `gh secret delete FCM_CREDENTIALS_JSON --env infra`.
+   With AWS access: `aws ssm put-parameter --name /nivasgo/<env>/FCM_CREDENTIALS_JSON --type SecureString --overwrite --value "$(jq -c . key.json)"`.
+   QA has `PUSH_ADAPTER=fcm` (envs/qa); prod sets it the same way. Redeploy so the API and worker pick both up.
 5. Rebuild the app with the file in place (`pnpm android:release play-aab --api=prod`) and, if that version was already
    uploaded, raise `versionCode` first.
 6. Check: sign in on a real phone, Account, "Get alerts on this phone", then Admin, Integrations, send a test push.
