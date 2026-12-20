@@ -61,6 +61,16 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           bash scripts/ci/maestro-needed.sh --self-test
+          if [ "$EVENT" = "schedule" ]; then
+            # Nightly: only when main got a change in the last day that can reach the app (Actions minutes cost
+            # money since the repo went private, 2026-12-20); otherwise last night's run still covers main.
+            git fetch -q --shallow-since="$(date -u -d '26 hours ago' +%Y-%m-%dT%H:%M:%SZ)" origin main || true
+            files=$(git log --since="26 hours ago" --name-only --format= origin/main 2>/dev/null) || files=""
+            if [ -z "$files" ]; then run=false; else run=$(printf '%s\n' "$files" | bash scripts/ci/maestro-needed.sh); fi
+            echo "run=$run" >> "$GITHUB_OUTPUT"
+            echo "schedule: changes on main in the last day need the flows: $run" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           if [ "$EVENT" != "pull_request" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
             echo "$EVENT: the flows run" | tee -a "$GITHUB_STEP_SUMMARY"

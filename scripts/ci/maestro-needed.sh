@@ -17,7 +17,7 @@ cannot_reach_app() {
     apps/web/* | apps/admin/*) return 0 ;;
     packages/web-session/* | packages/e2e/*) return 0 ;;
     apps/api/tests/*) return 0 ;;
-    docs/*) return 0 ;;
+    docs/* | store/*) return 0 ;;
     *.md) return 0 ;;
     *) return 1 ;;
   esac
