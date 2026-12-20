@@ -64,3 +64,10 @@ module "env" {
   extra_ssm_settings     = var.ssm_settings
   bootstrap_script_path  = "${path.root}/../../../../deploy/bootstrap.sh"
 }
+
+# The fcm-key task (infra.yml) wrote /nivasgo/qa/FCM_CREDENTIALS_JSON before Terraform knew the name, so adopt it
+# instead of creating it. The app parameters' values are write-only and ignored, so the import keeps the real key.
+import {
+  to = module.env.module.server.aws_ssm_parameter.app["FCM_CREDENTIALS_JSON"]
+  id = "/nivasgo/qa/FCM_CREDENTIALS_JSON"
+}
