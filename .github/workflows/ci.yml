@@ -18,8 +18,43 @@ env:
   MINIO_IMAGE: cgr.dev/chainguard/minio@sha256:fdbc0d5b977a24ad86a8525f49c6bec64fe869742f92b9009957e67f80729ae4
 
 jobs:
+  changes:
+    # What the change touches decides which jobs run (scripts/ci/ci-needed.sh); a job is skipped only when no file
+    # it tests changed. Pull requests: the PR's files. Pushes to main: the merge's files. If this job fails, the
+    # outputs are empty and every job runs (each job checks "!= 'false'").
+    name: What does this change touch?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      server: ${{ steps.decide.outputs.server }}
+      code: ${{ steps.decide.outputs.code }}
+      terraform: ${{ steps.decide.outputs.terraform }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Changed files decide
+        id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          bash scripts/ci/ci-needed.sh --self-test
+          if [ -n "$PR" ]; then
+            files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)') || files=""
+          else
+            files=$(git diff --name-only HEAD^1 HEAD) || files=""
+          fi
+          printf '%s\n' "$files" | bash scripts/ci/ci-needed.sh | tee -a "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+
   api:
     name: API (ruff + pytest on Postgres/PostGIS + MinIO)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -71,6 +106,8 @@ jobs:
 
   web:
     name: Web, admin and packages (lint, typecheck, test, build)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -98,6 +135,8 @@ jobs:
 
   images:
     name: Docker images (${{ matrix.app }}; built, not pushed)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -120,6 +159,8 @@ jobs:
     # AWS runs every task on ARM64 (Graviton, ADR 0030): prove the three images build natively for linux/arm64
     # and that the API's native wheels import there.
     name: Docker images arm64 (${{ matrix.app }}; built, not pushed)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
     runs-on: ubuntu-24.04-arm
     strategy:
       fail-fast: false
@@ -153,6 +194,8 @@ jobs:
   # themselves are not required checks, the summary fails unless all three passed.
   e2e-shard:
     name: E2E smoke shard ${{ matrix.shard }}/3 (Playwright on the Docker stack)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -239,8 +282,8 @@ jobs:
   e2e:
     # The required check (branch protection on main). Passes only when every shard passed.
     name: E2E smoke (Playwright on the Docker stack)
-    needs: e2e-shard
-    if: ${{ !cancelled() }}
+    needs: [changes, e2e-shard]
+    if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -264,6 +307,8 @@ jobs:
   # Cloudflare origin secret switched on. Then the post-deploy smoke test against it.
   railway:
     name: Railway-shaped stack (ci-railway)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -308,6 +353,8 @@ jobs:
     # deploy/ as on the AWS boxes (ADR 0033): the images built from source, real Caddy with its own CA, MinIO, the
     # QA rules (APP_ENV=staging, least-privilege database logins). Checks the routing, health and headers.
     name: Deploy stack (compose, Caddy, login roles)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -329,6 +376,8 @@ jobs:
 
   mobile:
     name: Mobile (typecheck, lint)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -397,6 +446,8 @@ jobs:
 
   terraform:
     name: Terraform (fmt + validate, never applied)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.terraform != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -411,6 +462,8 @@ jobs:
 
   generated:
     name: Generated code is up to date (gen:api, tokens, Telugu review list)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

@@ -8,6 +8,8 @@ name: Deploy QA
 on:
   push:
     branches: [main]
+    # A merge of only docs, Play listing files or Markdown changes nothing on the box (Actions minutes, 2026-12-20).
+    paths-ignore: ["docs/**", "store/**", "**/*.md"]
   workflow_dispatch:
 
 # One QA deploy at a time (shared with rollback.yml); a newer push waits, it never cancels a running deploy.
