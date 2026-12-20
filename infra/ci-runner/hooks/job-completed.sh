@@ -8,6 +8,6 @@ docker volume prune -af >/dev/null 2>&1 || true
 if [ -n "${GITHUB_WORKSPACE:-}" ] && [ -d "$GITHUB_WORKSPACE" ]; then
   sudo find "$GITHUB_WORKSPACE" -mindepth 1 -delete 2>/dev/null || true
 fi
-sudo rm -rf /work/_work/_temp/* 2>/dev/null || true
+sudo rm -rf /work/_work/_temp/* /work/_tmp/* 2>/dev/null || true
 find /host/logs -type f -mtime +7 -delete 2>/dev/null || true
 echo "NivasGo runner: job workspace, containers and temp files deleted"

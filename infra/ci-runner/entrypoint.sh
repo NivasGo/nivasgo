@@ -4,7 +4,7 @@ set -euo pipefail
 cd /actions-runner
 mkdir -p /host/state /host/logs
 sudo chown runner:runner /work
-mkdir -p /work/_work /work/_tool /work/_cache
+mkdir -p /work/_work /work/_tool /work/_cache /work/_tmp
 
 if [ -f /host/state/.runner ]; then
   cp /host/state/.runner /host/state/.credentials /host/state/.credentials_rsaparams .

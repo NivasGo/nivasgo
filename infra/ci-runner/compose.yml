@@ -35,6 +35,9 @@ services:
       RUNNER_MIN_FREE_GB: "30"
       RUNNER_TOOL_CACHE: /work/_tool
       XDG_CACHE_HOME: /work/_cache
+      # Temp files on the shared volume: scripts that bind-mount a mktemp folder into a container need the
+      # Docker daemon (separate container) to see the same path.
+      TMPDIR: /work/_tmp
       PLAYWRIGHT_BROWSERS_PATH: /work/_cache/ms-playwright
       UV_CACHE_DIR: /work/_cache/uv
       npm_config_store_dir: /work/_cache/pnpm-store
