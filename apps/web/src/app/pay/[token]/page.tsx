@@ -1,5 +1,12 @@
 import { getPayLink } from "@nivasgo/api-client";
-import { formatDayMonth, formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import {
+  formatDayMonth,
+  formatMonthName,
+  formatPaise,
+  t,
+  type Locale,
+  type MessageKey,
+} from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { startLinkAction } from "@/app/payment/actions";
@@ -100,6 +107,23 @@ export default async function PayLinkPage({
         <div className="flex flex-col gap-1 rounded-card border border-line bg-surface p-5">
           <span className="text-ink-muted">{link.property}</span>
           <b className="type-h1">{amount}</b>
+          {link.purpose === "rent" && link.pending && link.pending.electricity.length > 0 && (
+            <ul data-testid="pay-parts" className="flex flex-col gap-1 text-ink-muted">
+              <li>{t(locale, "pay.rentPart", { amount: formatPaise(link.pending.rent_paise) })}</li>
+              {link.pending.electricity.map((e) => (
+                <li key={e.month} className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 break-words">
+                    {t(locale, "pay.electricityLine", {
+                      month: formatMonthName(locale, e.month),
+                      units: e.units,
+                      rate: formatPaise(e.unit_paise),
+                    })}
+                  </span>
+                  <span className="shrink-0 tabular-nums">{formatPaise(e.unpaid_paise)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
           {link.status === "active" && (
             <span className="text-small text-ink-muted">
               {t(locale, "pay.validTill", { date: formatDayMonth(locale, link.expires_at) })}

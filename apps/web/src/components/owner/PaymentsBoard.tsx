@@ -31,6 +31,7 @@ export function PaymentsBoard({
   isOwner,
   total,
   stay,
+  electricity = {},
 }: {
   locale: Locale;
   online: OnlinePayments;
@@ -41,6 +42,8 @@ export function PaymentsBoard({
   total: number;
   /** Record rent for this resident first (Today's "Record rent" on a resident who hasn't paid). */
   stay?: string;
+  /** The electricity part of each resident's Pending rent (stay id -> paise), from the API. */
+  electricity?: Record<string, number>;
 }) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
   const router = useRouter();
@@ -110,6 +113,13 @@ export function PaymentsBoard({
                     <span>
                       {tr("oc.room", { label: `${r.room_label} ${r.bed_label}` })} · {r.full_name}
                       <b className="ms-2 text-danger">{formatPaise(r.pending_rent_paise)}</b>
+                      {(electricity[r.stay_id] ?? 0) > 0 && (
+                        <span className="block text-small text-ink-muted">
+                          {tr("oc.pay.inclElectricity", {
+                            amount: formatPaise(electricity[r.stay_id] ?? 0),
+                          })}
+                        </span>
+                      )}
                     </span>
                     {online.available && (
                       <button

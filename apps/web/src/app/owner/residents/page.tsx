@@ -1,4 +1,9 @@
-import { listResidents, requestsWaiting, residentDetail } from "@nivasgo/api-client";
+import {
+  listResidents,
+  requestsWaiting,
+  residentDetail,
+  stayMeterReadings,
+} from "@nivasgo/api-client";
 import { t } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
@@ -43,6 +48,19 @@ export default async function ResidentsPage({
         requestsWaiting({ client, query: { property_id: p.id } }),
       ])
     : [{ data: undefined }, { data: undefined }, { data: undefined }];
+  // The meter card: nothing for a 403 (a role without meter readings), an error line if the load failed.
+  const stayId = stay && /^[0-9a-f-]{36}$/i.test(stay) ? stay : null;
+  const meterRes =
+    p && stayId && detail.data && !detail.data.resident.move_out_date
+      ? await stayMeterReadings({ client, path: { stay_id: stayId } })
+      : null;
+  const meter = !meterRes
+    ? null
+    : meterRes.data
+      ? meterRes.data
+      : meterRes.response?.status === 403
+        ? null
+        : "error";
   const waitingCount = waiting.data?.waiting ?? 0;
   const exportHref = (kind: string, language = "en") =>
     `/owner/exports/${kind}?property=${p?.id}&language=${language}`;
@@ -53,10 +71,16 @@ export default async function ResidentsPage({
         title={t(locale, "oc.nav.residents")}
         sub={p?.name}
         actions={
-          <Link href="/owner/move-in" className={btn.brand}>
-            <Icon name="plus" size={18} className="shrink-0" />
-            {t(locale, "oc.action.moveIn")}
-          </Link>
+          <>
+            <Link href="/owner/meter-readings" className={btn.secondary}>
+              <Icon name="bolt" size={18} className="me-2 shrink-0" />
+              {t(locale, "meter.list.link")}
+            </Link>
+            <Link href="/owner/move-in" className={btn.brand}>
+              <Icon name="plus" size={18} className="shrink-0" />
+              {t(locale, "oc.action.moveIn")}
+            </Link>
+          </>
         }
       />
       {/* Phones: Requests first inside Residents (the tab holds them), then the bed map (Srini, 2026-12-07). From
@@ -162,6 +186,7 @@ export default async function ResidentsPage({
               locale={locale}
               property={ctx.property?.name ?? ""}
               propertyId={ctx.property?.id ?? ""}
+              meter={meter}
             />
           </div>
         )}

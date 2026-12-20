@@ -2,6 +2,7 @@ import {
   dashboard,
   listResidents,
   onlinePayments,
+  pendingRent,
   propertyPayments,
   upiPaymentsToConfirm,
 } from "@nivasgo/api-client";
@@ -35,7 +36,7 @@ export default async function PaymentsPage({
   if (!ctx.canManage) redirect("/owner/beds");
   const p = ctx.property;
   const client = await sessionClient(WEB_SESSION);
-  const [residents, payments, online, dash, toConfirm] = p
+  const [residents, payments, online, dash, toConfirm, pendingParts] = p
     ? await Promise.all([
         listResidents({ client, path: { property_id: p.id }, query: { limit: 100 } }),
         propertyPayments({ client, path: { property_id: p.id }, query: { limit: 30 } }),
@@ -46,8 +47,10 @@ export default async function PaymentsPage({
           headers: { "x-operator-id": p.operator_id },
           query: { limit: 20 },
         }),
+        pendingRent({ client, query: { property_id: p.id, limit: 100 } }),
       ])
     : [
+        { data: undefined },
         { data: undefined },
         { data: undefined },
         { data: undefined },
@@ -106,6 +109,11 @@ export default async function PaymentsPage({
             isOwner={ctx.isOwner}
             total={dash.data.pending_rent_paise}
             stay={stay}
+            electricity={Object.fromEntries(
+              (pendingParts.data?.items ?? [])
+                .filter((x) => x.electricity_paise > 0)
+                .map((x) => [x.stay_id, x.electricity_paise]),
+            )}
           />
         </>
       )}

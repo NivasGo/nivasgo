@@ -1,6 +1,6 @@
 "use client";
 
-import type { ResidentDetail } from "@nivasgo/api-client";
+import type { ResidentDetail, StayMeter } from "@nivasgo/api-client";
 import {
   errorMessage,
   formatDayMonth,
@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useState, useTransition } from "react";
 import { ownerOp, recordPaperConsentAction } from "@/app/owner/actions";
 import { FileUpload } from "@/components/owner/FileUpload";
+import { MeterCard, MeterCardError } from "@/components/owner/MeterCard";
 import { ResidentInvite } from "@/components/owner/ResidentInvite";
 import { StatusPill, btn } from "@/components/owner/ui";
 
@@ -122,6 +123,7 @@ export function ResidentPanel({
   locale,
   property,
   propertyId,
+  meter,
 }: {
   d: ResidentDetail;
   locale: Locale;
@@ -129,6 +131,8 @@ export function ResidentPanel({
   property: string;
   /** The property the stay is in: a paper consent form is uploaded for it. */
   propertyId: string;
+  /** This month's meter reading: the card (metered property, current resident), an error line, or nothing. */
+  meter?: StayMeter | "error" | null;
 }) {
   const router = useRouter();
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
@@ -213,6 +217,12 @@ export function ResidentPanel({
           consentPending={consentPending}
         />
       )}
+      {!r.move_out_date &&
+        (meter === "error" ? (
+          <MeterCardError locale={locale} />
+        ) : (
+          meter?.metered && <MeterCard meter={meter} stayId={r.stay_id} locale={locale} />
+        ))}
       {d.settlement && <Settlement s={d.settlement} stayId={r.stay_id} locale={locale} />}
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {row(tr("oc.col.phone"), r.phone)}

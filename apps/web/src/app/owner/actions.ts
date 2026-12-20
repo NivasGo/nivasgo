@@ -28,6 +28,8 @@ import {
   problemCode,
   problemCounts,
   publishListing,
+  recordMeterReading,
+  recordMeterReadings,
   recordPayment,
   remindPendingRent,
   reverseEntry,
@@ -547,4 +549,51 @@ export async function confirmCropAction(photoId: string): Promise<OpResult<Photo
   if (!data) return fail(error);
   revalidatePath("/owner", "layout");
   return { ok: true, data };
+}
+
+/** One resident's meter reading for a month; with `reason` it corrects that month's (the latest) reading. */
+export async function recordMeterReadingAction(input: {
+  stayId: string;
+  month: string;
+  reading: number;
+  reason?: string;
+}): Promise<OpResult> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await recordMeterReading({
+    client: c,
+    path: { stay_id: input.stayId },
+    body: {
+      month: input.month,
+      reading: input.reading,
+      correction_reason: input.reason ?? null,
+    },
+  });
+  if (!data) return fail(error);
+  revalidatePath("/owner", "layout");
+  return { ok: true };
+}
+
+/** Many residents' readings for a month: each row is saved or refused on its own. */
+export async function recordMeterReadingsAction(input: {
+  propertyId: string;
+  month: string;
+  readings: { stay_id: string; reading: number }[];
+}): Promise<OpResult<{ saved: string[]; notSaved: { stayId: string; code: string }[] }>> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await recordMeterReadings({
+    client: c,
+    path: { property_id: input.propertyId },
+    body: { month: input.month, readings: input.readings },
+  });
+  if (!data) return fail(error);
+  revalidatePath("/owner", "layout");
+  return {
+    ok: true,
+    data: {
+      saved: data.saved.map((r) => r.stay_id),
+      notSaved: data.not_saved.map((n) => ({ stayId: n.stay_id, code: n.code })),
+    },
+  };
 }

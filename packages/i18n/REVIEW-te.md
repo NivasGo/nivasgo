@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3635 to review
+## UI strings (packages/i18n/src/te.ts): 3673 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1426,6 +1426,44 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.deposit_mismatch` | Deductions and refund must add up to the deposit held. | కోతలు మరియు తిరిగి చెల్లింపు కలిపి ఉన్న డిపాజిట్‌కు సమానం కావాలి. | |
 | `error.location_incomplete` | Set both latitude and longitude, or neither. | అక్షాంశం, రేఖాంశం రెండూ ఇవ్వండి, లేదా ఏదీ వద్దు. | |
 | `error.stay_closed` | This resident has already moved out. | ఈ నివాసి ఇప్పటికే వెళ్లిపోయారు. | |
+| `error.electricity_not_metered` | Electricity is not charged by meter at this property. | ఈ ప్రాపర్టీలో కరెంటు మీటర్ ప్రకారం వసూలు చేయరు. | |
+| `error.meter_reading_decreased` | The reading is lower than the last one. Check the meter and enter it again. | రీడింగ్ గత రీడింగ్ కంటే తక్కువగా ఉంది. మీటర్ చూసి మళ్లీ ఇవ్వండి. | |
+| `error.meter_reading_exists` | This month's reading is already recorded. Use Correct it to change it. | ఈ నెల రీడింగ్ ఇప్పటికే నమోదైంది. మార్చడానికి 'సరిచేయండి' వాడండి. | |
+| `error.meter_reading_month_invalid` | A reading can only be for this month or last month. | రీడింగ్ ఈ నెలకు లేదా గత నెలకు మాత్రమే ఇవ్వగలరు. | |
+| `error.meter_reading_not_latest` | Only the latest reading can be corrected. | తాజా రీడింగ్‌ను మాత్రమే సరిచేయగలరు. | |
+| `meter.title` | Meter reading for {month} | {month} నెల మీటర్ రీడింగ్ | |
+| `meter.readingNow` | Reading now | ఇప్పటి రీడింగ్ | |
+| `meter.last` | Last: {reading} on {date} | గత రీడింగ్: {reading} ({date}) | |
+| `meter.units` | {units} units × {rate} = {amount} | {units} యూనిట్లు × {rate} = {amount} | |
+| `meter.note` | Units × {rate} a unit is added to Pending rent. | యూనిట్లు × యూనిట్‌కు {rate} చొప్పున బాకీ అద్దెకు కలుస్తుంది. | |
+| `meter.firstNote` | This is the starting reading. Nothing is charged for it. | ఇది మొదటి రీడింగ్. దీనికి ఏమీ వసూలు చేయరు. | |
+| `meter.save` | Save | సేవ్ చేయండి | |
+| `meter.saved` | Reading saved. | రీడింగ్ సేవ్ అయింది. | |
+| `meter.recorded` | Recorded: {reading} | నమోదైంది: {reading} | |
+| `meter.startingRecorded` | Starting reading. Nothing is charged. | మొదటి రీడింగ్. ఏమీ వసూలు చేయరు. | |
+| `meter.correct` | Correct it | సరిచేయండి | |
+| `meter.correctReason` | Reason for the correction | సరిచేయడానికి కారణం | |
+| `meter.correctSave` | Save correction | సవరణ సేవ్ చేయండి | |
+| `meter.correctCancel` | Cancel | రద్దు | |
+| `meter.reasonShort` | Write a reason of at least 5 letters. | కనీసం 5 అక్షరాల కారణం రాయండి. | |
+| `meter.loadError` | We could not load the meter reading. | మీటర్ రీడింగ్ లోడ్ కాలేదు. | |
+| `meter.list.link` | Meter readings | మీటర్ రీడింగ్‌లు | |
+| `meter.list.linkSub` | Enter this month's electricity readings | ఈ నెల కరెంటు రీడింగ్‌లు నమోదు చేయండి | |
+| `meter.list.title` | Meter readings | మీటర్ రీడింగ్‌లు | |
+| `meter.list.sub` | {month} · {rate} a unit | {month} · యూనిట్‌కు {rate} | |
+| `meter.list.saveAll` | Save all | అన్నీ సేవ్ చేయండి | |
+| `meter.list.savedCount` | Saved {count} | {count} సేవ్ అయ్యాయి | |
+| `meter.list.nothing` | Enter at least one reading. | కనీసం ఒక రీడింగ్ ఇవ్వండి. | |
+| `meter.list.empty` | There are no current residents. | ప్రస్తుత నివాసులు లేరు. | |
+| `meter.list.notMetered` | Electricity is not charged by meter at this property. You can change this in the listing settings. | ఈ ప్రాపర్టీలో కరెంటు మీటర్ ప్రకారం వసూలు చేయరు. లిస్టింగ్ సెట్టింగ్స్‌లో మార్చవచ్చు. | |
+| `meter.list.openListing` | Open listing settings | లిస్టింగ్ సెట్టింగ్స్ తెరవండి | |
+| `meter.list.loadError` | We could not load the meter readings. | మీటర్ రీడింగ్‌లు లోడ్ కాలేదు. | |
+| `meter.list.noAccess` | Only owners and wardens can enter meter readings. | మీటర్ రీడింగ్‌లు యజమానులు, వార్డెన్‌లు మాత్రమే ఇవ్వగలరు. | |
+| `meter.list.last` | Last: {reading} | గత రీడింగ్: {reading} | |
+| `meter.list.noLast` | No reading yet | ఇంకా రీడింగ్ లేదు | |
+| `pay.rentPart` | Rent {amount} | అద్దె {amount} | |
+| `pay.electricityLine` | Electricity for {month}: {units} units × {rate} | {month} కరెంటు: {units} యూనిట్లు × {rate} | |
+| `oc.pay.inclElectricity` | incl. electricity {amount} | కరెంటు {amount} కలిపి | |
 | `error.stay_open` | This resident has not moved out yet. | ఈ నివాసి ఇంకా వెళ్లిపోలేదు. | |
 | `error.conflict` | That conflicts with existing data. | ఇది ఇప్పటికే ఉన్న సమాచారంతో సరిపోలడం లేదు. | |
 | `error.aadhaar_not_masked` | Only masked Aadhaar from UIDAI is allowed. | UIDAI నుండి మాస్క్ చేసిన ఆధార్ మాత్రమే అనుమతి. | |
