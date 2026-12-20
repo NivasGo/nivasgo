@@ -82,3 +82,5 @@ http://localhost:3200.
 | Home hero at 390×844 (T1)   | [png](followup-home-390x844.png) (before: [png](after-home-390x844.png)) | Fixed. The phone hero grows with its text and keeps 3rem below it: 32 px between the subtitle and the search card (measured; was ~12 px after the font change, ~27 px before it) |
 | Photos at 1366×768, home    | [png](followup-home-photos-1366x768.png)                                 | Hero and listing photos load from `http://localhost:9200/nivasgo-media/…` (was `http://192.168.0.118:9200`). No console errors, no HTTP ≥ 400                                    |
 | Photos at 1366×768, listing | [png](followup-listing-photos-1366x768.png)                              | All three gallery photos load. The only images not loaded on either page are `loading="lazy"` carousel slides that are hidden (0×0); their URLs return 200 directly              |
+
+> Removed 2026-12-20: screenshots in this folder that showed a real-looking mobile number (outside the +91 9000 demo range) were deleted; links to them no longer resolve.

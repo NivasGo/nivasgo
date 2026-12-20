@@ -29,6 +29,7 @@
 // build runs in a Linux Docker container (scripts/android-release.Dockerfile; needs Docker Desktop). The sources
 // are staged in C:\ngb\r (delete C:\ngb\ afterwards). See docs/runbooks/android-release.md.
 import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   copyFileSync,
   cpSync,
@@ -37,6 +38,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -78,8 +80,9 @@ export function redact(line, secrets) {
   return s;
 }
 
+/** Clean, human file names (Srini sees and uploads them); the commit and checksums go in the .txt sidecar. */
 export function outputName(target, version, versionCode) {
-  return `nivasgo-${version}-${versionCode}.${target === "play-aab" ? "aab" : "apk"}`;
+  return `NivasGo-${version}-v${versionCode}.${target === "play-aab" ? "aab" : "apk"}`;
 }
 
 function selfTest() {
@@ -108,8 +111,8 @@ function selfTest() {
     "properties",
   );
   assert(redact("pw is s3cretpw ok", ["s3cretpw", "ab"]) === "pw is *** ok", "redact");
-  assert(outputName("play-aab", "1.0.0", 1) === "nivasgo-1.0.0-1.aab", "aab name");
-  assert(outputName("qa-apk", "1.0.0", 1) === "nivasgo-1.0.0-1.apk", "apk name");
+  assert(outputName("play-aab", "1.0.0", 1) === "NivasGo-1.0.0-v1.aab", "aab name");
+  assert(outputName("qa-apk", "1.0.0", 1) === "NivasGo-1.0.0-v1.apk", "apk name");
   console.log("android-release self-test ok");
 }
 
@@ -317,6 +320,11 @@ async function main() {
   if (!googleServices)
     console.warn("android-release: no google-services.json: this build has push notifications OFF");
   const out = resolve(typeof flags.out === "string" ? flags.out : join(main, ".local/release"));
+  // Older builds are kept: each new build needs the next versionCode (apps/mobile/app.json).
+  if (existsSync(join(out, outputName(target, version, versionCode))))
+    throw new Error(
+      `${outputName(target, version, versionCode)} already exists: raise android.versionCode in apps/mobile/app.json`,
+    );
 
   const env = {
     ...process.env,
@@ -370,8 +378,37 @@ async function main() {
   mkdirSync(out, { recursive: true });
   const dest = join(out, outputName(target, version, versionCode));
   copyFileSync(built, dest);
+  writeSidecar(dest, { target, api: api.api, version, versionCode });
   console.log(
     `android-release: wrote ${dest} (${Math.round(statSync(dest).size / 1024 / 1024)} MB)`,
+  );
+}
+
+/** NivasGo-<version>-build<n>.txt next to the file: one line per built file (commit, API, checksum, time). */
+function writeSidecar(dest, { target, api, version, versionCode }) {
+  const git = (...a) => spawnSync("git", a, { cwd: ROOT, encoding: "utf8" }).stdout.trim();
+  const commit = git("rev-parse", "HEAD");
+  const dirty = git("status", "--porcelain", "--untracked-files=no")
+    ? " (uncommitted changes)"
+    : "";
+  const sidecar = dest.replace(/\.(aab|apk)$/, ".txt");
+  const file = dest.split(/[\\/]/).pop();
+  const sha256 = createHash("sha256").update(readFileSync(dest)).digest("hex");
+  const header = [
+    `NivasGo ${version} v${versionCode} (versionCode ${versionCode}): app id com.nivasgo.app, signed with the upload key`,
+    "One line per file: checksum, file, target, commit, API, built (UTC).",
+    "",
+  ];
+  const old = existsSync(sidecar) ? readFileSync(sidecar, "utf8").split("\n") : [];
+  const lines = old.filter((l) => /^[0-9a-f]{64}  /.test(l) && !l.includes(`  ${file}  `));
+  lines.push(
+    `${sha256}  ${file}  ${target}  commit ${commit}${dirty}  API ${api}  ${new Date().toISOString().slice(0, 16)}Z`,
+  );
+  writeFileSync(
+    sidecar,
+    [...header, ...lines.sort((a, b) => a.split("  ")[1].localeCompare(b.split("  ")[1])), ""].join(
+      "\n",
+    ),
   );
 }
 
