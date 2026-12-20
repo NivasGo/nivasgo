@@ -2,7 +2,7 @@
 # button on the Account tab switches the app; then Today's "We fitted your photos" card, Check crops, the editor (crop,
 # Adjust with its warning, Tag) and the close-without-saving question, all in Telugu. Changes nothing.
 # Demo owner Ramesh K. +919000010001 (Ashoka Men's PG).
-appId: in.nivasgo.app.preview
+appId: com.nivasgo.app.preview
 env:
   PHONE: "+919000010001"
 ---

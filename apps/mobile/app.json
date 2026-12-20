@@ -9,11 +9,11 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "in.nivasgo.app"
+      "bundleIdentifier": "com.nivasgo.app"
     },
     "android": {
-      "package": "in.nivasgo.app",
-      "versionCode": 1,
+      "package": "com.nivasgo.app",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#0E2236",
         "foregroundImage": "./assets/android-icon-foreground.png",

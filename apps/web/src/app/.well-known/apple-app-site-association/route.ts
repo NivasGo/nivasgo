@@ -22,7 +22,9 @@ export function GET() {
   if (!/^[A-Z0-9]{10}$/.test(team)) return new Response("Not found", { status: 404 });
   return Response.json({
     applinks: {
-      details: [{ appIDs: [`${team}.in.nivasgo.app`], components: PATHS.map((p) => ({ "/": p })) }],
+      details: [
+        { appIDs: [`${team}.com.nivasgo.app`], components: PATHS.map((p) => ({ "/": p })) },
+      ],
     },
   });
 }

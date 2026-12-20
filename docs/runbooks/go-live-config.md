@@ -320,10 +320,11 @@ Connections name their process (`application_name`: `nivasgo-api`, `nivasgo-work
 | `GOOGLE_SERVICES_FILE` | B    | Path of Firebase's `google-services.json` (never committed): `scripts/android-release.mjs` sets it from `.local/google-services.json` |
 | `APP_VARIANT`          | B    | Set by `eas.json`: `development`, `preview` or `production`                                                                           |
 
-Builds (ADR 0024): `eas.json` profiles `development` / `preview` / `production` select the EAS environment of
-the same name; set the variables above there (expo.dev → project → Environment variables). **Paid / account
-steps, not done:** Expo EAS plan (builds), Apple Developer Program, Google Play developer account; the Play app
-signing key fingerprint goes to `ANDROID_CERT_SHA256` on the web, the Apple team id to `APPLE_TEAM_ID`. Push (Android):
+Builds: local prebuild + Gradle via `scripts/android-release.mjs` (no Expo/EAS account; docs/runbooks/android-release.md).
+App id `com.nivasgo.app` on Android and iOS (variants add `.preview` / `.dev`). After the first Play upload, copy
+the **App signing key** SHA-256 from Play Console → Test and release → App integrity into `ANDROID_CERT_SHA256` on
+the web (add the upload key's SHA-256 too, comma-separated, so sideloaded builds also open links); the Apple team id
+goes to `APPLE_TEAM_ID`. Push (Android):
 Firebase Cloud Messaging directly, no Expo push service: `google-services.json` for the build and
 `FCM_CREDENTIALS_JSON` on the API (docs/runbooks/android-release.md, "Push notifications"). iOS push (APNs) is not built.
 
