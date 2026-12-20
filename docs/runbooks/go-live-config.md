@@ -86,6 +86,11 @@ Terraform sets all of these on AWS (`infra/terraform/modules/app/config.tf`); no
 | `FCM_PROJECT_ID`                                                            | P    | Only if the JSON has no `project_id`; also lets one key serve another project                                                                                                       |
 | `NOTIFICATION_PROVIDER_IDS`                                                 | P    | JSON: `{"auth.otp/sms_dlt/en": "<DLT template id>", …}` (catalog ids marked PLACEHOLDER)                                                                                            |
 
+**DMARC reports (open):** the Terraform variable `dmarc_rua` (`modules/ses`) stays empty for now, so the DMARC record
+is `v=DMARC1; p=none` with no reporting address. Decided 2026-12-20: set it only once nivasgo.com has its own
+mailbox (e.g. `dmarc@nivasgo.com`; not a personal Gmail), then apply QA/PROD and, after a few weeks of clean
+reports, move `dmarc_policy` from `none` to `quarantine`.
+
 ### Visits & bookings (phase 4, `app/requests.py`)
 
 | Variable                | Kind | Default | Notes                                                                               |
