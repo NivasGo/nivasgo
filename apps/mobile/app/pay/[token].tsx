@@ -117,11 +117,20 @@ export default function PayLinkScreen() {
                   }}
                 >
                   <Txt tone="muted" style={{ flexShrink: 1 }}>
-                    {tr("pay.electricityLine", {
-                      month: formatMonthName(locale, e.month),
-                      units: e.units,
-                      rate: formatPaise(e.unit_paise),
-                    })}
+                    {e.shared
+                      ? tr("pay.electricityShared", {
+                          month: formatMonthName(locale, e.month),
+                          units: e.units,
+                          rate: formatPaise(e.unit_paise),
+                          total: formatPaise(e.meter_paise),
+                          days: e.days,
+                          all: e.all_days,
+                        })
+                      : tr("pay.electricityLine", {
+                          month: formatMonthName(locale, e.month),
+                          units: e.units,
+                          rate: formatPaise(e.unit_paise),
+                        })}
                   </Txt>
                   <Txt tone="muted">{formatPaise(e.unpaid_paise)}</Txt>
                 </View>

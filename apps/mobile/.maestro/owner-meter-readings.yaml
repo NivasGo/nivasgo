@@ -1,7 +1,8 @@
 # Owner (Anjali R., Green Nest Living, Orchid House: metered at ₹9 a unit): meter readings (docs/adr/0038).
-# From Residents, open Meter readings, enter this month's reading for the first resident who has none, Save all;
-# open a resident and see the "Meter reading for <month>" card; open a pay link that carries electricity; then the
-# same screens in Telugu. Runs on a fresh seed (the seed gives every other resident this month's reading).
+# One meter per room, split among its residents by days present. From Residents, open Meter readings, enter this
+# month's reading for the first meter that has none, Save all; open a resident and see the "Meter reading for
+# <month>" card with the meter that charges them; open a pay link that carries electricity; then the
+# same screens in Telugu. Runs on a fresh seed (the seed gives every other room this month's reading).
 appId: com.nivasgo.app.preview
 env:
   PHONE: "+919000010002"
@@ -72,7 +73,7 @@ env:
     timeout: 30000
 - waitForAnimationToEnd
 - takeScreenshot: ${output.shot}-app-meter-list-en
-# The first row without a reading: 57 units above its last reading (scripts/next-reading.js).
+# The first meter without a reading: 57 units above its last reading (scripts/next-reading.js).
 - tapOn:
     id: meter-input-.*
     index: 0
@@ -107,6 +108,8 @@ env:
     element:
       id: meter-card
     timeout: 30000
+- assertVisible:
+    id: meter-which
 - waitForAnimationToEnd
 - takeScreenshot: ${output.shot}-app-resident-meter-en
 
@@ -123,7 +126,7 @@ env:
     visible:
       id: pay-parts
     timeout: 30000
-- assertVisible: Electricity for .*
+- assertVisible: Electricity for .*, room meter: .* your .* of .* days
 - waitForAnimationToEnd
 - takeScreenshot: ${output.shot}-app-pay-link-en
 

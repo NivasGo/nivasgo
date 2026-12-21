@@ -1,5 +1,5 @@
-// Fixture for the meter-readings flow: the next reading to type (57 units above the last one of the first Orchid House resident with no reading this
-// month, in the app's row order), so the flow also works after an earlier run used up some rows. Logs in as the owner (email + password, docs/adr/0036); tokens stay here.
+// Fixture for the meter-readings flow: the next reading to type (57 units above the last one of the first Orchid House meter with no reading this
+// month, in the app's row order: room meters first), so the flow also works after an earlier run used up some rows. Logs in as the owner (email + password, docs/adr/0036); tokens stay here.
 // Sets output.reading.
 (function () {
   const api = typeof API_URL === "undefined" ? "http://localhost:8000" : API_URL;
@@ -25,18 +25,12 @@
   const props = json(http.get(api + "/v1/properties", { headers: auth }), "properties");
   const orchid = (props.items || props).filter((p) => p.name === "Orchid House")[0];
   if (!orchid) throw new Error("Orchid House is not this owner's property");
-  const ist = new Date(Date.now() + 330 * 60000);
-  const month = ist.getUTCFullYear() + "-" + ("0" + (ist.getUTCMonth() + 1)).slice(-2);
   const list = json(
-    http.get(api + "/v1/properties/" + orchid.id + "/meter-readings?month=" + month, {
-      headers: auth,
-    }),
+    http.get(api + "/v1/properties/" + orchid.id + "/meter-readings", { headers: auth }),
     "meter readings",
   );
-  const rows = list.rows
-    .filter((r) => !r.this_month && r.last)
-    .sort((a, b) => (a.room + a.bed).localeCompare(b.room + b.bed, undefined, { numeric: true }));
+  const rows = list.rows.filter((r) => !r.this_month && r.last);
   if (rows.length === 0)
-    throw new Error("Every Orchid House resident already has this month's reading: reseed");
+    throw new Error("Every Orchid House meter already has this month's reading: reseed");
   output.reading = String(rows[0].last.reading + 57);
 })();

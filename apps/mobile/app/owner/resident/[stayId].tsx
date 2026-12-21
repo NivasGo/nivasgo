@@ -268,7 +268,13 @@ export default function ResidentScreen() {
             />
           )}
 
-          {!res.move_out_date && <MeterCard stayId={stayId} onSaved={load} />}
+          {!res.move_out_date && (
+            <MeterCard
+              stayId={stayId}
+              firstName={res.full_name.split(" ")[0] ?? ""}
+              onSaved={load}
+            />
+          )}
 
           <View style={s.panel}>
             <Txt weight="semibold">{tr("oc.col.police")}</Txt>
