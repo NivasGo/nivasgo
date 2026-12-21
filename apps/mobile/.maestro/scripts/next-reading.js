@@ -18,19 +18,25 @@
     }),
     "login",
   );
-  const auth = { Authorization: "Bearer " + login.access_token, "Content-Type": "application/json" };
+  const auth = {
+    Authorization: "Bearer " + login.access_token,
+    "Content-Type": "application/json",
+  };
   const props = json(http.get(api + "/v1/properties", { headers: auth }), "properties");
   const orchid = (props.items || props).filter((p) => p.name === "Orchid House")[0];
   if (!orchid) throw new Error("Orchid House is not this owner's property");
   const ist = new Date(Date.now() + 330 * 60000);
   const month = ist.getUTCFullYear() + "-" + ("0" + (ist.getUTCMonth() + 1)).slice(-2);
   const list = json(
-    http.get(api + "/v1/properties/" + orchid.id + "/meter-readings?month=" + month, { headers: auth }),
+    http.get(api + "/v1/properties/" + orchid.id + "/meter-readings?month=" + month, {
+      headers: auth,
+    }),
     "meter readings",
   );
   const rows = list.rows
     .filter((r) => !r.this_month && r.last)
     .sort((a, b) => (a.room + a.bed).localeCompare(b.room + b.bed, undefined, { numeric: true }));
-  if (rows.length === 0) throw new Error("Every Orchid House resident already has this month's reading: reseed");
+  if (rows.length === 0)
+    throw new Error("Every Orchid House resident already has this month's reading: reseed");
   output.reading = String(rows[0].last.reading + 57);
 })();

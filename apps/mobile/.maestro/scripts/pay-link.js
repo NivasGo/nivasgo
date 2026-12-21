@@ -18,12 +18,17 @@
     }),
     "login",
   );
-  const auth = { Authorization: "Bearer " + login.access_token, "Content-Type": "application/json" };
+  const auth = {
+    Authorization: "Bearer " + login.access_token,
+    "Content-Type": "application/json",
+  };
   const props = json(http.get(api + "/v1/properties", { headers: auth }), "properties");
   const orchid = (props.items || props).filter((p) => p.name === "Orchid House")[0];
   if (!orchid) throw new Error("Orchid House is not this owner's property");
   const residents = json(
-    http.get(api + "/v1/properties/" + orchid.id + "/residents?state=current&limit=100", { headers: auth }),
+    http.get(api + "/v1/properties/" + orchid.id + "/residents?state=current&limit=100", {
+      headers: auth,
+    }),
     "residents",
   ).items.filter((r) => r.pending_rent_paise > 0);
   for (const r of residents) {

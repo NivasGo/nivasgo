@@ -1579,8 +1579,10 @@ export const en = {
   "error.location_incomplete": "Set both latitude and longitude, or neither.",
   "error.stay_closed": "This resident has already moved out.",
   "error.electricity_not_metered": "Electricity is not charged by meter at this property.",
-  "error.meter_reading_decreased": "The reading is lower than the last one. Check the meter and enter it again.",
-  "error.meter_reading_exists": "This month's reading is already recorded. Use Correct it to change it.",
+  "error.meter_reading_decreased":
+    "The reading is lower than the last one. Check the meter and enter it again.",
+  "error.meter_reading_exists":
+    "This month's reading is already recorded. Use Correct it to change it.",
   "error.meter_reading_month_invalid": "A reading can only be for this month or last month.",
   "error.meter_reading_not_latest": "Only the latest reading can be corrected.",
   "meter.title": "Meter reading for {month}",
@@ -1607,7 +1609,8 @@ export const en = {
   "meter.list.savedCount": "Saved {count}",
   "meter.list.nothing": "Enter at least one reading.",
   "meter.list.empty": "There are no current residents.",
-  "meter.list.notMetered": "Electricity is not charged by meter at this property. You can change this in the listing settings.",
+  "meter.list.notMetered":
+    "Electricity is not charged by meter at this property. You can change this in the listing settings.",
   "meter.list.openListing": "Open listing settings",
   "meter.list.loadError": "We could not load the meter readings.",
   "meter.list.noAccess": "Only owners and wardens can enter meter readings.",

@@ -1554,7 +1554,8 @@ export const hi: Record<MessageKey, string> = {
   "meter.list.savedCount": "{count} सहेजी गईं",
   "meter.list.nothing": "कम से कम एक रीडिंग डालें।",
   "meter.list.empty": "कोई मौजूदा निवासी नहीं है।",
-  "meter.list.notMetered": "इस प्रॉपर्टी में बिजली मीटर के हिसाब से नहीं ली जाती। लिस्टिंग सेटिंग में बदल सकते हैं।",
+  "meter.list.notMetered":
+    "इस प्रॉपर्टी में बिजली मीटर के हिसाब से नहीं ली जाती। लिस्टिंग सेटिंग में बदल सकते हैं।",
   "meter.list.openListing": "लिस्टिंग सेटिंग खोलें",
   "meter.list.loadError": "मीटर रीडिंग लोड नहीं हो सकीं।",
   "meter.list.noAccess": "मीटर रीडिंग केवल मालिक और वार्डन दर्ज कर सकते हैं।",
