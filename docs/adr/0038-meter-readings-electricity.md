@@ -44,4 +44,8 @@ Two ways to hold the charge: a separate electricity table that Pending rent adds
   (`electricity_charged_paise` says how much).
 - One reading per resident (a meter per bed or per person). A room meter shared by several residents would need a
   split rule; not built.
+- Known limits: no cap on units a month (a typo with an extra digit is charged until corrected, and only the latest
+  reading can be corrected; the screens show "N units x ₹X = ₹Y" before Save); a replaced or rolled-over meter can't
+  be recorded (readings never go down; a "meter reset" reading kind would be needed). Owner Reports count
+  electricity in "billed" so billed and collected compare.
 - AutoPay can take "rent + this month's electricity" from the same ledger.

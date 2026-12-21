@@ -1490,7 +1490,7 @@ def reports(property_id: UUID, months: int = Query(default=6, ge=1, le=24),
                     * (SELECT n FROM bed_count) AS capacity,
                   -- ledger_effective: reversed entries (a payment entered twice, a charge undone) don't count.
                   (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_effective e JOIN st ON st.id = e.stay_id
-                   WHERE e.entry_type = 'rent_due' AND e.period = m.month) AS billed,
+                   WHERE e.entry_type IN ('rent_due', 'electricity_due') AND e.period = m.month) AS billed,
                   (SELECT coalesce(sum(e.amount_paise), 0) FROM ledger_effective e JOIN st ON st.id = e.stay_id
                    WHERE e.entry_type = 'payment'
                      AND date_trunc('month', e.created_at AT TIME ZONE 'Asia/Kolkata')::date = m.month) AS collected,
