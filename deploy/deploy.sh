@@ -2,7 +2,8 @@
 # Deploys one release on this box (docs/adr/0033): `nivasgo-deploy <sha>` pulls the nivasgo/deploy image for <sha>,
 # extracts it to /opt/nivasgo/releases/<sha> and runs THIS script from there.
 #   1. fetch-env.sh: /opt/nivasgo/.env from SSM; every [required] variable of .env.example must have a value
-#   2. pull the images of <sha> from ECR (api, web, admin; tag = full commit SHA); build postgres if it changed
+#   2. clean the disk first (unused images, build cache, journal, rotated logs; never aborts for space), then pull
+#      the images of <sha> from ECR (api, web, admin; tag = full commit SHA); build postgres if it changed
 #   3. database: start postgres; first time only, create the migration login (db-setup); then migrate + login roles
 #   4. docker compose up -d; wait until /api/health, /api/ready and the web and admin health checks answer
 #   5. success: /opt/nivasgo/current -> releases/<sha>. Failure: the previous release is started again (its images
@@ -59,6 +60,24 @@ missing=$(awk '/\[required\]/ {want=1; next} /^[A-Z][A-Z0-9_]*=/ {if (want) {spl
 if [ -n "$missing" ]; then echo "set these SSM parameters first: $(echo "$missing" | tr '\n' ' ')"; exit 1; fi
 [ "$(sed -n "s/^APP_ENV='\(.*\)'/\1/p" "$NIVASGO_ENV_FILE")" = "$app_env" ] || { echo "APP_ENV must be $app_env on $env_name"; exit 1; }
 
+step "journald cap"
+# The system journal stays under 200 MB (also set in bootstrap.sh for new boxes).
+install -d /etc/systemd/journald.conf.d
+if ! grep -qs '^SystemMaxUse=200M' /etc/systemd/journald.conf.d/nivasgo.conf; then
+  printf '[Journal]\nSystemMaxUse=200M\n' >/etc/systemd/journald.conf.d/nivasgo.conf
+  systemctl restart systemd-journald
+fi
+
+step "disk cleanup before pull ($(df --output=pcent / | tail -1 | tr -d ' ') used)"
+# Clean first, never abort: images no container uses (the running release keeps its own), build cache,
+# the journal over its cap, rotated logs. A release needs ~2 GB of new images.
+docker image prune -af >/dev/null || true
+docker builder prune -af >/dev/null || true
+journalctl --vacuum-size=200M >/dev/null 2>&1 || true
+find /var/log -type f \( -name '*.gz' -o -name '*.[0-9]' \) -delete 2>/dev/null || true
+apt-get clean >/dev/null 2>&1 || true
+step "disk after cleanup: $(df --output=pcent / | tail -1 | tr -d ' ') used"
+
 step "ECR login and pull $sha"
 aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "${NIVASGO_ECR_REGISTRY}" >/dev/null
 compose "$here" "$sha" pull -q api web admin
@@ -82,13 +101,6 @@ rollback() {
 
 trap rollback ERR
 set -E
-step "journald cap"
-# The system journal stays under 200 MB (also set in bootstrap.sh for new boxes).
-install -d /etc/systemd/journald.conf.d
-if ! grep -qs '^SystemMaxUse=200M' /etc/systemd/journald.conf.d/nivasgo.conf; then
-  printf '[Journal]\nSystemMaxUse=200M\n' >/etc/systemd/journald.conf.d/nivasgo.conf
-  systemctl restart systemd-journald
-fi
 step "instance-metadata guard"
 # Containers outside the "aws" network must not reach the instance role (imds-guard.sh); fail the deploy if the rule is missing.
 install -m 0755 "$here/imds-guard.sh" /usr/local/sbin/nivasgo-imds-guard

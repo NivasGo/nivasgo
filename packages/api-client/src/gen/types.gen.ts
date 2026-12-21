@@ -3676,6 +3676,12 @@ export type FinanceSummary = {
      */
     refunds_failed: number;
     /**
+     * Refunds Stuck
+     *
+     * Refunds still processing 30+ days after they were requested; reconcile no longer asks the gateway about them, so someone must check by hand
+     */
+    refunds_stuck: number;
+    /**
      * Refund Attempts Open
      */
     refund_attempts_open: number;

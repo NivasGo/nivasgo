@@ -1806,6 +1806,8 @@ export const hi: Record<MessageKey, string> = {
   "admin.fin.stuck": "1 घंटे से ज़्यादा अटके ऑर्डर",
   "admin.fin.refundsOpen": "खुले रिफ़ंड · जाँचने के प्रयास",
   "admin.fin.refundsFailed": "विफल रिफ़ंड",
+  "admin.fin.refundsStuckAlert":
+    "{count} रिफ़ंड माँगने के 30 दिन बाद भी प्रोसेस हो रहे हैं। मिलान (reconcile) अब इन्हें नहीं जाँचता: हर एक को गेटवे से जाँचें।",
   "admin.fin.accountsActive": "चालू पेआउट खाते",
   "admin.fin.provider": "पेमेंट गेटवे",
   "admin.fin.reconcile": "अभी मिलान चलाएँ",
