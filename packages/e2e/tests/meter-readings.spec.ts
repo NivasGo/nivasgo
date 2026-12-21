@@ -1,38 +1,27 @@
 import { expect, test, type Browser, type BrowserContext } from "@playwright/test";
-import { WEB_URL, clearRateLimits, compose, messageFromMailpit } from "../stack";
+import { WEB_URL, clearRateLimits, messageFromMailpit } from "../stack";
 import { en, logIn, openOwnerPage, useEnglish } from "./helpers";
 
 // Meter readings (docs/adr/0038): one meter per ROOM, split among its residents by days present. The owner enters a
 // reading on a room row of the metered co-living property "Orchid House" (Green Nest Living, demo owner
 // +91 90000 10002), sees units x rate and the split note, gets the "much higher than usual" warning for an absurd
 // value (and does not save it), then saves; a resident of that room has a pay link with the shared electricity line.
-// Independent of run order and of the date: the stack's test clock moves to the 2nd of next month, where every
-// seeded room meter has a last reading, a usual figure (last month's period) and nothing yet for the new month.
+// Independent of run order and of the date: every other seeded room meter has three months of readings (so a usual
+// figure) and nothing yet for this month.
 
 const PG = "Orchid House";
 const OWNER = "+919000010002";
 
-const testClock = (...args: string[]) =>
-  compose("api", "python", "-m", "jobs.test_clock", ...args).trim();
-
-/** The 2nd of next month in India time, and how many days from now that is. */
-function nextMonthSecond(): { days: number; monthName: string } {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
-  const [y = 0, m = 1, d = 1] = today.split("-").map(Number);
-  const target = Date.UTC(y, m, 2); // month is 1-based here, so this is the 2nd of next month
-  const days = Math.round((target - Date.UTC(y, m - 1, d)) / 86_400_000);
-  const monthName = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", month: "long" }).format(
-    new Date(target),
+/** This month's name in India time. */
+function thisMonthName(): string {
+  return new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", month: "long" }).format(
+    new Date(),
   );
-  return { days, monthName };
 }
 
 const opened: BrowserContext[] = [];
 test.afterEach(async () => {
   await Promise.all(opened.splice(0).map((c) => c.close()));
-});
-test.afterAll(() => {
-  testClock("reset");
 });
 
 async function ownerPage(browser: Browser) {
@@ -49,9 +38,7 @@ async function ownerPage(browser: Browser) {
 test("owner enters a room meter reading, warned about an absurd one; the resident's pay link shows the shared line", async ({
   browser,
 }) => {
-  const { days, monthName } = nextMonthSecond();
-  testClock("reset");
-  testClock("advance", String(days));
+  const monthName = thisMonthName();
 
   const owner = await ownerPage(browser);
   await openOwnerPage(owner, "/owner/meter-readings", PG);

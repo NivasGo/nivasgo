@@ -33,8 +33,6 @@ x-api-env: &api-env
   TURNSTILE_AUTH: ${NIVASGO_TURNSTILE_AUTH:-false}
   # Bind mounts from Windows/OneDrive do not deliver file events into WSL2; poll instead.
   WATCHFILES_FORCE_POLLING: "true"
-  # The app clock may run ahead of real time when a test asks (python -m jobs.test_clock; app/clock.py). Dev only.
-  TEST_CLOCK: "true"
 
 x-api-build: &api-build
   context: ../apps/api
