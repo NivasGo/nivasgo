@@ -430,6 +430,7 @@ class ReconcileResult(BaseModel):
     expired: int
     refunds_recorded: int
     refunds_retried: int
+    refunds_settled: int = Field(description="Processing refunds whose outcome was fetched from the gateway")
 
 
 @router.post("/finance/reconcile", response_model=ReconcileResult)

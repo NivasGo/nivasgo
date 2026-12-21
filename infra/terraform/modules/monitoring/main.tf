@@ -99,3 +99,32 @@ resource "aws_cloudwatch_metric_alarm" "recover" {
     aws_sns_topic.alerts.arn,
   ]
 }
+
+# WAL-G archive failures (postgres keeps every WAL file it can't upload, until the disk is full: QA, Dec 2026).
+# Postgres logs "archive command failed" for each failed attempt; one in 15 minutes alarms.
+resource "aws_cloudwatch_log_metric_filter" "wal_archive_failed" {
+  name           = "${local.name}-wal-archive-failed"
+  log_group_name = var.log_group_name
+  pattern        = "\"archive command failed\""
+  metric_transformation {
+    name          = "WalArchiveFailed"
+    namespace     = "NivasGo/${var.env}"
+    value         = "1"
+    default_value = "0"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "wal_archive_failed" {
+  alarm_name          = "${local.name}-wal-archive"
+  alarm_description   = "Postgres could not archive WAL to S3 (WAL-G); WAL files pile up on the root disk until it is full."
+  namespace           = "NivasGo/${var.env}"
+  metric_name         = "WalArchiveFailed"
+  statistic           = "Sum"
+  period              = 900
+  evaluation_periods  = 1
+  comparison_operator = "GreaterThanThreshold"
+  threshold           = 0
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
+}

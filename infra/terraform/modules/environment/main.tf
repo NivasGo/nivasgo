@@ -91,10 +91,11 @@ module "server" {
 }
 
 module "monitoring" {
-  source      = "../monitoring"
-  env         = var.env
-  instance_id = module.server.instance_id
-  alarm_email = var.alarm_email
+  source         = "../monitoring"
+  env            = var.env
+  instance_id    = module.server.instance_id
+  log_group_name = module.server.log_group_name
+  alarm_email    = var.alarm_email
 }
 
 module "deploy_role" {

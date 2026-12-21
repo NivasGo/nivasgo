@@ -6,6 +6,11 @@ variable "instance_id" {
   type = string
 }
 
+variable "log_group_name" {
+  description = "The box's container log group (postgres logs WAL-G archive failures there)."
+  type        = string
+}
+
 variable "alarm_email" {
   description = "Address that receives the alarms. Set in the git-ignored tfvars; never committed."
   type        = string

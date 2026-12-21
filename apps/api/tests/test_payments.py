@@ -404,6 +404,85 @@ def test_reconcile_expires_stale_orders_and_retries_refunds(client, db, world, p
     assert db.execute("SELECT outcome FROM refund_attempts").fetchone()[0] == "sent"
 
 
+def _processing_refund(client, db, world, pg, monkeypatch):
+    """A paid pay-link order refunded at a gateway that answers 'processing' (Razorpay does, for UPI)."""
+    stay = moved_in(client, world, pg)
+    _, url = _link(db, stay, world)
+    co = client.post(f"/v1/pay/{url.rsplit('/', 1)[1].split('?')[0]}/start").json()
+    complete(client, co["reference"])
+    real = gw.SimulatedPayments.refund
+
+    def processing(self, **kw):
+        return gw.RefundResult(real(self, **kw).provider_refund_id, "processing")
+    monkeypatch.setattr(gw.SimulatedPayments, "refund", processing)
+    r = client.post(f"/v1/admin/payments/{co['reference']}/refund", headers=world["admin"]["h"],
+                    json={"reason": "Paid twice by mistake"})
+    assert r.status_code == 201 and r.json()["status"] == "processing"
+    monkeypatch.undo()
+    db.execute("UPDATE refunds SET updated_at = now() - interval '10 minutes'")
+    return co["reference"]
+
+
+def test_reconcile_settles_a_processing_refund_without_the_webhook(client, db, world, pg, monkeypatch):
+    ref = _processing_refund(client, db, world, pg, monkeypatch)
+    assert db.execute("SELECT status FROM payment_orders WHERE reference = %s", (ref,)).fetchone()[0] == "paid"
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        assert pay.reconcile(c)["refunds_settled"] == 1
+    assert db.execute("SELECT status FROM refunds").fetchone()[0] == "processed"
+    assert db.execute("SELECT status FROM payment_orders WHERE reference = %s", (ref,)).fetchone()[0] == "refunded"
+    owed = "SELECT (SELECT count(*) FROM gateway_owed), (SELECT count(*) FROM gateway_owed_settlements)"
+    before = db.execute(owed).fetchone()
+    # Settled once: a second run and a late refund.processed webhook change nothing.
+    rid = db.execute("SELECT provider_refund_id FROM refunds").fetchone()[0]
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        assert pay.reconcile(c, older_than=timedelta(0))["refunds_settled"] == 0
+        assert pay.apply_update(c, "simulated", gw.PaymentUpdate(
+            event_id="late_rfnd_evt", event_type="refund.processed", status="refund_processed", reference=ref,
+            provider_refund_id=rid)) in ("ignored", "duplicate")
+        c.commit()
+    assert db.execute("SELECT count(*) FROM refunds").fetchone()[0] == 1
+    assert db.execute(owed).fetchone() == before
+
+
+def test_reconcile_skips_a_refund_the_webhook_settled_first(client, db, world, pg, monkeypatch):
+    ref = _processing_refund(client, db, world, pg, monkeypatch)
+    rid = db.execute("SELECT provider_refund_id FROM refunds").fetchone()[0]
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        assert pay.apply_update(c, "simulated", gw.PaymentUpdate(
+            event_id="rfnd_evt", event_type="refund.processed", status="refund_processed", reference=ref,
+            provider_refund_id=rid)) == "applied"
+        c.commit()
+    owed = "SELECT (SELECT count(*) FROM gateway_owed), (SELECT count(*) FROM gateway_owed_settlements)"
+    before = db.execute(owed).fetchone()
+    db.execute("UPDATE refunds SET updated_at = now() - interval '10 minutes'")
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        assert pay.reconcile(c)["refunds_settled"] == 0
+    assert db.execute("SELECT status FROM refunds").fetchone()[0] == "processed"
+    assert db.execute(owed).fetchone() == before
+
+
+def test_reconcile_marks_a_refund_the_gateway_failed(client, db, world, pg, monkeypatch):
+    ref = _processing_refund(client, db, world, pg, monkeypatch)
+    rid = db.execute("SELECT provider_refund_id FROM refunds").fetchone()[0]
+    monkeypatch.setattr(gw.SimulatedPayments, "fetch_refunds",
+                        lambda self, **kw: [gw.GatewayRefund(rid, 250000, "failed")])
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        assert pay.reconcile(c)["refunds_settled"] == 1
+    assert db.execute("SELECT status, failure_code FROM refunds").fetchone() == ("failed", "gateway_failed")
+    assert db.execute("SELECT status FROM payment_orders WHERE reference = %s", (ref,)).fetchone()[0] == "paid"
+
+
+def test_reconcile_waits_while_the_gateway_is_still_processing(client, db, world, pg, monkeypatch):
+    _processing_refund(client, db, world, pg, monkeypatch)
+    rid = db.execute("SELECT provider_refund_id FROM refunds").fetchone()[0]
+    monkeypatch.setattr(gw.SimulatedPayments, "fetch_refunds",
+                        lambda self, **kw: [gw.GatewayRefund(rid, 250000, "processing")])
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        assert pay.reconcile(c)["refunds_settled"] == 0
+    row = db.execute("SELECT status, updated_at > now() - interval '1 minute' FROM refunds").fetchone()
+    assert row == ("processing", True)  # asked again only after older_than
+
+
 def test_gateway_refund_lost_by_a_rollback_is_recorded_by_reconciliation(client, db, world, pg, monkeypatch):
     """The gateway refunds, then our transaction fails: reconciliation finds the refund and records it."""
     stay = moved_in(client, world, pg)
