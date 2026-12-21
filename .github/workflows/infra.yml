@@ -29,6 +29,8 @@ name: Infra (AWS)
 #   qa-razorpay-proof  Razorpay test mode end to end on QA: two rent orders made on the box, paid / failed in
 #                  Razorpay's test checkout on this runner, then checked on the box (webhooks, duplicates, ledger,
 #                  receipt, refund, Route transfer to the linked account given as route_account); PASS/FAIL lines
+#   qa-diagnose    read-only look at the QA box when a deploy fails: disk, memory, containers, the postgres health
+#                  check and the postgres server log's FATAL/PANIC/startup lines (no query text, cut to 200 characters)
 
 on:
   workflow_dispatch:
@@ -57,6 +59,7 @@ on:
             qa-sample-emails,
             razorpay-keys,
             qa-razorpay-proof,
+            qa-diagnose,
           ]
       route_account:
         description: "qa-razorpay-proof only: the Route linked test account (acc_…) of the demo owner; empty = Route not on yet"
@@ -545,3 +548,42 @@ jobs:
           aws ssm get-command-invocation --command-id "$cid" --instance-id "${instances[0]}" \
             --query StandardOutputContent --output text | grep -vE '@' || true
           [ "$status" = Success ] || { echo "::error::qa-sample-emails ended with status $status"; exit 1; }
+
+      - name: QA box diagnostics (read-only)
+        if: inputs.task == 'qa-diagnose'
+        run: |
+          ids=$(aws ec2 describe-instances --filters "Name=tag:nivasgo:env,Values=qa" "Name=tag:nivasgo:role,Values=app" \
+            "Name=instance-state-name,Values=running" --query 'Reservations[].Instances[].InstanceId' --output text)
+          read -r -a instances <<<"$ids"
+          [ "${#instances[@]}" -eq 1 ] || { echo "::error::expected one running QA instance, found ${#instances[@]}"; exit 1; }
+          python3 - >"$RUNNER_TEMP/diag.json" <<'PY'
+          import json
+          cmds = [
+              "set -a; . /etc/nivasgo/instance.env; set +a",
+              "[ \"$NIVASGO_ENV\" = qa ] || { echo not a QA box; exit 1; }",
+              "echo '== disk'; df -h / /var/lib/docker /opt 2>/dev/null | sort -u",
+              "echo '== memory'; free -m; uptime",
+              "echo '== containers'; docker ps -a --format '{{.Names}} {{.Status}}' | sort",
+              "echo '== postgres health check'; docker inspect nivasgo-postgres-1 --format "
+              "'{{.State.Status}} restarts={{.RestartCount}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}}'; "
+              "docker inspect nivasgo-postgres-1 --format '{{range .State.Health.Log}}{{.ExitCode}} {{.Output}}{{end}}' "
+              "| tail -c 600",
+              "echo '== postgres log (FATAL/PANIC/startup lines)'; docker logs --tail 300 nivasgo-postgres-1 2>&1 "
+              "| grep -E 'FATAL|PANIC|No space|could not|database system|initdb|terminated|ready to accept' "
+              "| grep -v STATEMENT | cut -c1-200 | tail -40",
+              "echo '== kernel OOM'; dmesg 2>/dev/null | grep -iE 'out of memory|oom-kill' | tail -5 | cut -c1-200",
+          ]
+          print(json.dumps({"commands": cmds, "executionTimeout": ["300"]}))
+          PY
+          cid=$(aws ssm send-command --instance-ids "${instances[0]}" --document-name AWS-RunShellScript \
+            --comment "qa-diagnose (infra run ${GITHUB_RUN_ID})" --parameters "file://$RUNNER_TEMP/diag.json" \
+            --query Command.CommandId --output text)
+          status=Pending
+          for _ in $(seq 1 20); do
+            sleep 10
+            status=$(aws ssm get-command-invocation --command-id "$cid" --instance-id "${instances[0]}" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in Pending | InProgress | Delayed) continue ;; *) break ;; esac
+          done
+          aws ssm get-command-invocation --command-id "$cid" --instance-id "${instances[0]}" \
+            --query StandardOutputContent --output text | grep -vE '@' || true
