@@ -82,6 +82,13 @@ rollback() {
 
 trap rollback ERR
 set -E
+step "journald cap"
+# The system journal stays under 200 MB (also set in bootstrap.sh for new boxes).
+install -d /etc/systemd/journald.conf.d
+if ! grep -qs '^SystemMaxUse=200M' /etc/systemd/journald.conf.d/nivasgo.conf; then
+  printf '[Journal]\nSystemMaxUse=200M\n' >/etc/systemd/journald.conf.d/nivasgo.conf
+  systemctl restart systemd-journald
+fi
 step "instance-metadata guard"
 # Containers outside the "aws" network must not reach the instance role (imds-guard.sh); fail the deploy if the rule is missing.
 install -m 0755 "$here/imds-guard.sh" /usr/local/sbin/nivasgo-imds-guard
@@ -107,8 +114,10 @@ wait_healthy "$here" "$sha"
 trap - ERR
 ln -sfn "releases/$sha" "$root/current.new" && mv -T "$root/current.new" "$root/current"
 [ -n "$previous" ] && [ "$previous" != "$sha" ] && echo "$previous" > "$root/previous"
-# Keep the last three releases' folders and a week of images (a rollback pulls from ECR anyway).
+# Keep the last three releases' folders; images only for the containers of this release (a rollback pulls
+# from ECR). A week of images, kept before, filled QA's root disk (7.5 GB of 19 GB, Dec 2026).
 # shellcheck disable=SC2012 # release folders are sha names
 ls -1dt "$root"/releases/*/ 2>/dev/null | tail -n +4 | xargs -r rm -rf
-docker image prune -af --filter "until=168h" >/dev/null
+docker image prune -af >/dev/null
+docker builder prune -af --filter "until=72h" >/dev/null
 step "deployed $sha"
