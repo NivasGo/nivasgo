@@ -5,21 +5,21 @@ import { errorMessage, formatPaise, t, type Locale } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { recordMeterReadingsAction } from "@/app/owner/actions";
-import { formatReading } from "@/components/owner/MeterCard";
+import { formatReading, isUnusual, UnusualWarning } from "@/components/owner/MeterCard";
 import { Alert, btn, input } from "@/components/owner/ui";
 
-/** Every current resident of a metered property with one reading box each, saved together ("Save all"). */
+const rowKey = (r: PropertyMeterRow) =>
+  r.kind === "room" ? `room:${r.room_id}` : `own:${r.stay_id}`;
+
+/** Every meter of a metered property (a room's, shared; or a resident's own) with one reading box each, saved together ("Save all"). */
 export function MeterList({
   locale,
   propertyId,
-  month,
   unitPaise,
   rows,
 }: {
   locale: Locale;
   propertyId: string;
-  /** "YYYY-MM" */
-  month: string;
   unitPaise: number;
   rows: PropertyMeterRow[];
 }) {
@@ -29,14 +29,13 @@ export function MeterList({
   const [refused, setRefused] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
-  const sorted = [...rows].sort(
-    (a, b) =>
-      a.room.localeCompare(b.room, undefined, { numeric: true }) ||
-      a.bed.localeCompare(b.bed, undefined, { numeric: true }),
-  );
-  const filled = sorted
-    .filter((r) => !r.this_month && /^\d{1,9}$/.test(values[r.stay_id] ?? ""))
-    .map((r) => ({ stay_id: r.stay_id, reading: Number(values[r.stay_id]) }));
+  const valid = (r: PropertyMeterRow) => /^\d{1,9}$/.test(values[rowKey(r)] ?? "");
+  const filled = rows
+    .filter((r) => !r.this_month && valid(r))
+    .map((r) => ({
+      ...(r.kind === "room" ? { room_id: r.room_id } : { stay_id: r.stay_id ?? undefined }),
+      reading: Number(values[rowKey(r)]),
+    }));
 
   const saveAll = () =>
     start(async () => {
@@ -46,14 +45,15 @@ export function MeterList({
         setMessage({ ok: false, text: tr("meter.list.nothing") });
         return;
       }
-      const res = await recordMeterReadingsAction({ propertyId, month, readings: filled });
+      const res = await recordMeterReadingsAction({ propertyId, readings: filled });
       if (!res.ok || !res.data) {
         setMessage({ ok: false, text: errorMessage(locale, res.ok ? "internal" : res.code) });
         return;
       }
       const { saved, notSaved } = res.data;
-      setRefused(Object.fromEntries(notSaved.map((n) => [n.stayId, errorMessage(locale, n.code)])));
-      setValues((v) => Object.fromEntries(Object.entries(v).filter(([id]) => !saved.includes(id))));
+      setRefused(Object.fromEntries(notSaved.map((n) => [n.key, errorMessage(locale, n.code)])));
+      const keys = saved.map((x) => x.key);
+      setValues((v) => Object.fromEntries(Object.entries(v).filter(([k]) => !keys.includes(k))));
       setMessage({
         ok: notSaved.length === 0,
         text: tr("meter.list.savedCount", { count: saved.length }),
@@ -71,47 +71,56 @@ export function MeterList({
       }}
     >
       <ul className="flex flex-col divide-y divide-line rounded-panel bg-surface-subtle px-4">
-        {sorted.map((r) => {
-          const typed = /^\d{1,9}$/.test(values[r.stay_id] ?? "")
-            ? Number(values[r.stay_id])
-            : null;
+        {rows.map((r) => {
+          const key = rowKey(r);
+          const typed = valid(r) ? Number(values[key]) : null;
           const units = typed !== null && r.last ? typed - r.last.reading : null;
-          const id = `meter-${r.stay_id}`;
+          const id = `meter-${key.replace(":", "-")}`;
+          const name = r.residents.join(", ");
+          const label =
+            r.kind === "room"
+              ? tr("meter.list.room", { room: r.room, names: name })
+              : tr("meter.list.own", { room: r.room, bed: r.bed ?? "", name });
           return (
             <li
-              key={r.stay_id}
+              key={key}
               data-testid="meter-row"
-              className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
+              data-kind={r.kind}
+              className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between"
             >
               <div className="min-w-0">
-                <b>
-                  {r.room} {r.bed} · {r.first_name}
-                </b>
+                <b>{label}</b>
                 <div className="text-small text-ink-muted">
                   {r.last
                     ? tr("meter.list.last", { reading: formatReading(r.last.reading) })
                     : tr("meter.list.noLast")}
                 </div>
               </div>
-              <div className="flex flex-col gap-1 sm:w-56">
+              <div className="flex flex-col gap-1 sm:w-64">
                 {r.this_month ? (
-                  <span className="tabular-nums" data-testid="meter-recorded">
-                    {tr("meter.recorded", { reading: formatReading(r.this_month.reading) })}
-                    {r.this_month.units !== null && ` · ${formatPaise(r.this_month.amount_paise)}`}
-                  </span>
+                  <>
+                    <span className="tabular-nums" data-testid="meter-recorded">
+                      {tr("meter.recorded", { reading: formatReading(r.this_month.reading) })}
+                      {r.this_month.units !== null &&
+                        ` · ${formatPaise(r.this_month.amount_paise)}`}
+                    </span>
+                    {r.kind === "room" && r.this_month.units !== null && (
+                      <span className="text-small text-ink-muted">{tr("meter.list.split")}</span>
+                    )}
+                  </>
                 ) : (
                   <>
                     <label htmlFor={id} className="sr-only">
-                      {tr("meter.readingNow")} · {r.room} {r.bed}
+                      {tr("meter.readingNow")} · {label}
                     </label>
                     <input
                       id={id}
                       inputMode="numeric"
                       autoComplete="off"
                       placeholder={tr("meter.readingNow")}
-                      value={values[r.stay_id] ?? ""}
+                      value={values[key] ?? ""}
                       onChange={(e) =>
-                        setValues((v) => ({ ...v, [r.stay_id]: e.target.value.replace(/\D/g, "") }))
+                        setValues((v) => ({ ...v, [key]: e.target.value.replace(/\D/g, "") }))
                       }
                       className={`${input} tabular-nums`}
                     />
@@ -124,12 +133,23 @@ export function MeterList({
                         })}
                       </span>
                     )}
+                    {units !== null && units >= 0 && r.kind === "room" && (
+                      <span className="text-small text-ink-muted">{tr("meter.list.split")}</span>
+                    )}
+                    {units !== null && units < 0 && (
+                      <span role="alert" className="text-small text-danger">
+                        {errorMessage(locale, "meter_reading_decreased")}
+                      </span>
+                    )}
+                    {isUnusual(units, r.usual_units) && r.usual_units !== null && (
+                      <UnusualWarning locale={locale} usual={r.usual_units} />
+                    )}
                     {!r.last && typed !== null && (
                       <span className="text-small text-ink-muted">{tr("meter.firstNote")}</span>
                     )}
-                    {refused[r.stay_id] && (
+                    {refused[key] && (
                       <span role="alert" className="text-small text-danger">
-                        {refused[r.stay_id]}
+                        {refused[key]}
                       </span>
                     )}
                   </>

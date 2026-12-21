@@ -1,5 +1,6 @@
 import {
   listResidents,
+  propertyMeterReadings,
   requestsWaiting,
   residentDetail,
   stayMeterReadings,
@@ -61,6 +62,18 @@ export default async function ResidentsPage({
       : meterRes.response?.status === 403
         ? null
         : "error";
+  // Whom the room meter charges ("shared with Sana, Kiran"): from the property's meter list.
+  const meterNames =
+    p && meter && meter !== "error" && meter.metered && meter.meter.kind === "room"
+      ? ((
+          await propertyMeterReadings({
+            client,
+            path: { property_id: p.id },
+            query: { month: meter.this_month.slice(0, 7) },
+          })
+        ).data?.rows.find((x) => x.kind === "room" && x.room_id === meter.meter.room_id)
+          ?.residents ?? [])
+      : [];
   const waitingCount = waiting.data?.waiting ?? 0;
   const exportHref = (kind: string, language = "en") =>
     `/owner/exports/${kind}?property=${p?.id}&language=${language}`;
@@ -187,6 +200,7 @@ export default async function ResidentsPage({
               property={ctx.property?.name ?? ""}
               propertyId={ctx.property?.id ?? ""}
               meter={meter}
+              meterNames={meterNames}
             />
           </div>
         )}

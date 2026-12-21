@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3675 to review
+## UI strings (packages/i18n/src/hi.ts): 3689 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -1431,7 +1431,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.electricity_not_metered` | Electricity is not charged by meter at this property. | इस प्रॉपर्टी में बिजली मीटर के हिसाब से नहीं ली जाती। | draft, needs native review | |
 | `error.meter_reading_decreased` | The reading is lower than the last one. Check the meter and enter it again. | रीडिंग पिछली रीडिंग से कम है। मीटर देखकर फिर से डालें। | draft, needs native review | |
 | `error.meter_reading_exists` | This month's reading is already recorded. Use Correct it to change it. | इस महीने की रीडिंग पहले से दर्ज है। बदलने के लिए 'सुधारें' का उपयोग करें। | draft, needs native review | |
-| `error.meter_reading_month_invalid` | A reading can only be for this month or last month. | रीडिंग केवल इस महीने या पिछले महीने की दी जा सकती है। | draft, needs native review | |
+| `error.meter_reading_month_invalid` | The reading date must be today or earlier (an own meter: not before move-in). | रीडिंग की तारीख आज या उससे पहले की होनी चाहिए (अपना मीटर: आने की तारीख से पहले नहीं)। | draft, needs native review | |
 | `error.meter_reading_not_latest` | Only the latest reading can be corrected. | केवल सबसे नई रीडिंग को सुधारा जा सकता है। | draft, needs native review | |
 | `meter.title` | Meter reading for {month} | {month} की मीटर रीडिंग | draft, needs native review | |
 | `meter.readingNow` | Reading now | अभी की रीडिंग | draft, needs native review | |
@@ -1465,6 +1465,20 @@ registration, and a Hindi reader gets the English text on those channels.
 | `meter.list.noLast` | No reading yet | अभी कोई रीडिंग नहीं | draft, needs native review | |
 | `pay.rentPart` | Rent {amount} | किराया {amount} | draft, needs native review | |
 | `pay.electricityLine` | Electricity for {month}: {units} units × {rate} | {month} की बिजली: {units} यूनिट × {rate} | draft, needs native review | |
+| `meter.roomShared` | Room {room} meter, shared with {names} | कमरा {room} का मीटर, {names} के साथ साझा | draft, needs native review | |
+| `meter.roomAlone` | Room {room} meter | कमरा {room} का मीटर | draft, needs native review | |
+| `meter.own` | Own meter | अपना मीटर | draft, needs native review | |
+| `meter.split` | Split among the room's residents by days present. | कमरे के निवासियों में रहने के दिनों के हिसाब से बँटेगा। | draft, needs native review | |
+| `meter.unusual` | Much higher than usual (usually about {usual} units). Check the reading before saving. | सामान्य से बहुत ज़्यादा (आमतौर पर लगभग {usual} यूनिट)। सहेजने से पहले रीडिंग जाँच लें। | draft, needs native review | |
+| `meter.sharesTitle` | Who pays what | किसे कितना देना है | draft, needs native review | |
+| `meter.share` | {bed} · {name} · {days} days · {amount} | {bed} · {name} · {days} दिन · {amount} | draft, needs native review | |
+| `meter.giveOwn` | Give {name} their own meter | {name} को अपना मीटर दें | draft, needs native review | |
+| `meter.giveOwnHelp` | Starting reading of {name}'s own meter. Nothing is charged for it. From that day {name} leaves the room's split. | {name} के अपने मीटर की शुरुआती रीडिंग। इसके लिए कुछ नहीं लगता। उस दिन से {name} कमरे के बँटवारे से बाहर होंगे। | draft, needs native review | |
+| `meter.giveOwnSave` | Start own meter | अपना मीटर शुरू करें | draft, needs native review | |
+| `meter.list.room` | Room {room} · {names} | कमरा {room} · {names} | draft, needs native review | |
+| `meter.list.own` | Room {room} {bed} · {name} · own meter | कमरा {room} {bed} · {name} · अपना मीटर | draft, needs native review | |
+| `meter.list.split` | Split among the room's residents by days present. | कमरे के निवासियों में रहने के दिनों के हिसाब से बँटेगा। | draft, needs native review | |
+| `pay.electricityShared` | Electricity for {month}, room meter: {units} units × {rate} = {total}, your {days} of {all} days | {month} की बिजली, कमरे का मीटर: {units} यूनिट × {rate} = {total}, आपके {days} / {all} दिन | draft, needs native review | |
 | `oc.pay.inclElectricity` | incl. electricity {amount} | बिजली {amount} सहित | draft, needs native review | |
 | `error.stay_open` | This resident has not moved out yet. | इस निवासी का मूव-आउट अभी नहीं हुआ है। | draft, needs native review | |
 | `error.conflict` | That conflicts with existing data. | यह मौजूदा डेटा से टकराता है। | draft, needs native review | |

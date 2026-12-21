@@ -1583,7 +1583,8 @@ export const en = {
     "The reading is lower than the last one. Check the meter and enter it again.",
   "error.meter_reading_exists":
     "This month's reading is already recorded. Use Correct it to change it.",
-  "error.meter_reading_month_invalid": "A reading can only be for this month or last month.",
+  "error.meter_reading_month_invalid":
+    "The reading date must be today or earlier (an own meter: not before move-in).",
   "error.meter_reading_not_latest": "Only the latest reading can be corrected.",
   "meter.title": "Meter reading for {month}",
   "meter.readingNow": "Reading now",
@@ -1618,6 +1619,23 @@ export const en = {
   "meter.list.noLast": "No reading yet",
   "pay.rentPart": "Rent {amount}",
   "pay.electricityLine": "Electricity for {month}: {units} units × {rate}",
+  "meter.roomShared": "Room {room} meter, shared with {names}",
+  "meter.roomAlone": "Room {room} meter",
+  "meter.own": "Own meter",
+  "meter.split": "Split among the room's residents by days present.",
+  "meter.unusual":
+    "Much higher than usual (usually about {usual} units). Check the reading before saving.",
+  "meter.sharesTitle": "Who pays what",
+  "meter.share": "{bed} · {name} · {days} days · {amount}",
+  "meter.giveOwn": "Give {name} their own meter",
+  "meter.giveOwnHelp":
+    "Starting reading of {name}'s own meter. Nothing is charged for it. From that day {name} leaves the room's split.",
+  "meter.giveOwnSave": "Start own meter",
+  "meter.list.room": "Room {room} · {names}",
+  "meter.list.own": "Room {room} {bed} · {name} · own meter",
+  "meter.list.split": "Split among the room's residents by days present.",
+  "pay.electricityShared":
+    "Electricity for {month}, room meter: {units} units × {rate} = {total}, your {days} of {all} days",
   "oc.pay.inclElectricity": "incl. electricity {amount}",
   "error.stay_open": "This resident has not moved out yet.",
   "error.conflict": "That conflicts with existing data.",

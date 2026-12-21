@@ -113,11 +113,20 @@ export default async function PayLinkPage({
               {link.pending.electricity.map((e) => (
                 <li key={e.month} className="flex items-baseline justify-between gap-3">
                   <span className="min-w-0 break-words">
-                    {t(locale, "pay.electricityLine", {
-                      month: formatMonthName(locale, e.month),
-                      units: e.units,
-                      rate: formatPaise(e.unit_paise),
-                    })}
+                    {e.shared
+                      ? t(locale, "pay.electricityShared", {
+                          month: formatMonthName(locale, e.month),
+                          units: e.units,
+                          rate: formatPaise(e.unit_paise),
+                          total: formatPaise(e.meter_paise),
+                          days: e.days,
+                          all: e.all_days,
+                        })
+                      : t(locale, "pay.electricityLine", {
+                          month: formatMonthName(locale, e.month),
+                          units: e.units,
+                          rate: formatPaise(e.unit_paise),
+                        })}
                   </span>
                   <span className="shrink-0 tabular-nums">{formatPaise(e.unpaid_paise)}</span>
                 </li>

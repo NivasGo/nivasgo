@@ -22,16 +22,7 @@ export default async function MeterReadingsPage() {
   if (!ctx.canManage) redirect("/owner/beds");
   const p = ctx.property;
   const client = await sessionClient(WEB_SESSION);
-  const month = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-  })
-    .format(new Date())
-    .slice(0, 7);
-  const res = p
-    ? await propertyMeterReadings({ client, path: { property_id: p.id }, query: { month } })
-    : null;
+  const res = p ? await propertyMeterReadings({ client, path: { property_id: p.id } }) : null;
   const data = res?.data;
 
   return (
@@ -65,7 +56,6 @@ export default async function MeterReadingsPage() {
         <MeterList
           locale={locale}
           propertyId={p.id}
-          month={data.month.slice(0, 7)}
           unitPaise={data.unit_paise ?? 0}
           rows={data.rows}
         />

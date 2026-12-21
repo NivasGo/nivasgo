@@ -124,6 +124,7 @@ export function ResidentPanel({
   property,
   propertyId,
   meter,
+  meterNames = [],
 }: {
   d: ResidentDetail;
   locale: Locale;
@@ -133,6 +134,8 @@ export function ResidentPanel({
   propertyId: string;
   /** This month's meter reading: the card (metered property, current resident), an error line, or nothing. */
   meter?: StayMeter | "error" | null;
+  /** First names of the residents the room meter charges. */
+  meterNames?: string[];
 }) {
   const router = useRouter();
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
@@ -221,7 +224,15 @@ export function ResidentPanel({
         (meter === "error" ? (
           <MeterCardError locale={locale} />
         ) : (
-          meter?.metered && <MeterCard meter={meter} stayId={r.stay_id} locale={locale} />
+          meter?.metered && (
+            <MeterCard
+              meter={meter}
+              stayId={r.stay_id}
+              firstName={r.full_name.split(" ")[0] ?? ""}
+              meterNames={meterNames}
+              locale={locale}
+            />
+          )
         ))}
       {d.settlement && <Settlement s={d.settlement} stayId={r.stay_id} locale={locale} />}
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">

@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3673 to review
+## UI strings (packages/i18n/src/te.ts): 3687 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1429,7 +1429,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.electricity_not_metered` | Electricity is not charged by meter at this property. | ఈ ప్రాపర్టీలో కరెంటు మీటర్ ప్రకారం వసూలు చేయరు. | |
 | `error.meter_reading_decreased` | The reading is lower than the last one. Check the meter and enter it again. | రీడింగ్ గత రీడింగ్ కంటే తక్కువగా ఉంది. మీటర్ చూసి మళ్లీ ఇవ్వండి. | |
 | `error.meter_reading_exists` | This month's reading is already recorded. Use Correct it to change it. | ఈ నెల రీడింగ్ ఇప్పటికే నమోదైంది. మార్చడానికి 'సరిచేయండి' వాడండి. | |
-| `error.meter_reading_month_invalid` | A reading can only be for this month or last month. | రీడింగ్ ఈ నెలకు లేదా గత నెలకు మాత్రమే ఇవ్వగలరు. | |
+| `error.meter_reading_month_invalid` | The reading date must be today or earlier (an own meter: not before move-in). | రీడింగ్ తేదీ ఈ రోజు లేదా అంతకుముందు అయి ఉండాలి (సొంత మీటర్‌కు: చేరిక తేదీకి ముందు కాదు). | |
 | `error.meter_reading_not_latest` | Only the latest reading can be corrected. | తాజా రీడింగ్‌ను మాత్రమే సరిచేయగలరు. | |
 | `meter.title` | Meter reading for {month} | {month} నెల మీటర్ రీడింగ్ | |
 | `meter.readingNow` | Reading now | ఇప్పటి రీడింగ్ | |
@@ -1463,6 +1463,20 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `meter.list.noLast` | No reading yet | ఇంకా రీడింగ్ లేదు | |
 | `pay.rentPart` | Rent {amount} | అద్దె {amount} | |
 | `pay.electricityLine` | Electricity for {month}: {units} units × {rate} | {month} కరెంటు: {units} యూనిట్లు × {rate} | |
+| `meter.roomShared` | Room {room} meter, shared with {names} | {room} గది మీటర్, {names} తో కలిసి | |
+| `meter.roomAlone` | Room {room} meter | {room} గది మీటర్ | |
+| `meter.own` | Own meter | సొంత మీటర్ | |
+| `meter.split` | Split among the room's residents by days present. | గదిలోని నివాసులకు ఉన్న రోజుల ప్రకారం పంచబడుతుంది. | |
+| `meter.unusual` | Much higher than usual (usually about {usual} units). Check the reading before saving. | మామూలు కంటే చాలా ఎక్కువ (సాధారణంగా సుమారు {usual} యూనిట్లు). సేవ్ చేసే ముందు రీడింగ్ చూడండి. | |
+| `meter.sharesTitle` | Who pays what | ఎవరు ఎంత చెల్లించాలి | |
+| `meter.share` | {bed} · {name} · {days} days · {amount} | {bed} · {name} · {days} రోజులు · {amount} | |
+| `meter.giveOwn` | Give {name} their own meter | {name} కు సొంత మీటర్ ఇవ్వండి | |
+| `meter.giveOwnHelp` | Starting reading of {name}'s own meter. Nothing is charged for it. From that day {name} leaves the room's split. | {name} సొంత మీటర్ మొదటి రీడింగ్. దీనికి ఏమీ వసూలు చేయరు. ఆ రోజు నుంచి {name} గది పంపకంలో ఉండరు. | |
+| `meter.giveOwnSave` | Start own meter | సొంత మీటర్ మొదలుపెట్టండి | |
+| `meter.list.room` | Room {room} · {names} | {room} గది · {names} | |
+| `meter.list.own` | Room {room} {bed} · {name} · own meter | {room} గది {bed} · {name} · సొంత మీటర్ | |
+| `meter.list.split` | Split among the room's residents by days present. | గదిలోని నివాసులకు ఉన్న రోజుల ప్రకారం పంచబడుతుంది. | |
+| `pay.electricityShared` | Electricity for {month}, room meter: {units} units × {rate} = {total}, your {days} of {all} days | {month} కరెంటు, గది మీటర్: {units} యూనిట్లు × {rate} = {total}, మీ {days} / {all} రోజులు | |
 | `oc.pay.inclElectricity` | incl. electricity {amount} | కరెంటు {amount} కలిపి | |
 | `error.stay_open` | This resident has not moved out yet. | ఈ నివాసి ఇంకా వెళ్లిపోలేదు. | |
 | `error.conflict` | That conflicts with existing data. | ఇది ఇప్పటికే ఉన్న సమాచారంతో సరిపోలడం లేదు. | |
