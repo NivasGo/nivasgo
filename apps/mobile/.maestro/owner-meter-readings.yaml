@@ -1,0 +1,178 @@
+# Owner (Anjali R., Green Nest Living, Orchid House: metered at ₹9 a unit): meter readings (docs/adr/0038).
+# From Residents, open Meter readings, enter this month's reading for the first resident who has none, Save all;
+# open a resident and see the "Meter reading for <month>" card; open a pay link that carries electricity; then the
+# same screens in Telugu. Runs on a fresh seed (the seed gives every other resident this month's reading).
+appId: com.nivasgo.app.preview
+env:
+  PHONE: "+919000010002"
+---
+- runScript: scripts/init.js
+# Fixtures: this month's rent charges (so Pending rent has electricity) and a rent pay link to open in the app.
+- runScript:
+    file: scripts/raise-rent.js
+    env:
+      PHONE: ${PHONE}
+- runScript:
+    file: scripts/pay-link.js
+    env:
+      PHONE: ${PHONE}
+- runScript:
+    file: scripts/next-reading.js
+    env:
+      PHONE: ${PHONE}
+
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- runFlow:
+    when:
+      visible: .*isn't responding
+    commands:
+      - tapOn: Wait
+- runFlow: subflows/app-ready.yaml
+- runFlow:
+    file: subflows/login.yaml
+    env:
+      PHONE: ${PHONE}
+      MODE: I own a property
+- assertVisible: Logged in as Anjali R\.
+- tapOn: Owner mode
+- extendedWaitUntil:
+    visible:
+      id: tab-owner-residents
+    timeout: 30000
+- tapOn:
+    id: tab-owner-residents
+- extendedWaitUntil:
+    visible:
+      id: residents-meter-readings
+    timeout: 30000
+# The first property of this owner is not metered: the screen says so.
+- tapOn:
+    id: residents-meter-readings
+- extendedWaitUntil:
+    visible:
+      id: meter-not-metered
+    timeout: 30000
+- takeScreenshot: ${output.shot}-app-meter-not-metered-en
+- tapOn: Back
+- runFlow: subflows/pick-orchid.yaml
+- tapOn:
+    id: tab-owner-residents
+- extendedWaitUntil:
+    visible:
+      id: residents-meter-readings
+    timeout: 30000
+- tapOn:
+    id: residents-meter-readings
+- extendedWaitUntil:
+    visible:
+      id: meter-row
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-app-meter-list-en
+# The first row without a reading: 57 units above its last reading (scripts/next-reading.js).
+- tapOn:
+    id: meter-input-.*
+    index: 0
+- inputText: ${output.reading}
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: meter-save-all
+    timeout: 30000
+- tapOn:
+    id: meter-save-all
+- extendedWaitUntil:
+    visible: Saved 1
+    timeout: 30000
+- takeScreenshot: ${output.shot}-app-meter-list-saved-en
+
+# A resident's page shows the card.
+- tapOn: Back
+- tapOn:
+    id: tab-owner-residents
+- extendedWaitUntil:
+    visible: Room .*
+    timeout: 30000
+- tapOn:
+    text: Room .*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: meter-card
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: meter-card
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-app-resident-meter-en
+
+# The pay link carries the electricity line.
+- openLink: nivasgo://pay/${output.payToken}
+# Other installed NivasGo builds also claim the link: pick the preview build once.
+- runFlow:
+    when:
+      visible: Open with
+    commands:
+      - tapOn: NivasGo \(preview\)
+      - tapOn: Just once
+- extendedWaitUntil:
+    visible:
+      id: pay-parts
+    timeout: 30000
+- assertVisible: Electricity for .*
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-app-pay-link-en
+
+# The same in Telugu.
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 45000
+- tapOn:
+    id: tab-account
+- tapOn: "Language: తెలుగు"
+- waitForAnimationToEnd
+- tapOn: యజమాని మోడ్
+- extendedWaitUntil:
+    visible:
+      id: tab-owner-residents
+    timeout: 30000
+- tapOn:
+    id: tab-owner-residents
+- extendedWaitUntil:
+    visible:
+      id: residents-meter-readings
+    timeout: 30000
+- runFlow: subflows/pick-orchid.yaml
+- tapOn:
+    id: residents-meter-readings
+- extendedWaitUntil:
+    visible:
+      id: meter-row
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-app-meter-list-te
+- tapOn: వెనక్కి
+- tapOn:
+    id: tab-owner-residents
+- extendedWaitUntil:
+    visible: గది .*
+    timeout: 30000
+- tapOn:
+    text: గది .*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: meter-card
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: meter-card
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: ${output.shot}-app-resident-meter-te

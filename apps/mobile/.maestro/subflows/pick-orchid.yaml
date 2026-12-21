@@ -1,0 +1,17 @@
+# Owner screens: make Orchid House (the metered demo property of Green Nest Living) the current property.
+appId: com.nivasgo.app.preview
+---
+- runFlow:
+    when:
+      notVisible:
+        text: Orchid House
+    commands:
+      - tapOn:
+          id: owner-property-line
+      - tapOn:
+          text: Orchid House
+          index: 0
+- extendedWaitUntil:
+    visible:
+      text: Orchid House
+    timeout: 30000
