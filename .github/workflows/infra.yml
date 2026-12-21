@@ -33,6 +33,7 @@ name: Infra (AWS)
 #                  check and the postgres server log's FATAL/PANIC/startup lines (no query text, cut to 200 characters)
 #   qa-free-disk   free disk on the QA box with only what can be pulled or rebuilt again: Docker images no container
 #                  uses (they're in ECR), the Docker build cache, and the systemd journal above 200 MB. Never volumes or data
+#   qa-reboot      reboot the QA box (e.g. when a full disk stops the SSM agent) and wait until SSM answers again
 
 on:
   workflow_dispatch:
@@ -63,6 +64,7 @@ on:
             qa-razorpay-proof,
             qa-diagnose,
             qa-free-disk,
+            qa-reboot,
           ]
       route_account:
         description: "qa-razorpay-proof only: the Route linked test account (acc_…) of the demo owner; empty = Route not on yet"
@@ -628,5 +630,22 @@ jobs:
             case "$status" in Pending | InProgress | Delayed) continue ;; *) break ;; esac
           done
           aws ssm get-command-invocation --command-id "$cid" --instance-id "${instances[0]}" \
-            --query StandardOutputContent --output text
+            --query '[StandardOutputContent,StandardErrorContent,StatusDetails]' --output text | grep -vE '@' || true
           [ "$status" = Success ] || { echo "::error::qa-free-disk ended with status $status"; exit 1; }
+
+      - name: Reboot the QA box and wait for SSM
+        if: inputs.task == 'qa-reboot'
+        run: |
+          ids=$(aws ec2 describe-instances --filters "Name=tag:nivasgo:env,Values=qa" "Name=tag:nivasgo:role,Values=app" \
+            "Name=instance-state-name,Values=running" --query 'Reservations[].Instances[].InstanceId' --output text)
+          read -r -a instances <<<"$ids"
+          [ "${#instances[@]}" -eq 1 ] || { echo "::error::expected one running QA instance, found ${#instances[@]}"; exit 1; }
+          aws ec2 reboot-instances --instance-ids "${instances[0]}"
+          sleep 60
+          for _ in $(seq 1 30); do
+            ping=$(aws ssm describe-instance-information --filters "Key=InstanceIds,Values=${instances[0]}" \
+              --query 'InstanceInformationList[0].PingStatus' --output text 2>/dev/null || echo None)
+            [ "$ping" = Online ] && { echo "QA box rebooted; SSM Online"; exit 0; }
+            sleep 10
+          done
+          echo "::error::SSM did not come back Online within 6 minutes"; exit 1
