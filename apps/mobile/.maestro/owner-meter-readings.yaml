@@ -126,7 +126,7 @@ env:
     visible:
       id: pay-parts
     timeout: 30000
-- assertVisible: Electricity for .*, room meter: .* your .* of .* days
+- assertVisible: "Electricity for .*, room meter: .* your .* of .* days"
 - waitForAnimationToEnd
 - takeScreenshot: ${output.shot}-app-pay-link-en
 
