@@ -85,10 +85,20 @@ def _order(conn, ref: str) -> dict:
     return conn.execute("SELECT * FROM payment_orders WHERE reference = %s", (ref,)).fetchone()
 
 
-def _wait(conn, sql: str, args: tuple, seconds: int = 180):
+_WAITS = {
+    "paid": "SELECT * FROM payment_orders WHERE id = %s AND status = 'paid'",
+    "transfer": """SELECT status, failure_code FROM gateway_transfers WHERE payment_order_id = %s
+                   AND (status <> 'due' OR failure_code IS NOT NULL)""",
+    "failed_event": "SELECT 1 FROM payment_events WHERE payment_order_id = %s AND event_type = 'payment.failed'",
+    "refund_processed": "SELECT status FROM refunds WHERE payment_order_id = %s AND status = 'processed'",
+}
+
+
+def _wait(conn, name: str, args: tuple, seconds: int = 180):
+    """Poll one of the fixed queries in _WAITS until it returns a row (webhooks arrive asynchronously)."""
     for _ in range(seconds // 5):
         conn.commit()
-        row = conn.execute(sql, args).fetchone()
+        row = conn.execute(_WAITS[name], args).fetchone()
         if row:
             return row
         time.sleep(5)
@@ -115,7 +125,7 @@ def _post_event(adapter: gw.RazorpayRoute, event: str, payment: dict, event_id: 
 def run_checks(conn, paid_ref: str, failed_ref: str) -> None:
     adapter = guard()
     o = _order(conn, paid_ref)
-    paid = _wait(conn, "SELECT * FROM payment_orders WHERE id = %s AND status = 'paid'", (o["id"],))
+    paid = _wait(conn, "paid", (o["id"],))
     check(paid is not None, "paid order confirmed (status paid)")
     if paid is None:
         return
@@ -129,8 +139,7 @@ def run_checks(conn, paid_ref: str, failed_ref: str) -> None:
     check(n() == 1, "exactly one ledger row for the payment")
     check(conn.execute("""SELECT 1 FROM ledger_entries le JOIN ledger_documents d ON d.ledger_entry_id = le.id
                           WHERE le.payment_order_id = %s""", (o["id"],)).fetchone() is not None, "numbered receipt")
-    t = _wait(conn, """SELECT status, failure_code FROM gateway_transfers WHERE payment_order_id = %s
-                       AND (status <> 'due' OR failure_code IS NOT NULL)""", (o["id"],), 150)
+    t = _wait(conn, "transfer", (o["id"],), 150)
     if os.environ.get("QA_ROUTE_ACCOUNT_ID"):
         check(bool(t) and t["status"] == "sent",
               f"Route transfer to the owner's linked account ({t['status'] if t else 'not tried'})")
@@ -147,8 +156,7 @@ def run_checks(conn, paid_ref: str, failed_ref: str) -> None:
     check(n() == 1, "still one ledger row after the duplicates")
 
     f = _order(conn, failed_ref)
-    fev = _wait(conn, "SELECT 1 FROM payment_events WHERE payment_order_id = %s AND event_type = 'payment.failed'",
-                (f["id"],), 60)
+    fev = _wait(conn, "failed_event", (f["id"],), 60)
     check(fev is not None, "failed payment reached us (payment.failed webhook)")
     f = _order(conn, failed_ref)
     no_row = conn.execute("SELECT 1 FROM ledger_entries WHERE payment_order_id = %s", (f["id"],)).fetchone() is None
@@ -156,8 +164,7 @@ def run_checks(conn, paid_ref: str, failed_ref: str) -> None:
 
     pay.start_refund(conn, paid, "QA proof refund (test mode)", None)
     conn.commit()
-    ref = _wait(conn, "SELECT status FROM refunds WHERE payment_order_id = %s AND status = 'processed'",
-                (o["id"],), 240)
+    ref = _wait(conn, "refund_processed", (o["id"],), 240)
     check(ref is not None, "full refund processed at Razorpay")
     check(conn.execute("""SELECT 1 FROM payment_orders WHERE id = %s AND status = 'refunded'""", (o["id"],)).fetchone()
           is not None, "order marked refunded")
