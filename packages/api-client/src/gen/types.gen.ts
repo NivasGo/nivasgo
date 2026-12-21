@@ -3398,7 +3398,8 @@ export type Electricity = {
 /**
  * ElectricityLine
  *
- * One month's electricity charge still (partly) unpaid: units x rate.
+ * One electricity charge still (partly) unpaid: the meter's units x rate and, for a room meter, this resident's
+ * share by days present.
  */
 export type ElectricityLine = {
     /**
@@ -3407,6 +3408,20 @@ export type ElectricityLine = {
      * First day of the reading's month
      */
     month: string;
+    /**
+     * Shared
+     *
+     * A room meter shared by the room's residents (else the resident's own meter)
+     */
+    shared: boolean;
+    /**
+     * Previous Read On
+     */
+    previous_read_on: string;
+    /**
+     * Read On
+     */
+    read_on: string;
     /**
      * Previous Reading
      */
@@ -3417,6 +3432,8 @@ export type ElectricityLine = {
     reading: number;
     /**
      * Units
+     *
+     * The meter's units in the period
      */
     units: number;
     /**
@@ -3424,9 +3441,27 @@ export type ElectricityLine = {
      */
     unit_paise: number;
     /**
+     * Meter Paise
+     *
+     * units x unit_paise: the meter's whole amount
+     */
+    meter_paise: number;
+    /**
+     * Days
+     *
+     * Days this resident was present in the period
+     */
+    days: number;
+    /**
+     * All Days
+     *
+     * Days of every resident sharing the meter, added up
+     */
+    all_days: number;
+    /**
      * Charged Paise
      *
-     * units x unit_paise
+     * This resident's share: meter_paise x days / all_days (whole paise)
      */
     charged_paise: number;
     /**
@@ -4571,13 +4606,13 @@ export type LastReading = {
      */
     month: string;
     /**
+     * Read On
+     */
+    read_on: string;
+    /**
      * Reading
      */
     reading: number;
-    /**
-     * Created At
-     */
-    created_at: string;
 };
 
 /**
@@ -5428,9 +5463,15 @@ export type LogoutResult = {
  */
 export type ManyReadingIn = {
     /**
-     * Stay Id
+     * Room Id
      */
-    stay_id: string;
+    room_id?: string | null;
+    /**
+     * Stay Id
+     *
+     * An own meter's resident
+     */
+    stay_id?: string | null;
     /**
      * Reading
      */
@@ -5442,11 +5483,11 @@ export type ManyReadingIn = {
  */
 export type ManyReadingsIn = {
     /**
-     * Month
+     * Read On
      *
-     * YYYY-MM
+     * The day the meters were read; today (IST) by default
      */
-    month: string;
+    read_on?: string | null;
     /**
      * Readings
      */
@@ -5460,7 +5501,7 @@ export type ManyReadingsResult = {
     /**
      * Saved
      */
-    saved: Array<SavedReading>;
+    saved: Array<MeterReading>;
     /**
      * Not Saved
      */
@@ -5665,11 +5706,29 @@ export type MeterReading = {
      */
     id: number;
     /**
+     * Kind
+     *
+     * room: the room's meter, split by days present; own: one resident's meter
+     */
+    kind: 'room' | 'own';
+    /**
+     * Room Id
+     */
+    room_id: string | null;
+    /**
+     * Stay Id
+     */
+    stay_id: string | null;
+    /**
      * Month
      *
      * First day of the month the reading is for
      */
     month: string;
+    /**
+     * Read On
+     */
+    read_on: string;
     /**
      * Reading
      */
@@ -5677,9 +5736,13 @@ export type MeterReading = {
     /**
      * Previous Reading
      *
-     * Null for the stay's first (starting) reading
+     * Null for the meter's first (starting) reading
      */
     previous_reading: number | null;
+    /**
+     * Previous Read On
+     */
+    previous_read_on: string | null;
     /**
      * Units
      *
@@ -5695,7 +5758,7 @@ export type MeterReading = {
     /**
      * Amount Paise
      *
-     * units x unit_paise, in Pending rent; 0 for the starting reading
+     * units x unit_paise, split among the residents; 0 for the starting reading
      */
     amount_paise: number;
     /**
@@ -5705,9 +5768,69 @@ export type MeterReading = {
      */
     correction_reason: string | null;
     /**
+     * Usual Units
+     *
+     * The meter's usual units (average of its 3 periods before); null without history
+     */
+    usual_units: number | null;
+    /**
+     * Unusual
+     *
+     * units more than 3x usual_units: a warning to check the reading, not a refusal
+     */
+    unusual: boolean;
+    /**
+     * Shares
+     *
+     * Who was charged what (empty for a starting reading)
+     */
+    shares: Array<Share>;
+    /**
      * Created At
      */
     created_at: string;
+};
+
+/**
+ * MeterState
+ */
+export type MeterState = {
+    /**
+     * Kind
+     */
+    kind: 'room' | 'own';
+    /**
+     * Room Id
+     */
+    room_id: string;
+    /**
+     * Room
+     */
+    room: string;
+    /**
+     * Stay Id
+     *
+     * The resident of an own meter
+     */
+    stay_id: string | null;
+    /**
+     * Can Record
+     *
+     * Metered, the stay is current and this month has no reading yet
+     */
+    can_record: boolean;
+    /**
+     * Usual Units
+     *
+     * Usual units for a new reading this month; warn above 3x
+     */
+    usual_units: number | null;
+    /**
+     * Readings
+     *
+     * Readings as they stand, latest first, at most 12
+     */
+    readings: Array<MeterReading>;
 };
 
 /**
@@ -6521,9 +6644,13 @@ export type NotReceivedIn = {
  */
 export type NotSaved = {
     /**
+     * Room Id
+     */
+    room_id: string | null;
+    /**
      * Stay Id
      */
-    stay_id: string;
+    stay_id: string | null;
     /**
      * Code
      *
@@ -9384,6 +9511,10 @@ export type PropertyMeterReadings = {
      */
     month: string;
     /**
+     * Today
+     */
+    today: string;
+    /**
      * Metered
      */
     metered: boolean;
@@ -9394,7 +9525,7 @@ export type PropertyMeterReadings = {
     /**
      * Rows
      *
-     * Current residents by room and bed (a property's beds: no paging needed)
+     * Room meters by room, then own meters by room and bed (a property's rooms: no paging needed)
      */
     rows: Array<PropertyMeterRow>;
 };
@@ -9404,21 +9535,35 @@ export type PropertyMeterReadings = {
  */
 export type PropertyMeterRow = {
     /**
-     * Stay Id
+     * Kind
      */
-    stay_id: string;
+    kind: 'room' | 'own';
+    /**
+     * Room Id
+     */
+    room_id: string;
     /**
      * Room
      */
     room: string;
     /**
-     * Bed
+     * Stay Id
+     *
+     * Own meter: its resident
      */
-    bed: string;
+    stay_id: string | null;
     /**
-     * First Name
+     * Bed
+     *
+     * Own meter: the resident's bed
      */
-    first_name: string;
+    bed: string | null;
+    /**
+     * Residents
+     *
+     * First names of the current residents this meter charges
+     */
+    residents: Array<string>;
     /**
      * The latest reading before the month asked for
      */
@@ -9427,6 +9572,12 @@ export type PropertyMeterRow = {
      * The reading for the month asked for, when recorded
      */
     this_month: MeterReading | null;
+    /**
+     * Usual Units
+     *
+     * Usual units for the month asked for; warn above 3x
+     */
+    usual_units: number | null;
 };
 
 /**
@@ -9884,21 +10035,21 @@ export type QueueDocumentPage = {
  */
 export type ReadingIn = {
     /**
-     * Month
-     *
-     * YYYY-MM
-     */
-    month: string;
-    /**
      * Reading
      *
      * The meter's number (whole units)
      */
     reading: number;
     /**
+     * Read On
+     *
+     * The day the meter was read; today (IST) by default
+     */
+    read_on?: string | null;
+    /**
      * Correction Reason
      *
-     * Correct this month's reading (only the latest one can be): why. Its charge goes back and the new amount is charged.
+     * Correct this month's reading (only the latest one can be): why. Its charges go back and the new amount is split and charged.
      */
     correction_reason?: string | null;
 };
@@ -11772,64 +11923,6 @@ export type SavedPlaceIn = {
 };
 
 /**
- * SavedReading
- */
-export type SavedReading = {
-    /**
-     * Id
-     */
-    id: number;
-    /**
-     * Month
-     *
-     * First day of the month the reading is for
-     */
-    month: string;
-    /**
-     * Reading
-     */
-    reading: number;
-    /**
-     * Previous Reading
-     *
-     * Null for the stay's first (starting) reading
-     */
-    previous_reading: number | null;
-    /**
-     * Units
-     *
-     * reading - previous_reading; null for the starting reading
-     */
-    units: number | null;
-    /**
-     * Unit Paise
-     *
-     * Rate per unit charged; null for the starting reading
-     */
-    unit_paise: number | null;
-    /**
-     * Amount Paise
-     *
-     * units x unit_paise, in Pending rent; 0 for the starting reading
-     */
-    amount_paise: number;
-    /**
-     * Correction Reason
-     *
-     * Set when this reading corrects an earlier one
-     */
-    correction_reason: string | null;
-    /**
-     * Created At
-     */
-    created_at: string;
-    /**
-     * Stay Id
-     */
-    stay_id: string;
-};
-
-/**
  * SearchAnchor
  */
 export type SearchAnchor = {
@@ -11877,6 +11970,36 @@ export type SettlementDeduction = {
      * Reason
      */
     reason: string;
+};
+
+/**
+ * Share
+ *
+ * One resident's part of a reading (owners and wardens only).
+ */
+export type Share = {
+    /**
+     * Stay Id
+     */
+    stay_id: string;
+    /**
+     * Bed
+     */
+    bed: string;
+    /**
+     * First Name
+     */
+    first_name: string;
+    /**
+     * Days
+     *
+     * Days present in the period
+     */
+    days: number;
+    /**
+     * Amount Paise
+     */
+    amount_paise: number;
 };
 
 /**
@@ -12694,21 +12817,25 @@ export type StayMeter = {
     /**
      * This Month
      *
-     * First day of this month (IST): the month a new reading is for
+     * First day of this month (IST)
      */
     this_month: string;
     /**
-     * Can Record
+     * Today
      *
-     * Metered, the stay is current and this month has no reading yet
+     * Today (IST): a new reading's date unless another is given
      */
-    can_record: boolean;
+    today: string;
     /**
-     * Readings
+     * Own Meter
      *
-     * Readings as they stand (corrections applied), latest first, at most 12
+     * This resident has their own meter (else the room's meter, shared)
      */
-    readings: Array<MeterReading>;
+    own_meter: boolean;
+    /**
+     * The meter that charges this resident now
+     */
+    meter: MeterState;
     pending: PendingParts;
 };
 
@@ -36254,7 +36381,7 @@ export type StayMeterReadingsResponses = {
 
 export type StayMeterReadingsResponse = StayMeterReadingsResponses[keyof StayMeterReadingsResponses];
 
-export type RecordMeterReadingData = {
+export type RecordOwnMeterReadingData = {
     body: ReadingIn;
     headers?: {
         /**
@@ -36274,7 +36401,7 @@ export type RecordMeterReadingData = {
     url: '/v1/stays/{stay_id}/meter-readings';
 };
 
-export type RecordMeterReadingErrors = {
+export type RecordOwnMeterReadingErrors = {
     /**
      * Bad Request
      */
@@ -36305,16 +36432,78 @@ export type RecordMeterReadingErrors = {
     429: Problem;
 };
 
-export type RecordMeterReadingError = RecordMeterReadingErrors[keyof RecordMeterReadingErrors];
+export type RecordOwnMeterReadingError = RecordOwnMeterReadingErrors[keyof RecordOwnMeterReadingErrors];
 
-export type RecordMeterReadingResponses = {
+export type RecordOwnMeterReadingResponses = {
     /**
      * Successful Response
      */
     201: MeterReading;
 };
 
-export type RecordMeterReadingResponse = RecordMeterReadingResponses[keyof RecordMeterReadingResponses];
+export type RecordOwnMeterReadingResponse = RecordOwnMeterReadingResponses[keyof RecordOwnMeterReadingResponses];
+
+export type RecordRoomMeterReadingData = {
+    body: ReadingIn;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path: {
+        /**
+         * Room Id
+         */
+        room_id: string;
+    };
+    query?: never;
+    url: '/v1/rooms/{room_id}/meter-readings';
+};
+
+export type RecordRoomMeterReadingErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RecordRoomMeterReadingError = RecordRoomMeterReadingErrors[keyof RecordRoomMeterReadingErrors];
+
+export type RecordRoomMeterReadingResponses = {
+    /**
+     * Successful Response
+     */
+    201: MeterReading;
+};
+
+export type RecordRoomMeterReadingResponse = RecordRoomMeterReadingResponses[keyof RecordRoomMeterReadingResponses];
 
 export type PropertyMeterReadingsData = {
     body?: never;

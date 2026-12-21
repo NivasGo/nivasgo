@@ -869,9 +869,10 @@ METER_PROPERTY = "Orchid House"  # co-living, metered at ₹9 a unit (listing_co
 
 
 def seed_meter_readings(conn: psycopg.Connection) -> None:
-    """Meter readings (docs/adr/0038) at Orchid House: every current resident who moved in before this month has last
-    month's reading (their starting reading); every other one also has this month's, so their Pending rent shows
-    electricity (units x ₹9) and the rest are left for the owner to enter."""
+    """Meter readings (docs/adr/0038) at Orchid House: one meter per room. Every room with current residents has last
+    month's reading (on the 1st, its starting reading); every other room also has this month's (on the 1st), split
+    among its residents by days present, so their Pending rent shows electricity. The rest are left for the owner to
+    enter. The resident of the first room's last bed has their own meter."""
     prop = conn.execute("SELECT id, operator_id FROM properties WHERE name = %s", (METER_PROPERTY,)).fetchone()
     if not prop:
         return
@@ -879,17 +880,20 @@ def seed_meter_readings(conn: psycopg.Connection) -> None:
                             ORDER BY granted_at LIMIT 1""", (prop["operator_id"],)).fetchone()["user_id"]
     this_month = now_ist().date().replace(day=1)
     last_month = (this_month - timedelta(days=1)).replace(day=1)
-    stays = conn.execute(
-        """SELECT s.id FROM stays s JOIN beds b ON b.id = s.bed_id JOIN rooms r ON r.id = b.room_id
-           WHERE r.property_id = %s AND s.move_out_date IS NULL AND s.move_in_date < %s
-           ORDER BY r.label, b.label""", (prop["id"], this_month)).fetchall()
-    for n, s in enumerate(stays):
+    rooms = conn.execute(
+        """SELECT r.id, max(s.id::text) FILTER (WHERE s.move_in_date < %s) AS a_stay FROM rooms r
+           JOIN beds b ON b.room_id = r.id JOIN stays s ON s.bed_id = b.id AND s.move_out_date IS NULL
+           WHERE r.property_id = %s GROUP BY r.id, r.label ORDER BY r.label""", (last_month, prop["id"])).fetchall()
+    for n, r in enumerate(rooms):
         start = 3000 + 211 * n
-        conn.execute("INSERT INTO meter_readings (stay_id, month, reading, created_by) VALUES (%s, %s, %s, %s)",
-                     (s["id"], last_month, start, owner))
+        if n == 0 and r["a_stay"]:
+            conn.execute("INSERT INTO meter_readings (stay_id, read_on, reading, created_by) VALUES (%s, %s, 800, %s)",
+                         (r["a_stay"], last_month, owner))
+        conn.execute("INSERT INTO meter_readings (room_id, read_on, reading, created_by) VALUES (%s, %s, %s, %s)",
+                     (r["id"], last_month, start, owner))
         if n % 2 == 0:
-            conn.execute("INSERT INTO meter_readings (stay_id, month, reading, created_by) VALUES (%s, %s, %s, %s)",
-                         (s["id"], this_month, start + 48 + 7 * n, owner))
+            conn.execute("INSERT INTO meter_readings (room_id, read_on, reading, created_by) VALUES (%s, %s, %s, %s)",
+                         (r["id"], this_month, start + 96 + 14 * n, owner))
 
 
 # Staff (docs/adr/0032 §2) at Ashoka Men's PG: a cook, a cleaner, the demo warden and a security guard, with last

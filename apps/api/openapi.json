@@ -45193,7 +45193,7 @@
           "money"
         ],
         "summary": "Stay Meter Readings",
-        "description": "A resident's meter readings, the rate, and the electricity in their Pending rent.",
+        "description": "The meter that charges a resident (their room's, or their own), its readings, the rate, and the electricity in\ntheir Pending rent.",
         "operationId": "stay_meter_readings",
         "security": [
           {
@@ -45318,9 +45318,9 @@
         "tags": [
           "money"
         ],
-        "summary": "Record Meter Reading",
-        "description": "Record this month's reading (the first one of a stay is its starting reading: nothing is charged), or correct\nthe latest one with a reason. Units x the rate per unit is added to Pending rent. Audited.",
-        "operationId": "record_meter_reading",
+        "summary": "Record Own Meter Reading",
+        "description": "A resident's own meter. The first reading starts it (nothing charged) and takes the resident out of the room's\nsplit from that day; each later one charges them units x rate. Or correct the latest with a reason. Audited.",
+        "operationId": "record_own_meter_reading",
         "security": [
           {
             "HTTPBearer": []
@@ -45451,13 +45451,151 @@
         }
       }
     },
+    "/v1/rooms/{room_id}/meter-readings": {
+      "post": {
+        "tags": [
+          "money"
+        ],
+        "summary": "Record Room Meter Reading",
+        "description": "A room's meter (the first reading is its starting reading). Units x rate is split among the room's residents by\nthe days each was present since the previous reading; each share joins their Pending rent. Audited.",
+        "operationId": "record_room_meter_reading",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "room_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Room Id"
+            }
+          },
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeterReading"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/properties/{property_id}/meter-readings": {
       "get": {
         "tags": [
           "money"
         ],
         "summary": "Property Meter Readings",
-        "description": "Every current resident of a property with their last reading and this month's (to enter many at once).",
+        "description": "Every meter of a property with current residents: each room's (shared) and each resident's own, with the last\nreading and this month's, to enter many at once.",
         "operationId": "property_meter_readings",
         "security": [
           {
@@ -45602,7 +45740,7 @@
           "money"
         ],
         "summary": "Record Meter Readings",
-        "description": "Several residents' readings for one month at once. Each row is saved or refused on its own (refused rows come\nback with their error code). Each saved reading is audited.",
+        "description": "Several meters' readings at once (rooms' and residents' own). Each is saved or refused on its own (refused ones\ncome back with their error code); saved ones say when they are unusually high. Each saved reading is audited.",
         "operationId": "record_meter_readings",
         "security": [
           {
@@ -52655,6 +52793,21 @@
             "title": "Month",
             "description": "First day of the reading's month"
           },
+          "shared": {
+            "type": "boolean",
+            "title": "Shared",
+            "description": "A room meter shared by the room's residents (else the resident's own meter)"
+          },
+          "previous_read_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Previous Read On"
+          },
+          "read_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Read On"
+          },
           "previous_reading": {
             "type": "integer",
             "title": "Previous Reading"
@@ -52665,16 +52818,32 @@
           },
           "units": {
             "type": "integer",
-            "title": "Units"
+            "title": "Units",
+            "description": "The meter's units in the period"
           },
           "unit_paise": {
             "type": "integer",
             "title": "Unit Paise"
           },
+          "meter_paise": {
+            "type": "integer",
+            "title": "Meter Paise",
+            "description": "units x unit_paise: the meter's whole amount"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days",
+            "description": "Days this resident was present in the period"
+          },
+          "all_days": {
+            "type": "integer",
+            "title": "All Days",
+            "description": "Days of every resident sharing the meter, added up"
+          },
           "charged_paise": {
             "type": "integer",
             "title": "Charged Paise",
-            "description": "units x unit_paise"
+            "description": "This resident's share: meter_paise x days / all_days (whole paise)"
           },
           "unpaid_paise": {
             "type": "integer",
@@ -52685,15 +52854,21 @@
         "type": "object",
         "required": [
           "month",
+          "shared",
+          "previous_read_on",
+          "read_on",
           "previous_reading",
           "reading",
           "units",
           "unit_paise",
+          "meter_paise",
+          "days",
+          "all_days",
           "charged_paise",
           "unpaid_paise"
         ],
         "title": "ElectricityLine",
-        "description": "One month's electricity charge still (partly) unpaid: units x rate."
+        "description": "One electricity charge still (partly) unpaid: the meter's units x rate and, for a room meter, this resident's\nshare by days present."
       },
       "EntryIn": {
         "properties": {
@@ -54719,21 +54894,21 @@
             "format": "date",
             "title": "Month"
           },
+          "read_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Read On"
+          },
           "reading": {
             "type": "integer",
             "title": "Reading"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
           }
         },
         "type": "object",
         "required": [
           "month",
-          "reading",
-          "created_at"
+          "read_on",
+          "reading"
         ],
         "title": "LastReading"
       },
@@ -56485,10 +56660,30 @@
       },
       "ManyReadingIn": {
         "properties": {
+          "room_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Id"
+          },
           "stay_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Stay Id"
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stay Id",
+            "description": "An own meter's resident"
           },
           "reading": {
             "type": "integer",
@@ -56499,18 +56694,24 @@
         },
         "type": "object",
         "required": [
-          "stay_id",
           "reading"
         ],
         "title": "ManyReadingIn"
       },
       "ManyReadingsIn": {
         "properties": {
-          "month": {
-            "type": "string",
-            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
-            "title": "Month",
-            "description": "YYYY-MM"
+          "read_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read On",
+            "description": "The day the meters were read; today (IST) by default"
           },
           "readings": {
             "items": {
@@ -56524,7 +56725,6 @@
         },
         "type": "object",
         "required": [
-          "month",
           "readings"
         ],
         "title": "ManyReadingsIn"
@@ -56533,7 +56733,7 @@
         "properties": {
           "saved": {
             "items": {
-              "$ref": "#/components/schemas/SavedReading"
+              "$ref": "#/components/schemas/MeterReading"
             },
             "type": "array",
             "title": "Saved"
@@ -56900,11 +57100,49 @@
             "type": "integer",
             "title": "Id"
           },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "room",
+              "own"
+            ],
+            "title": "Kind",
+            "description": "room: the room's meter, split by days present; own: one resident's meter"
+          },
+          "room_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Id"
+          },
+          "stay_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stay Id"
+          },
           "month": {
             "type": "string",
             "format": "date",
             "title": "Month",
             "description": "First day of the month the reading is for"
+          },
+          "read_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Read On"
           },
           "reading": {
             "type": "integer",
@@ -56920,7 +57158,19 @@
               }
             ],
             "title": "Previous Reading",
-            "description": "Null for the stay's first (starting) reading"
+            "description": "Null for the meter's first (starting) reading"
+          },
+          "previous_read_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Read On"
           },
           "units": {
             "anyOf": [
@@ -56949,7 +57199,7 @@
           "amount_paise": {
             "type": "integer",
             "title": "Amount Paise",
-            "description": "units x unit_paise, in Pending rent; 0 for the starting reading"
+            "description": "units x unit_paise, split among the residents; 0 for the starting reading"
           },
           "correction_reason": {
             "anyOf": [
@@ -56963,6 +57213,31 @@
             "title": "Correction Reason",
             "description": "Set when this reading corrects an earlier one"
           },
+          "usual_units": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usual Units",
+            "description": "The meter's usual units (average of its 3 periods before); null without history"
+          },
+          "unusual": {
+            "type": "boolean",
+            "title": "Unusual",
+            "description": "units more than 3x usual_units: a warning to check the reading, not a refusal"
+          },
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/Share"
+            },
+            "type": "array",
+            "title": "Shares",
+            "description": "Who was charged what (empty for a starting reading)"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -56972,16 +57247,94 @@
         "type": "object",
         "required": [
           "id",
+          "kind",
+          "room_id",
+          "stay_id",
           "month",
+          "read_on",
           "reading",
           "previous_reading",
+          "previous_read_on",
           "units",
           "unit_paise",
           "amount_paise",
           "correction_reason",
+          "usual_units",
+          "unusual",
+          "shares",
           "created_at"
         ],
         "title": "MeterReading"
+      },
+      "MeterState": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "room",
+              "own"
+            ],
+            "title": "Kind"
+          },
+          "room_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Room Id"
+          },
+          "room": {
+            "type": "string",
+            "title": "Room"
+          },
+          "stay_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stay Id",
+            "description": "The resident of an own meter"
+          },
+          "can_record": {
+            "type": "boolean",
+            "title": "Can Record",
+            "description": "Metered, the stay is current and this month has no reading yet"
+          },
+          "usual_units": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usual Units",
+            "description": "Usual units for a new reading this month; warn above 3x"
+          },
+          "readings": {
+            "items": {
+              "$ref": "#/components/schemas/MeterReading"
+            },
+            "type": "array",
+            "title": "Readings",
+            "description": "Readings as they stand, latest first, at most 12"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "room_id",
+          "room",
+          "stay_id",
+          "can_record",
+          "usual_units",
+          "readings"
+        ],
+        "title": "MeterState"
       },
       "MfaState": {
         "properties": {
@@ -58489,9 +58842,28 @@
       },
       "NotSaved": {
         "properties": {
+          "room_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Id"
+          },
           "stay_id": {
-            "type": "string",
-            "format": "uuid",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Stay Id"
           },
           "code": {
@@ -58502,6 +58874,7 @@
         },
         "type": "object",
         "required": [
+          "room_id",
           "stay_id",
           "code"
         ],
@@ -63793,6 +64166,11 @@
             "format": "date",
             "title": "Month"
           },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today"
+          },
           "metered": {
             "type": "boolean",
             "title": "Metered"
@@ -63814,12 +64192,13 @@
             },
             "type": "array",
             "title": "Rows",
-            "description": "Current residents by room and bed (a property's beds: no paging needed)"
+            "description": "Room meters by room, then own meters by room and bed (a property's rooms: no paging needed)"
           }
         },
         "type": "object",
         "required": [
           "month",
+          "today",
           "metered",
           "unit_paise",
           "rows"
@@ -63828,22 +64207,55 @@
       },
       "PropertyMeterRow": {
         "properties": {
-          "stay_id": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "room",
+              "own"
+            ],
+            "title": "Kind"
+          },
+          "room_id": {
             "type": "string",
             "format": "uuid",
-            "title": "Stay Id"
+            "title": "Room Id"
           },
           "room": {
             "type": "string",
             "title": "Room"
           },
-          "bed": {
-            "type": "string",
-            "title": "Bed"
+          "stay_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stay Id",
+            "description": "Own meter: its resident"
           },
-          "first_name": {
-            "type": "string",
-            "title": "First Name"
+          "bed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bed",
+            "description": "Own meter: the resident's bed"
+          },
+          "residents": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Residents",
+            "description": "First names of the current residents this meter charges"
           },
           "last": {
             "anyOf": [
@@ -63866,16 +64278,31 @@
               }
             ],
             "description": "The reading for the month asked for, when recorded"
+          },
+          "usual_units": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Usual Units",
+            "description": "Usual units for the month asked for; warn above 3x"
           }
         },
         "type": "object",
         "required": [
-          "stay_id",
+          "kind",
+          "room_id",
           "room",
+          "stay_id",
           "bed",
-          "first_name",
+          "residents",
           "last",
-          "this_month"
+          "this_month",
+          "usual_units"
         ],
         "title": "PropertyMeterRow"
       },
@@ -64688,18 +65115,25 @@
       },
       "ReadingIn": {
         "properties": {
-          "month": {
-            "type": "string",
-            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
-            "title": "Month",
-            "description": "YYYY-MM"
-          },
           "reading": {
             "type": "integer",
             "maximum": 99999999.0,
             "minimum": 0.0,
             "title": "Reading",
             "description": "The meter's number (whole units)"
+          },
+          "read_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Read On",
+            "description": "The day the meter was read; today (IST) by default"
           },
           "correction_reason": {
             "anyOf": [
@@ -64713,12 +65147,11 @@
               }
             ],
             "title": "Correction Reason",
-            "description": "Correct this month's reading (only the latest one can be): why. Its charge goes back and the new amount is charged."
+            "description": "Correct this month's reading (only the latest one can be): why. Its charges go back and the new amount is split and charged."
           }
         },
         "type": "object",
         "required": [
-          "month",
           "reading"
         ],
         "title": "ReadingIn"
@@ -67990,101 +68423,6 @@
         ],
         "title": "SavedPlaceIn"
       },
-      "SavedReading": {
-        "properties": {
-          "id": {
-            "type": "integer",
-            "title": "Id"
-          },
-          "month": {
-            "type": "string",
-            "format": "date",
-            "title": "Month",
-            "description": "First day of the month the reading is for"
-          },
-          "reading": {
-            "type": "integer",
-            "title": "Reading"
-          },
-          "previous_reading": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Previous Reading",
-            "description": "Null for the stay's first (starting) reading"
-          },
-          "units": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Units",
-            "description": "reading - previous_reading; null for the starting reading"
-          },
-          "unit_paise": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Unit Paise",
-            "description": "Rate per unit charged; null for the starting reading"
-          },
-          "amount_paise": {
-            "type": "integer",
-            "title": "Amount Paise",
-            "description": "units x unit_paise, in Pending rent; 0 for the starting reading"
-          },
-          "correction_reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Correction Reason",
-            "description": "Set when this reading corrects an earlier one"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "stay_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Stay Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "month",
-          "reading",
-          "previous_reading",
-          "units",
-          "unit_paise",
-          "amount_paise",
-          "correction_reason",
-          "created_at",
-          "stay_id"
-        ],
-        "title": "SavedReading"
-      },
       "SearchAnchor": {
         "properties": {
           "kind": {
@@ -68167,6 +68505,42 @@
           "reason"
         ],
         "title": "SettlementDeduction"
+      },
+      "Share": {
+        "properties": {
+          "stay_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Stay Id"
+          },
+          "bed": {
+            "type": "string",
+            "title": "Bed"
+          },
+          "first_name": {
+            "type": "string",
+            "title": "First Name"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days",
+            "description": "Days present in the period"
+          },
+          "amount_paise": {
+            "type": "integer",
+            "title": "Amount Paise"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stay_id",
+          "bed",
+          "first_name",
+          "days",
+          "amount_paise"
+        ],
+        "title": "Share",
+        "description": "One resident's part of a reading (owners and wardens only)."
       },
       "ShortlistChange": {
         "properties": {
@@ -69555,20 +69929,22 @@
             "type": "string",
             "format": "date",
             "title": "This Month",
-            "description": "First day of this month (IST): the month a new reading is for"
+            "description": "First day of this month (IST)"
           },
-          "can_record": {
+          "today": {
+            "type": "string",
+            "format": "date",
+            "title": "Today",
+            "description": "Today (IST): a new reading's date unless another is given"
+          },
+          "own_meter": {
             "type": "boolean",
-            "title": "Can Record",
-            "description": "Metered, the stay is current and this month has no reading yet"
+            "title": "Own Meter",
+            "description": "This resident has their own meter (else the room's meter, shared)"
           },
-          "readings": {
-            "items": {
-              "$ref": "#/components/schemas/MeterReading"
-            },
-            "type": "array",
-            "title": "Readings",
-            "description": "Readings as they stand (corrections applied), latest first, at most 12"
+          "meter": {
+            "$ref": "#/components/schemas/MeterState",
+            "description": "The meter that charges this resident now"
           },
           "pending": {
             "$ref": "#/components/schemas/PendingParts"
@@ -69580,8 +69956,9 @@
           "metered",
           "unit_paise",
           "this_month",
-          "can_record",
-          "readings",
+          "today",
+          "own_meter",
+          "meter",
           "pending"
         ],
         "title": "StayMeter"
