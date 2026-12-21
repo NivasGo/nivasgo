@@ -20,6 +20,9 @@ echo 'APT::Periodic::Update-Package-Lists "1"; APT::Periodic::Unattended-Upgrade
 cat > /etc/docker/daemon.json <<'JSON'
 { "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "3" } }
 JSON
+install -d /etc/systemd/journald.conf.d
+printf '[Journal]\nSystemMaxUse=200M\n' >/etc/systemd/journald.conf.d/nivasgo.conf
+systemctl restart systemd-journald
 systemctl enable --now docker
 systemctl restart docker
 

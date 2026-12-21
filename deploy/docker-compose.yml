@@ -75,6 +75,10 @@ volumes:
 services:
   postgres:
     <<: *app
+    # On "aws" too: archive_command runs WAL-G inside this container, and it needs the instance role for S3
+    # (deploy/imds-guard.sh blocks the metadata service outside 172.31.250.0/24). Without it every wal-push
+    # failed and postgres kept every WAL file until QA's root disk was full (Dec 2026).
+    networks: [box, aws]
     # PostGIS 16 for amd64 and arm64: the upstream postgis/postgis image is amd64 only, so this builds on
     # postgres:16 (deploy/postgres.Dockerfile), once per box. WAL-G is added in the same image.
     image: nivasgo-postgres:16
