@@ -33,6 +33,9 @@ name: Infra (AWS)
 #                  check and the postgres server log's FATAL/PANIC/startup lines (no query text, cut to 200 characters)
 #   qa-free-disk   free disk on the QA box with only what can be pulled or rebuilt again: Docker images no container
 #                  uses (they're in ECR), the Docker build cache, and the systemd journal above 200 MB. Never volumes or data
+#   qa-disk-rescue stop QA, attach its root disk to a temporary t4g.nano (Amazon Linux, same subnet), then
+#                  disk_mode=measure (read-only sizes) or clean (archived journal, rotated logs, apt cache, docker tmp,
+#                  container logs over 50 MB); always reattaches the disk, starts QA and deletes the temporary instance
 #   qa-reboot      reboot the QA box (e.g. when a full disk stops the SSM agent) and wait until SSM answers again
 
 on:
@@ -65,7 +68,14 @@ on:
             qa-diagnose,
             qa-free-disk,
             qa-reboot,
+            qa-disk-rescue,
           ]
+      disk_mode:
+        description: "qa-disk-rescue only: measure (read-only) or clean"
+        required: false
+        type: choice
+        options: [measure, clean]
+        default: measure
       route_account:
         description: "qa-razorpay-proof only: the Route linked test account (acc_…) of the demo owner; empty = Route not on yet"
         required: false
@@ -649,3 +659,107 @@ jobs:
             sleep 10
           done
           echo "::error::SSM did not come back Online within 6 minutes"; exit 1
+
+      - name: QA disk rescue (stop QA, attach its root disk to a temporary t4g.nano, measure or clean, put it back)
+        if: inputs.task == 'qa-disk-rescue'
+        env:
+          MODE: ${{ inputs.disk_mode }}
+        run: |
+          case "$MODE" in measure | clean) ;; *) echo "::error::disk_mode must be measure or clean"; exit 1 ;; esac
+          q() { aws ec2 describe-instances --instance-ids "$qa" --query "Reservations[0].Instances[0].$1" --output text; }
+          qa=$(aws ec2 describe-instances --filters "Name=tag:nivasgo:env,Values=qa" "Name=tag:nivasgo:role,Values=app" \
+            "Name=instance-state-name,Values=running,stopped" --query 'Reservations[].Instances[].InstanceId' --output text)
+          [ "$(wc -w <<<"$qa")" -eq 1 ] || { echo "::error::expected one QA instance, found: $qa"; exit 1; }
+          subnet=$(q SubnetId); sg=$(q 'SecurityGroups[0].GroupId'); profile=$(q 'IamInstanceProfile.Arn')
+          rootdev=$(q RootDeviceName)
+          vol=$(q "BlockDeviceMappings[?DeviceName=='$rootdev'].Ebs.VolumeId | [0]")
+          echo "QA $qa root $vol ($rootdev); mode $MODE"
+          temp=""
+          restore() {  # always: the disk goes back on QA, QA starts, the temporary instance is deleted
+            set +e
+            if [ -n "$temp" ]; then
+              aws ec2 detach-volume --volume-id "$vol" >/dev/null 2>&1
+              aws ec2 wait volume-available --volume-ids "$vol"
+            fi
+            if [ "$(aws ec2 describe-volumes --volume-ids "$vol" --query 'Volumes[0].State' --output text)" = available ]; then
+              aws ec2 attach-volume --volume-id "$vol" --instance-id "$qa" --device "$rootdev" >/dev/null
+              aws ec2 wait volume-in-use --volume-ids "$vol"
+            fi
+            aws ec2 start-instances --instance-ids "$qa" >/dev/null && aws ec2 wait instance-running --instance-ids "$qa"
+            echo "QA $qa: $(q State.Name)"
+            if [ -n "$temp" ]; then
+              aws ec2 terminate-instances --instance-ids "$temp" >/dev/null && aws ec2 wait instance-terminated --instance-ids "$temp"
+              echo "temporary instance $temp terminated"
+            fi
+          }
+          trap restore EXIT
+          aws ec2 stop-instances --instance-ids "$qa" >/dev/null && aws ec2 wait instance-stopped --instance-ids "$qa"
+          ami=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-arm64 \
+            --query Parameter.Value --output text)
+          temp=$(aws ec2 run-instances --image-id "$ami" --instance-type t4g.nano --subnet-id "$subnet" \
+            --security-group-ids "$sg" --iam-instance-profile "Arn=$profile" \
+            --metadata-options HttpTokens=required,HttpEndpoint=enabled \
+            --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=nivasgo-qa-disk-rescue},{Key=nivasgo:role,Value=disk-rescue}]" \
+            --query 'Instances[0].InstanceId' --output text)
+          echo "temporary instance $temp"
+          aws ec2 wait instance-running --instance-ids "$temp"
+          aws ec2 detach-volume --volume-id "$vol" >/dev/null && aws ec2 wait volume-available --volume-ids "$vol"
+          aws ec2 attach-volume --volume-id "$vol" --instance-id "$temp" --device /dev/sdf >/dev/null
+          aws ec2 wait volume-in-use --volume-ids "$vol"
+          for _ in $(seq 1 40); do
+            ping=$(aws ssm describe-instance-information --filters "Key=InstanceIds,Values=$temp" \
+              --query 'InstanceInformationList[0].PingStatus' --output text 2>/dev/null || true)
+            [ "$ping" = Online ] && break
+            sleep 10
+          done
+          [ "$ping" = Online ] || { echo "::error::temporary instance never reached SSM"; exit 1; }
+          python3 - "$MODE" >"$RUNNER_TEMP/rescue.json" <<'PY'
+          import json, sys
+          mode = sys.argv[1]
+          m = "/mnt/qa"
+          pg = f"{m}/var/lib/docker/volumes/nivasgo_postgres_data/_data/pgdata"
+          head = [
+              "set -u",
+              "for _ in $(seq 1 30); do dev=$(lsblk -rno PATH,LABEL | awk '$2==\"cloudimg-rootfs\"{print $1}' | head -1); "
+              "[ -n \"$dev\" ] && break; sleep 2; done; echo \"QA root partition: $dev\"",
+              f"mkdir -p {m}; mount {'-o ro,noload' if mode == 'measure' else ''} \"$dev\" {m}",
+              f"echo '== disk'; df -h {m} | tail -1",
+          ]
+          measure = [
+              f"echo '== top folders'; du -xh -d1 {m} 2>/dev/null | sort -h | tail -8",
+              f"echo '== /var'; du -xh -d2 {m}/var 2>/dev/null | sort -h | tail -12",
+              f"echo '== docker'; du -xh -d1 {m}/var/lib/docker {m}/var/lib/containerd 2>/dev/null | sort -h | tail -10",
+              f"echo '== docker volumes'; du -sh {m}/var/lib/docker/volumes/* 2>/dev/null | sort -h | tail -6",
+              f"echo '== images stored'; ls {m}/var/lib/docker/image/overlay2/imagedb/content/sha256 2>/dev/null | wc -l",
+              f"echo '== postgres'; du -sh {pg} {pg}/pg_wal {pg}/base 2>/dev/null; echo \"wal files: $(ls {pg}/pg_wal | wc -l)\"; "
+              f"ls {pg}/pg_wal/archive_status | sed 's/.*\\.//' | sort | uniq -c",
+              f"echo '== logs, swap, releases'; du -sh {m}/var/log/journal {m}/var/log {m}/swapfile {m}/opt/nivasgo "
+              f"{m}/var/cache/apt {m}/var/lib/snapd {m}/var/lib/docker/containers 2>/dev/null",
+              f"echo '== biggest files'; find {m} -xdev -type f -size +100M -printf '%s %p\\n' 2>/dev/null | sort -rn | head -10 "
+              "| numfmt --to=iec --field=1",
+          ]
+          clean = [
+              f"find {m}/var/log/journal -name '*@*.journal*' -delete; echo 'archived journal files deleted'",
+              f"find {m}/var/log -type f \\( -name '*.gz' -o -name '*.[0-9]' \\) -delete; echo 'rotated logs deleted'",
+              f"rm -f {m}/var/cache/apt/archives/*.deb; rm -rf {m}/var/lib/docker/tmp/*; echo 'apt and docker tmp cleared'",
+              f"find {m}/var/lib/docker/containers -name '*-json.log' -size +50M -exec truncate -s 0 {{}} \\; ; "
+              "echo 'container logs over 50 MB emptied'",
+              f"echo '== disk after'; df -h {m} | tail -1",
+          ]
+          tail = [f"sync; umount {m}; echo unmounted"]
+          print(json.dumps({"commands": head + (measure if mode == "measure" else clean) + tail,
+                            "executionTimeout": ["1200"]}))
+          PY
+          cid=$(aws ssm send-command --instance-ids "$temp" --document-name AWS-RunShellScript \
+            --comment "qa-disk-rescue $MODE (infra run ${GITHUB_RUN_ID})" --parameters "file://$RUNNER_TEMP/rescue.json" \
+            --query Command.CommandId --output text)
+          status=Pending
+          for _ in $(seq 1 90); do
+            sleep 15
+            status=$(aws ssm get-command-invocation --command-id "$cid" --instance-id "$temp" \
+              --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in Pending | InProgress | Delayed) continue ;; *) break ;; esac
+          done
+          aws ssm get-command-invocation --command-id "$cid" --instance-id "$temp" \
+            --query '[StandardOutputContent,StandardErrorContent]' --output text | grep -vE '@' || true
+          [ "$status" = Success ] || { echo "::error::qa-disk-rescue $MODE ended with status $status"; exit 1; }
