@@ -54,7 +54,7 @@ jobs:
           fi
       - uses: actions/checkout@v7
         if: steps.aws.outputs.enabled == 'true'
-      - uses: aws-actions/configure-aws-credentials@v6.3.2
+      - uses: aws-actions/configure-aws-credentials@v6.3.3
         if: steps.aws.outputs.enabled == 'true'
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
@@ -115,7 +115,7 @@ jobs:
           fi
       - uses: actions/checkout@v7
         if: steps.aws.outputs.enabled == 'true'
-      - uses: aws-actions/configure-aws-credentials@v6.3.2
+      - uses: aws-actions/configure-aws-credentials@v6.3.3
         if: steps.aws.outputs.enabled == 'true'
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
