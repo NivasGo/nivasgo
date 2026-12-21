@@ -595,7 +595,7 @@ class CashfreeSplit:
 
     def fetch_refunds(self, *, reference, provider_payment_id):
         items = self._call("GET", f"/orders/{reference}/refunds") or []
-        status = {"SUCCESS": "processed", "CANCELLED": "failed"}
+        status = {"SUCCESS": "processed", "CANCELLED": "failed", "FAILED": "failed"}  # as the webhook
         return [GatewayRefund(str(r.get("cf_refund_id") or r.get("refund_id")), rupees_to_paise(r["refund_amount"]),
                               status.get(str(r.get("refund_status", "")).upper(), "processing"), r.get("refund_id"))
                 for r in items]

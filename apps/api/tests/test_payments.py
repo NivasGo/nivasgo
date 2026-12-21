@@ -430,10 +430,35 @@ def test_reconcile_settles_a_processing_refund_without_the_webhook(client, db, w
         assert pay.reconcile(c)["refunds_settled"] == 1
     assert db.execute("SELECT status FROM refunds").fetchone()[0] == "processed"
     assert db.execute("SELECT status FROM payment_orders WHERE reference = %s", (ref,)).fetchone()[0] == "refunded"
+    owed = "SELECT (SELECT count(*) FROM gateway_owed), (SELECT count(*) FROM gateway_owed_settlements)"
+    before = db.execute(owed).fetchone()
     # Settled once: a second run and a late refund.processed webhook change nothing.
+    rid = db.execute("SELECT provider_refund_id FROM refunds").fetchone()[0]
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
         assert pay.reconcile(c, older_than=timedelta(0))["refunds_settled"] == 0
+        assert pay.apply_update(c, "simulated", gw.PaymentUpdate(
+            event_id="late_rfnd_evt", event_type="refund.processed", status="refund_processed", reference=ref,
+            provider_refund_id=rid)) in ("ignored", "duplicate")
+        c.commit()
     assert db.execute("SELECT count(*) FROM refunds").fetchone()[0] == 1
+    assert db.execute(owed).fetchone() == before
+
+
+def test_reconcile_skips_a_refund_the_webhook_settled_first(client, db, world, pg, monkeypatch):
+    ref = _processing_refund(client, db, world, pg, monkeypatch)
+    rid = db.execute("SELECT provider_refund_id FROM refunds").fetchone()[0]
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        assert pay.apply_update(c, "simulated", gw.PaymentUpdate(
+            event_id="rfnd_evt", event_type="refund.processed", status="refund_processed", reference=ref,
+            provider_refund_id=rid)) == "applied"
+        c.commit()
+    owed = "SELECT (SELECT count(*) FROM gateway_owed), (SELECT count(*) FROM gateway_owed_settlements)"
+    before = db.execute(owed).fetchone()
+    db.execute("UPDATE refunds SET updated_at = now() - interval '10 minutes'")
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        assert pay.reconcile(c)["refunds_settled"] == 0
+    assert db.execute("SELECT status FROM refunds").fetchone()[0] == "processed"
+    assert db.execute(owed).fetchone() == before
 
 
 def test_reconcile_marks_a_refund_the_gateway_failed(client, db, world, pg, monkeypatch):
