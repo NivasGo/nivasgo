@@ -1064,7 +1064,8 @@ def link_by_token(conn: psycopg.Connection, token: str, *, lock: bool = False) -
 def reconcile(conn: psycopg.Connection, *, older_than: timedelta = timedelta(minutes=5)) -> dict:
     """Catches up on missed webhooks, expires stale orders and links, retries refunds that did not
     reach the gateway. Safe to run repeatedly; every change goes through apply_update."""
-    counts = {"checked": 0, "applied": 0, "expired": 0, "refunds_recorded": 0, "refunds_retried": 0}
+    counts = {"checked": 0, "applied": 0, "expired": 0, "refunds_recorded": 0, "refunds_retried": 0,
+              "refunds_settled": 0}
     stale = conn.execute(
         """SELECT * FROM payment_orders WHERE status IN ('created', 'pending') AND provider_order_id IS NOT NULL
              AND created_at < now() - %s AND created_at > now() - interval '3 days'
@@ -1119,4 +1120,39 @@ def reconcile(conn: psycopg.Connection, *, older_than: timedelta = timedelta(min
         _call_refund(conn, order, refund)
         counts["refunds_retried"] += 1
     conn.commit()
+    counts["refunds_settled"] = _settle_processing_refunds(conn, older_than)
     return counts
+
+
+def _settle_processing_refunds(conn: psycopg.Connection, older_than: timedelta) -> int:
+    """Refunds the gateway accepted but hasn't finished: ask it for the outcome instead of relying only on the
+    refund.processed / refund.failed webhook. The same changes the webhook makes (_apply_refund_update); a webhook
+    that arrives afterwards finds nothing waiting and is ignored."""
+    settled = 0
+    for refund in conn.execute(
+            """SELECT * FROM refunds WHERE status = 'processing' AND provider_refund_id IS NOT NULL
+                 AND updated_at < now() - %s AND created_at > now() - interval '30 days'
+               ORDER BY updated_at LIMIT 50 FOR UPDATE SKIP LOCKED""", (older_than,)).fetchall():
+        order = conn.execute("SELECT * FROM payment_orders WHERE id = %s FOR UPDATE",
+                             (refund["payment_order_id"],)).fetchone()
+        adapter = gw.provider(order["provider"])
+        try:
+            found = gw.call(adapter, "fetch_refunds", lambda a=adapter, o=order: a.fetch_refunds(
+                reference=o["reference"], provider_payment_id=o["provider_payment_id"]))
+        except gw.PaymentProviderError:
+            continue
+        gr = next((g for g in found if g.provider_refund_id == refund["provider_refund_id"]), None)
+        if gr is None or gr.status == "processing":
+            # Not done yet: ask again after `older_than`, not on every run.
+            conn.execute("UPDATE refunds SET updated_at = now() WHERE id = %s", (refund["id"],))
+        elif gr.status == "processed":
+            refund = conn.execute("""UPDATE refunds SET status = 'processed', updated_at = now()
+                                     WHERE id = %s RETURNING *""", (refund["id"],)).fetchone()
+            _refund_processed(conn, order, refund)
+            settled += 1
+        else:
+            conn.execute("""UPDATE refunds SET status = 'failed', failure_code = 'gateway_failed', updated_at = now()
+                            WHERE id = %s""", (refund["id"],))
+            settled += 1
+        conn.commit()
+    return settled

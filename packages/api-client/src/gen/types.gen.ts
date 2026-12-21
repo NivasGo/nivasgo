@@ -9745,6 +9745,12 @@ export type ReconcileResult = {
      * Refunds Retried
      */
     refunds_retried: number;
+    /**
+     * Refunds Settled
+     *
+     * Processing refunds whose outcome was fetched from the gateway
+     */
+    refunds_settled: number;
 };
 
 /**
