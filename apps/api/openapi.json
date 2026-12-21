@@ -63944,6 +63944,11 @@
           "refunds_retried": {
             "type": "integer",
             "title": "Refunds Retried"
+          },
+          "refunds_settled": {
+            "type": "integer",
+            "title": "Refunds Settled",
+            "description": "Processing refunds whose outcome was fetched from the gateway"
           }
         },
         "type": "object",
@@ -63952,7 +63957,8 @@
           "applied",
           "expired",
           "refunds_recorded",
-          "refunds_retried"
+          "refunds_retried",
+          "refunds_settled"
         ],
         "title": "ReconcileResult"
       },

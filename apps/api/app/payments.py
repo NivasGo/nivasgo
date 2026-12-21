@@ -1064,7 +1064,8 @@ def link_by_token(conn: psycopg.Connection, token: str, *, lock: bool = False) -
 def reconcile(conn: psycopg.Connection, *, older_than: timedelta = timedelta(minutes=5)) -> dict:
     """Catches up on missed webhooks, expires stale orders and links, retries refunds that did not
     reach the gateway. Safe to run repeatedly; every change goes through apply_update."""
-    counts = {"checked": 0, "applied": 0, "expired": 0, "refunds_recorded": 0, "refunds_retried": 0}
+    counts = {"checked": 0, "applied": 0, "expired": 0, "refunds_recorded": 0, "refunds_retried": 0,
+              "refunds_settled": 0}
     stale = conn.execute(
         """SELECT * FROM payment_orders WHERE status IN ('created', 'pending') AND provider_order_id IS NOT NULL
              AND created_at < now() - %s AND created_at > now() - interval '3 days'
@@ -1119,4 +1120,52 @@ def reconcile(conn: psycopg.Connection, *, older_than: timedelta = timedelta(min
         _call_refund(conn, order, refund)
         counts["refunds_retried"] += 1
     conn.commit()
+    counts["refunds_settled"] = _settle_processing_refunds(conn, older_than)
     return counts
+
+
+def _settle_processing_refunds(conn: psycopg.Connection, older_than: timedelta) -> int:
+    """Refunds the gateway accepted but hasn't finished: ask it for the outcome instead of relying only on the
+    refund.processed / refund.failed webhook. The same changes the webhook makes (_apply_refund_update); a webhook
+    that arrives afterwards finds nothing waiting and is ignored. Locks the order, then the refund (the webhook's
+    order), and re-reads the refund under the lock so one settled meanwhile is skipped."""
+    settled = 0
+    due = conn.execute(
+        """SELECT id, payment_order_id FROM refunds WHERE status = 'processing' AND provider_refund_id IS NOT NULL
+             AND updated_at < now() - %s AND created_at > now() - interval '30 days'
+           ORDER BY updated_at LIMIT 50""", (older_than,)).fetchall()
+    conn.commit()
+    for cand in due:
+        order = conn.execute("SELECT * FROM payment_orders WHERE id = %s FOR UPDATE",
+                             (cand["payment_order_id"],)).fetchone()
+        refund = conn.execute("SELECT * FROM refunds WHERE id = %s AND status = 'processing' FOR UPDATE",
+                              (cand["id"],)).fetchone()
+        if order is None or refund is None:
+            conn.commit()
+            continue
+        adapter = gw.provider(order["provider"])
+        try:
+            found = gw.call(adapter, "fetch_refunds", lambda a=adapter, o=order: a.fetch_refunds(
+                reference=o["reference"], provider_payment_id=o["provider_payment_id"]))
+        except gw.PaymentProviderError:
+            conn.commit()
+            continue
+        ours = f"rf_{str(refund['id']).replace('-', '')[:24]}"
+        gr = next((g for g in found if g.provider_refund_id == refund["provider_refund_id"]
+                   or (g.refund_ref and g.refund_ref == ours)), None)
+        if gr is None or gr.status == "processing":
+            # Not done yet: ask again after `older_than`, not on every run; a week stuck is worth a look.
+            if refund["created_at"] < datetime.now(UTC) - timedelta(days=7):
+                log.warning("refund %s still processing at the gateway after 7 days", refund["id"])
+            conn.execute("UPDATE refunds SET updated_at = now() WHERE id = %s", (refund["id"],))
+        elif gr.status == "processed":
+            refund = conn.execute("""UPDATE refunds SET status = 'processed', updated_at = now()
+                                     WHERE id = %s AND status = 'processing' RETURNING *""", (refund["id"],)).fetchone()
+            _refund_processed(conn, order, refund)
+            settled += 1
+        else:
+            conn.execute("""UPDATE refunds SET status = 'failed', failure_code = 'gateway_failed', updated_at = now()
+                            WHERE id = %s AND status = 'processing'""", (refund["id"],))
+            settled += 1
+        conn.commit()
+    return settled
