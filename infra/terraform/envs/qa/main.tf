@@ -54,7 +54,7 @@ module "env" {
   allow_ecr_push   = true
 
   ssm_parameters = var.ssm_parameters
-  # QA runs the staging rules (ADR 0033, 0028): TOTP off, simulated payments, messages in log + allowlist mode.
+  # QA runs the staging rules (ADR 0033, 0028): TOTP off, Razorpay in TEST mode, messages in log + allowlist mode.
   app_env       = "staging"
   totp_required = false
   # SES sandbox checks permission on each recipient identity too; without this every real send is AccessDenied.

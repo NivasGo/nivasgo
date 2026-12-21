@@ -23,6 +23,12 @@ name: Infra (AWS)
 #                  (apps/api/scripts/qa_sample_emails.py); prints counts only
 #   fcm-key        copy the Firebase service-account JSON from the environment secret FCM_CREDENTIALS_JSON into
 #                  /nivasgo/qa/FCM_CREDENTIALS_JSON as one line (never printed); delete the secret afterwards
+#   razorpay-keys  copy the Razorpay TEST keys and webhook secret from the environment secrets RAZORPAY_KEY_ID /
+#                  RAZORPAY_KEY_SECRET / RAZORPAY_WEBHOOK_SECRET into /nivasgo/qa/* (never printed; rzp_test_ only);
+#                  delete the secrets afterwards (docs/runbooks/razorpay-test-mode.md)
+#   qa-razorpay-proof  Razorpay test mode end to end on QA: two rent orders made on the box, paid / failed in
+#                  Razorpay's test checkout on this runner, then checked on the box (webhooks, duplicates, ledger,
+#                  receipt, refund, Route transfer to the linked account given as route_account); PASS/FAIL lines
 
 on:
   workflow_dispatch:
@@ -49,7 +55,13 @@ on:
             maps-keys,
             fcm-key,
             qa-sample-emails,
+            razorpay-keys,
+            qa-razorpay-proof,
           ]
+      route_account:
+        description: "qa-razorpay-proof only: the Route linked test account (acc_…) of the demo owner; empty = Route not on yet"
+        required: false
+        type: string
 
 concurrency:
   group: infra
@@ -317,6 +329,83 @@ jobs:
           aws ssm put-parameter --name /nivasgo/qa/FCM_CREDENTIALS_JSON --type SecureString --overwrite \
             --value "file://$f" >/dev/null
           echo "FCM_CREDENTIALS_JSON: stored ($(wc -c <"$f") bytes; applies at the next QA deploy)"
+
+      - name: Razorpay test keys into SSM (never printed)
+        if: inputs.task == 'razorpay-keys'
+        env:
+          KEY_ID: ${{ secrets.RAZORPAY_KEY_ID }}
+          KEY_SECRET: ${{ secrets.RAZORPAY_KEY_SECRET }}
+          WEBHOOK_SECRET: ${{ secrets.RAZORPAY_WEBHOOK_SECRET }}
+        run: |
+          umask 077
+          f="$RUNNER_TEMP/k"
+          trap 'rm -f "$f"' EXIT
+          case "$KEY_ID" in rzp_test_*) ;; *) echo "::error::QA takes Razorpay TEST keys only (rzp_test_)"; exit 1 ;; esac
+          for name in KEY_ID KEY_SECRET WEBHOOK_SECRET; do
+            value="${!name}"
+            if [ -z "$value" ]; then echo "RAZORPAY_$name: secret not set, kept"; continue; fi
+            printf %s "$value" >"$f"
+            aws ssm put-parameter --name "/nivasgo/qa/RAZORPAY_$name" --type SecureString --overwrite \
+              --value "file://$f" >/dev/null
+            echo "RAZORPAY_$name: stored (${#value} characters; applies at the next QA deploy)"
+          done
+
+      - uses: pnpm/action-setup@v6
+        if: inputs.task == 'qa-razorpay-proof'
+      - uses: actions/setup-node@v7
+        if: inputs.task == 'qa-razorpay-proof'
+        with:
+          node-version-file: .nvmrc
+      - name: Razorpay test mode end to end on QA (order ids and PASS/FAIL only)
+        if: inputs.task == 'qa-razorpay-proof'
+        env:
+          ROUTE_ACCOUNT: ${{ inputs.route_account }}
+        run: |
+          case "$ROUTE_ACCOUNT" in "" | acc_*) ;; *) echo "::error::route_account must be acc_…"; exit 1 ;; esac
+          key=$(aws ssm get-parameter --name /nivasgo/qa/RAZORPAY_KEY_ID --with-decryption --query Parameter.Value --output text)
+          echo "::add-mask::$key"
+          case "$key" in rzp_test_*) ;; *) echo "::error::QA's Razorpay key is not a test key; run razorpay-keys"; exit 1 ;; esac
+          ids=$(aws ec2 describe-instances --filters "Name=tag:nivasgo:env,Values=qa" "Name=tag:nivasgo:role,Values=app" \
+            "Name=instance-state-name,Values=running" --query 'Reservations[].Instances[].InstanceId' --output text)
+          read -r -a instances <<<"$ids"
+          [ "${#instances[@]}" -eq 1 ] || { echo "::error::expected one running QA instance, found ${#instances[@]}"; exit 1; }
+          box() {  # runs `python -m scripts.qa_razorpay_proof <args>` in the seed container on the QA box; prints its output
+            python3 - "$ROUTE_ACCOUNT" "$@" >"$RUNNER_TEMP/box.json" <<'PY'
+          import json, shlex, sys
+          acct, args = sys.argv[1], " ".join(shlex.quote(a) for a in sys.argv[2:])
+          env = f"-e QA_ROUTE_ACCOUNT_ID={shlex.quote(acct)} " if acct else ""
+          run = ("cd /opt/nivasgo/current && IMAGE_TAG=$(basename \"$(readlink -f .)\") "
+                 "REGISTRY_PREFIX=\"$NIVASGO_ECR_REGISTRY/\" NIVASGO_ENV_FILE=/opt/nivasgo/.env docker compose -p nivasgo "
+                 "-f docker-compose.yml -f compose.qa.yml --env-file /opt/nivasgo/.env --profile tools run --rm --no-deps "
+                 f"{env}seed python -m scripts.qa_razorpay_proof {args} 2>&1 | grep -E '^(PASS|FAIL|INFO|PROOF_ORDERS|route account|qa_razorpay_proof)'")
+          print(json.dumps({"commands": ["set -u", "set -a; . /etc/nivasgo/instance.env; set +a",
+                                         "[ \"$NIVASGO_ENV\" = qa ] || { echo not a QA box; exit 1; }", run],
+                            "executionTimeout": ["900"]}))
+          PY
+            cid=$(aws ssm send-command --instance-ids "${instances[0]}" --document-name AWS-RunShellScript \
+              --comment "qa-razorpay-proof (infra run ${GITHUB_RUN_ID})" --parameters "file://$RUNNER_TEMP/box.json" \
+              --query Command.CommandId --output text)
+            status=Pending
+            for _ in $(seq 1 70); do
+              sleep 15
+              status=$(aws ssm get-command-invocation --command-id "$cid" --instance-id "${instances[0]}" \
+                --query Status --output text 2>/dev/null || echo Pending)
+              case "$status" in Pending | InProgress | Delayed) continue ;; *) break ;; esac
+            done
+            aws ssm get-command-invocation --command-id "$cid" --instance-id "${instances[0]}" \
+              --query StandardOutputContent --output text
+            [ "$status" = Success ]
+          }
+          box prepare | tee "$RUNNER_TEMP/prepare.txt" || { echo "::error::prepare failed"; exit 1; }
+          orders=$(sed -n 's/^PROOF_ORDERS //p' "$RUNNER_TEMP/prepare.txt")
+          paid=$(jq -r '.[] | select(.name == "paid") | .order' <<<"$orders")
+          failed=$(jq -r '.[] | select(.name == "failed") | .order' <<<"$orders")
+          pnpm install --frozen-lockfile >/dev/null
+          pnpm --filter @nivasgo/e2e exec playwright install --with-deps chromium >/dev/null
+          RAZORPAY_KEY_ID="$key" node scripts/qa/razorpay-test-checkout.mjs "$paid" success
+          RAZORPAY_KEY_ID="$key" node scripts/qa/razorpay-test-checkout.mjs "$failed" failure
+          box check "$(jq -r '.[] | select(.name == "paid") | .ref' <<<"$orders")" \
+            "$(jq -r '.[] | select(.name == "failed") | .ref' <<<"$orders")" || { echo "::error::a check failed (above)"; exit 1; }
 
       - name: QA accounts (verify + grant on the QA box through SSM; addresses never printed)
         if: inputs.task == 'qa-accounts'
