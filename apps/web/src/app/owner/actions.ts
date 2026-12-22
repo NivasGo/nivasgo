@@ -28,6 +28,9 @@ import {
   problemCode,
   problemCounts,
   publishListing,
+  recordOwnMeterReading,
+  recordRoomMeterReading,
+  recordMeterReadings,
   recordPayment,
   remindPendingRent,
   reverseEntry,
@@ -547,4 +550,60 @@ export async function confirmCropAction(photoId: string): Promise<OpResult<Photo
   if (!data) return fail(error);
   revalidatePath("/owner", "layout");
   return { ok: true, data };
+}
+
+/**
+ * One meter reading: the room's meter (`roomId`) or a resident's own meter (`stayId`). With `reason` it corrects
+ * this month's (the latest) reading. Answers whether the reading was unusually high (a warning, not a refusal).
+ */
+export async function recordMeterReadingAction(input: {
+  roomId?: string;
+  stayId?: string;
+  reading: number;
+  reason?: string;
+}): Promise<OpResult<{ unusual: boolean }>> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const body = { reading: input.reading, correction_reason: input.reason ?? null };
+  const { data, error } = input.roomId
+    ? await recordRoomMeterReading({ client: c, path: { room_id: input.roomId }, body })
+    : await recordOwnMeterReading({ client: c, path: { stay_id: input.stayId ?? "" }, body });
+  if (!data) return fail(error);
+  revalidatePath("/owner", "layout");
+  return { ok: true, data: { unusual: data.unusual } };
+}
+
+/** Many meters' readings: each row is saved or refused on its own. */
+export async function recordMeterReadingsAction(input: {
+  propertyId: string;
+  readings: { room_id?: string; stay_id?: string; reading: number }[];
+}): Promise<
+  OpResult<{
+    saved: { key: string; amountPaise: number; unusual: boolean }[];
+    notSaved: { key: string; code: string }[];
+  }>
+> {
+  const c = await client();
+  if (!c) return { ok: false, code: "unauthenticated" };
+  const { data, error } = await recordMeterReadings({
+    client: c,
+    path: { property_id: input.propertyId },
+    body: { readings: input.readings },
+  });
+  if (!data) return fail(error);
+  revalidatePath("/owner", "layout");
+  return {
+    ok: true,
+    data: {
+      saved: data.saved.map((r) => ({
+        key: r.kind === "room" ? `room:${r.room_id}` : `own:${r.stay_id}`,
+        amountPaise: r.amount_paise,
+        unusual: r.unusual,
+      })),
+      notSaved: data.not_saved.map((n) => ({
+        key: n.stay_id ? `own:${n.stay_id}` : `room:${n.room_id}`,
+        code: n.code,
+      })),
+    },
+  };
 }

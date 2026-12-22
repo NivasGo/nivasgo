@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3638 to review
+## UI strings (packages/i18n/src/hi.ts): 3690 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -1428,6 +1428,58 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.deposit_mismatch` | Deductions and refund must add up to the deposit held. | कटौतियाँ और वापसी मिलकर रखे डिपॉज़िट के बराबर होनी चाहिए। | draft, needs native review | |
 | `error.location_incomplete` | Set both latitude and longitude, or neither. | अक्षांश और देशांतर दोनों दें, या कोई नहीं। | draft, needs native review | |
 | `error.stay_closed` | This resident has already moved out. | इस निवासी का मूव-आउट पहले ही हो चुका है। | draft, needs native review | |
+| `error.electricity_not_metered` | Electricity is not charged by meter at this property. | इस प्रॉपर्टी में बिजली मीटर के हिसाब से नहीं ली जाती। | draft, needs native review | |
+| `error.meter_reading_decreased` | The reading is lower than the last one. Check the meter and enter it again. | रीडिंग पिछली रीडिंग से कम है। मीटर देखकर फिर से डालें। | draft, needs native review | |
+| `error.meter_reading_exists` | This month's reading is already recorded. Use Correct it to change it. | इस महीने की रीडिंग पहले से दर्ज है। बदलने के लिए 'सुधारें' का उपयोग करें। | draft, needs native review | |
+| `error.meter_reading_month_invalid` | The reading date must be today or earlier (an own meter: not before move-in). | रीडिंग की तारीख आज या उससे पहले की होनी चाहिए (अपना मीटर: आने की तारीख से पहले नहीं)। | draft, needs native review | |
+| `error.meter_reading_not_latest` | Only the latest reading can be corrected. | केवल सबसे नई रीडिंग को सुधारा जा सकता है। | draft, needs native review | |
+| `meter.title` | Meter reading for {month} | {month} की मीटर रीडिंग | draft, needs native review | |
+| `meter.readingNow` | Reading now | अभी की रीडिंग | draft, needs native review | |
+| `meter.last` | Last: {reading} on {date} | पिछली: {reading} ({date}) | draft, needs native review | |
+| `meter.units` | {units} units × {rate} = {amount} | {units} यूनिट × {rate} = {amount} | draft, needs native review | |
+| `meter.note` | Units × {rate} a unit is added to Pending rent. | यूनिट × {rate} प्रति यूनिट बकाया किराये में जुड़ता है। | draft, needs native review | |
+| `meter.firstNote` | This is the starting reading. Nothing is charged for it. | यह शुरुआती रीडिंग है। इसके लिए कुछ नहीं लगता। | draft, needs native review | |
+| `meter.save` | Save | सहेजें | draft, needs native review | |
+| `meter.saved` | Reading saved. | रीडिंग सहेजी गई। | draft, needs native review | |
+| `meter.recorded` | Recorded: {reading} | दर्ज: {reading} | draft, needs native review | |
+| `meter.startingRecorded` | Starting reading. Nothing is charged. | शुरुआती रीडिंग। कुछ नहीं लगता। | draft, needs native review | |
+| `meter.correct` | Correct it | सुधारें | draft, needs native review | |
+| `meter.correctReason` | Reason for the correction | सुधार का कारण | draft, needs native review | |
+| `meter.correctSave` | Save correction | सुधार सहेजें | draft, needs native review | |
+| `meter.correctCancel` | Cancel | रद्द करें | draft, needs native review | |
+| `meter.reasonShort` | Write a reason of at least 5 letters. | कम से कम 5 अक्षरों का कारण लिखें। | draft, needs native review | |
+| `meter.loadError` | We could not load the meter reading. | मीटर रीडिंग लोड नहीं हो सकी। | draft, needs native review | |
+| `meter.list.link` | Meter readings | मीटर रीडिंग | draft, needs native review | |
+| `meter.list.linkSub` | Enter this month's electricity readings | इस महीने की बिजली रीडिंग दर्ज करें | draft, needs native review | |
+| `meter.list.title` | Meter readings | मीटर रीडिंग | draft, needs native review | |
+| `meter.list.sub` | {month} · {rate} a unit | {month} · {rate} प्रति यूनिट | draft, needs native review | |
+| `meter.list.saveAll` | Save all | सभी सहेजें | draft, needs native review | |
+| `meter.list.savedCount` | Saved {count} | {count} सहेजी गईं | draft, needs native review | |
+| `meter.list.nothing` | Enter at least one reading. | कम से कम एक रीडिंग डालें। | draft, needs native review | |
+| `meter.list.empty` | There are no current residents. | कोई मौजूदा निवासी नहीं है। | draft, needs native review | |
+| `meter.list.notMetered` | Electricity is not charged by meter at this property. You can change this in the listing settings. | इस प्रॉपर्टी में बिजली मीटर के हिसाब से नहीं ली जाती। लिस्टिंग सेटिंग में बदल सकते हैं। | draft, needs native review | |
+| `meter.list.openListing` | Open listing settings | लिस्टिंग सेटिंग खोलें | draft, needs native review | |
+| `meter.list.loadError` | We could not load the meter readings. | मीटर रीडिंग लोड नहीं हो सकीं। | draft, needs native review | |
+| `meter.list.noAccess` | Only owners and wardens can enter meter readings. | मीटर रीडिंग केवल मालिक और वार्डन दर्ज कर सकते हैं। | draft, needs native review | |
+| `meter.list.last` | Last: {reading} | पिछली: {reading} | draft, needs native review | |
+| `meter.list.noLast` | No reading yet | अभी कोई रीडिंग नहीं | draft, needs native review | |
+| `pay.rentPart` | Rent {amount} | किराया {amount} | draft, needs native review | |
+| `pay.electricityLine` | Electricity for {month}: {units} units × {rate} | {month} की बिजली: {units} यूनिट × {rate} | draft, needs native review | |
+| `meter.roomShared` | Room {room} meter, shared with {names} | कमरा {room} का मीटर, {names} के साथ साझा | draft, needs native review | |
+| `meter.roomAlone` | Room {room} meter | कमरा {room} का मीटर | draft, needs native review | |
+| `meter.own` | Own meter | अपना मीटर | draft, needs native review | |
+| `meter.split` | Split among the room's residents by days present. | कमरे के निवासियों में रहने के दिनों के हिसाब से बँटेगा। | draft, needs native review | |
+| `meter.unusual` | Much higher than usual (usually about {usual} units). Check the reading before saving. | सामान्य से बहुत ज़्यादा (आमतौर पर लगभग {usual} यूनिट)। सहेजने से पहले रीडिंग जाँच लें। | draft, needs native review | |
+| `meter.sharesTitle` | Who pays what | किसे कितना देना है | draft, needs native review | |
+| `meter.share` | {bed} · {name} · {days} days · {amount} | {bed} · {name} · {days} दिन · {amount} | draft, needs native review | |
+| `meter.giveOwn` | Give {name} their own meter | {name} को अपना मीटर दें | draft, needs native review | |
+| `meter.giveOwnHelp` | Starting reading of {name}'s own meter. Nothing is charged for it. From that day {name} leaves the room's split. | {name} के अपने मीटर की शुरुआती रीडिंग। इसके लिए कुछ नहीं लगता। उस दिन से {name} कमरे के बँटवारे से बाहर होंगे। | draft, needs native review | |
+| `meter.giveOwnSave` | Start own meter | अपना मीटर शुरू करें | draft, needs native review | |
+| `meter.list.room` | Room {room} · {names} | कमरा {room} · {names} | draft, needs native review | |
+| `meter.list.own` | Room {room} {bed} · {name} · own meter | कमरा {room} {bed} · {name} · अपना मीटर | draft, needs native review | |
+| `meter.list.split` | Split among the room's residents by days present. | कमरे के निवासियों में रहने के दिनों के हिसाब से बँटेगा। | draft, needs native review | |
+| `pay.electricityShared` | Electricity for {month}, room meter: {units} units × {rate} = {total}, your {days} of {all} days | {month} की बिजली, कमरे का मीटर: {units} यूनिट × {rate} = {total}, आपके {days} / {all} दिन | draft, needs native review | |
+| `oc.pay.inclElectricity` | incl. electricity {amount} | बिजली {amount} सहित | draft, needs native review | |
 | `error.stay_open` | This resident has not moved out yet. | इस निवासी का मूव-आउट अभी नहीं हुआ है। | draft, needs native review | |
 | `error.conflict` | That conflicts with existing data. | यह मौजूदा डेटा से टकराता है। | draft, needs native review | |
 | `error.aadhaar_not_masked` | Only masked Aadhaar from UIDAI is allowed. | सिर्फ़ UIDAI का मास्क्ड Aadhaar मान्य है। | draft, needs native review | |

@@ -104,8 +104,8 @@ class StaySummary(BaseModel):
     deposit_paise: int
 
 
-LedgerEntryType = Literal["rent_due", "payment", "deposit_received", "deposit_deduction", "deposit_refund",
-                          "adjustment", "reversal"]
+LedgerEntryType = Literal["rent_due", "electricity_due", "payment", "deposit_received", "deposit_deduction",
+                          "deposit_refund", "adjustment", "reversal"]
 
 
 class StatementEntry(BaseModel):
@@ -151,7 +151,10 @@ class SettlementDeduction(BaseModel):
 class MoveOutSettlement(BaseModel):
     """The final settlement of a stay that has moved out, computed from the ledger (reversed entries left out)."""
     move_out_date: date
-    rent_charged_paise: int = Field(description="All rent charged for the stay")
+    rent_charged_paise: int = Field(description="All rent charged for the stay, electricity included (Pending rent "
+                                                "counts both)")
+    electricity_charged_paise: int = Field(default=0, description="The electricity part of rent_charged_paise "
+                                                                  "(meter readings, docs/adr/0038)")
     rent_paid_paise: int = Field(description="Payments and waivers, booking amount included (not move-out credits)")
     rent_credits: list[RentCredit] = Field(description="Move-out credits, each on its own line with its reason")
     rent_credited_paise: int = Field(description="Sum of rent_credits")
@@ -171,7 +174,9 @@ class MoveOutSettlement(BaseModel):
 def move_out_settlement(conn: psycopg.Connection, stay_id: UUID, move_out_date: date) -> dict:
     """One place that adds up a moved-out stay (docs/design/MONEY-WORDS.md); screens and the PDF show these."""
     sums = conn.execute(
-        """SELECT coalesce(sum(amount_paise) FILTER (WHERE entry_type = 'rent_due'), 0)::bigint AS charged,
+        """SELECT coalesce(sum(amount_paise) FILTER (WHERE entry_type IN ('rent_due', 'electricity_due')), 0)::bigint
+                      AS charged,
+                  coalesce(sum(amount_paise) FILTER (WHERE entry_type = 'electricity_due'), 0)::bigint AS electricity,
                   coalesce(sum(amount_paise) FILTER (WHERE entry_type = 'payment' OR (entry_type = 'adjustment'
                       AND adjustment_kind IS DISTINCT FROM 'move_out_credit')), 0)::bigint AS paid,
                   coalesce(sum(amount_paise) FILTER (WHERE entry_type = 'deposit_received'), 0)::bigint AS held,
@@ -194,7 +199,8 @@ def move_out_settlement(conn: psycopg.Connection, stay_id: UUID, move_out_date: 
     refund = conn.execute(
         """SELECT method, external_ref FROM ledger_effective
            WHERE stay_id = %s AND entry_type = 'deposit_refund' ORDER BY id DESC LIMIT 1""", (stay_id,)).fetchone()
-    return {"move_out_date": move_out_date, "rent_charged_paise": sums["charged"], "rent_paid_paise": sums["paid"],
+    return {"move_out_date": move_out_date, "rent_charged_paise": sums["charged"],
+            "electricity_charged_paise": sums["electricity"], "rent_paid_paise": sums["paid"],
             "rent_credits": credits, "rent_credited_paise": credited,
             "pending_rent_paise": max(0, sums["charged"] - sums["paid"] - credited),
             "rent_paid_ahead_paise": max(0, sums["paid"] + credited - sums["charged"]),

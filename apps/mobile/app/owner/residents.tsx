@@ -7,7 +7,7 @@ import { PropertyLine } from "@/PropertyLine";
 import { RecordPayment } from "@/RecordPayment";
 import { RemindButton } from "@/RemindButton";
 import { useLocale } from "@/locale";
-import { useOwner } from "@/owner";
+import { canSeeResidents, useOwner } from "@/owner";
 import { Note, Row, Screen, s } from "@/screen";
 import { useSession } from "@/session";
 import { color, font, TEXT_SCALING } from "@/theme";
@@ -35,7 +35,7 @@ function matches(r: ResidentRow, query: string): boolean {
 export default function OwnerResidents() {
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
-  const { property, waiting, refreshWaiting } = useOwner();
+  const { property, role, waiting, refreshWaiting } = useOwner();
   const [rows, setRows] = useState<ResidentRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -84,6 +84,15 @@ export default function OwnerResidents() {
           label={tr("oc.nav.beds")}
           onPress={() => router.navigate("/owner/beds")}
         />
+        {canSeeResidents(role) && (
+          <Row
+            testID="residents-meter-readings"
+            icon="bolt"
+            label={tr("meter.list.link")}
+            detail={tr("meter.list.linkSub")}
+            onPress={() => router.push("/owner/meter-readings")}
+          />
+        )}
       </View>
       {rows && rows.length > 0 && (
         <TextInput

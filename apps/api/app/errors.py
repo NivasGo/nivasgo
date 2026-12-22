@@ -102,6 +102,13 @@ ERROR_CODES: dict[str, str] = {
     "future_move_in": "Future move-ins are bookings (not supported yet).",
     "gender_policy_mismatch": "The property's girls/boys policy does not allow this resident.",
     "stay_closed": "Stay already closed.",
+    "electricity_not_metered": "This property doesn't charge electricity by meter (or has no rate per unit): set "
+                               "metered electricity and its rate in the listing first.",
+    "meter_reading_decreased": "A meter reading can't be lower than the previous one.",
+    "meter_reading_exists": "A reading for this month (or a later one) is already recorded; correct it instead.",
+    "meter_reading_month_invalid": "The reading date must be today or earlier (and, for a resident's own meter, not "
+                                   "before the move-in).",
+    "meter_reading_not_latest": "Only the latest reading can be corrected.",
     "stay_open": "The resident has not moved out yet; the settlement exists only after move-out.",
     "deposit_mismatch": "Deductions + refund must equal the deposit held.",
     "payment_ref_conflict": "external_ref already used for a different payment.",

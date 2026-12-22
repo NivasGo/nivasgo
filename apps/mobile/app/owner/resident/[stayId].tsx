@@ -21,6 +21,7 @@ import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import type { PoliceStatus } from "@/queue-core";
 import { useOwner, canSeeResidents } from "@/owner";
+import { MeterCard } from "@/MeterCard";
 import { RecordPayment } from "@/RecordPayment";
 import { ResidentInvite } from "@/ResidentInvite";
 import { Field, Note, QueueBanner, Screen, s } from "@/screen";
@@ -264,6 +265,14 @@ export default function ResidentScreen() {
               firstName={res.full_name.split(" ")[0] ?? ""}
               property={property?.name ?? ""}
               consentPending={res.consent_method === "pending"}
+            />
+          )}
+
+          {!res.move_out_date && (
+            <MeterCard
+              stayId={stayId}
+              firstName={res.full_name.split(" ")[0] ?? ""}
+              onSaved={load}
             />
           )}
 

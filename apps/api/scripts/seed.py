@@ -516,6 +516,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
     seed_tasks(conn, owners[0]["user_id"])
     resident_phone = seed_complaints(conn)
     seed_cash_counts(conn)  # last: the book is complete, so each count's "book says" is right
+    seed_meter_readings(conn)
     if resident_phone:
         logins.append(f"{resident_phone}  Demo Resident (tenant)  web /complaints or the app: lives at Ashoka Men's PG")
 
@@ -862,6 +863,41 @@ def seed_cash_counts(conn: psycopg.Connection) -> None:
                             note, created_by, created_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",
                      (prop["operator_id"], prop["id"], d, max(0, expected + diff * 100), expected,
                       "Short by ₹200: change given for the tanker" if diff < 0 else None, owner, when))
+
+
+METER_PROPERTY = "Orchid House"  # co-living, metered at ₹9 a unit (listing_content)
+
+
+def seed_meter_readings(conn: psycopg.Connection) -> None:
+    """Meter readings (docs/adr/0038) at Orchid House: one meter per room. Every room with current residents was read
+    on the 1st of each of the last three months (a starting reading, then two periods split among its residents by
+    days present, so each meter has a usual figure); every other room also on the 1st of this month, so their Pending
+    rent shows electricity. The rest are left for the owner to enter. One resident of the first room has their own
+    meter from last month."""
+    prop = conn.execute("SELECT id, operator_id FROM properties WHERE name = %s", (METER_PROPERTY,)).fetchone()
+    if not prop:
+        return
+    owner = conn.execute("""SELECT user_id FROM role_grants WHERE operator_id = %s AND role = 'owner'
+                            ORDER BY granted_at LIMIT 1""", (prop["operator_id"],)).fetchone()["user_id"]
+    this_month = now_ist().date().replace(day=1)
+    months = [this_month]
+    for _ in range(3):
+        months.insert(0, (months[0] - timedelta(days=1)).replace(day=1))
+    rooms = conn.execute(
+        """SELECT r.id, max(s.id::text) FILTER (WHERE s.move_in_date < %s) AS a_stay FROM rooms r
+           JOIN beds b ON b.room_id = r.id JOIN stays s ON s.bed_id = b.id AND s.move_out_date IS NULL
+           WHERE r.property_id = %s GROUP BY r.id, r.label ORDER BY r.label""", (months[2], prop["id"])).fetchall()
+    for n, r in enumerate(rooms):
+        if n == 0 and r["a_stay"]:
+            conn.execute("INSERT INTO meter_readings (stay_id, read_on, reading, created_by) VALUES (%s, %s, 800, %s)",
+                         (r["a_stay"], months[2], owner))
+        reading = 3000 + 211 * n
+        for k, month in enumerate(months):
+            if k == 3 and n % 2:
+                break  # this month left for the owner
+            conn.execute("INSERT INTO meter_readings (room_id, read_on, reading, created_by) VALUES (%s, %s, %s, %s)",
+                         (r["id"], month, reading, owner))
+            reading += 90 + 7 * n + 5 * k
 
 
 # Staff (docs/adr/0032 §2) at Ashoka Men's PG: a cook, a cleaner, the demo warden and a security guard, with last

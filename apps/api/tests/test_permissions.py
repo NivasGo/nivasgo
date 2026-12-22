@@ -23,11 +23,12 @@ EXPECTED = {
               "expenses.submit", "expenses.approve", "staff.manage",  # staff and expense claims: ADR 0032 §2
               "tasks.read", "tasks.manage", "complaints.manage",  # tasks: ADR 0032 §3
               "payment_settings.manage",  # owner only: UPI IDs, ways to pay, hold time (ADR 0034)
-              "payments.receive"},  # Pay by UPI Received / Not received: owner and warden, never staff (0034)
+              "payments.receive",  # Pay by UPI Received / Not received: owner and warden, never staff (0034)
+              "meter_readings.read", "meter_readings.write"},  # electricity readings: owner + warden (0038)
     "warden": {"properties.read", "properties.manage", "residents.read", "residents.manage", "ledger.read",
                "ledger.write", "bookings.manage", "compliance.read", "compliance.record", "dashboard.read",
                "reviews.read", "book.read", "book.write", "expenses.submit", "tasks.read", "tasks.manage",
-               "complaints.manage", "payments.receive"},
+               "complaints.manage", "payments.receive", "meter_readings.read", "meter_readings.write"},
     # staff: their own expense claims and the tasks assigned to them (ADR 0032)
     "staff": {"properties.read", "compliance.read", "expenses.submit", "tasks.read", "complaints.manage"},
     "platform_admin": {"platform.overview", "bookings.support", "bookings.cancel", "disputes.resolve",

@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
-from app import flags
+from app import electricity, flags
 from app import pay_options as po
 from app import payment_account_changes as pac
 from app import payments as pay
@@ -17,6 +17,7 @@ from app import requests as rq
 from app.auth import CurrentUser, audit, load_property, load_stay, require, require_authenticated
 from app.config import settings
 from app.db import get_conn
+from app.electricity import PendingParts
 from app.errors import ApiError
 from app.flags import require_flag
 from app.integrations import payments as gw
@@ -119,6 +120,9 @@ class PayLink(BaseModel):
                                           "ID for this payment (not part of this response)")
     order_status: OrderStatus | None
     receipt_number: str | None
+    pending: PendingParts | None = Field(
+        default=None, description="Rent link that asks for exactly the Pending rent now: its rent and electricity "
+                                  "(units x rate). Null otherwise.")
 
 
 def _link_out(conn, link: dict) -> dict:
@@ -135,7 +139,16 @@ def _link_out(conn, link: dict) -> dict:
             "online_available": po.online_reason(conn, link["operator_id"], link["property_id"], purpose) is None,
             "upi_offered": po.options(conn, link["operator_id"], link["property_id"], purpose).upi.offered,
             "order_status": str(order["status"]) if order else None,
-            "receipt_number": receipt["number"] if receipt else None}
+            "receipt_number": receipt["number"] if receipt else None,
+            "pending": _link_pending(conn, link)}
+
+
+def _link_pending(conn, link: dict) -> dict | None:
+    """The breakdown of an active rent link's amount, when it is the Pending rent as it stands."""
+    if str(link["purpose"]) != "rent" or link["status"] != "active":
+        return None
+    parts = electricity.pending_parts(conn, link["stay_id"])
+    return parts if parts["pending_paise"] == link["amount_paise"] else None
 
 
 @router.get("/pay/{token}", response_model=PayLink)
