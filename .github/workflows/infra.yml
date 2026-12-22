@@ -402,7 +402,7 @@ jobs:
           run = ("cd /opt/nivasgo/current && IMAGE_TAG=$(basename \"$(readlink -f .)\") "
                  "REGISTRY_PREFIX=\"$NIVASGO_ECR_REGISTRY/\" NIVASGO_ENV_FILE=/opt/nivasgo/.env docker compose -p nivasgo "
                  "-f docker-compose.yml -f compose.qa.yml --env-file /opt/nivasgo/.env --profile tools run --rm --no-deps "
-                 f"{env}seed python -m scripts.qa_razorpay_proof {args} 2>&1 | grep -E '^(PASS|FAIL|INFO|PROOF_ORDERS|route account|qa_razorpay_proof)'")
+                 f"{env}seed python -m scripts.qa_razorpay_proof {args} 2>&1 | grep -E '^(PASS|FAIL|INFO|PROOF_ORDERS|route account|qa_razorpay_proof|[A-Za-z_.]+(Error|Exception):)'")
           print(json.dumps({"commands": ["set -u", "set -a; . /etc/nivasgo/instance.env; set +a",
                                          "[ \"$NIVASGO_ENV\" = qa ] || { echo not a QA box; exit 1; }", run],
                             "executionTimeout": ["900"]}))

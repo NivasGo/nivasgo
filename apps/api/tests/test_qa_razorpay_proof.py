@@ -1,4 +1,7 @@
 """The QA Razorpay proof only ever runs on QA (staging) with Razorpay TEST keys."""
+from datetime import timedelta
+from types import SimpleNamespace
+
 import psycopg
 import pytest
 from psycopg.rows import dict_row
@@ -55,3 +58,23 @@ def test_booking_order_is_accepted_payable_and_rerunnable(client, db, world, lis
             == "cancelled"
     assert complete(client, again["reference"]) == "applied"
     assert db.execute("SELECT status FROM bookings WHERE id = %s", (again["booking_id"],)).fetchone()[0] == "confirmed"
+
+
+def test_booking_order_skips_a_property_where_the_demo_tenant_already_has_a_request(client, db, world, listed_pg,
+                                                                                     monkeypatch):
+    """The seed gives the demo tenant open requests (one per tenant and property). prepare must not crash on them:
+    it uses another available property of the operator, or skips the booking scenario."""
+    monkeypatch.setattr(proof, "DEMO_TENANT_PHONE", listed_pg["tenant"]["phone"])
+    stay = {"property_id": listed_pg["id"], "operator_id": world["operator_id"]}
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        room = c.execute("""SELECT sharing, ac, attached_bath, monthly_rent_paise FROM bed_availability
+                            WHERE property_id = %s AND status = 'available' LIMIT 1""", (listed_pg["id"],)).fetchone()
+        proof.rq.request_booking(c, SimpleNamespace(id=listed_pg["tenant"]["id"]), proof.rq.BookingRequest(
+            property_id=listed_pg["id"], sharing=room["sharing"], ac=room["ac"], attached_bath=room["attached_bath"],
+            move_in_date=proof.clock.now(c).date() + timedelta(days=10), stay_months=6, note="seed request",
+            occupation=None, employer_or_institute=None, tenant_name="Priya Reddy",
+            rent_paise=room["monthly_rent_paise"]))
+        c.commit()
+        order = proof._booking_order(c, stay)
+        c.commit()
+    assert order is None or order["property_id"] != listed_pg["id"]
