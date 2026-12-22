@@ -53354,6 +53354,11 @@
             "type": "integer",
             "title": "Refunds Failed"
           },
+          "refunds_stuck": {
+            "type": "integer",
+            "title": "Refunds Stuck",
+            "description": "Refunds still processing 30+ days after they were requested; reconcile no longer asks the gateway about them, so someone must check by hand"
+          },
           "refund_attempts_open": {
             "type": "integer",
             "title": "Refund Attempts Open"
@@ -53385,6 +53390,7 @@
           "orders_stuck",
           "refunds_open",
           "refunds_failed",
+          "refunds_stuck",
           "refund_attempts_open",
           "accounts_pending",
           "accounts_active",

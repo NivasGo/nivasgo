@@ -1,7 +1,7 @@
 # Mobile device tests (Maestro on an Android emulator)
 
 The app is tested on a real Android emulator with [Maestro](https://maestro.mobile.dev) flows in
-`apps/mobile/.maestro`. They do not run in CI (the self-hosted runner's Docker has no KVM; Srini, 2026-12-20).
+`apps/mobile/.maestro`. They do not run in CI (Srini, 2026-12-20 and 2026-12-22); run them on the PC before merging.
 
 **Before merging any batch that touches `apps/mobile`**, run them on this PC and put the result in the PR: the
 flows that ran, passed/failed, and the `local-fresh-*` screenshot paths you looked at. `scripts/ci/maestro-needed.sh`

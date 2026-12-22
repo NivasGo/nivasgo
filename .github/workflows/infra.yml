@@ -37,7 +37,8 @@ name: Infra (AWS)
 #                  disk_mode=measure (read-only sizes) or clean (archived journal, rotated logs, apt cache, docker tmp,
 #                  container logs over 50 MB); always reattaches the disk, starts QA and deletes the temporary instance
 #   qa-health      (also daily, scheduled) fails when QA's root disk is over 80 %, WAL waits to be archived or
-#                  archiving fails, or /api/health isn't 200; one summary line
+#                  archiving fails, a refund is still processing 30+ days after it was requested (reconcile stops
+#                  checking it then), or /api/health isn't 200; one summary line
 #   qa-reboot      reboot the QA box (e.g. when a full disk stops the SSM agent) and wait until SSM answers again
 
 on:
@@ -105,7 +106,7 @@ jobs:
   infra:
     name: ${{ inputs.task || 'qa-health' }}
     if: github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     environment: infra
     timeout-minutes: 45
     steps:
@@ -786,6 +787,9 @@ jobs:
               "echo \"archiver=$(docker exec nivasgo-postgres-1 psql -U postgres -d nivasgo -Atc \"SELECT CASE WHEN "
               "last_failed_time IS NOT NULL AND (last_archived_time IS NULL OR last_failed_time > last_archived_time) "
               "THEN 'failing' ELSE 'ok' END FROM pg_stat_archiver\" 2>/dev/null || echo unknown)\"",
+              "echo \"refunds_stuck=$(docker exec nivasgo-postgres-1 psql -U postgres -d nivasgo -Atc \"SELECT count(*) "
+              "FROM refunds WHERE status = 'processing' AND created_at < now() - interval '30 days'\" 2>/dev/null "
+              "|| echo unknown)\"",
           ]
           print(json.dumps({"commands": cmds, "executionTimeout": ["120"]}))
           PY
@@ -802,14 +806,15 @@ jobs:
           out=$(aws ssm get-command-invocation --command-id "$cid" --instance-id "${instances[0]}" \
             --query StandardOutputContent --output text || true)
           disk=$(sed -n 's/^disk=//p' <<<"$out"); ready=$(sed -n 's/^ready=//p' <<<"$out")
-          archiver=$(sed -n 's/^archiver=//p' <<<"$out")
+          archiver=$(sed -n 's/^archiver=//p' <<<"$out"); stuck=$(sed -n 's/^refunds_stuck=//p' <<<"$out")
           api=$(curl -s -m 15 -o /dev/null -w '%{http_code}' https://qa.nivasgo.com/api/health || true)
-          line="QA HEALTH: disk ${disk:-?}% · WAL waiting ${ready:-?} · archiving ${archiver:-?} · api ${api} · ssm ${status}"
+          line="QA HEALTH: disk ${disk:-?}% · WAL waiting ${ready:-?} · archiving ${archiver:-?} · refunds processing 30+ days ${stuck:-?} · api ${api} · ssm ${status}"
           echo "$line"; echo "$line" >>"$GITHUB_STEP_SUMMARY"
           bad=""
           [ "$status" = Success ] || bad="$bad ssm"
           [ -n "$disk" ] && [ "$disk" -le 80 ] || bad="$bad disk"
           [ "$ready" = 0 ] || { [[ "$ready" =~ ^[0-9]+$ ]] && [ "$ready" -le 20 ]; } || bad="$bad wal"
           [ "$archiver" = ok ] || bad="$bad archiving"
+          [ "$stuck" = 0 ] || bad="$bad refunds-stuck"
           [ "$api" = 200 ] || bad="$bad api"
           [ -z "$bad" ] || { echo "::error::QA health failing:$bad"; exit 1; }

@@ -28,7 +28,7 @@ env:
 jobs:
   drill:
     name: Restore onto a wiped disk, compare row counts, run e2e
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -36,6 +36,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: A demo password for this run (masked; the seed and Playwright read it, docs/adr/0036)
         run: |

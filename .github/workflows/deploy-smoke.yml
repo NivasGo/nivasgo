@@ -29,7 +29,7 @@ permissions:
 jobs:
   smoke:
     name: Smoke (${{ inputs.environment }})
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     steps:
       - uses: actions/checkout@v7

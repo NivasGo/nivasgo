@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3689 to review
+## UI strings (packages/i18n/src/hi.ts): 3690 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -1749,6 +1749,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.fin.stuck` | Orders stuck over 1 hour | 1 घंटे से ज़्यादा अटके ऑर्डर | draft, needs native review | |
 | `admin.fin.refundsOpen` | Refunds open · attempts to check | खुले रिफ़ंड · जाँचने के प्रयास | draft, needs native review | |
 | `admin.fin.refundsFailed` | Refunds failed | विफल रिफ़ंड | draft, needs native review | |
+| `admin.fin.refundsStuckAlert` | {count} refunds still processing 30 days after they were requested. Reconcile no longer checks them: check each one with the gateway. | {count} रिफ़ंड माँगने के 30 दिन बाद भी प्रोसेस हो रहे हैं। मिलान (reconcile) अब इन्हें नहीं जाँचता: हर एक को गेटवे से जाँचें। | draft, needs native review | |
 | `admin.fin.accountsActive` | Payout accounts active | चालू पेआउट खाते | draft, needs native review | |
 | `admin.fin.provider` | Payment gateway | पेमेंट गेटवे | draft, needs native review | |
 | `admin.fin.reconcile` | Run reconciliation now | अभी मिलान चलाएँ | draft, needs native review | |

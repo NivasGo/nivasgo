@@ -1849,6 +1849,8 @@ export const te: Record<MessageKey, string> = {
   "admin.fin.stuck": "1 గంట దాటి నిలిచిన ఆర్డర్లు",
   "admin.fin.refundsOpen": "తెరిచి ఉన్న వాపసులు · తనిఖీ చేయాల్సినవి",
   "admin.fin.refundsFailed": "విఫలమైన వాపసులు",
+  "admin.fin.refundsStuckAlert":
+    "{count} వాపసులు అడిగి 30 రోజులైనా ఇంకా ప్రాసెస్ అవుతున్నాయి. సరిచూడడం (reconcile) ఇకపై వీటిని తనిఖీ చేయదు: ప్రతి దాన్నీ గేట్‌వేతో తనిఖీ చేయండి.",
   "admin.fin.accountsActive": "చురుకైన చెల్లింపు ఖాతాలు",
   "admin.fin.provider": "చెల్లింపు గేట్‌వే",
   "admin.fin.reconcile": "ఇప్పుడే సరిచూడండి",
