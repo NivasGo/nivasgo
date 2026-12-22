@@ -176,6 +176,11 @@ export default function Bookings() {
         <Txt size="small" tone="muted">
           {tr("ref.label", { ref: item.ref })}
         </Txt>
+        {item.kind === "booking" && (
+          <Txt size="small" tone="muted" testID="payee-owner">
+            {tr("payee.owner", { name: item.listing.payee_name })}
+          </Txt>
+        )}
         {item.kind === "visit" && item.status === "completed" && (
           <Txt size="small">{tr("visit.reason.completed")}</Txt>
         )}

@@ -28,7 +28,12 @@ export default async function PaymentReturnPage({
     <PublicShell locale={locale} city={await getCity()}>
       <div className="mx-auto flex max-w-[35rem] flex-col gap-4 px-4 py-10">
         <h1 className="type-h1">{t(locale, "payment.title")}</h1>
-        <p className="text-ink-muted">{data.property}</p>
+        <p className="text-ink-muted" data-testid="payee-paying">
+          {t(locale, data.status === "paid" ? "payee.paidTo" : "payee.paying", {
+            payee: data.payee_name,
+            property: data.property,
+          })}
+        </p>
         <PaymentWatcher locale={locale} initial={data} />
       </div>
     </PublicShell>

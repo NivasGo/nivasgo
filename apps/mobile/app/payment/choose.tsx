@@ -21,6 +21,7 @@ export default function Choose() {
   const { withAuth } = useSession();
   const [bookingId, setBookingId] = useState<string | null>(null);
   const [place, setPlace] = useState("");
+  const [payee, setPayee] = useState("");
   const [amount, setAmount] = useState(0);
   const [opts, setOpts] = useState<Opts>();
   const [error, setError] = useState<string | null>(null);
@@ -43,6 +44,7 @@ export default function Choose() {
       if (!b) return setError("booking_not_payable");
       setBookingId(b.id);
       setPlace(b.listing.name);
+      setPayee(b.listing.payee_name);
       setAmount(b.booking_amount_paise);
       const o = await withAuth((client) =>
         payOptions({ client, query: { purpose: "booking_amount", booking_id: b.id } }),
@@ -71,6 +73,9 @@ export default function Choose() {
           <View style={s.card}>
             <Txt tone="muted">{tr("upay.for")}</Txt>
             <Txt weight="semibold">{tr("upay.for.booking", { place, ref: String(ref) })}</Txt>
+            <Txt tone="muted" testID="payee-paying">
+              {tr("payee.paying", { payee, property: place })}
+            </Txt>
             <Txt tone="muted">{tr("upay.amount")}</Txt>
             <Txt weight="bold" size="h2">
               {formatPaise(amount)}

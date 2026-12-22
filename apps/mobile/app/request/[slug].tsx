@@ -242,6 +242,9 @@ export default function RequestScreen() {
         <Txt weight="bold" size="h3" accessibilityRole="header">
           {l.name}
         </Txt>
+        <Txt size="small" tone="muted" testID="payee-owner">
+          {tr("payee.owner", { name: l.payee_name })}
+        </Txt>
         {open.data && (
           <Txt size="small" tone="muted">
             {tr("request.openLimit", { limit: open.data.limit, open: open.data.open })}

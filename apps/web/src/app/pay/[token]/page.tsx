@@ -105,7 +105,12 @@ export default async function PayLinkPage({
           {t(locale, link.purpose === "rent" ? "pay.title" : "pay.titleDeposit")}
         </h1>
         <div className="flex flex-col gap-1 rounded-card border border-line bg-surface p-5">
-          <span className="text-ink-muted">{link.property}</span>
+          <span className="text-ink-muted" data-testid="payee-paying">
+            {t(locale, link.status === "paid" ? "payee.paidTo" : "payee.paying", {
+              payee: link.payee_name,
+              property: link.property,
+            })}
+          </span>
           <b className="type-h1">{amount}</b>
           {link.purpose === "rent" && link.pending && link.pending.electricity.length > 0 && (
             <ul data-testid="pay-parts" className="flex flex-col gap-1 text-ink-muted">

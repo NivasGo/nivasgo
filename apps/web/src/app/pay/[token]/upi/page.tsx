@@ -80,7 +80,9 @@ export default async function PayLinkUpiPage({
             <h1 className="type-h1">
               {t(locale, "upay.titleUpi", { amount: formatPaise(order.amount_paise) })}
             </h1>
-            <p className="text-ink-muted">{order.property}</p>
+            <p className="text-ink-muted" data-testid="payee-paying">
+              {t(locale, "payee.paying", { payee: order.payee_name, property: order.property })}
+            </p>
             {(state === "waiting" || state === "pay") && <PollRefresh />}
             {state === "pay" ? (
               <>

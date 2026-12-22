@@ -82,7 +82,9 @@ export default function PayLinkScreen() {
         !error && <StateView state="loading" />
       ) : order ? (
         <>
-          <Txt tone="muted">{order.property}</Txt>
+          <Txt tone="muted" testID="payee-paying">
+            {tr("payee.paying", { payee: order.payee_name, property: order.property })}
+          </Txt>
           {state === "pay" ? (
             <UpiPayPanel
               order={order}
@@ -97,7 +99,12 @@ export default function PayLinkScreen() {
         </>
       ) : (
         <>
-          <Txt tone="muted">{link.property}</Txt>
+          <Txt tone="muted" testID="payee-paying">
+            {tr(link.status === "paid" ? "payee.paidTo" : "payee.paying", {
+              payee: link.payee_name,
+              property: link.property,
+            })}
+          </Txt>
           <Txt weight="bold" size="h2">
             {formatPaise(link.amount_paise)}
           </Txt>

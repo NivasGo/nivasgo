@@ -5047,6 +5047,12 @@ export type ListingDetail = {
      */
     rent_includes: Array<string>;
     /**
+     * Payee Name
+     *
+     * Who receives the money: the owner's legal name, else its name
+     */
+    payee_name: string;
+    /**
      * Manager Name
      *
      * Display name chosen by the owner, or the operator's name
@@ -5339,6 +5345,12 @@ export type ListingRef = {
      * Cover Photo Thumb Url
      */
     cover_photo_thumb_url?: string | null;
+    /**
+     * Payee Name
+     *
+     * Who receives the money: the owner's legal name, else its name
+     */
+    payee_name: string;
 };
 
 /**
@@ -7753,6 +7765,12 @@ export type PayLink = {
      */
     property: string;
     /**
+     * Payee Name
+     *
+     * Who receives the money: the owner's legal name, else its name
+     */
+    payee_name: string;
+    /**
      * Purpose
      */
     purpose: 'rent' | 'deposit';
@@ -8223,6 +8241,12 @@ export type PaymentStatus = {
      * Property
      */
     property: string;
+    /**
+     * Payee Name
+     *
+     * Who receives the money: the owner's legal name, else its name
+     */
+    payee_name: string;
     /**
      * Refund Status
      */
@@ -14569,6 +14593,12 @@ export type UpiPayment = {
      * Property
      */
     property: string;
+    /**
+     * Payee Name
+     *
+     * Who receives the money: the owner's legal name, else its name
+     */
+    payee_name: string;
     /**
      * Upi Id
      */

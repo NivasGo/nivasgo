@@ -388,7 +388,8 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
                   coalesce(b.eligible, false) AS verified,
                   round(ST_Y(coalesce(p.public_location, l.centroid)::geometry)::numeric, 3)::float8 AS approx_lat,
                   round(ST_X(coalesce(p.public_location, l.centroid)::geometry)::numeric, 3)::float8 AS approx_lng,
-                  p.public_location IS NOT NULL AS has_location, o.name AS operator_name
+                  p.public_location IS NOT NULL AS has_location, o.name AS operator_name,
+                  coalesce(o.legal_name, o.name) AS payee_name
            FROM properties p
            JOIN localities l ON l.id = p.locality_id
            JOIN cities c ON c.slug = l.city_slug
@@ -493,4 +494,5 @@ def listing_detail(conn: psycopg.Connection, slug: str) -> dict:
         "electricity": {"terms": p["electricity"], "fixed_paise": p["electricity_fixed_paise"],
                         "unit_paise": p["electricity_unit_paise"]},
         "manager_name": p["manager_display_name"] or p["operator_name"],
+        "payee_name": p["payee_name"],
     }

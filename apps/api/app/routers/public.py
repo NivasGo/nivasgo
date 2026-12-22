@@ -525,6 +525,7 @@ class ListingDetail(BaseModel):
     notice_days: int
     operating_since: int | None
     rent_includes: list[str]
+    payee_name: str = Field(description="Who receives the money: the owner's legal name, else its name")
     manager_name: str = Field(description="Display name chosen by the owner, or the operator's name")
     last_verified_at: datetime | None
     fresh: bool = Field(description="Availability confirmed within the freshness window")

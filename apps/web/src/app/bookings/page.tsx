@@ -310,6 +310,11 @@ function Detail({
           <span className="text-small text-ink-muted tabular-nums">
             {t(locale, "ref.label", { ref: item.ref })}
           </span>
+          {item.kind === "booking" && (
+            <span className="text-small text-ink-muted" data-testid="payee-owner">
+              {t(locale, "payee.owner", { name: item.listing.payee_name })}
+            </span>
+          )}
         </div>
         <Link
           href={`/listing/${item.listing.slug}`}

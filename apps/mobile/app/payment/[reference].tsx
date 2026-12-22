@@ -43,7 +43,12 @@ export default function PaymentScreen() {
       {!p && !gone && <StateView state="loading" />}
       {p && (
         <>
-          <Txt weight="semibold">{p.property}</Txt>
+          <Txt weight="semibold" testID="payee-paying">
+            {tr(p.status === "paid" ? "payee.paidTo" : "payee.paying", {
+              payee: p.payee_name,
+              property: p.property,
+            })}
+          </Txt>
           <Txt>{formatPaise(p.amount_paise)}</Txt>
           <Txt size="small" tone="muted">
             {tr("ref.payment", { ref: p.ref })}

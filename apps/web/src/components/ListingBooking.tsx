@@ -184,6 +184,7 @@ type PanelProps = {
   bookingAmountPaise: number;
   includes: string | null;
   managerName: string;
+  payeeName: string;
 };
 
 /**
@@ -293,6 +294,9 @@ export function BookingPanel(p: PanelProps) {
           {p.managerName.charAt(0)}
         </span>
         <span className="text-small">{t(locale, "book.managed", { name: p.managerName })}</span>
+      </p>
+      <p className="text-small text-ink-muted" data-testid="payee-owner">
+        {t(locale, "payee.owner", { name: p.payeeName })}
       </p>
     </div>
   );
