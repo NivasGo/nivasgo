@@ -60,5 +60,7 @@ variable "ssm_settings" {
     NOTIFY_ALLOWLIST_MODE = "on"
     PAYMENTS_PROVIDER     = "razorpay" # TEST keys only (razorpay-keys task; docs/runbooks/razorpay-test-mode.md)
     MAPS_PROVIDER         = "google"
+    # Android App Links (ADR 0024): Play app signing key, then the upload key (sideloaded QA APKs). Public values.
+    ANDROID_CERT_SHA256 = "FA:9B:5C:BC:1C:DB:DC:2C:17:5D:37:2C:B3:C5:79:A4:A4:0D:A5:01:A9:E1:92:BF:B7:3A:EF:F4:2C:11:75:1C,A1:A2:43:DD:7B:FD:68:71:87:9A:20:FC:75:D4:D5:6A:7A:8C:CB:6A:40:7A:BC:1E:5B:11:2A:53:98:7B:84:18"
   }
 }
