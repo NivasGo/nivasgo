@@ -282,6 +282,9 @@ export default function ListingScreen() {
           <Txt size="small" tone="muted">
             {tr("book.managed", { name: l.manager_name })}
           </Txt>
+          <Txt size="small" tone="muted" testID="payee-owner">
+            {tr("payee.owner", { name: l.payee_name })}
+          </Txt>
         </View>
       </ScrollView>
 
@@ -894,6 +897,9 @@ function CostSheet({
           {tr("book.payNothing")}
         </Txt>
         <Txt size="small">{tr("book.managed", { name: l.manager_name })}</Txt>
+        <Txt size="small" tone="muted">
+          {tr("payee.owner", { name: l.payee_name })}
+        </Txt>
       </View>
     </Sheet>
   );

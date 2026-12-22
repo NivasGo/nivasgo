@@ -436,7 +436,9 @@ jobs:
           [ -z "$b" ] || booking_ref=("$b")
           box check "$(jq -r '.[] | select(.name == "paid") | .ref' <<<"$orders")" \
             "$(jq -r '.[] | select(.name == "failed") | .ref' <<<"$orders")" \
-            "${booking_ref[@]}" || { echo "::error::a check failed (above)"; exit 1; }
+            "${booking_ref[@]}" | tee "$RUNNER_TEMP/check.txt" || { echo "::error::a check failed (above)"; exit 1; }
+          # the script's exit code is lost in the SSM pipe: any FAIL line fails the run
+          ! grep -q '^FAIL' "$RUNNER_TEMP/check.txt" || { echo "::error::a check failed (above)"; exit 1; }
 
       - name: QA accounts (verify + grant on the QA box through SSM; addresses never printed)
         if: inputs.task == 'qa-accounts'

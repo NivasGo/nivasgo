@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3688 to review
+## UI strings (packages/i18n/src/te.ts): 3691 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -878,6 +878,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `book.moveIn` | Move-in date | చేరిక తేదీ | |
 | `book.payNothing` | You pay nothing now. The owner accepts first, then you pay the booking amount. | ఇప్పుడు ఏమీ చెల్లించనక్కర్లేదు. ముందు యజమాని అంగీకరిస్తారు, తర్వాత బుకింగ్ మొత్తం చెల్లిస్తారు. | |
 | `book.managed` | Managed by {name} · Owner | నిర్వహణ: {name} · యజమాని | |
+| `payee.owner` | Owner: {name} | యజమాని: {name} | |
+| `payee.paying` | Paying {payee} for {property} | {property} కోసం {payee}కు చెల్లింపు | |
+| `payee.paidTo` | Paid to {payee} for {property} | {property} కోసం {payee}కు చెల్లించారు | |
 | `book.full` | This room is full right now. Choose another room, or schedule a visit. | ఈ గది ఇప్పుడు నిండింది. వేరే గది ఎంచుకోండి, లేదా సందర్శన షెడ్యూల్ చేయండి. | |
 | `book.perMonth` | {price} a month | నెలకు {price} | |
 | `book.bar` | Booking | బుకింగ్ | |

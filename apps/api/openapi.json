@@ -55675,6 +55675,11 @@
             "type": "array",
             "title": "Rent Includes"
           },
+          "payee_name": {
+            "type": "string",
+            "title": "Payee Name",
+            "description": "Who receives the money: the owner's legal name, else its name"
+          },
           "manager_name": {
             "type": "string",
             "title": "Manager Name",
@@ -55866,6 +55871,7 @@
           "notice_days",
           "operating_since",
           "rent_includes",
+          "payee_name",
           "manager_name",
           "last_verified_at",
           "fresh",
@@ -56436,6 +56442,11 @@
               }
             ],
             "title": "Cover Photo Thumb Url"
+          },
+          "payee_name": {
+            "type": "string",
+            "title": "Payee Name",
+            "description": "Who receives the money: the owner's legal name, else its name"
           }
         },
         "type": "object",
@@ -56444,7 +56455,8 @@
           "name",
           "locality",
           "locality_te",
-          "cover_photo_url"
+          "cover_photo_url",
+          "payee_name"
         ],
         "title": "ListingRef"
       },
@@ -60887,6 +60899,11 @@
             "type": "string",
             "title": "Property"
           },
+          "payee_name": {
+            "type": "string",
+            "title": "Payee Name",
+            "description": "Who receives the money: the owner's legal name, else its name"
+          },
           "purpose": {
             "type": "string",
             "enum": [
@@ -60968,6 +60985,7 @@
         "type": "object",
         "required": [
           "property",
+          "payee_name",
           "purpose",
           "amount_paise",
           "status",
@@ -61739,6 +61757,11 @@
             "type": "string",
             "title": "Property"
           },
+          "payee_name": {
+            "type": "string",
+            "title": "Payee Name",
+            "description": "Who receives the money: the owner's legal name, else its name"
+          },
           "refund_status": {
             "anyOf": [
               {
@@ -61777,6 +61800,7 @@
           "status",
           "amount_paise",
           "property",
+          "payee_name",
           "refund_status"
         ],
         "title": "PaymentStatus",
@@ -72853,6 +72877,11 @@
             "type": "string",
             "title": "Property"
           },
+          "payee_name": {
+            "type": "string",
+            "title": "Payee Name",
+            "description": "Who receives the money: the owner's legal name, else its name"
+          },
           "upi_id": {
             "type": "string",
             "title": "Upi Id"
@@ -73037,6 +73066,7 @@
           "status",
           "amount_paise",
           "property",
+          "payee_name",
           "upi_id",
           "upi_name",
           "upi_link",

@@ -976,6 +976,9 @@ export const en = {
   "book.payNothing":
     "You pay nothing now. The owner accepts first, then you pay the booking amount.",
   "book.managed": "Managed by {name} · Owner",
+  "payee.owner": "Owner: {name}",
+  "payee.paying": "Paying {payee} for {property}",
+  "payee.paidTo": "Paid to {payee} for {property}",
   "book.full": "This room is full right now. Choose another room, or schedule a visit.",
   "book.perMonth": "{price} a month",
   "book.bar": "Booking",

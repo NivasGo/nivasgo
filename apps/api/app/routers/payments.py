@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
-from app import electricity, flags
+from app import electricity, flags, payee
 from app import pay_options as po
 from app import payment_account_changes as pac
 from app import payments as pay
@@ -61,6 +61,7 @@ class PaymentStatus(BaseModel):
     status: OrderStatus
     amount_paise: int
     property: str
+    payee_name: str = Field(description="Who receives the money: the owner's legal name, else its name")
     refund_status: Literal["requested", "processing", "processed", "failed"] | None
     refund_ref: str | None = Field(default=None, description="The latest refund's readable reference (RF-)")
 
@@ -83,8 +84,9 @@ def pay_booking_amount(booking_id: UUID, user: CurrentUser = Depends(require_aut
     phone = conn.execute("SELECT phone FROM users WHERE id = %s", (user.id,)).fetchone()["phone"]
     order, start = pay.create_order(
         conn, purpose="booking_amount", property_id=b["property_id"], amount_paise=b["booking_amount_paise"],
-        expires_at=b["hold_expires_at"], description=f"Booking amount · {p['name']}", booking_id=b["id"],
-        payer_user_id=user.id, customer_phone=phone)
+        expires_at=b["hold_expires_at"], description=payee.order_description("Booking amount", p["name"],
+                                            payee.payee_name(conn, b["property_id"])),
+        booking_id=b["id"], payer_user_id=user.id, customer_phone=phone)
     return pay.payment_start(order, start)
 
 
@@ -95,8 +97,10 @@ def payment_status(reference: str, conn: psycopg.Connection = Depends(get_conn, 
         raise ApiError(404, "payment_not_found")
     row = conn.execute(
         """SELECT o.reference, o.ref, o.purpose::text AS purpose, o.status::text AS status, o.amount_paise,
-                  p.name AS property, r.status AS refund_status, r.ref AS refund_ref
+                  p.name AS property, coalesce(op.legal_name, op.name) AS payee_name,
+                  r.status AS refund_status, r.ref AS refund_ref
            FROM payment_orders o JOIN properties p ON p.id = o.property_id
+           JOIN operators op ON op.id = p.operator_id
            LEFT JOIN LATERAL (SELECT status, ref FROM refunds WHERE payment_order_id = o.id
                               ORDER BY created_at DESC LIMIT 1) r ON true
            WHERE o.reference = %s""",
@@ -111,6 +115,7 @@ def payment_status(reference: str, conn: psycopg.Connection = Depends(get_conn, 
 class PayLink(BaseModel):
     """No personal data: the token is the only credential, and the page shows the PG and the amount."""
     property: str
+    payee_name: str = Field(description="Who receives the money: the owner's legal name, else its name")
     purpose: Literal["rent", "deposit"]
     amount_paise: int
     status: Literal["active", "paid", "expired", "cancelled"]
@@ -133,7 +138,8 @@ def _link_out(conn, link: dict) -> dict:
            WHERE le.payment_order_id = %s AND le.entry_type <> 'reversal'""",
         (link["payment_order_id"],)).fetchone() if link["status"] == "paid" else None
     purpose = str(link["purpose"])
-    return {"property": link["property"], "purpose": str(link["purpose"]), "amount_paise": link["amount_paise"],
+    return {"property": link["property"], "payee_name": link["payee_name"], "purpose": str(link["purpose"]),
+            "amount_paise": link["amount_paise"],
             "status": link["status"], "expires_at": link["expires_at"],
             # NivasGo's rules and kill switch too, as at /start (ADR 0034 §2), not only the account
             "online_available": po.online_reason(conn, link["operator_id"], link["property_id"], purpose) is None,
@@ -165,8 +171,9 @@ def start_link_payment(token: str, conn: psycopg.Connection = Depends(get_conn, 
         raise ApiError(409, "pay_link_inactive")
     order, start = pay.create_order(
         conn, purpose=link["purpose"], property_id=link["property_id"], amount_paise=link["amount_paise"],
-        expires_at=link["expires_at"], description=f"{'Rent' if link['purpose'] == 'rent' else 'Deposit'} · "
-                                                   f"{link['property']}",
+        expires_at=link["expires_at"],
+        description=payee.order_description("Rent" if link["purpose"] == "rent" else "Deposit", link["property"],
+                                           link["payee_name"]),
         stay_id=link["stay_id"], customer_phone=link["resident_phone"])
     conn.execute("UPDATE payment_links SET payment_order_id = %s WHERE id = %s", (order["id"], link["id"]))
     return pay.payment_start(order, start)

@@ -40,6 +40,7 @@ class UpiPayment(BaseModel):
                                        "(not received, see not_received_reason) | expired | refunded")
     amount_paise: int
     property: str
+    payee_name: str = Field(description="Who receives the money: the owner's legal name, else its name")
     upi_id: str
     upi_name: str = Field(description="Show as: This should show as <upi_name>")
     upi_link: str = Field(description="upi://pay link (also the QR code's content)")

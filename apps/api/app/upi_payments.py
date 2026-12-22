@@ -19,7 +19,7 @@ from uuid import UUID
 
 import psycopg
 
-from app import clock
+from app import clock, payee
 from app import pay_options as po
 from app import payments as pay
 from app import requests as rq
@@ -56,6 +56,7 @@ def view(conn: psycopg.Connection, order: dict) -> dict:
     """The payer's own view of their Pay by UPI order."""
     upi = conn.execute("SELECT upi_id, upi_name FROM operator_upi_ids WHERE id = %s", (order["upi_id_id"],)).fetchone()
     prop = conn.execute("SELECT name FROM properties WHERE id = %s", (order["property_id"],)).fetchone()
+    payee_name = payee.payee_name(conn, order["property_id"])
     refund = conn.execute("SELECT ref, reason, reason_code FROM refunds WHERE payment_order_id = %s "
                           "ORDER BY created_at DESC "
                           "LIMIT 1",
@@ -85,7 +86,7 @@ def view(conn: psycopg.Connection, order: dict) -> dict:
             "refund_reason_code": refund["reason_code"] if refund else None,
             "refund_ref": refund["ref"] if refund else None, "refund_reason": refund["reason"] if refund else None,
             "status": str(order["status"]), "amount_paise": order["amount_paise"], "property": prop["name"],
-            "upi_id": upi["upi_id"], "upi_name": upi["upi_name"],
+            "payee_name": payee_name, "upi_id": upi["upi_id"], "upi_name": upi["upi_name"],
             "upi_link": upi_link(upi["upi_id"], upi["upi_name"], order["amount_paise"], order["ref"]),
             "expires_at": order["expires_at"], "tenant_says_paid_at": order["tenant_says_paid_at"],
             "not_received_reason": order["not_received_reason"],

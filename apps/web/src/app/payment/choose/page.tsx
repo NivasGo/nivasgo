@@ -70,6 +70,12 @@ export default async function ChoosePage({
               <b>
                 {t(locale, "upay.for.booking", { place: booking.listing.name, ref: booking.ref })}
               </b>
+              <span className="text-ink-muted" data-testid="payee-paying">
+                {t(locale, "payee.paying", {
+                  payee: booking.listing.payee_name,
+                  property: booking.listing.name,
+                })}
+              </span>
               <span className="text-ink-muted">{t(locale, "upay.amount")}</span>
               <b className="type-h1">{amount}</b>
               <span className="text-ink-muted">{t(locale, "upay.adjusted")}</span>

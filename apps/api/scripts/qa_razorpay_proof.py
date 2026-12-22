@@ -257,7 +257,9 @@ def run_checks(conn, paid_ref: str, failed_ref: str) -> None:
     no_row = conn.execute("SELECT 1 FROM ledger_entries WHERE payment_order_id = %s", (f["id"],)).fetchone() is None
     check(f["status"] != "paid" and no_row, "failed payment: no ledger row, not paid")
 
-    pay.start_refund(conn, paid, "QA proof refund (test mode)", None)
+    reason = "QA proof refund (test mode)"
+    pay.start_refund(conn, paid, reason, None)
+    pay.reverse_ledger_payment(conn, paid, reason, None)  # as the admin refund route does after start_refund
     conn.commit()
     ref = _wait(conn, "refund_processed", (o["id"],), 240)
     check(ref is not None, "full refund processed at Razorpay")

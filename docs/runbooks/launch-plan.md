@@ -104,7 +104,8 @@ Prerequisites, started earlier because they take days to weeks:
 - [ ] **Payments:** gateway account with split settlement, approved for live mode. Its **test-mode** keys
       are for the rehearsal.
 - [ ] **CloudFront:** ACM certificate for `media.<domain>` in **us-east-1**, DNS-validated.
-- [ ] **Cloudflare:** the zone on Pro, with Turnstile keys.
+- [ ] **Cloudflare:** the zone on the Free plan with real Turnstile keys (Managed widget); Pro can be added later
+      (`go-live-config.md` item 6).
 - [ ] **Counsel:** the privacy notice says "erasure within 30 days" (the 29-day Object Lock + 1 day keeps to
       it).
 

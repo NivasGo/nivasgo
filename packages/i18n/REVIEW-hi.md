@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3690 to review
+## UI strings (packages/i18n/src/hi.ts): 3693 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -880,6 +880,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `book.moveIn` | Move-in date | मूव-इन तारीख़ | draft, needs native review | |
 | `book.payNothing` | You pay nothing now. The owner accepts first, then you pay the booking amount. | अभी आपको कुछ नहीं देना। पहले मालिक स्वीकार करते हैं, फिर आप बुकिंग राशि देते हैं। | draft, needs native review | |
 | `book.managed` | Managed by {name} · Owner | {name} द्वारा संचालित · मालिक | draft, needs native review | |
+| `payee.owner` | Owner: {name} | मालिक: {name} | draft, needs native review | |
+| `payee.paying` | Paying {payee} for {property} | {property} के लिए {payee} को भुगतान | draft, needs native review | |
+| `payee.paidTo` | Paid to {payee} for {property} | {property} के लिए {payee} को भुगतान किया गया | draft, needs native review | |
 | `book.full` | This room is full right now. Choose another room, or schedule a visit. | यह कमरा अभी भरा है। दूसरा कमरा चुनें, या विज़िट शेड्यूल करें। | draft, needs native review | |
 | `book.perMonth` | {price} a month | {price} प्रति माह | draft, needs native review | |
 | `book.bar` | Booking | बुकिंग | draft, needs native review | |

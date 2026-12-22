@@ -91,6 +91,9 @@ export default async function RequestPage({ params, searchParams }: P) {
           <p className="text-ink-muted">
             {place} · {t(locale, `gender.${listing.gender_policy}`)}
           </p>
+          <p className="text-small text-ink-muted" data-testid="payee-owner">
+            {t(locale, "payee.owner", { name: listing.payee_name })}
+          </p>
         </div>
         {!reschedule && openHere.length > 0 && (
           <div

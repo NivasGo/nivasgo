@@ -720,6 +720,7 @@ export default async function ListingPage({ params }: P) {
                 bookingAmountPaise={l.booking_amount_paise}
                 includes={includesText}
                 managerName={l.manager_name}
+                payeeName={l.payee_name}
               />
               <ShortlistButton
                 propertyId={l.id}

@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { localeNames, locales, type MessageKey } from "@nivasgo/i18n";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -39,7 +40,7 @@ export function LanguageChips() {
 }
 
 /**
- * Frame of log in and sign up on phones (app follows web PR 255, canvas 2026-12-19): a dark header (logo,
+ * Frame of log in, sign up and Account on phones (app follows web PR 255, canvas 2026-12-19): a dark header (logo,
  * language, title, one line) with the form on a white rounded sheet over it; `footer` sits at the bottom.
  */
 export function AuthShell({
@@ -47,9 +48,12 @@ export function AuthShell({
   subtitle,
   children,
   footer,
+  back = false,
 }: {
   title: MessageKey;
   subtitle?: MessageKey;
+  /** A back button before the logo (screens opened from a menu, such as the owner's Account). */
+  back?: boolean;
   children: ReactNode;
   footer?: ReactNode;
 }) {
@@ -63,6 +67,18 @@ export function AuthShell({
       >
         <View style={st.header}>
           <View style={st.topBar}>
+            {back && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={tr("app.back")}
+                onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+                style={st.langButton}
+              >
+                <Txt size="h3" style={{ color: color.surface }}>
+                  ‹
+                </Txt>
+              </Pressable>
+            )}
             <Logo onDark />
             <LanguageChips />
           </View>

@@ -1,19 +1,9 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { useApiStatus } from "@/api";
 import { safeReturnPath } from "@/links";
 import { LoginFlow } from "@/LoginFlow";
-import { AuthShell, LanguageChips } from "@/AuthShell";
-import { Logo } from "@/Logo";
+import { AuthShell } from "@/AuthShell";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import { AuthenticatorSettings } from "@/Authenticator";
@@ -90,74 +80,68 @@ export default function LoginScreen() {
     );
   }
 
-  return (
-    <SafeAreaView style={styles.screen}>
-      <View style={styles.topBar}>
-        <View style={styles.brand}>
-          <Logo />
-        </View>
-        <LanguageChips />
-      </View>
+  if (!session.ready) {
+    return (
+      <AuthShell title="nav.account">
+        <ActivityIndicator color={color.ink} />
+      </AuthShell>
+    );
+  }
 
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
-        {!session.ready ? (
-          <ActivityIndicator color={color.ink} />
-        ) : user ? (
-          <>
-            <Text
-              {...TEXT_SCALING}
-              style={[font(locale, "bold", "h3"), styles.ink]}
-              testID="logged-in-as"
+  // Account: the same dark header and white sheet as log in (Srini, app parity 2026-12-22).
+  return (
+    <AuthShell title="nav.account">
+      {user && (
+        <>
+          <Text
+            {...TEXT_SCALING}
+            style={[font(locale, "bold", "h3"), styles.ink]}
+            testID="logged-in-as"
+          >
+            {tr("login.loggedInAs", { name: user.name ?? user.phone })}
+          </Text>
+          <VerifyEmailBanner owner={isOperator} />
+          <Text {...TEXT_SCALING} style={[font(locale, "medium", "small"), styles.muted]}>
+            {tr("login.yourRoles")}
+          </Text>
+          <Text {...TEXT_SCALING} style={[font(locale), styles.ink]}>
+            {user.grants.map((g) => tr(`role.${g.role}`)).join(", ")}
+          </Text>
+          <Text {...TEXT_SCALING} style={[font(locale, "semibold"), styles.ink]}>
+            {tr(isOperator ? "mode.owner" : "mode.tenant")}
+          </Text>
+          {isOperator && (
+            <Pressable
+              style={[styles.primary]}
+              onPress={() => router.replace("/owner")}
+              accessibilityRole="button"
             >
-              {tr("login.loggedInAs", { name: user.name ?? user.phone })}
-            </Text>
-            <VerifyEmailBanner owner={isOperator} />
-            <Text {...TEXT_SCALING} style={[font(locale, "medium", "small"), styles.muted]}>
-              {tr("login.yourRoles")}
-            </Text>
-            <Text {...TEXT_SCALING} style={[font(locale), styles.ink]}>
-              {user.grants.map((g) => tr(`role.${g.role}`)).join(", ")}
-            </Text>
-            <Text {...TEXT_SCALING} style={[font(locale, "semibold"), styles.ink]}>
-              {tr(isOperator ? "mode.owner" : "mode.tenant")}
-            </Text>
-            {isOperator && (
-              <Pressable
-                style={[styles.primary]}
-                onPress={() => router.replace("/owner")}
-                accessibilityRole="button"
-              >
-                <Text
-                  {...TEXT_SCALING}
-                  style={[font(locale, "semibold"), { color: color.surface }]}
-                >
-                  {tr("app.mode.owner")}
-                </Text>
-              </Pressable>
-            )}
-            <View style={styles.menu}>
-              <Row label={tr("nav.bookings")} onPress={() => router.push("/bookings")} />
-              <Row label={tr("cp.mine")} onPress={() => router.push("/account/complaints")} />
-              <Row label={tr("review.mine")} onPress={() => router.push("/account/reviews")} />
-              <Row
-                label={tr("app.notifications.title")}
-                onPress={() => router.push("/account/notifications")}
-              />
-              <Row label={tr("account.data")} onPress={() => router.push("/account/privacy")} />
-            </View>
-            <PasswordSettings />
-            <AuthenticatorSettings />
-            <Pressable style={[styles.secondary]} onPress={logout} accessibilityRole="button">
-              <Text {...TEXT_SCALING} style={[font(locale, "semibold"), styles.ink]}>
-                {tr("logout")}
+              <Text {...TEXT_SCALING} style={[font(locale, "semibold"), { color: color.surface }]}>
+                {tr("app.mode.owner")}
               </Text>
             </Pressable>
-          </>
-        ) : null}
-
-        {showStatus && <ApiBadge />}
-      </ScrollView>
-    </SafeAreaView>
+          )}
+          <View style={styles.menu}>
+            <Row label={tr("nav.bookings")} onPress={() => router.push("/bookings")} />
+            <Row label={tr("cp.mine")} onPress={() => router.push("/account/complaints")} />
+            <Row label={tr("review.mine")} onPress={() => router.push("/account/reviews")} />
+            <Row
+              label={tr("app.notifications.title")}
+              onPress={() => router.push("/account/notifications")}
+            />
+            <Row label={tr("account.data")} onPress={() => router.push("/account/privacy")} />
+          </View>
+          <PasswordSettings />
+          <AuthenticatorSettings />
+          <Pressable style={[styles.secondary]} onPress={logout} accessibilityRole="button">
+            <Text {...TEXT_SCALING} style={[font(locale, "semibold"), styles.ink]}>
+              {tr("logout")}
+            </Text>
+          </Pressable>
+        </>
+      )}
+      {showStatus && <ApiBadge />}
+    </AuthShell>
   );
 }
 

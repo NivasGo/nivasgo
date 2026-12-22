@@ -1046,11 +1046,13 @@ def link_by_token(conn: psycopg.Connection, token: str, *, lock: bool = False) -
     if not (16 <= len(token) <= 64):
         raise ApiError(404, "pay_link_not_found")
     row = conn.execute(
-        f"""SELECT l.*, p.id AS property_id, p.name AS property, p.operator_id, s.move_out_date,
+        f"""SELECT l.*, p.id AS property_id, p.name AS property, p.operator_id,
+                   coalesce(o.legal_name, o.name) AS payee_name,
+                   s.move_out_date,
                    res.phone AS resident_phone, res.id AS resident_id
             FROM payment_links l JOIN stays s ON s.id = l.stay_id JOIN beds b ON b.id = s.bed_id
             JOIN rooms r ON r.id = b.room_id JOIN properties p ON p.id = r.property_id
-            JOIN residents res ON res.id = s.resident_id
+            JOIN operators o ON o.id = p.operator_id JOIN residents res ON res.id = s.resident_id
             WHERE l.token_hash = %s {'FOR UPDATE OF l' if lock else ''}""", (token_hash(token),)).fetchone()
     if row is None:
         raise ApiError(404, "pay_link_not_found")

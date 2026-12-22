@@ -46,7 +46,9 @@ export default async function UpiPaymentPage({ params }: { params: Promise<{ ref
         ) : (
           <>
             <h1 className="type-h1">{t(locale, "upay.titleUpi", { amount })}</h1>
-            <p className="text-ink-muted">{order.property}</p>
+            <p className="text-ink-muted" data-testid="payee-paying">
+              {t(locale, "payee.paying", { payee: order.payee_name, property: order.property })}
+            </p>
             {(state === "waiting" || state === "pay") && <PollRefresh />}
             {state === "pay" ? (
               <>

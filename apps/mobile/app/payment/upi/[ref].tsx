@@ -68,7 +68,9 @@ export default function UpiPaymentScreen() {
         <StateView state="loading" />
       ) : (
         <>
-          <Txt tone="muted">{order.property}</Txt>
+          <Txt tone="muted" testID="payee-paying">
+            {tr("payee.paying", { payee: order.payee_name, property: order.property })}
+          </Txt>
           {state === "pay" ? (
             <UpiPayPanel order={order} onPaid={() => void load()} />
           ) : (
