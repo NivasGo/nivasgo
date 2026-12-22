@@ -377,8 +377,10 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
 3. `APP_ENV` is set on every service (API, worker, scheduled jobs); a missing value stops the process.
 4. `MAPS_PROVIDER` on the API and on the web app name the same vendor; VERIFY items above done.
 5. `SITE_URL` (web, admin) and `WEB_BASE_URL` are the https domains; sitemap submitted in Search Console.
-6. Cloudflare: **Pro in production** (managed WAF and the two 60-second rate-limit rules); staging keeps the
-   Free-plan variant (`infra/terraform/README.md`). WAF and rate-limit rules applied. **(account)**
+6. Cloudflare: the **Free plan** is enough for launch (decided 2026-12-22): free Turnstile with the **Managed**
+   widget on sign-up, login and guest requests, the Free plan's auth rate-limit rule, and the API's own rate limits
+   (`apps/api/app/security/ratelimit.py`). Pro (managed WAF, the 60-second rate-limit rules,
+   `infra/terraform/README.md`) can be added later if traffic or abuse calls for it. **(account)**
 7. **Backups:** a restore drill run on staging from a PITR restore and recorded in
    `docs/runbooks/backup-and-restore.md` (target RPO 15 min, RTO 4 h).
 8. **Load test:** the `target` profile passed on staging (`docs/performance/load-test.md`): 200 req/s
@@ -397,6 +399,16 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
     `upload.quarantined` and `account.new_device`). Email (SES) and
     app pushes need no registration. **(account)** DLT entity and header (sender id), WhatsApp Business
     account, SES production access.
+**Last steps once nivasgo.com is live (added 2026-12-22)**
+
+- **SES production access:** ask AWS to move SES (ap-south-2) out of the sandbox once nivasgo.com is live (AWS
+  checks the site); until then email goes only to verified addresses. **(account)**
+- **Real Turnstile keys:** a Managed widget for nivasgo.com and the admin domain; `TURNSTILE_SITE_KEY` /
+  `TURNSTILE_SECRET_KEY` in production replace the test keys (the startup check refuses test keys). **(account)**
+- **DMARC mailbox:** later, once nivasgo.com has its own mailbox (see "DMARC reports" above).
+- **Production app build:** an Android (and later iOS) build whose `EXPO_PUBLIC_API_URL` is
+  `https://nivasgo.com/api` (the QA builds point at QA), same upload key (`docs/runbooks/android-release.md`).
+
 12. A personal-data breach notice template (SMS + WhatsApp + email, en/te) drafted with counsel and
     registered in advance, so it can go out within hours (`docs/runbooks/incident-and-breach.md`).
     **(counsel)**

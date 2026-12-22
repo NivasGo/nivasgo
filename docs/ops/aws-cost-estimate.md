@@ -14,7 +14,8 @@ cloud account; this prices the Terraform (`infra/terraform/envs/*`) line by line
 | **From L−4 weeks**: staging box + production (Fargate, RDS) |  **≈ 177** |    **≈ 209** |
 | (production alone)                                          |      ≈ 136 |        ≈ 160 |
 
-Cloudflare Pro for production is extra, about USD 20–25 a month (not an AWS price; not re-read). With a
+Cloudflare runs on the Free plan at launch (free Turnstile + the API's own rate limits); Pro, if added later, is
+about USD 20–25 a month (not an AWS price; not re-read). With a
 t3a.large box (amd64) add about USD 3.30.
 
 ## How the prices were read
