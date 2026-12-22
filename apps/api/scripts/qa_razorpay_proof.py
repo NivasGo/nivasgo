@@ -35,6 +35,7 @@ from app import clock
 from app import payments as pay
 from app import requests as rq
 from app.config import require_startup_settings, settings
+from app.errors import ApiError
 from app.integrations import payments as gw
 
 AMOUNT = 10_000  # ₹100 in paise
@@ -85,7 +86,12 @@ def prepare(conn) -> None:
                                 expires_at=clock.now(conn) + timedelta(hours=2), description="QA proof rent",
                                 stay_id=stay["stay_id"])
         orders.append({"name": name, "ref": o["reference"], "order": o["provider_order_id"]})
-    b = _booking_order(conn, stay)
+    try:
+        with conn.transaction():  # savepoint: a refused booking skips only this scenario, never the rent proof
+            b = _booking_order(conn, stay)
+    except ApiError as e:
+        print(f"INFO booking amount: skipped ({e.code})")
+        b = None
     if b:
         orders.append({"name": "booking", "ref": b["reference"], "order": b["provider_order_id"]})
     conn.commit()
@@ -98,22 +104,30 @@ def _booking_order(conn, stay: dict) -> dict | None:
     tenant = conn.execute("SELECT id FROM users WHERE phone = %s", (DEMO_TENANT_PHONE,)).fetchone()
     owner = conn.execute("""SELECT user_id FROM role_grants WHERE operator_id = %s AND role = 'owner'
                             AND revoked_at IS NULL ORDER BY granted_at LIMIT 1""", (stay["operator_id"],)).fetchone()
-    room = conn.execute("""SELECT sharing, ac, attached_bath, monthly_rent_paise FROM bed_availability
-                           WHERE property_id = %s AND status = 'available' ORDER BY monthly_rent_paise LIMIT 1""",
-                        (stay["property_id"],)).fetchone()
+    if tenant:
+        for old in conn.execute("""SELECT * FROM bookings WHERE tenant_user_id = %s AND note = %s
+                                   AND status IN ('requested', 'accepted')""", (tenant["id"], PROOF_NOTE)).fetchall():
+            rq.cancel_booking(conn, None, old, "QA proof rerun", by="system")
+    # Any property of this operator with an available bed where the demo tenant has no open request of their own
+    # (the seed gives the demo tenant open requests; one open request per tenant and property).
+    room = tenant and conn.execute(
+        """SELECT a.property_id, a.sharing, a.ac, a.attached_bath, a.monthly_rent_paise
+           FROM bed_availability a JOIN properties p ON p.id = a.property_id
+           WHERE p.operator_id = %s AND a.status = 'available'
+             AND NOT EXISTS (SELECT 1 FROM bookings k WHERE k.tenant_user_id = %s AND k.property_id = a.property_id
+                             AND k.status IN ('requested', 'accepted'))
+           ORDER BY a.property_id = %s DESC, a.monthly_rent_paise LIMIT 1""",
+        (stay["operator_id"], tenant["id"], stay["property_id"])).fetchone()
     if not (tenant and owner and room):
-        print("INFO booking amount: skipped (no demo tenant, owner or available bed at the proof property)")
+        print("INFO booking amount: skipped (no demo tenant, owner or available bed for the proof operator)")
         return None
-    for old in conn.execute("""SELECT * FROM bookings WHERE tenant_user_id = %s AND note = %s
-                               AND status IN ('requested', 'accepted')""", (tenant["id"], PROOF_NOTE)).fetchall():
-        rq.cancel_booking(conn, None, old, "QA proof rerun", by="system")
     today = clock.now(conn).date()
     b = rq.request_booking(conn, SimpleNamespace(id=tenant["id"]), rq.BookingRequest(
-        property_id=stay["property_id"], sharing=room["sharing"], ac=room["ac"], attached_bath=room["attached_bath"],
+        property_id=room["property_id"], sharing=room["sharing"], ac=room["ac"], attached_bath=room["attached_bath"],
         move_in_date=today + timedelta(days=7), stay_months=6, note=PROOF_NOTE, occupation=None,
         employer_or_institute=None, tenant_name="Demo Tenant", rent_paise=room["monthly_rent_paise"]))
     b = rq.accept_booking(conn, owner["user_id"], b, None)
-    o, _ = pay.create_order(conn, purpose="booking_amount", property_id=stay["property_id"],
+    o, _ = pay.create_order(conn, purpose="booking_amount", property_id=room["property_id"],
                             amount_paise=b["booking_amount_paise"], expires_at=b["hold_expires_at"],
                             description="QA proof booking amount", booking_id=b["id"], payer_user_id=tenant["id"])
     return o
