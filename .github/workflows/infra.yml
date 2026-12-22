@@ -106,7 +106,7 @@ jobs:
   infra:
     name: ${{ inputs.task || 'qa-health' }}
     if: github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     environment: infra
     timeout-minutes: 45
     steps:

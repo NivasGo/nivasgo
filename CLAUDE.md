@@ -12,8 +12,8 @@ Platform for PGs and hostels in Telangana and Andhra Pradesh (Hyderabad, Vijayaw
 
 - Run only the tests for files you changed; CI runs the full suite.
 - Fewer, bigger PRs: group related fixes into one PR per batch.
-- CI runs on the self-hosted runner on this PC (docs/runbooks/ci-runner.md; Actions budget $0, no GitHub-hosted
-  runners): only the jobs a change needs, no re-run after merge, no artifacts, no extra jobs "just to check".
+- CI runs on GitHub-hosted runners (free: the repo is public): only the jobs a change needs, no re-run after merge,
+  no artifacts, no extra jobs "just to check". One PR and one push per batch.
 - Before merging any batch that touches `apps/mobile`, run the emulator check on this PC (Maestro;
   docs/runbooks/mobile-device-tests.md) and put the result in the PR. It is not in CI.
 - Reports to Srini: 15 lines max. What shipped (PR + commit), what needs Srini, what's next.
