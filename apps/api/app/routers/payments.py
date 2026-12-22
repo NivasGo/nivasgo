@@ -6,6 +6,7 @@ from uuid import UUID
 
 import psycopg
 from fastapi import APIRouter, Depends, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from app import flags
@@ -618,7 +619,10 @@ def _handle_webhook(conn: psycopg.Connection, name: str, headers: dict[str, str]
 async def _webhook(request: Request, conn: psycopg.Connection, name: str) -> dict:
     body = await request.body()
     headers = {k.lower(): v for k, v in request.headers.items()}
-    return _handle_webhook(conn, name, headers, body)
+    # psycopg is synchronous: the DB work runs in the threadpool, never on the event loop. On the loop, a second
+    # webhook for the same order (Razorpay sends payment.captured and order.paid together) waits there for the
+    # first one's row lock, and the whole API, health checks included, stops answering.
+    return await run_in_threadpool(_handle_webhook, conn, name, headers, body)
 
 
 @webhooks.post("/razorpay", response_model=WebhookAck)

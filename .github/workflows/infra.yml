@@ -600,6 +600,10 @@ jobs:
               "echo '== wal-g reason'; docker logs --tail 400 nivasgo-postgres-1 2>&1 | grep -iE 'wal-g|wal-push|archive' "
               "| grep -v 'could not Upload' | cut -c1-240 | sort | uniq -c | sort -rn | head -8",
               "echo '== kernel OOM'; dmesg 2>/dev/null | grep -iE 'out of memory|oom-kill' | tail -5 | cut -c1-200",
+              # Requests and error names only: method, path without the query, status; never bodies or headers.
+              "echo '== api requests and errors (last 300 log lines)'; docker logs --tail 300 nivasgo-api-1 2>&1 "
+              "| grep -oE '\"(GET|POST|PUT|PATCH|DELETE) [^ ?\"]+[^\"]* HTTP/[0-9.]+\" [0-9]{3}|Traceback|[A-Za-z]+(Error|Timeout|Exception)' "
+              "| sed -E 's/\\?[^ ]*( HTTP)/\\1/' | tail -40",
           ]
           print(json.dumps({"commands": cmds, "executionTimeout": ["300"]}))
           PY
