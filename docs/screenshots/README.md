@@ -7,7 +7,7 @@ taken (docs/PLAYBOOK.md H1):
   - Playwright specs: `packages/e2e/tests/helpers.ts`, `screenshot(...)`, in folders by area (`accounts/`,
     `phase-3/` search and listings, `phase-4/` bookings and visits, `phase-5/` owner console, `phase-6/` payments,
     `phase-7/` reviews, `phase-8/` admin console, `phase-9/` authority portal). CI keeps no artifacts (since
-    2026-12-20, self-hosted runner): its captures are deleted after the job.
+    2026-12-20): its captures are deleted after the job.
   - The app on an Android emulator: `local-fresh-*` from the emulator check before a merge (mobile-device-tests.md).
 - **`local-fresh-*`**: the same specs run locally on a freshly reset stack (`pnpm e2e:spec <spec>`), in
   `packages/e2e/screenshots/` (git-ignored).

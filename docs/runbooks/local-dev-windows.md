@@ -146,7 +146,7 @@ emails (all fictional):
 ## 6. Browser smoke tests (Playwright) and the manual phone check
 
 `packages/e2e` drives the web and admin apps in Chromium against the running stack. CI runs the same tests on
-NivasGo's self-hosted runner on this PC (docs/runbooks/ci-runner.md): one job, "E2E smoke (Playwright on the Docker
+GitHub-hosted runners: one job, "E2E smoke (Playwright on the Docker
 stack)", on every PR that touches server code, and nightly on `main` if it changed that day. CI keeps no artifacts:
 screenshots and reports are deleted with the job's workspace; run the spec locally (`pnpm e2e:spec`) to look at them.
 

@@ -1,6 +1,6 @@
 name: CI
 
-# Runs on NivasGo's self-hosted runner on Srini's PC (docs/runbooks/ci-runner.md; Actions budget $0). Pull requests
+# GitHub-hosted runners (free for this public repo); arm64 images build natively on ubuntu-24.04-arm. Pull requests
 # run what they touch (job "changes"). No re-run on main after a merge: the PR already tested the same code. Nightly:
 # only the e2e suite, and only if main changed in the last day.
 on:
@@ -26,7 +26,7 @@ jobs:
     # it tests changed. Pull requests: the PR's files. Pushes to main: the merge's files. If this job fails, the
     # outputs are empty and every job runs (each job checks "!= 'false'").
     name: What does this change touch?
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
@@ -67,7 +67,7 @@ jobs:
     name: API (ruff + pytest on Postgres/PostGIS + MinIO)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: apps/api
@@ -107,6 +107,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: ${{ env.UV_VERSION }}
+          enable-cache: true
       - run: uv sync --locked
       - run: uv run ruff check .
       - name: "pytest (skipped tests fail the job: storage tests must run in CI)"
@@ -119,13 +120,14 @@ jobs:
     name: Web, admin and packages (lint, typecheck, test, build)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - name: Design tokens only (no colours, font sizes or fonts outside packages/ui-tokens; canary first)
@@ -147,7 +149,7 @@ jobs:
     name: Docker images (${{ matrix.app }}; built, not pushed)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
@@ -155,8 +157,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4.4.1
-        with:
-          driver: docker # the runner's own daemon and its build cache
       - name: Build apps/${{ matrix.app }}/Dockerfile (context = repo root, no build args)
         uses: docker/build-push-action@v7.4.0
         with:
@@ -164,6 +164,8 @@ jobs:
           file: apps/${{ matrix.app }}/Dockerfile
           push: false
           tags: nivasgo-${{ matrix.app }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.app }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}
 
   images-arm64:
     # AWS runs every task on ARM64 (Graviton, ADR 0030): prove the three images build natively for linux/arm64
@@ -171,7 +173,7 @@ jobs:
     name: Docker images arm64 (${{ matrix.app }}; built, not pushed)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-24.04-arm
     strategy:
       fail-fast: false
       matrix:
@@ -182,8 +184,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v4.4.1
-        with:
-          driver: docker # the runner's own daemon and its build cache
       - name: Build ${{ matrix.file }} for linux/arm64
         uses: docker/build-push-action@v7.4.0
         with:
@@ -193,6 +193,8 @@ jobs:
           push: false
           load: true
           tags: nivasgo-${{ matrix.app }}:arm64
+          cache-from: type=gha,scope=${{ matrix.app }}-arm64
+          cache-to: type=gha,mode=max,scope=${{ matrix.app }}-arm64
       - name: Native modules load on arm64 (api)
         if: matrix.app == 'api'
         run: >-
@@ -203,7 +205,7 @@ jobs:
     name: E2E smoke (Playwright on the Docker stack)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.e2e != 'false' }}
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -211,10 +213,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - uses: docker/setup-buildx-action@v4.4.1
-        with:
-          driver: docker # the runner's own daemon and its build cache
       - name: Build the API image (nivasgo-api:dev, as infra/docker-compose.yml builds it) with cached layers
         uses: docker/build-push-action@v7.4.0
         with:
@@ -223,6 +224,8 @@ jobs:
           load: true
           push: false
           tags: nivasgo-api:dev
+          cache-from: type=gha,scope=api-dev
+          cache-to: type=gha,mode=max,scope=api-dev
       - name: A demo password for this run (masked; the seed, scripts/bootstrap and Playwright read it, docs/adr/0036)
         run: |
           p="Ng-$(openssl rand -hex 8)-Test"
@@ -258,13 +261,14 @@ jobs:
     name: Railway-shaped stack (ci-railway)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          cache: pnpm
       - name: A throwaway origin secret for this run (web and admin answer 403 without it, as behind Cloudflare)
         run: |
           secret=$(openssl rand -hex 24)
@@ -304,7 +308,7 @@ jobs:
     name: Deploy stack (compose, Caddy, login roles)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -327,20 +331,21 @@ jobs:
     name: Mobile (typecheck, lint)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run typecheck lint test --filter=@nivasgo/mobile
 
   security:
     name: Dependency audit, secret scan and SBOM
     if: github.event_name == 'pull_request'
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       issues: write # dev/build-only advisories open an issue with a 14-day deadline (docs/PLAYBOOK.md N30)
@@ -363,10 +368,12 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: ${{ env.UV_VERSION }}
+          enable-cache: true
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Screenshots show no real QA account (OCR of every image added in any commit of the PR, anywhere; canary first)
         run: |
@@ -395,7 +402,7 @@ jobs:
     name: Terraform (fmt + validate, never applied)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.terraform != 'false' }}
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: fmt -check
@@ -411,16 +418,18 @@ jobs:
     name: Generated code is up to date (gen:api, tokens, Telugu review list)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.server != 'false' }}
-    runs-on: [self-hosted, nivasgo]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: ${{ env.UV_VERSION }}
+          enable-cache: true
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Export OpenAPI from the API (no server, no database)
         working-directory: apps/api
