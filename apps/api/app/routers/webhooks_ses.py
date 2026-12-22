@@ -48,7 +48,8 @@ def _allowed_topics() -> set[str]:
 async def ses_events_webhook(request: Request, conn: psycopg.Connection = Depends(get_conn, scope="function")):
     try:
         msg = json.loads(await request.body())
-        sns.verify(msg, fetch_cert=fetch_cert)
+        # Off the event loop: the first message from a signing certificate downloads it (urlopen, up to 5 s).
+        await run_in_threadpool(sns.verify, msg, fetch_cert=fetch_cert)
     except (ValueError, KeyError, sns.SnsVerificationError) as e:
         raise ApiError(401, "signature_invalid") from e
     if msg.get("TopicArn") not in _allowed_topics():

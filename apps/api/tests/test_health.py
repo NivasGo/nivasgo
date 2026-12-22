@@ -46,19 +46,22 @@ def test_async_routes_keep_database_work_off_the_event_loop():
     """psycopg is synchronous. An async route that touches the database on the event loop freezes the whole API
     while it waits (QA, 2026-12-22: two Razorpay webhooks for one order, the second waited for the first's row lock,
     /api/health stopped answering). Async routes with a connection must hand their DB work to run_in_threadpool,
-    directly or through a helper of the same module they await."""
+    directly or through a helper of the same module they await, and no async route may call blocking I/O (DB, urlopen,
+    requests, sleep, boto3, files, subprocess) outside run_in_threadpool."""
     import inspect
     import re
     import sys
 
     from tests.test_access_sweep import api_routes
 
+    BLOCKING = re.compile(r"\b(conn|cur)\.(execute|commit)\(|urlopen\(|requests\.(get|post|put|patch|delete|request)\(|"
+                          r"httpx\.(get|post|Client)\(|time\.sleep\(|boto3\.|\.verify\(|\bopen\(|subprocess\.")
     offenders, checked = [], set()
     for route in api_routes(app.routes):
         fn = route.endpoint
         if not inspect.iscoroutinefunction(fn):
             continue
-        if "psycopg.Connection" not in str(inspect.signature(fn)):
+        if "psycopg.Connection" not in str(inspect.signature(fn)) and not BLOCKING.search(inspect.getsource(fn)):
             continue
         checked.add(fn.__name__)
         sources = [inspect.getsource(fn)]
@@ -69,5 +72,9 @@ def test_async_routes_keep_database_work_off_the_event_loop():
                 sources.append(inspect.getsource(helper))
         if not any("run_in_threadpool(" in s for s in sources):
             offenders.append(f"{fn.__module__}.{fn.__name__}")
+        # Blocking calls written straight into the route (or a helper it awaits) instead of handed to the threadpool.
+        for line in "\n".join(sources).splitlines():
+            if "run_in_threadpool(" not in line and BLOCKING.search(line) and not line.lstrip().startswith("#"):
+                offenders.append(f"{fn.__module__}.{fn.__name__}: {line.strip()}")
     assert {"razorpay_webhook", "ses_events_webhook", "whatsapp_receive_webhook"} <= checked, checked
     assert offenders == []

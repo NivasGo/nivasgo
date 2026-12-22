@@ -425,12 +425,18 @@ jobs:
           orders=$(sed -n 's/^PROOF_ORDERS //p' "$RUNNER_TEMP/prepare.txt")
           paid=$(jq -r '.[] | select(.name == "paid") | .order' <<<"$orders")
           failed=$(jq -r '.[] | select(.name == "failed") | .order' <<<"$orders")
+          booking=$(jq -r '.[] | select(.name == "booking") | .order' <<<"$orders")
           pnpm install --frozen-lockfile >/dev/null
           pnpm --filter @nivasgo/e2e exec playwright install --with-deps chromium >/dev/null
           RAZORPAY_KEY_ID="$key" node scripts/qa/razorpay-test-checkout.mjs "$paid" success
           RAZORPAY_KEY_ID="$key" node scripts/qa/razorpay-test-checkout.mjs "$failed" failure
+          [ -z "$booking" ] || RAZORPAY_KEY_ID="$key" node scripts/qa/razorpay-test-checkout.mjs "$booking" success
+          booking_ref=()
+          b=$(jq -r '.[] | select(.name == "booking") | .ref' <<<"$orders")
+          [ -z "$b" ] || booking_ref=("$b")
           box check "$(jq -r '.[] | select(.name == "paid") | .ref' <<<"$orders")" \
-            "$(jq -r '.[] | select(.name == "failed") | .ref' <<<"$orders")" || { echo "::error::a check failed (above)"; exit 1; }
+            "$(jq -r '.[] | select(.name == "failed") | .ref' <<<"$orders")" \
+            "${booking_ref[@]}" || { echo "::error::a check failed (above)"; exit 1; }
 
       - name: QA accounts (verify + grant on the QA box through SSM; addresses never printed)
         if: inputs.task == 'qa-accounts'
