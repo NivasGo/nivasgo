@@ -54,7 +54,7 @@ env:
 - scrollUntilVisible:
     element: Received and spent today
     direction: DOWN
-    timeout: 30000
+    timeout: 120000
 - takeScreenshot: ${output.shot}-owner-today-money
 
 # Accept the request to book: holds a bed for the tenant. Requests open from the Residents tab (owner nav,

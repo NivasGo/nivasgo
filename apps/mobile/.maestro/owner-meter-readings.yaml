@@ -8,13 +8,9 @@ env:
   PHONE: "+919000010002"
 ---
 - runScript: scripts/init.js
-# Fixtures: this month's rent charges (so Pending rent has electricity) and a rent pay link to open in the app.
+# Fixtures: this month's rent charges (so Pending rent has electricity); the pay link is made later.
 - runScript:
     file: scripts/raise-rent.js
-    env:
-      PHONE: ${PHONE}
-- runScript:
-    file: scripts/pay-link.js
     env:
       PHONE: ${PHONE}
 - runScript:
@@ -113,7 +109,12 @@ env:
 - waitForAnimationToEnd
 - takeScreenshot: ${output.shot}-app-resident-meter-en
 
-# The pay link carries the electricity line.
+# The pay link carries the electricity line. It is made now, after the reading above: a link
+# shows the breakdown only while its amount equals the resident's Pending rent.
+- runScript:
+    file: scripts/pay-link.js
+    env:
+      PHONE: ${PHONE}
 - openLink: nivasgo://pay/${output.payToken}
 # Other installed NivasGo builds also claim the link: pick the preview build once.
 - runFlow:

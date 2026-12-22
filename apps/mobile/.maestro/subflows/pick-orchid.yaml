@@ -4,7 +4,7 @@ appId: com.nivasgo.app.preview
 - runFlow:
     when:
       notVisible:
-        text: Orchid House
+        text: ".+: Orchid House"
     commands:
       - tapOn:
           id: owner-property-line
@@ -13,5 +13,5 @@ appId: com.nivasgo.app.preview
           index: 0
 - extendedWaitUntil:
     visible:
-      text: Orchid House
+      text: ".+: Orchid House"
     timeout: 30000

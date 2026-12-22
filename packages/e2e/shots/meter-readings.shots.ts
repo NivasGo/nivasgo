@@ -3,11 +3,23 @@ import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 // Run: node scripts/local-test.mjs e2e packages/e2e/tests/<copy of this file>.spec.ts (fresh stack); kept here as the record.
 import { WEB_URL, clearRateLimits, messageFromMailpit } from "../stack";
+
+// Mailpit can reset a connection when the machine is busy: try again.
+async function mailRetry(subject: string, since: Date): Promise<string> {
+  for (let i = 0; ; i++) {
+    try {
+      return await messageFromMailpit(subject, since);
+    } catch (e) {
+      if (i >= 4) throw e;
+      await new Promise((r) => setTimeout(r, 2000));
+    }
+  }
+}
 import { en, logIn, openOwnerPage, useEnglish } from "../tests/helpers";
 
 // Evidence screenshots for the meter readings screens (docs/PLAYBOOK.md H1), from the fresh local stack that
-// scripts/local-test.mjs builds. Seed demo accounts only. Files: docs/qa/2026-12-20-meter-readings/.
-const out = fileURLToPath(new URL("../../../docs/qa/2026-12-20-meter-readings/", import.meta.url));
+// scripts/local-test.mjs builds. Seed demo accounts only. Files: docs/qa/2026-12-21-meter-readings/.
+const out = fileURLToPath(new URL("../../../docs/qa/2026-12-21-meter-readings/", import.meta.url));
 test.setTimeout(240_000);
 
 async function shot(
@@ -21,8 +33,13 @@ async function shot(
   await page.setViewportSize({ width, height: width < 800 ? 844 : 900 });
   await page.reload({ waitUntil: "networkidle" });
   await fill?.();
+  const card = page.getByTestId("meter-card");
+  if (await card.count()) await card.scrollIntoViewIfNeeded();
   mkdirSync(out, { recursive: true });
-  await page.screenshot({ path: `${out}local-fresh-${name}-${width}-${lang}.png`, fullPage: true });
+  await page.screenshot({
+    path: `${out}local-fresh-${name}-${width}-${lang}.png`,
+    fullPage: false,
+  });
 }
 
 test("meter readings screenshots", async ({ browser }) => {
@@ -31,6 +48,7 @@ test("meter readings screenshots", async ({ browser }) => {
   const page = await context.newPage();
   clearRateLimits();
   await logIn(page, WEB_URL, "+919000010002");
+  await expect(page).not.toHaveURL(/\/login/, { timeout: 60_000 });
   await openOwnerPage(page, "/owner/meter-readings", "Orchid House");
 
   const rows = page
@@ -42,18 +60,28 @@ test("meter readings screenshots", async ({ browser }) => {
   const first = rows.first();
   const label = (await first.locator("b").first().innerText()).trim();
   const [place = "", firstName = ""] = label.split(" · ");
-  const label1 = (await rows.nth(1).locator("b").first().innerText()).trim();
   const l0 = await lastOf(0);
   const l1 = await lastOf(1);
-  const byLabel = (l: string) =>
-    page.getByTestId("meter-row").filter({ hasText: l }).getByRole("textbox");
+  // The rows still waiting for a reading, by position (the text changes with the language).
+  const inputAt = (i: number) =>
+    page
+      .getByTestId("meter-row")
+      .filter({ has: page.getByRole("textbox") })
+      .nth(i)
+      .getByRole("textbox");
   const fillList = async () => {
-    await byLabel(label1).fill(String(l1 + 120));
-    await byLabel(label).fill(String(l0 + 64));
+    await inputAt(1).fill(String(l1 + 120));
+    await inputAt(0).fill(String(l0 + 64));
   };
-  await shot(page, "meter-list", 1366, "en", fillList);
   await shot(page, "meter-list", 390, "en", fillList);
   await shot(page, "meter-list", 390, "te", fillList);
+  // The 3x warning: an absurd reading on the second room.
+  const fillAbsurd = async () => {
+    await inputAt(1).fill(String(l1 + 90_000));
+    await expect(page.getByTestId("meter-unusual").first()).toBeVisible();
+  };
+  await shot(page, "meter-warning", 390, "en", fillAbsurd);
+  await shot(page, "meter-warning", 390, "te", fillAbsurd);
   await page.context().addCookies([{ name: "nivasgo-locale", value: "en", url: WEB_URL }]);
 
   // The resident page card.
@@ -72,7 +100,6 @@ test("meter readings screenshots", async ({ browser }) => {
       .fill(String(lastReading + 64));
   await fillCard();
   await expect(card.getByText("64 units × ₹9 = ₹576")).toBeVisible();
-  await shot(page, "resident-meter", 1366, "en", fillCard);
   await shot(page, "resident-meter", 390, "en", fillCard);
   await shot(page, "resident-meter", 390, "te", fillCard);
   await page.context().addCookies([{ name: "nivasgo-locale", value: "en", url: WEB_URL }]);
@@ -105,7 +132,7 @@ test("meter readings screenshots", async ({ browser }) => {
   const since = new Date();
   await item.getByRole("button", { name: en("oc.pay.sendLink") }).click();
   await expect(page.getByText(/Pay link sent to .+ by SMS\/WhatsApp\./)).toBeVisible();
-  const text = await messageFromMailpit("rent.payment_link to", since);
+  const text = await mailRetry("rent.payment_link to", since);
   const url = /https?:\/\/\S+\/pay\/[A-Za-z0-9_-]{16,64}/.exec(text)?.[0] ?? "";
   const tenant = await (
     await browser.newContext({ viewport: { width: 390, height: 844 } })
