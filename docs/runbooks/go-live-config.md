@@ -399,7 +399,7 @@ lawyer's written OK; **(account)** means an account or paid plan someone must cr
     `upload.quarantined` and `account.new_device`). Email (SES) and
     app pushes need no registration. **(account)** DLT entity and header (sender id), WhatsApp Business
     account, SES production access.
-**Last steps once nivasgo.com is live (added 2026-12-22)**
+    **Last steps once nivasgo.com is live (added 2026-12-22)**
 
 - **SES production access:** ask AWS to move SES (ap-south-2) out of the sandbox once nivasgo.com is live (AWS
   checks the site); until then email goes only to verified addresses. **(account)**

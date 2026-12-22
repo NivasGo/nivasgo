@@ -90,7 +90,11 @@ test("pay by UPI and receipt", async ({ browser }) => {
   try {
     sql("DELETE FROM rate_limit_events");
     await logIn(page, WEB_URL, s.phone);
-    const upi = await api<{ ref: string }>("POST", `/v1/bookings/${s.bookingId}/pay-by-upi`, s.tenant);
+    const upi = await api<{ ref: string }>(
+      "POST",
+      `/v1/bookings/${s.bookingId}/pay-by-upi`,
+      s.tenant,
+    );
     await page.goto(`${WEB_URL}/payment/upi/${upi.ref}`);
     await look(page, "en-pay-by-upi", "[data-testid=payee-paying]");
     for (const lang of ["te"]) {
@@ -109,7 +113,11 @@ test("paid: receipt line", async ({ browser }) => {
   try {
     sql("DELETE FROM rate_limit_events");
     await logIn(page, WEB_URL, b.phone);
-    const co = await api<{ reference: string }>("POST", `/v1/bookings/${b.bookingId}/pay`, b.tenant);
+    const co = await api<{ reference: string }>(
+      "POST",
+      `/v1/bookings/${b.bookingId}/pay`,
+      b.tenant,
+    );
     await api("POST", `/v1/payments/simulated/${co.reference}/complete`, undefined, {
       outcome: "success",
     });
