@@ -26,3 +26,8 @@ auditConfig:
     # ESM-only major simple-plist doesn't support. We build Android only and never parse untrusted plists.
     # Srini approved (2026-12-22). REMOVE by 2027-01-21 or as soon as Expo ships a fixed xcode/simple-plist.
     - GHSA-rwwr-mcmf-whxp
+    # domutils <= 4.0.2 (high, published 2026-12-22): CPU blow-up in removeSubsets() on huge HTML/XML documents.
+    # Reached only through react-native-svg > css-select (needs domutils ^3; the fix is 4.1.0, a major css-select
+    # doesn't accept). The app never parses SVG/XML or CSS from outside (no SvgXml, SvgCss, SvgUri; QR codes are
+    # drawn from our own data). NEEDS SRINI'S OK. REMOVE by 2027-01-21 or when css-select ships a fixed range.
+    - GHSA-42h4-gpjh-8xhf
