@@ -4,7 +4,8 @@ import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import { PasswordSettings } from "@/PasswordSettings";
 import { router } from "expo-router";
-import { Row, Screen } from "@/screen";
+import { AuthShell } from "@/AuthShell";
+import { Row } from "@/screen";
 import { useSession } from "@/session";
 import { Button, Txt } from "@/ui";
 
@@ -25,7 +26,7 @@ export default function OwnerAccount() {
     ]);
   };
   return (
-    <Screen title={tr("nav.account")}>
+    <AuthShell title="nav.account" back>
       {user && (
         <Txt weight="semibold" testID="owner-logged-in-as">
           {tr("login.loggedInAs", { name: user.name ?? user.phone })}
@@ -35,6 +36,6 @@ export default function OwnerAccount() {
       <PasswordSettings />
       <AuthenticatorSettings />
       <Button kind="secondary" label={tr("logout")} onPress={logout} />
-    </Screen>
+    </AuthShell>
   );
 }
