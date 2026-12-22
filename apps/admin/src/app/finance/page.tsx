@@ -189,6 +189,11 @@ export default async function FinancePage({
 
   return shell(
     <>
+      {s && s.refunds_stuck > 0 && (
+        <p role="alert" className="rounded-card bg-warn-bg p-3 text-warn-text">
+          {t(locale, "admin.fin.refundsStuckAlert", { count: s.refunds_stuck })}
+        </p>
+      )}
       {s && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat label={t(locale, "admin.fin.paid30")} value={formatPaise(s.paid_30d_paise)} />

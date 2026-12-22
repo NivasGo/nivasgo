@@ -1875,6 +1875,8 @@ export const en = {
   "admin.fin.stuck": "Orders stuck over 1 hour",
   "admin.fin.refundsOpen": "Refunds open · attempts to check",
   "admin.fin.refundsFailed": "Refunds failed",
+  "admin.fin.refundsStuckAlert":
+    "{count} refunds still processing 30 days after they were requested. Reconcile no longer checks them: check each one with the gateway.",
   "admin.fin.accountsActive": "Payout accounts active",
   "admin.fin.provider": "Payment gateway",
   "admin.fin.reconcile": "Run reconciliation now",

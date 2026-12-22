@@ -391,6 +391,8 @@ class FinanceSummary(BaseModel):
     orders_stuck: int
     refunds_open: int
     refunds_failed: int
+    refunds_stuck: int = Field(description="Refunds still processing 30+ days after they were requested; "
+                               "reconcile no longer asks the gateway about them, so someone must check by hand")
     refund_attempts_open: int
     accounts_pending: int
     accounts_active: int
@@ -417,6 +419,8 @@ def finance_summary(user: CurrentUser = Depends(require("finance.read")),
                   AND created_at > now() - interval '3 days') AS orders_stuck,
              (SELECT count(*) FROM refunds WHERE status IN ('requested', 'processing')) AS refunds_open,
              (SELECT count(*) FROM refunds WHERE status = 'failed') AS refunds_failed,
+             (SELECT count(*) FROM refunds WHERE status = 'processing'
+                  AND created_at < now() - interval '30 days') AS refunds_stuck,
              (SELECT count(*) FROM refund_attempts WHERE resolved_at IS NULL) AS refund_attempts_open,
              (SELECT count(*) FROM payment_accounts WHERE status = 'pending') AS accounts_pending,
              (SELECT count(*) FROM payment_accounts WHERE status = 'active') AS accounts_active,

@@ -651,3 +651,19 @@ def test_payment_texts_name_what_is_paid(client, db, world, pg):
     assert "deposit" in texts[("deposit.payment_link", "en")] and "rent" not in texts[("deposit.payment_link", "en")]
     assert "booking amount" not in texts[("payment.refund", "en")]
     assert "PG" not in DOC_NOTE_EN and "PG" not in DOC_NOTE_TE
+
+
+def test_finance_summary_counts_refunds_processing_for_30_days(client, db, world, pg, monkeypatch):
+    """Reconcile stops asking the gateway after 30 days, so the summary flags those refunds for a person."""
+    _processing_refund(client, db, world, pg, monkeypatch)
+
+    def stuck():
+        r = client.get("/v1/admin/finance/summary", headers=world["admin"]["h"])
+        assert r.status_code == 200
+        return r.json()["refunds_stuck"]
+
+    assert stuck() == 0
+    db.execute("UPDATE refunds SET created_at = now() - interval '31 days'")
+    assert stuck() == 1
+    db.execute("UPDATE refunds SET status = 'processed'")
+    assert stuck() == 0

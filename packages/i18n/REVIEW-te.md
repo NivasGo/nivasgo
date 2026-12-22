@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3635 to review
+## UI strings (packages/i18n/src/te.ts): 3636 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -1695,6 +1695,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.fin.stuck` | Orders stuck over 1 hour | 1 గంట దాటి నిలిచిన ఆర్డర్లు | |
 | `admin.fin.refundsOpen` | Refunds open · attempts to check | తెరిచి ఉన్న వాపసులు · తనిఖీ చేయాల్సినవి | |
 | `admin.fin.refundsFailed` | Refunds failed | విఫలమైన వాపసులు | |
+| `admin.fin.refundsStuckAlert` | {count} refunds still processing 30 days after they were requested. Reconcile no longer checks them: check each one with the gateway. | {count} వాపసులు అడిగి 30 రోజులైనా ఇంకా ప్రాసెస్ అవుతున్నాయి. సరిచూడడం (reconcile) ఇకపై వీటిని తనిఖీ చేయదు: ప్రతి దాన్నీ గేట్‌వేతో తనిఖీ చేయండి. | |
 | `admin.fin.accountsActive` | Payout accounts active | చురుకైన చెల్లింపు ఖాతాలు | |
 | `admin.fin.provider` | Payment gateway | చెల్లింపు గేట్‌వే | |
 | `admin.fin.reconcile` | Run reconciliation now | ఇప్పుడే సరిచూడండి | |
