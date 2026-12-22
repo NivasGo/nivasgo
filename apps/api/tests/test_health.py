@@ -40,3 +40,34 @@ def test_database_commits_before_the_response_is_sent():
     offenders = [str(p) for p in Path(__file__).parents[1].joinpath("app").rglob("*.py")
                  if "Depends(get_conn)" in p.read_text(encoding="utf-8")]
     assert offenders == []
+
+
+def test_async_routes_keep_database_work_off_the_event_loop():
+    """psycopg is synchronous. An async route that touches the database on the event loop freezes the whole API
+    while it waits (QA, 2026-12-22: two Razorpay webhooks for one order, the second waited for the first's row lock,
+    /api/health stopped answering). Async routes with a connection must hand their DB work to run_in_threadpool,
+    directly or through a helper of the same module they await."""
+    import inspect
+    import re
+    import sys
+
+    from tests.test_access_sweep import api_routes
+
+    offenders, checked = [], set()
+    for route in api_routes(app.routes):
+        fn = route.endpoint
+        if not inspect.iscoroutinefunction(fn):
+            continue
+        if "psycopg.Connection" not in str(inspect.signature(fn)):
+            continue
+        checked.add(fn.__name__)
+        sources = [inspect.getsource(fn)]
+        module = sys.modules[fn.__module__]
+        for name in re.findall(r"await\s+(\w+)\(", sources[0]):
+            helper = getattr(module, name, None)
+            if callable(helper):
+                sources.append(inspect.getsource(helper))
+        if not any("run_in_threadpool(" in s for s in sources):
+            offenders.append(f"{fn.__module__}.{fn.__name__}")
+    assert {"razorpay_webhook", "ses_events_webhook", "whatsapp_receive_webhook"} <= checked, checked
+    assert offenders == []
