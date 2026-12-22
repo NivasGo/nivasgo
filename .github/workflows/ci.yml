@@ -268,7 +268,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-          cache: pnpm
       - name: A throwaway origin secret for this run (web and admin answer 403 without it, as behind Cloudflare)
         run: |
           secret=$(openssl rand -hex 24)
@@ -386,10 +385,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/ci/audit-dev-deadline.mjs --self-test && node scripts/ci/audit-dev-deadline.mjs
       - name: pip-audit (locked production dependencies of the API)
+        # GHSA-rr9w-vmjp-9cg9 (Pillow ImageMath division, published 2026-12-22, no fixed release yet): the API never
+        # uses ImageMath. Srini approved (2026-12-22). REMOVE by 2027-01-21 or as soon as Pillow ships a fix.
         working-directory: apps/api
         run: |
           uv export --frozen --no-dev --no-hashes --no-emit-project -o "$RUNNER_TEMP/requirements.txt"
-          uvx --from pip-audit==2.9.0 pip-audit -r "$RUNNER_TEMP/requirements.txt" --disable-pip --no-deps
+          uvx --from pip-audit==2.9.0 pip-audit -r "$RUNNER_TEMP/requirements.txt" --disable-pip --no-deps \
+            --ignore-vuln GHSA-rr9w-vmjp-9cg9
       - name: SBOM (CycloneDX JSON for the whole repo; Python and JavaScript lockfiles)
         uses: anchore/sbom-action@v0.24.3
         with:
