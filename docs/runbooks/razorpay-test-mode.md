@@ -48,6 +48,9 @@ On the box (`apps/api/scripts/qa_razorpay_proof.py`): two ₹100 rent orders for
 `create_order`. On the runner (`scripts/qa/razorpay-test-checkout.mjs`): Razorpay's own checkout pays one through the
 test bank page (Success) and fails the other (Failure). Back on the box, PASS/FAIL for: paid by a signed webhook, one
 ledger row, receipt, the Route transfer, a duplicate delivery (same event id → `duplicate`), a replay under a new event
-id (`ignored`), the failed payment (no ledger row), and a full refund (processed, order refunded, reversal row).
+id (`ignored`), two webhooks for one payment at the same moment (both 200, `/health` answers in under 5 s, still one
+ledger row), the failed payment (no ledger row), and a full refund (processed, order refunded, reversal row).
 
-Booking amounts held until move-in are proved once Route is on (the hold and release are Route transfer calls).
+It also pays a booking amount for a fresh proof booking (demo tenant +91 90000 19997; earlier proof bookings are
+cancelled first): booking confirmed and the transfer row has its hold-until date. The hold itself on Razorpay (the
+Route transfer with `on_hold`) is proved only when `route_account` is given.
