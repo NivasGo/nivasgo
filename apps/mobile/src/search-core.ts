@@ -246,15 +246,20 @@ export function menuDays(
   return { shown: [...all.slice(start), ...all.slice(0, start)].slice(0, n), all };
 }
 
-/** The room the listing opens on: the cheapest with a bed available (web: ListingSelection), else the first. */
-export function firstOpenRoom(
-  rooms: { available_beds?: number | null; rent_paise: number }[],
-): number {
-  return (
-    rooms
-      .map((r, i) => ({ r, i }))
-      .filter(({ r }) => (r.available_beds ?? 0) > 0)
-      .sort((a, b) => a.r.rent_paise - b.r.rent_paise)[0]?.i ?? 0
+/** A room type confirmed full: it offers "Notify me", never "Select", and the sticky bar never shows it. */
+export const isFullRoom = (r: { available_beds?: number | null }, fresh = true): boolean =>
+  fresh && r.available_beds === 0;
+
+/**
+ * The room the listing opens on: the first room type (in the listing's order) with a bed available, else the
+ * first that isn't confirmed full, else the first.
+ */
+export function firstOpenRoom(rooms: { available_beds?: number | null }[], fresh = true): number {
+  const open = rooms.findIndex((r) => fresh && (r.available_beds ?? 0) > 0);
+  if (open >= 0) return open;
+  return Math.max(
+    0,
+    rooms.findIndex((r) => !isFullRoom(r, fresh)),
   );
 }
 

@@ -225,11 +225,16 @@ export function DistanceFrom({
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 flex-wrap items-center gap-x-2 rounded-chip border border-dashed border-line-input bg-surface px-4 py-1 text-left text-small text-ink hover:bg-surface-subtle"
+        className="flex min-h-11 flex-wrap items-center gap-x-2 rounded-chip border border-dashed border-line-input bg-surface px-3 py-1 text-left text-small text-ink hover:bg-surface-subtle sm:px-4"
       >
         <Icon name="pin" size={16} />
-        <span className="whitespace-nowrap text-ink-muted">{t(locale, "distFrom.label")}:</span>
-        <span className="whitespace-nowrap font-semibold">{t(locale, "distFrom.add")}</span>
+        <span className="whitespace-nowrap text-ink-muted max-sm:font-semibold max-sm:text-ink">
+          {t(locale, "distFrom.label")}
+          <span className="max-sm:sr-only">:</span>
+        </span>
+        <span className="whitespace-nowrap font-semibold max-sm:sr-only">
+          {t(locale, "distFrom.add")}
+        </span>
       </button>
       {open && (
         <div

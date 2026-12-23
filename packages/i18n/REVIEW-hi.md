@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3696 to review
+## UI strings (packages/i18n/src/hi.ts): 3701 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -2702,6 +2702,11 @@ registration, and a Hindi reader gets the English text on those channels.
 | `date.prevMonth` | Previous month | पिछला महीना | draft, needs native review | |
 | `date.nextMonth` | Next month | अगला महीना | draft, needs native review | |
 | `date.close` | Done | हो गया | draft, needs native review | |
+| `date.thisWeek` | This week | इस हफ़्ते | draft, needs native review | |
+| `date.nextWeek` | Next week | अगले हफ़्ते | draft, needs native review | |
+| `date.thisMonth` | This month | इस महीने | draft, needs native review | |
+| `room.perRoom` | per room / month | प्रति कमरा / माह | draft, needs native review | |
+| `guest.sheetTitle` | Log in or continue as guest | लॉग इन करें या अतिथि के रूप में आगे बढ़ें | draft, needs native review | |
 | `error.task_not_found` | That task wasn't found. | वह काम नहीं मिला। | draft, needs native review | |
 | `error.task_done` | This task is already done. | यह काम पहले ही पूरा हो चुका है। | draft, needs native review | |
 | `error.task_assignee_invalid` | Choose someone on this property's team. | इस प्रॉपर्टी की टीम में से किसी को चुनें। | draft, needs native review | |

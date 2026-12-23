@@ -17,6 +17,7 @@ on local and CI stacks (local: the last line of .local/test-passwords.txt, passe
 scripts/local-test.mjs; CI: generated per run). Without it the accounts get no password ("Forgot password?" sets
 one through Mailpit). The seed never prints it, and production refuses both the seed and the variable."""
 import argparse
+import io
 import os
 import random
 import sys
@@ -27,6 +28,7 @@ from uuid import uuid4
 
 import httpx2
 import psycopg
+from PIL import Image, ImageOps
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
@@ -210,11 +212,32 @@ def acting_as(conn, user_id) -> CurrentUser:
                        client="web", grants=load_grants(conn, user_id), mfa_satisfied=True)
 
 
+def cover_variant(data: bytes, variant: int) -> bytes:
+    """The same demo photo seen differently (each variant crops a little more, alternating sides, mirrored on odd
+    ones, warmer from 2), so 33 listings get 33 different covers. Small JPEG; the upload pipeline makes the WebP."""
+    if not variant:
+        return data
+    im = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+    w, h = im.size
+    cw, ch = int(w * (1 - 0.07 * variant)), int(h * (1 - 0.07 * variant))
+    left = 0 if variant % 2 else w - cw
+    im = im.crop((left, (h - ch) // 2, left + cw, (h - ch) // 2 + ch))
+    if variant % 2:
+        im = ImageOps.mirror(im)
+    if variant >= 2:
+        r, g, b = im.split()
+        im = Image.merge("RGB", (r.point(lambda v: min(255, int(v * 1.08))), g, b.point(lambda v: int(v * 0.92))))
+    im.thumbnail((1280, 1280))
+    out = io.BytesIO()
+    im.save(out, "JPEG", quality=80)
+    return out.getvalue()
+
+
 def upload_demo_photo(conn, owner: CurrentUser, admin: CurrentUser, property_id, file: str, label: str,
-                      order: int) -> None:
+                      order: int, variant: int = 0) -> None:
     """Exactly the real upload path: presigned PUT -> complete (EXIF/GPS strip, WebP) -> moderation.
     Marked is_demo, so production refuses them (app and database)."""
-    data = (PHOTOS_DIR / file).read_bytes()
+    data = cover_variant((PHOTOS_DIR / file).read_bytes(), variant)
     ticket = uploads.create_upload(conn, owner, purpose="listing_photo", content_type="image/jpeg",
                                    size_bytes=len(data), property_id=property_id)
     httpx2.put(ticket["url"], content=data, headers=ticket["headers"], timeout=30).raise_for_status()
@@ -247,7 +270,21 @@ DEMO_PDF = (b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Typ
             b"endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 100]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n")
 
 
-def listing_content(i: int, name: str, kind: str, food: bool, owner_name: str) -> dict:
+KIND_TEXT = {"pg": "paying guest accommodation", "hostel": "hostel", "coliving": "co-living space",
+             "student_housing": "student residence"}
+WHO_TEXT = {"girls": "women", "boys": "men", "coed": "men and women"}
+
+
+def describe(name: str, kind: str, policy: str, locality: str, city: str, food: bool, warden: bool) -> str:
+    """A short, realistic listing description (fictional place; owners write their own in the listing editor)."""
+    return (f"{name} is {KIND_TEXT[kind]} for {WHO_TEXT[policy]} in {locality}, {city}. Rooms are cleaned daily and "
+            f"have a study table and a wardrobe for each resident. "
+            + ("Home-style meals are served daily. " if food else "There is a shared kitchen with a fridge. ")
+            + ("The warden lives on site." if warden else "A caretaker is at the gate every evening."))
+
+
+def listing_content(i: int, name: str, kind: str, food: bool, owner_name: str, policy: str = "coed",
+                    locality: str = "", city: str = "") -> dict:
     """Demo listing text and facts (seed only; real owners fill these in the listing editor)."""
     meals = ["breakfast", "lunch", "dinner"] if food and i % 4 else (["breakfast", "dinner"] if food else [])
     veg_only = food and i % 5 == 3
@@ -257,8 +294,7 @@ def listing_content(i: int, name: str, kind: str, food: bool, owner_name: str) -
     electricity = "metered" if kind == "coliving" else ("fixed" if kind == "pg" and i % 3 == 0 else "included")
     return {
         "kind": kind,
-        "description": f"{name} is a demo listing for local development. Rooms are cleaned daily"
-                       + ("; the warden lives on site." if warden else "."),
+        "description": describe(name, kind, policy, locality, city, food, warden),
         "warden_on_site": warden,
         "electricity": electricity,
         "electricity_fixed_paise": 50000 if electricity == "fixed" else None,
@@ -402,6 +438,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
     seed_upi_id(conn, owners[0], admin.id)
 
     phone_seq = 20000
+    covers_used: dict[str, int] = {}
     for i, (oi, name, kind, policy, locality, city, lat, lng, food, base) in enumerate(PROPERTIES):
         owner = owners[oi]
         prop = conn.execute(
@@ -413,7 +450,7 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
                        slugify(%s || '-' || %s) || '-' || substr(md5(%s || '-' || %s), 1, 5)) RETURNING id""",
             (owner["operator_id"], name, policy, f"Plot {10 + i}, Demo Street (fictional)", locality, city,
              lng, lat, food, name, locality, name, locality)).fetchone()["id"]
-        content = listing_content(i, name, kind, food, OPERATORS[oi]["owner"])
+        content = listing_content(i, name, kind, food, OPERATORS[oi]["owner"], policy, locality, city)
         conn.execute(
             """UPDATE properties SET kind = %(kind)s, description = %(description)s, amenities = %(amenities)s,
                    meals = %(meals)s, veg_only = %(veg_only)s, food_menu = %(food_menu)s,
@@ -491,12 +528,19 @@ def seed(conn: psycopg.Connection, with_photos: bool) -> list[str]:
 
         if with_photos:
             rooms = ROOMS_BY_KIND[kind]
-            photos = [(rooms[i % len(rooms)], "room"), (BUILDINGS[i % len(BUILDINGS)], "building"),
-                      (rooms[(i + 1) % len(rooms)], "room"), (FOOD[i % len(FOOD)], "food")]
+            # The cover is different on every listing: the kind's room photos in turn, and once they are all used
+            # the same photos again, mirrored / cropped / tinted (cover_variant): no two listings share a cover.
+            seen = covers_used.get(kind, 0)
+            covers_used[kind] = seen + 1
+            cover_file, cover_v = rooms[seen % len(rooms)], seen // len(rooms)
+            second = rooms[(seen + 1) % len(rooms)]
+            photos = [(cover_file, "room", cover_v), (BUILDINGS[i % len(BUILDINGS)], "building", 0),
+                      (second, "room", cover_v + 1 if second == cover_file else cover_v),
+                      (FOOD[i % len(FOOD)], "food", 0)]
             # Demo listings get 3-4 photos, far below the 20 a property may have (migration 065 refuses the 21st).
             assert len(photos) <= uploads.LISTING_PHOTO_LIMIT
-            for order, (file, label) in enumerate(photos if food else photos[:3]):
-                upload_demo_photo(conn, acting_as(conn, owner["user_id"]), admin, prop, file, label, order)
+            for order, (file, label, variant) in enumerate(photos if food else photos[:3]):
+                upload_demo_photo(conn, acting_as(conn, owner["user_id"]), admin, prop, file, label, order, variant)
 
     # The demo tenant has one visit request and one request to book waiting at Sri Sai Ladies Hostel,
     # so the owner's inbox (web /owner/requests, WhatsApp) has something to answer.

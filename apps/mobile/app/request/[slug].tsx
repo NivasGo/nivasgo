@@ -21,11 +21,15 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { DatePicker } from "@/DatePicker";
+import { istToday, moveInQuickPicks } from "@/date-core";
 import { EmailInput, Field, MobileInput, TermsSwitch } from "@/auth-fields";
 import { ResendLink } from "@/VerifyBanner";
 import { publicApi, useApi } from "@/data";
 import { useLocale } from "@/locale";
-import { roomKey } from "@/search-core";
+import { rentUnit, roomTypeText } from "@/listing-text";
+import { firstOpenRoom, roomKey } from "@/search-core";
+import { Sheet } from "@/Sheet";
 import { useSession } from "@/session";
 import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
@@ -60,11 +64,10 @@ export default function RequestScreen() {
   const [note, setNote] = useState("");
   const [room, setRoom] = useState<number | null>(null); // null: the room chosen on the listing
   const [stay, setStay] = useState<1 | 3 | 6 | 12>(6);
-  const [moveInOffset, setMoveInOffset] = useState(7);
+  const [moveInIso, setMoveInIso] = useState(() => istToday(7));
   const [name, setName] = useState("");
   const [occupation, setOccupation] = useState("");
   const [consent, setConsent] = useState(false);
-  const [now] = useState(() => Date.now()); // fixed when the screen opens
   const [asGuest, setAsGuest] = useState(false);
   const [g, setG] = useState({ name: "", phone: "", email: "", terms: false });
   // A guest's request waits for the link emailed to them (docs/adr/0036 §6): this says so.
@@ -85,13 +88,37 @@ export default function RequestScreen() {
     );
   }
   if (!user && !asGuest) {
+    // A bottom sheet over the listing: what you're asking for, then Log in or Continue as guest. Closing goes back.
+    const gl = listing.data;
+    const gr =
+      gl?.rooms.find((r) => roomKey(r) === roomParam) ??
+      (gl ? gl.rooms[firstOpenRoom(gl.rooms, gl.fresh)] : undefined);
     return (
       <SafeAreaView style={s.screen}>
-        <View style={s.pad}>
+        <Sheet
+          open
+          onClose={() => router.back()}
+          title={tr("guest.sheetTitle")}
+          testID="guest-sheet"
+        >
+          {gl && (
+            <View style={s.guestSummary} accessibilityLabel={gl.name}>
+              <Txt weight="semibold">{gl.name}</Txt>
+              <Txt size="small" tone="muted">
+                {locale === "te" && gl.locality_te ? gl.locality_te : gl.locality}
+              </Txt>
+              {gr && (
+                <Txt size="small">
+                  {roomTypeText(locale, gr)} · {formatPaise(gr.rent_paise)}{" "}
+                  {rentUnit(locale, gr.sharing)}
+                </Txt>
+              )}
+            </View>
+          )}
           <Txt>{tr("guest.choose")}</Txt>
           <Button label={tr("login")} onPress={() => router.push("/login")} />
           <Button label={tr("guest.continue")} kind="secondary" onPress={() => setAsGuest(true)} />
-        </View>
+        </Sheet>
       </SafeAreaView>
     );
   }
@@ -114,8 +141,6 @@ export default function RequestScreen() {
     );
   const chosen = bookable[roomIndex];
   const activeDay = day ?? days[0];
-  const moveIn = new Date(now + moveInOffset * 86_400_000);
-  const moveInIso = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(moveIn);
 
   const done = () => router.replace("/bookings");
 
@@ -335,17 +360,14 @@ export default function RequestScreen() {
                 />
               ))}
             </View>
-            <Txt weight="bold">{tr("filters.moveIn")}</Txt>
-            <View style={[s.row, { flexWrap: "wrap" }]}>
-              {[0, 3, 7, 14, 30].map((d) => (
-                <Chip
-                  key={d}
-                  label={formatDate(locale, new Date(now + d * 86_400_000))}
-                  selected={moveInOffset === d}
-                  onPress={() => setMoveInOffset(d)}
-                />
-              ))}
-            </View>
+            <DatePicker
+              label={tr("filters.moveIn")}
+              value={moveInIso}
+              onChange={setMoveInIso}
+              min={istToday()}
+              quick={moveInQuickPicks(istToday())}
+              testID="move-in"
+            />
             <Txt weight="bold">{tr("book.stay")}</Txt>
             <View style={[s.row, { flexWrap: "wrap" }]}>
               {([1, 3, 6, 12] as const).map((m) => (
@@ -450,6 +472,12 @@ export default function RequestScreen() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.surface },
   pad: { padding: 16, gap: 12 },
+  guestSummary: {
+    gap: 2,
+    padding: 12,
+    borderRadius: tokens.radius.card,
+    backgroundColor: color["surface-subtle"],
+  },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   switchRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
   input: {

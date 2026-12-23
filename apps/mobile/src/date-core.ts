@@ -60,3 +60,6 @@ export function monthGrid(first: string): (string | null)[][] {
   for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
   return weeks;
 }
+
+/** Move-in quick picks (This week / Next week / This month), shared with the web: see @nivasgo/i18n. */
+export { moveInQuickPicks } from "@nivasgo/i18n";

@@ -34,8 +34,8 @@ export function DatePicker({
   value: string;
   onChange: (iso: string) => void;
   min?: string;
-  /** Quick choices: a label and days from today. */
-  quick: readonly (readonly [MessageKey, number])[];
+  /** Quick choices: a label and either days from today or an ISO day. */
+  quick: readonly (readonly [MessageKey, number | string])[];
   testID?: string;
 }) {
   const { tr, locale } = useLocale();
@@ -54,7 +54,7 @@ export function DatePicker({
       </Txt>
       <View style={s.rowWrap}>
         {quick.map(([key, days]) => {
-          const day = addDays(today, days);
+          const day = typeof days === "string" ? days : addDays(today, days);
           return (
             <Chip
               key={key}

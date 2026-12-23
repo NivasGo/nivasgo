@@ -13,13 +13,22 @@ import {
 import { router } from "expo-router";
 import { Image, PixelRatio, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Icon, type IconName } from "@/Icon";
+import { coverHeight, linesFor, pagePadding, SHRINK_TO } from "@/layout-core";
 import { acText, transitText, typeWho } from "@/listing-text";
 import { useLocale } from "@/locale";
 import { pickPhotoUrl } from "@/photo-core";
-import { color, tokens } from "@/theme";
+import { color, font, tokens } from "@/theme";
 import { Txt } from "@/ui";
 
 export { typeWho };
+
+/** "From ₹6,000 per bed / month, meals included" as one string (to judge whether it fits a line). */
+function priceLine(locale: Locale, card: Card, from: boolean): string {
+  const price = formatPaise(card.rent_from_paise ?? 0);
+  return `${from ? t(locale, "result.fromRent", { price }) : price} ${t(locale, "card.aMonth")}${
+    from && card.food_included ? `, ${t(locale, "result.mealsIncluded")}` : ""
+  }`;
+}
 
 function ratingLine(locale: Locale, card: Pick<Card, "rating" | "review_count">): string | null {
   if (card.rating == null || !card.review_count) return null;
@@ -32,9 +41,11 @@ function ratingLine(locale: Locale, card: Pick<Card, "rating" | "review_count">)
 function Cover({ card }: { card: Card }) {
   const { locale } = useLocale();
   const photo = card.cover_photo;
-  const { width } = useWindowDimensions(); // a card photo is about as wide as the screen
+  const { width, height } = useWindowDimensions(); // a card photo is about as wide as the screen
+  // Lower on a short window, so the whole first card (photo, name, price, facts) shows on a small phone.
+  const cover = coverHeight(width - 2 * pagePadding(width), height);
   return (
-    <View style={s.photo}>
+    <View style={[s.photo, { height: cover }]}>
       {photo ? (
         <Image
           source={{ uri: pickPhotoUrl(photo, width, PixelRatio.get()) }}
@@ -71,6 +82,8 @@ function cardLabel(locale: Locale, card: Card): string {
  */
 export function ListingCard({ card }: { card: Card }) {
   const { locale } = useLocale();
+  const { width } = useWindowDimensions();
+  const pad = bodyPad(width);
   const rating = ratingLine(locale, card);
   return (
     <Pressable
@@ -80,7 +93,7 @@ export function ListingCard({ card }: { card: Card }) {
       style={s.card}
     >
       <Cover card={card} />
-      <View style={s.body}>
+      <View style={{ padding: pad, gap: Math.round(pad / 4) }}>
         <View style={s.between}>
           <Txt size="label" tone="accent" style={{ flexShrink: 1 }}>
             {typeWho(locale, card)}
@@ -91,11 +104,30 @@ export function ListingCard({ card }: { card: Card }) {
             </Txt>
           )}
         </View>
-        <Txt size="h3">{card.name}</Txt>
+        <CardName locale={locale} name={card.name} room={width - 2 * (pagePadding(width) + pad)} />
         {card.transit && <Transit locale={locale} transit={card.transit} />}
-        <Bottom locale={locale} card={card} />
+        <Bottom locale={locale} card={card} room={width - 2 * (pagePadding(width) + pad)} />
       </View>
     </Pressable>
+  );
+}
+
+/** Padding inside a card, from the screen width (a share of the page padding). */
+const bodyPad = (width: number) => Math.round(pagePadding(width) * 0.8);
+
+/** The property name: one line (shrinking a little) when it fits, else it wraps cleanly; the card opens it in full. */
+function CardName({ locale, name, room }: { locale: Locale; name: string; room: number }) {
+  const size = font(locale, "regular", "h3").fontSize;
+  const lines = linesFor(name, locale, size, room, 2);
+  return (
+    <Txt
+      size="h3"
+      numberOfLines={lines}
+      adjustsFontSizeToFit={lines === 1}
+      minimumFontScale={SHRINK_TO}
+    >
+      {name}
+    </Txt>
   );
 }
 
@@ -110,11 +142,31 @@ function Transit({ locale, transit }: { locale: Locale; transit: NonNullable<Car
   );
 }
 
-function Bottom({ locale, card, from = false }: { locale: Locale; card: Card; from?: boolean }) {
+function Bottom({
+  locale,
+  card,
+  room,
+  from = false,
+}: {
+  locale: Locale;
+  card: Card;
+  /** Width the text has, to give the price line one line when it fits. */
+  room: number;
+  from?: boolean;
+}) {
+  const priceText = card.rent_from_paise != null ? priceLine(locale, card, from) : "";
+  const lines = linesFor(priceText, locale, font(locale, "regular", "small").fontSize, room);
   return (
     <View style={[s.bottom, from && s.rule]}>
       {card.rent_from_paise != null && (
-        <Txt size="small" tone="muted">
+        <Txt
+          size="small"
+          tone="muted"
+          style={s.fullRow}
+          numberOfLines={lines}
+          adjustsFontSizeToFit={lines === 1}
+          minimumFontScale={SHRINK_TO}
+        >
           <Txt size="lead" weight="semibold" style={s.price}>
             {from
               ? t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })
@@ -157,6 +209,9 @@ function Bottom({ locale, card, from = false }: { locale: Locale; card: Card; fr
  */
 export function ResultCard({ card, fromName }: { card: Card; fromName?: string | null }) {
   const { locale } = useLocale();
+  const { width } = useWindowDimensions();
+  const pad = bodyPad(width);
+  const room = width - 2 * (pagePadding(width) + pad);
   const rating = ratingLine(locale, card);
   const facts: { icon: IconName; text: string }[] = [
     ...(card.meals.length
@@ -202,18 +257,21 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
           </View>
         )}
       </View>
-      <View style={s.resultBody}>
+      <View style={{ padding: pad, gap: Math.round(pad / 2) }}>
         <View style={[s.between, { alignItems: "flex-start" }]}>
           <View style={{ flex: 1, gap: 2 }}>
-            <Txt size="label" tone="accent">
-              {typeWho(locale, card)}
-            </Txt>
-            {rating && (
-              <Txt size="label" tone="muted" weight="medium">
-                {rating}
+            {/* Kind and who, and the rating beside it when they fit; they wrap under each other when not. */}
+            <View style={s.between}>
+              <Txt size="label" tone="accent" style={{ flexShrink: 1 }}>
+                {typeWho(locale, card)}
               </Txt>
-            )}
-            <Txt size="h3">{card.name}</Txt>
+              {rating && (
+                <Txt size="label" tone="muted" weight="medium">
+                  {rating}
+                </Txt>
+              )}
+            </View>
+            <CardName locale={locale} name={card.name} room={room - (safety ? 72 : 0)} />
           </View>
           {safety && (
             <View
@@ -251,7 +309,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
             </View>
           ))}
         </View>
-        <Bottom locale={locale} card={card} from />
+        <Bottom locale={locale} card={card} room={room} from />
       </View>
     </Pressable>
   );
@@ -266,7 +324,6 @@ const s = StyleSheet.create({
     overflow: "hidden",
   },
   photo: {
-    aspectRatio: 4 / 3,
     backgroundColor: color["surface-subtle"],
     justifyContent: "center",
     alignItems: "center",
@@ -289,8 +346,6 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 2,
   },
-  body: { padding: 16, gap: 4 },
-  resultBody: { padding: 16, gap: 8 },
   between: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -308,6 +363,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
+  fullRow: { width: "100%" },
   bottom: {
     flexDirection: "row",
     flexWrap: "wrap",

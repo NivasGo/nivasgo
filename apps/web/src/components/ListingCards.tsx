@@ -214,7 +214,7 @@ export function ResultRow({
   return (
     <article className="relative flex flex-col overflow-hidden rounded-card border border-line bg-surface md:flex-row">
       {/* overflow-hidden + a block link: a portrait cover used to stretch the box (aspect-ratio grows with content). */}
-      <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-surface-subtle md:aspect-auto md:h-[13.125rem] md:w-[17.5rem]">
+      <div className="relative h-[clamp(7.5rem,22svh,16rem)] shrink-0 overflow-hidden bg-surface-subtle md:h-[13.125rem] md:w-[17.5rem]">
         <Link href={href} tabIndex={-1} aria-hidden="true" className="block size-full">
           <Cover card={card} locale={locale} className="" />
         </Link>
@@ -232,7 +232,7 @@ export function ResultRow({
           </span>
         )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+      <div className="@container flex min-w-0 flex-1 flex-col gap-2 p-3 sm:p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-0.5">
             <p className="flex flex-wrap items-center gap-x-3 text-label">
@@ -243,7 +243,7 @@ export function ResultRow({
                 </span>
               )}
             </p>
-            <h2 className="type-h3">
+            <h2 className="type-h3 max-md:text-[length:clamp(1.0625rem,5.2cqi,1.1875rem)]">
               <Link
                 href={href}
                 className="inline-flex min-h-11 items-center text-ink no-underline after:absolute after:inset-0 hover:text-ink-hover"
@@ -290,7 +290,7 @@ export function ResultRow({
         </ul>
         <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-line pt-3">
           {card.rent_from_paise != null ? (
-            <p className="text-small text-ink-muted">
+            <p className="text-[length:clamp(0.8125rem,3.9cqi,0.9375rem)] text-ink-muted max-md:basis-full">
               <b className="text-lead font-semibold tabular-nums text-ink">
                 {t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })}
               </b>{" "}

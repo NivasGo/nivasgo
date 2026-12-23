@@ -8,11 +8,21 @@ import {
 import { errorMessage, formatDate, formatPaise, type MessageKey } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
+import {
+  FlatList,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { DatePicker } from "@/DatePicker";
+import { istToday, moveInQuickPicks } from "@/date-core";
 import { PlaceRow } from "@/PlaceRow";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DistanceFrom, type From } from "@/DistanceFrom";
 import { ResultCard } from "@/ListingCard";
+import { NARROW_WIDTH, pagePadding } from "@/layout-core";
 import { placeName } from "@/listing-text";
 import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
@@ -22,7 +32,6 @@ import {
   activeFilterCount,
   currentBudget,
   hasDistanceFrom,
-  istDatePlus,
   KINDS,
   moreFilterCount,
   replaceParams,
@@ -36,7 +45,6 @@ import { Button, StateView, Txt } from "@/ui";
 
 type Sort = NonNullable<SearchQuery["sort"]>;
 const SORTS: Sort[] = ["relevance", "rent", "updated", "rating", "distance"];
-const MOVE_IN_DAYS = [0, 7, 14, 30];
 type ChipSheet = "kind" | "who" | "budget" | "room" | "food" | "move" | "sort" | "more" | null;
 
 /**
@@ -50,6 +58,10 @@ type ChipSheet = "kind" | "who" | "budget" | "room" | "food" | "move" | "sort" |
  */
 export default function Search() {
   const { locale, tr } = useLocale();
+  const { width } = useWindowDimensions();
+  const pad = pagePadding(width);
+  // A smaller heading on a narrow phone, so the first result card is on the first screen.
+  const headingRole = width < NARROW_WIDTH ? "h3" : "h2";
   const params = useLocalSearchParams<Params>();
   const cityCtx = useCity();
   const key = JSON.stringify(params);
@@ -178,7 +190,6 @@ export default function Search() {
   const sorts = SORTS.filter((x) => x !== "distance" || anchored);
   const more = moreFilterCount(query);
   const activeCount = activeFilterCount(query);
-  const [now] = useState(() => new Date());
 
   const typeLabel = query.kind ? tr(`kinds.${query.kind}`) : tr("kinds.any");
   const title = page?.anchor
@@ -205,7 +216,7 @@ export default function Search() {
 
   return (
     <SafeAreaView style={s.screen} edges={["left", "right"]}>
-      <View style={s.header}>
+      <View style={[s.header, { paddingHorizontal: pad, paddingVertical: pad / 2, gap: pad / 2 }]}>
         <TextInput
           {...TEXT_SCALING}
           value={text}
@@ -232,15 +243,32 @@ export default function Search() {
             ))}
           </View>
         )}
-        {/* One button; the chips (wrapping, never cut off at the edge, "More filters" last) open under it. */}
-        <FilterChip
-          label={activeCount ? tr("filters.count", { count: activeCount }) : tr("filters.title")}
-          active={activeCount > 0}
-          caret={false}
-          onPress={() => setShowFilters((v) => !v)}
-          testID="filters-toggle"
-          expanded={showFilters}
-        />
+        {/* One compact row: Filters (its chips open under it), Distance from, Sort; they wrap, never cut off. */}
+        <View style={s.chips} accessibilityLabel={tr("chip.label")}>
+          <FilterChip
+            label={activeCount ? tr("filters.count", { count: activeCount }) : tr("filters.title")}
+            active={activeCount > 0}
+            caret={false}
+            onPress={() => setShowFilters((v) => !v)}
+            testID="filters-toggle"
+            expanded={showFilters}
+          />
+          <DistanceFrom
+            city={query.city}
+            current={query}
+            fromName={page?.from ?? null}
+            onChange={setFrom}
+          />
+          <FilterChip
+            label={
+              query.sort
+                ? `${tr("sort.label")}: ${tr(`sort.${query.sort}` as MessageKey)}`
+                : tr("sort.label")
+            }
+            active={!!query.sort}
+            onPress={() => setSheet("sort")}
+          />
+        </View>
         {showFilters && (
           <View style={s.chips} accessibilityLabel={tr("chip.label")}>
             <FilterChip
@@ -312,33 +340,20 @@ export default function Search() {
           data={items}
           keyExtractor={(c) => c.id}
           renderItem={({ item }) => <ResultCard card={item} fromName={page?.cardFrom} />}
-          contentContainerStyle={s.list}
-          ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
+          contentContainerStyle={[s.list, { padding: pad, paddingBottom: pad * 2 }]}
+          ItemSeparatorComponent={() => <View style={{ height: pad }} />}
           ListHeaderComponent={
             <View style={s.listHead}>
-              <Txt size="h1" accessibilityRole="header">
+              <Txt size={headingRole} accessibilityRole="header">
                 {title}
               </Txt>
               {page && (
-                <Txt tone="muted">
+                <Txt size="small" tone="muted">
                   {page.listings === 1
                     ? tr("search.summaryOne", { beds: page.beds })
                     : tr("search.summary", { listings: page.listings, beds: page.beds })}
                 </Txt>
               )}
-              <View style={s.tools}>
-                <DistanceFrom
-                  city={query.city}
-                  current={query}
-                  fromName={page?.from ?? null}
-                  onChange={setFrom}
-                />
-                <FilterChip
-                  label={`${tr("sort.label")}: ${tr(`sort.${query.sort ?? "relevance"}` as MessageKey)}`}
-                  active={false}
-                  onPress={() => setSheet("sort")}
-                />
-              </View>
             </View>
           }
           ListEmptyComponent={
@@ -479,17 +494,14 @@ export default function Search() {
           on={!query.move_in}
           onPress={() => (setSheet(null), apply({ move_in: undefined }))}
         />
-        {MOVE_IN_DAYS.map((n) => {
-          const d = istDatePlus(now, n);
-          return (
-            <Option
-              key={d}
-              label={dayLabel(d)}
-              on={query.move_in === d}
-              onPress={() => (setSheet(null), apply({ move_in: d }))}
-            />
-          );
-        })}
+        <DatePicker
+          label={tr("filters.moveIn")}
+          value={query.move_in ?? istToday()}
+          onChange={(d) => (setSheet(null), apply({ move_in: d }))}
+          min={istToday()}
+          quick={moveInQuickPicks(istToday())}
+          testID="move-in"
+        />
       </Sheet>
       <Sheet open={sheet === "sort"} onClose={() => setSheet(null)} title={tr("sort.label")}>
         {sorts.map((x) => (
@@ -627,10 +639,6 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   header: {
     backgroundColor: color.surface,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 8,
-    gap: 10,
     borderBottomWidth: 1,
     borderBottomColor: color.line,
   },
@@ -660,9 +668,8 @@ const s = StyleSheet.create({
   },
   toggle: { alignSelf: "flex-start" },
   chipOn: { backgroundColor: color.ink, borderColor: color.ink },
-  list: { padding: 16, paddingBottom: 32 },
-  listHead: { gap: 4, marginBottom: 16 },
-  tools: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
+  list: {},
+  listHead: { gap: 2, marginBottom: 12 },
   empty: {
     gap: 4,
     padding: 24,

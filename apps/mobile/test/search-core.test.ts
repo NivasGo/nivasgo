@@ -4,6 +4,7 @@ import {
   currentBudget,
   daysSince,
   firstOpenRoom,
+  isFullRoom,
   istDayKey,
   menuDays,
   nearestLocality,
@@ -105,14 +106,22 @@ describe("use my location", () => {
 });
 
 describe("listing", () => {
-  it("opens on the cheapest room with a bed", () => {
-    const rooms = [
-      { available_beds: 1, rent_paise: 900000 },
-      { available_beds: 1, rent_paise: 750000 },
-      { available_beds: 0, rent_paise: 700000 },
-    ];
-    expect(firstOpenRoom(rooms)).toBe(1);
-    expect(firstOpenRoom([{ available_beds: 0, rent_paise: 1 }])).toBe(0);
+  it("opens on the first room with a bed, skipping full ones", () => {
+    expect(
+      firstOpenRoom([{ available_beds: 0 }, { available_beds: 2 }, { available_beds: 1 }]),
+    ).toBe(1);
+    expect(firstOpenRoom([{ available_beds: 1 }, { available_beds: 3 }])).toBe(0);
+  });
+  it("falls back to a room that isn't confirmed full, then the first", () => {
+    expect(firstOpenRoom([{ available_beds: 0 }, { available_beds: null }])).toBe(1);
+    expect(firstOpenRoom([{ available_beds: 0 }, { available_beds: 0 }])).toBe(0);
+    // Availability out of date: nothing is confirmed, so nothing counts as full.
+    expect(firstOpenRoom([{ available_beds: 0 }, { available_beds: 2 }], false)).toBe(0);
+  });
+  it("calls a room full only when availability is current", () => {
+    expect(isFullRoom({ available_beds: 0 })).toBe(true);
+    expect(isFullRoom({ available_beds: 0 }, false)).toBe(false);
+    expect(isFullRoom({ available_beds: null })).toBe(false);
   });
   it("keys a room type as the web does", () => {
     expect(roomKey({ sharing: 2, ac: true, attached_bath: false, rent_paise: 900000 })).toBe(

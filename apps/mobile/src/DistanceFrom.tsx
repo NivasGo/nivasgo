@@ -157,15 +157,23 @@ export function DistanceFrom({
     <>
       {fromName ? (
         <View style={[s.pill, s.pillSet]}>
-          <Icon name="pin" size={16} />
-          <Txt size="small" style={{ flexShrink: 1 }} numberOfLines={1}>
-            <Txt size="small" tone="muted">
-              {`${tr("distFrom.label")}: `}
+          {/* The name ends with "…" when long; tapping it opens the sheet, which shows it in full. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${tr("distFrom.label")}: ${fromName}`}
+            onPress={() => setOpen(true)}
+            style={s.pillMain}
+          >
+            <Icon name="pin" size={16} />
+            <Txt size="small" style={{ flexShrink: 1 }} numberOfLines={1}>
+              <Txt size="small" tone="muted">
+                {`${tr("distFrom.label")}: `}
+              </Txt>
+              <Txt size="small" weight="semibold">
+                {fromName}
+              </Txt>
             </Txt>
-            <Txt size="small" weight="semibold">
-              {fromName}
-            </Txt>
-          </Txt>
+          </Pressable>
           {user && !saved.loading && !alreadySaved && (
             <Pressable
               accessibilityRole="button"
@@ -201,13 +209,8 @@ export function DistanceFrom({
           testID="distance-from"
         >
           <Icon name="pin" size={16} />
-          <Txt size="small" style={{ flexShrink: 1 }}>
-            <Txt size="small" tone="muted">
-              {`${tr("distFrom.label")}: `}
-            </Txt>
-            <Txt size="small" weight="semibold">
-              {tr("distFrom.add")}
-            </Txt>
+          <Txt size="small" weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>
+            {tr("distFrom.label")}
           </Txt>
         </Pressable>
       )}
@@ -217,6 +220,7 @@ export function DistanceFrom({
         </Txt>
       )}
       <Sheet open={open} onClose={() => setOpen(false)} title={tr("distFrom.label")}>
+        <Txt tone="muted">{fromName ?? tr("distFrom.add")}</Txt>
         <Pressable
           accessibilityRole="button"
           onPress={locateMe}
@@ -312,6 +316,13 @@ const s = StyleSheet.create({
   },
   pillAdd: { borderStyle: "dashed", borderColor: color["line-input"], paddingRight: 14 },
   pillSet: { borderColor: color.ink },
+  pillMain: {
+    flexShrink: 1,
+    minHeight: tokens.touchTarget,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
   save: { minHeight: tokens.touchTarget, justifyContent: "center", paddingHorizontal: 6 },
   x: {
     width: tokens.touchTarget,
