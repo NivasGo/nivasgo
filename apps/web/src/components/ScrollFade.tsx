@@ -37,16 +37,19 @@ export function ScrollFade({
     ro.observe(el);
     return () => ro.disconnect();
   }, [measure]);
+  const fade = `linear-gradient(to right, transparent 0, black ${edge.start ? "2rem" : "0"}, black calc(100% - ${edge.end ? "2rem" : "0px"}), transparent 100%)`;
+  // The mask clips and stacks everything inside it, so with phoneOnly it applies only below sm: wider windows keep
+  // Distance from's popup unclipped and clickable.
+  const mask = phoneOnly
+    ? "max-sm:[mask-image:var(--fade)] max-sm:[-webkit-mask-image:var(--fade)]"
+    : "[mask-image:var(--fade)] [-webkit-mask-image:var(--fade)]";
   return (
     <div
       ref={ref}
       onScroll={measure}
       {...aria}
-      className={`${phoneOnly ? "max-sm:overflow-x-auto" : "overflow-x-auto"} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}
-      style={{
-        maskImage: `linear-gradient(to right, transparent 0, black ${edge.start ? "2rem" : "0"}, black calc(100% - ${edge.end ? "2rem" : "0px"}), transparent 100%)`,
-        WebkitMaskImage: `linear-gradient(to right, transparent 0, black ${edge.start ? "2rem" : "0"}, black calc(100% - ${edge.end ? "2rem" : "0px"}), transparent 100%)`,
-      }}
+      className={`${phoneOnly ? "max-sm:overflow-x-auto" : "overflow-x-auto"} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${mask} ${className}`}
+      style={{ ["--fade" as string]: fade }}
     >
       {children}
     </div>
