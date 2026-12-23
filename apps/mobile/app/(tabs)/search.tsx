@@ -255,9 +255,12 @@ export default function Search() {
             placeholderTextColor={color["ink-muted"]}
             accessibilityLabel={tr("search.box")}
             returnKeyType="search"
-            onSubmitEditing={() => {
+            // Search what the box shows, not the last typed state (it can lag behind fast deletes).
+            onSubmitEditing={(e) => {
+              const q = e.nativeEvent.text.trim();
+              setText(q);
               setPlaces([]);
-              apply({ q: text.trim() || undefined, locality: undefined, landmark: undefined });
+              apply({ q: q || undefined, locality: undefined, landmark: undefined });
             }}
             // No fixed line height in a text field: Android clips Telugu vowel signs at the top when the font is large.
             style={[
