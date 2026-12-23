@@ -1078,7 +1078,8 @@ def refresh_demo(conn: psycopg.Connection) -> int:
     also wipe the real QA accounts. Only rows that are seed demo listings change; everything else stays."""
     changed = 0
     for i, (oi, name, kind, policy, locality, city, _lat, _lng, food, _base) in enumerate(PROPERTIES):
-        description = listing_content(i, name, kind, food, OPERATORS[oi]["owner"], policy, locality, city)["description"]
+        content = listing_content(i, name, kind, food, OPERATORS[oi]["owner"], policy, locality, city)
+        description = content["description"]
         changed += conn.execute(
             """UPDATE properties SET description = %s
                WHERE name = %s AND locality = %s AND city = %s AND address LIKE %s""",
