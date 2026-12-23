@@ -234,7 +234,8 @@ export default function Search() {
             setPlaces([]);
             apply({ q: text.trim() || undefined, locality: undefined, landmark: undefined });
           }}
-          style={[font(locale, "regular", "body"), s.input]}
+          // No fixed line height in a text field: Android clips Telugu vowel signs at the top when the font is large.
+          style={[font(locale, "regular", "body"), { lineHeight: undefined }, s.input]}
           maxLength={80}
         />
         {places.length > 0 && (
@@ -675,6 +676,7 @@ const s = StyleSheet.create({
     borderColor: color["line-input"],
     borderRadius: tokens.radius.control,
     paddingHorizontal: 14,
+    paddingVertical: tokens.layout.grid / 2,
     color: color.ink,
   },
   suggestions: {

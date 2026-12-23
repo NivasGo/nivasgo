@@ -39,7 +39,7 @@ export function Field({
           accessibilityLabel={tr(label)}
           {...input}
           secureTextEntry={secure && !shown}
-          style={[type(locale, "regular", "body"), s.input, input.style]}
+          style={[type(locale, "regular", "body"), { lineHeight: undefined }, s.input, input.style]}
         />
         {secure && (
           <Pressable

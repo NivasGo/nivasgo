@@ -29,6 +29,9 @@ export default function TabsLayout() {
     <Text
       {...TEXT_SCALING}
       numberOfLines={1}
+      // At the largest font a long Telugu name shrinks to fit its fifth of the width instead of ending in "…".
+      adjustsFontSizeToFit
+      minimumFontScale={0.7}
       style={[
         type(locale, focused ? "semibold" : "medium", "label"),
         {
