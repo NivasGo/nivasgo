@@ -3,7 +3,7 @@ import { Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocale } from "@/locale";
 import { tabIcon } from "@/TabIcon";
-import { InTabs } from "@/in-tabs";
+import { InTabs, OWN_BAR_SCREENS } from "@/in-tabs";
 import { TenantHeader } from "@/TenantHeader";
 import { color, tokens, TEXT_SCALING, useType } from "@/theme";
 
@@ -122,19 +122,10 @@ export default function TabsLayout() {
         <Tabs.Screen name="forgot-password" options={{ ...NO_TAB, title: tr("password.reset") }} />
         <Tabs.Screen name="reset-password" options={{ ...NO_TAB, title: tr("password.reset") }} />
         {/* Every other tenant screen keeps the tab bar too (hidden from it): you can always get Home. */}
-        {[
-          "listing/[slug]",
-          "request/[slug]",
-          "account/complaints",
-          "account/notifications",
-          "account/privacy",
-          "account/reviews",
-          "payment/choose",
-          "payment/[reference]",
-          "payment/upi/[ref]",
-          "report/[bookingId]",
-        ].map((name) => (
-          <Tabs.Screen key={name} name={name} options={NO_TAB} />
+        {/* The request form keeps the NivasGo header (it has no back bar of its own); the others bring their own. */}
+        <Tabs.Screen name="request/[slug]" options={NO_TAB} />
+        {OWN_BAR_SCREENS.map((name) => (
+          <Tabs.Screen key={name} name={name} options={{ ...NO_TAB, headerShown: false }} />
         ))}
       </Tabs>
     </InTabs.Provider>

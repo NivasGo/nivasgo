@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3699 to review
+## UI strings (packages/i18n/src/te.ts): 3702 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -534,6 +534,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `value.noBrokerage.title` | Zero brokerage | బ్రోకరేజ్ లేదు | |
 | `value.noBrokerage.body` | Talk to the owner directly. Pay rent by UPI. | యజమానితో నేరుగా మాట్లాడండి. అద్దె UPI ద్వారా చెల్లించండి. | |
 | `search.box` | Locality, landmark or office | ప్రాంతం, గుర్తు లేదా ఆఫీసు | |
+| `search.boxShort` | Search places | ప్రాంతం వెతకండి | |
+| `distFrom.short` | Distance | దూరం | |
+| `sort.short` | Sort | క్రమం | |
 | `search.boxHint` | Search locality, landmark or office (e.g. Gachibowli, Raheja Mindspace) | ప్రాంతం, గుర్తు లేదా ఆఫీసు వెతకండి (ఉదా. గచ్చిబౌలి, రహేజా మైండ్‌స్పేస్) | |
 | `search.suggestions` | Suggestions | సూచనలు | |
 | `search.noSuggestions` | No matching areas. Press Search to look for a place by name. | సరిపోయే ప్రాంతాలు లేవు. పేరుతో వసతి కోసం వెతకండి నొక్కండి. | |
@@ -833,7 +836,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `kf.wardenNo` | Not on site | ఇక్కడ ఉండరు | |
 | `kf.hours` | Gate & visitors | గేట్ & సందర్శకులు | |
 | `kf.gate` | Gate closes {time} | గేట్ {time}కి మూస్తారు | |
-| `kf.visitors` | Visitors {from}–{until} | సందర్శకులు {from}–{until} | |
+| `kf.visitorsRange` | Visitors {range} | సందర్శకులు {range} | |
 | `kf.visitorsUntil` | Visitors until {until} | సందర్శకులు {until} వరకు | |
 | `kf.noHours` | Ask the owner | యజమానిని అడగండి | |
 | `kf.deposit` | Deposit & notice | డిపాజిట్ & నోటీసు | |

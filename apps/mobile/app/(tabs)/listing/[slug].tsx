@@ -10,6 +10,8 @@ import {
   bedsAvailableText,
   errorMessage,
   formatClock,
+  formatClockRange,
+  formatClockShort,
   formatDayMonth,
   formatDistance,
   formatPaise,
@@ -44,6 +46,8 @@ import {
   roomKey,
   type DayKey,
 } from "@/search-core";
+import { useScreenEdges } from "@/in-tabs";
+import { factColumns } from "@/layout-core";
 import { useSession } from "@/session";
 import { Sheet } from "@/Sheet";
 import { useShortlisted } from "@/shortlist";
@@ -58,6 +62,9 @@ const ASPECTS = [
   ["owner_warden", "review.ownerWarden"],
   ["value", "review.value"],
 ] as const;
+
+/** The most of the sticky bar's width its button may take. */
+const BAR_BUTTON_SHARE = 0.55;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -85,11 +92,16 @@ export default function ListingScreen() {
   const shortlist = useShortlisted(l?.id);
   const [picked, setPicked] = useState<number | null>(null);
   const [costOpen, setCostOpen] = useState(false);
+  const edges = useScreenEdges(["top", "left", "right"]);
+  const { width: windowWidth } = useWindowDimensions();
+  // The bar's button keeps its width but never takes more than this share, so a long Telugu label wraps inside it
+  // and the price and room keep the rest.
+  const barButtonMax = windowWidth * BAR_BUTTON_SHARE;
 
   if (q.loading && !l) return <StateView state="loading" />;
   if (!l)
     return (
-      <SafeAreaView style={s.screen} edges={["left", "right"]}>
+      <SafeAreaView style={s.screen} edges={edges}>
         <StateView
           state="error"
           message={errorMessage(locale, q.error ?? "generic")}
@@ -130,7 +142,7 @@ export default function ListingScreen() {
   const city = locale === "te" ? l.city_te : l.city;
 
   return (
-    <SafeAreaView style={s.screen} edges={["left", "right"]}>
+    <SafeAreaView style={s.screen} edges={edges}>
       <View style={s.topBar}>
         <Pressable
           accessibilityRole="button"
@@ -300,13 +312,25 @@ export default function ListingScreen() {
 
       {l.rooms.length > 0 && (
         <View style={s.bar} accessibilityLabel={tr("book.bar")} testID="listing-bar">
-          <View style={{ flex: 1 }}>
+          {/* Price and room: at most two lines, shrinking to fit; a tap opens the full cost sheet. The button never gives up width. */}
+          <Pressable
+            accessibilityRole={room ? "button" : "text"}
+            accessibilityLabel={
+              room
+                ? `${tr("book.perMonth", { price: formatPaise(room.rent_paise) })}, ${roomTypeText(locale, room)}`
+                : undefined
+            }
+            disabled={!room}
+            onPress={() => setCostOpen(true)}
+            style={{ flex: 1, flexShrink: 1, minWidth: 0 }}
+            testID="bar-summary"
+          >
             {room && (
               <>
-                <Txt weight="semibold" style={s.num}>
+                <Txt weight="semibold" numberOfLines={1} style={s.num}>
                   {tr("book.perMonth", { price: formatPaise(room.rent_paise) })}
                 </Txt>
-                <Txt size="small" tone="muted" numberOfLines={2}>
+                <Txt size="small" tone="muted" numberOfLines={1}>
                   {roomTypeText(locale, room)}
                 </Txt>
               </>
@@ -316,17 +340,19 @@ export default function ListingScreen() {
                 {tr("listing.noBedsNow")}
               </Txt>
             )}
-          </View>
+          </Pressable>
           {canBook ? (
             <Button
               label={tr("requestToBook")}
               onPress={() => setCostOpen(true)}
+              style={[s.barButton, { maxWidth: barButtonMax }]}
               testID="bar-book"
             />
           ) : (
             <Button
               label={tr("scheduleVisit")}
               onPress={() => router.push(`/request/${l.slug}?type=visit`)}
+              style={[s.barButton, { maxWidth: barButtonMax }]}
               testID="bar-visit"
             />
           )}
@@ -389,6 +415,10 @@ function Carousel({ listing: l }: { listing: ListingDetail }) {
 /** The six key facts, two per row (web: a 1/2/3-column grid of icon + title + lines). */
 function KeyFacts({ listing: l }: { listing: ListingDetail }) {
   const { locale, tr } = useLocale();
+  // As many columns as the width and the phone's font size leave room for (1 to 3, like the web grid).
+  const { width } = useWindowDimensions();
+  const cell =
+    `${100 / factColumns(width, Math.min(PixelRatio.getFontScale(), tokens.maxFontScale))}%` as const;
   const allChecks = l.verification.all_checks ?? [];
   const passed = allChecks.filter((c) => c.status === "valid" || c.status === "expiring").length;
   const cctv = l.verification.cctv;
@@ -437,15 +467,14 @@ function KeyFacts({ listing: l }: { listing: ListingDetail }) {
       icon: "gate",
       title: tr("kf.hours"),
       lines: [
-        ...(l.gate_closes_at ? [tr("kf.gate", { time: formatClock(l.gate_closes_at) })] : []),
+        ...(l.gate_closes_at ? [tr("kf.gate", { time: formatClockShort(l.gate_closes_at) })] : []),
         ...(l.visitors_until
           ? [
               l.visitors_from
-                ? tr("kf.visitors", {
-                    from: formatClock(l.visitors_from),
-                    until: formatClock(l.visitors_until),
+                ? tr("kf.visitorsRange", {
+                    range: formatClockRange(l.visitors_from, l.visitors_until),
                   })
-                : tr("kf.visitorsUntil", { until: formatClock(l.visitors_until) }),
+                : tr("kf.visitorsUntil", { until: formatClockShort(l.visitors_until) }),
             ]
           : []),
       ].concat(l.gate_closes_at || l.visitors_until ? [] : [tr("kf.noHours")]),
@@ -464,20 +493,20 @@ function KeyFacts({ listing: l }: { listing: ListingDetail }) {
   return (
     <View style={s.facts} accessibilityLabel={tr("kf.title")}>
       {facts.map((f) => (
-        <View key={f.title} style={s.fact}>
-          <View style={s.factIcon}>
-            <Icon name={f.icon} size={20} tint={color.accent} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Txt size="label" tone="muted">
+        <View key={f.title} style={[s.fact, { width: cell }]}>
+          <View style={s.factHead}>
+            <View style={s.factIcon}>
+              <Icon name={f.icon} size={18} tint={color.accent} />
+            </View>
+            <Txt size="label" tone="muted" style={{ flex: 1 }}>
               {f.title}
             </Txt>
-            {f.lines.map((line) => (
-              <Txt key={line} size="small">
-                {line}
-              </Txt>
-            ))}
           </View>
+          {f.lines.map((line) => (
+            <Txt key={line} size="small">
+              {line}
+            </Txt>
+          ))}
         </View>
       ))}
     </View>
@@ -994,17 +1023,16 @@ const s = StyleSheet.create({
     overflow: "hidden",
   },
   fact: {
-    width: "50%",
-    flexDirection: "row",
-    gap: 10,
+    gap: 4,
     padding: 12,
     borderColor: color.line,
     borderBottomWidth: 1,
     borderRightWidth: 1,
   },
+  factHead: { flexDirection: "row", alignItems: "center", gap: 8 },
   factIcon: {
-    width: 40,
-    height: 40,
+    width: 32,
+    height: 32,
     borderRadius: tokens.radius.control,
     backgroundColor: color["accent-tint"],
     alignItems: "center",
@@ -1109,4 +1137,6 @@ const s = StyleSheet.create({
     backgroundColor: color.surface,
   },
   num: { fontVariant: ["tabular-nums"] },
+  /** The bar's button keeps its own width (never squeezed by the price text) and the touch-target height. */
+  barButton: { flexShrink: 0, minHeight: tokens.touchTarget },
 });

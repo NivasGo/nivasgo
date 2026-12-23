@@ -331,10 +331,13 @@ export function PhoneBookingBar({
       <span className="flex min-w-0 flex-col">
         {r && (
           <>
-            <b className="tabular-nums">
+            <b className="truncate tabular-nums">
               {t(locale, "book.perMonth", { price: formatPaise(r.rent_paise) })}
             </b>
-            <span className="text-small text-ink-muted">{roomTypeText(locale, r)}</span>
+            {/* One line (two with the price); the full text is the tooltip and the cost box below the page. */}
+            <span className="truncate text-small text-ink-muted" title={roomTypeText(locale, r)}>
+              {roomTypeText(locale, r)}
+            </span>
           </>
         )}
         {noBeds && (

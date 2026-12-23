@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3701 to review
+## UI strings (packages/i18n/src/hi.ts): 3704 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -536,6 +536,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `value.noBrokerage.title` | Zero brokerage | शून्य ब्रोकरेज | draft, needs native review | |
 | `value.noBrokerage.body` | Talk to the owner directly. Pay rent by UPI. | सीधे मालिक से बात करें। किराया UPI से दें। | draft, needs native review | |
 | `search.box` | Locality, landmark or office | इलाका, लैंडमार्क या दफ़्तर | draft, needs native review | |
+| `search.boxShort` | Search places | जगह खोजें | draft, needs native review | |
+| `distFrom.short` | Distance | दूरी | draft, needs native review | |
+| `sort.short` | Sort | क्रम | draft, needs native review | |
 | `search.boxHint` | Search locality, landmark or office (e.g. Gachibowli, Raheja Mindspace) | इलाका, लैंडमार्क या दफ़्तर खोजें (जैसे गाचीबौली, रहेजा माइंडस्पेस) | draft, needs native review | |
 | `search.suggestions` | Suggestions | सुझाव | draft, needs native review | |
 | `search.noSuggestions` | No matching areas. Press Search to look for a place by name. | कोई इलाका नहीं मिला। नाम से जगह खोजने के लिए खोजें दबाएँ। | draft, needs native review | |
@@ -835,7 +838,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `kf.wardenNo` | Not on site | साइट पर नहीं | draft, needs native review | |
 | `kf.hours` | Gate & visitors | गेट और मेहमान | draft, needs native review | |
 | `kf.gate` | Gate closes {time} | गेट {time} पर बंद | draft, needs native review | |
-| `kf.visitors` | Visitors {from}–{until} | मेहमान {from}–{until} | draft, needs native review | |
+| `kf.visitorsRange` | Visitors {range} | मेहमान {range} | draft, needs native review | |
 | `kf.visitorsUntil` | Visitors until {until} | मेहमान {until} तक | draft, needs native review | |
 | `kf.noHours` | Ask the owner | मालिक से पूछें | draft, needs native review | |
 | `kf.deposit` | Deposit & notice | डिपॉज़िट और नोटिस | draft, needs native review | |

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { MoveInPicker } from "@/components/MoveInPicker";
+import { ScrollFade } from "@/components/ScrollFade";
 import { PlacePicker, type PickerCity } from "@/components/PlacePicker";
 import { KINDS, type Kind } from "@/lib/kinds";
 
@@ -76,10 +77,10 @@ export function HomeSearch({
 
   return (
     <div className="flex flex-col rounded-search bg-surface shadow-card">
-      <div
+      <ScrollFade
         role="radiogroup"
         aria-label={tr("home.search.kind")}
-        className="flex flex-wrap gap-2 border-b border-line p-3 md:gap-1 md:px-5 md:py-0"
+        className="flex flex-nowrap gap-2 border-b border-line p-3 md:gap-1 md:px-5 md:py-0"
       >
         {tabs.map((tab) => {
           const on = kind === tab.value;
@@ -90,7 +91,7 @@ export function HomeSearch({
               role="radio"
               aria-checked={on}
               onClick={() => setKind(tab.value)}
-              className={`flex min-h-11 items-center gap-2 rounded-chip border px-3.5 font-semibold md:min-h-12 md:rounded-none md:border-0 md:border-b-[3px] md:px-3 ${
+              className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-chip border px-3.5 font-semibold md:min-h-12 md:rounded-none md:border-0 md:border-b-[3px] md:px-3 ${
                 on
                   ? "border-ink bg-ink text-surface md:border-accent md:bg-transparent md:text-ink"
                   : "border-line text-ink-muted hover:text-ink md:border-transparent"
@@ -101,7 +102,7 @@ export function HomeSearch({
             </button>
           );
         })}
-      </div>
+      </ScrollFade>
       <form
         role="search"
         onSubmit={(e) => {

@@ -11,7 +11,14 @@ import { Txt } from "@/ui";
  * The one language control, the same everywhere: a globe and the current language in a pill; tapping it opens
  * a sheet with English, తెలుగు and हिन्दी. `onDark` for the dark owner/auth header.
  */
-export function LanguageSelector({ onDark = false }: { onDark?: boolean }) {
+export function LanguageSelector({
+  onDark = false,
+  compact = false,
+}: {
+  onDark?: boolean;
+  /** No chevron: shares a header row with another control (the Home city pill). */
+  compact?: boolean;
+}) {
   const { locale, setLocale, tr } = useLocale();
   const [open, setOpen] = useState(false);
   const ink = onDark ? color.surface : color.ink;
@@ -21,14 +28,18 @@ export function LanguageSelector({ onDark = false }: { onDark?: boolean }) {
         accessibilityRole="button"
         accessibilityLabel={tr("language.current", { name: localeNames[locale] })}
         onPress={() => setOpen(true)}
-        style={[st.pill, onDark && { borderColor: color["on-ink-muted"] }]}
+        style={[
+          st.pill,
+          compact && st.pillCompact,
+          onDark && { borderColor: color["on-ink-muted"] },
+        ]}
         testID="language-selector"
       >
         <Icon name="globe" size={18} tint={ink} />
         <Txt size="small" weight="medium" numberOfLines={1} style={{ color: ink, flexShrink: 1 }}>
           {localeNames[locale]}
         </Txt>
-        <Icon name="chevron-down" size={16} tint={ink} />
+        {!compact && <Icon name="chevron-down" size={16} tint={ink} />}
       </Pressable>
       <Sheet open={open} onClose={() => setOpen(false)} title={tr("language.switch")}>
         {locales.map((l) => (
@@ -49,6 +60,7 @@ export function LanguageSelector({ onDark = false }: { onDark?: boolean }) {
 }
 
 const st = StyleSheet.create({
+  pillCompact: { maxWidth: undefined, flexShrink: 0 },
   pill: {
     minHeight: tokens.touchTarget,
     maxWidth: "60%",

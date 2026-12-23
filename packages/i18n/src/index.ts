@@ -351,6 +351,22 @@ export function formatClock(hhmm: string): string {
 }
 
 /**
+ * "10 AM" / "8:30 PM": like formatClock without ":00", and the space before AM/PM is a no-break space so a time
+ * never splits across lines.
+ */
+export function formatClockShort(hhmm: string): string {
+  const [h = 0, m = 0] = hhmm.split(":").map(Number);
+  const hour = h % 12 === 0 ? 12 : h % 12;
+  const mins = m === 0 ? "" : `:${String(m).padStart(2, "0")}`;
+  return `${hour}${mins}\u00a0${h >= 12 ? "PM" : "AM"}`;
+}
+
+/** "10 AM–8 PM" (en dash, no spaces, a word joiner after the dash): a time range that stays on one line. */
+export function formatClockRange(from: string, until: string): string {
+  return `${formatClockShort(from)}\u2013\u2060${formatClockShort(until)}`;
+}
+
+/**
  * "+91 90008 29660" from an Indian mobile in E.164 ("+919000829660") or 10 digits. Anything else comes
  * back unchanged (never throws on unexpected input).
  */

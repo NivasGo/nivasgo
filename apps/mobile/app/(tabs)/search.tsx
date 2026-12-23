@@ -10,6 +10,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   FlatList,
+  PixelRatio,
   Pressable,
   StyleSheet,
   TextInput,
@@ -22,7 +23,8 @@ import { PlaceRow } from "@/PlaceRow";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DistanceFrom, type From } from "@/DistanceFrom";
 import { ResultCard } from "@/ListingCard";
-import { NARROW_WIDTH, SHORT_HEIGHT, pagePadding } from "@/layout-core";
+import { SideScroll } from "@/SideScroll";
+import { joinPhrases, pagePadding } from "@/layout-core";
 import { placeName } from "@/listing-text";
 import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
@@ -58,11 +60,15 @@ type ChipSheet = "kind" | "who" | "budget" | "room" | "food" | "move" | "sort" |
  */
 export default function Search() {
   const { locale, tr } = useLocale();
-  const { width, height } = useWindowDimensions();
-  const short = height < SHORT_HEIGHT;
+  const { width } = useWindowDimensions();
   const pad = pagePadding(width);
-  // A smaller heading on a narrow phone, so the first result card is on the first screen.
-  const headingRole = width < NARROW_WIDTH ? "h3" : "h2";
+  // The search box is the first item of the chip row: about half the screen, wider with a bigger font.
+  const searchWidth = Math.round(
+    Math.min(
+      width * 0.5 * Math.min(PixelRatio.getFontScale(), tokens.maxFontScale),
+      width - pad * 2,
+    ),
+  );
   const params = useLocalSearchParams<Params>();
   const cityCtx = useCity();
   const key = JSON.stringify(params);
@@ -205,6 +211,15 @@ export default function Search() {
           place: cityName,
         });
 
+  const summary = page
+    ? page.listings === 1
+      ? tr("search.summaryOne", { beds: page.beds })
+      : tr("search.summary", { listings: page.listings, beds: page.beds })
+    : "";
+  // The heading may wrap between words; the count's phrases never split ("73 beds available" stays together).
+  const lead = cityName && !title.includes(cityName) ? `${cityName} · ${title}` : title;
+  const headingLine = summary ? `${lead}\u00a0· ${joinPhrases(summary.split(" · "))}` : lead;
+
   const setFrom = (from: From | null) =>
     apply({
       from_locality: from?.from_locality ?? undefined,
@@ -218,35 +233,33 @@ export default function Search() {
   return (
     <SafeAreaView style={s.screen} edges={["left", "right"]}>
       <View style={[s.header, { paddingHorizontal: pad, paddingVertical: pad / 2, gap: pad / 2 }]}>
-        <TextInput
-          {...TEXT_SCALING}
-          value={text}
-          onChangeText={(v) => {
-            setText(v);
-            if (v.trim().length < 2) setPlaces([]);
-          }}
-          autoFocus={params.focus === "1"}
-          placeholder={tr("search.box")}
-          placeholderTextColor={color["ink-muted"]}
-          accessibilityLabel={tr("search.box")}
-          returnKeyType="search"
-          onSubmitEditing={() => {
-            setPlaces([]);
-            apply({ q: text.trim() || undefined, locality: undefined, landmark: undefined });
-          }}
-          // No fixed line height in a text field: Android clips Telugu vowel signs at the top when the font is large.
-          style={[font(locale, "regular", "body"), { lineHeight: undefined }, s.input]}
-          maxLength={80}
-        />
-        {places.length > 0 && (
-          <View style={s.suggestions} accessibilityRole="list">
-            {places.map((p) => (
-              <PlaceRow key={`${p.kind}${p.slug ?? p.ref}`} place={p} q={text} onPick={choose} />
-            ))}
-          </View>
-        )}
-        {/* One compact row: Filters (its chips open under it), Distance from, Sort; they wrap, never cut off. */}
-        <View style={[s.chips, s.chipsOneRow]} accessibilityLabel={tr("chip.label")}>
+        {/* One compact row that scrolls sideways (fade at the edge): search, Filters, Distance, Sort. */}
+        <SideScroll gap={pad / 2} accessibilityLabel={tr("chip.label")}>
+          <TextInput
+            {...TEXT_SCALING}
+            value={text}
+            onChangeText={(v) => {
+              setText(v);
+              if (v.trim().length < 2) setPlaces([]);
+            }}
+            autoFocus={params.focus === "1"}
+            placeholder={tr("search.boxShort")}
+            placeholderTextColor={color["ink-muted"]}
+            accessibilityLabel={tr("search.box")}
+            returnKeyType="search"
+            onSubmitEditing={() => {
+              setPlaces([]);
+              apply({ q: text.trim() || undefined, locality: undefined, landmark: undefined });
+            }}
+            // No fixed line height in a text field: Android clips Telugu vowel signs at the top when the font is large.
+            style={[
+              font(locale, "regular", "body"),
+              { lineHeight: undefined, width: searchWidth },
+              s.input,
+            ]}
+            maxLength={80}
+            testID="search-box"
+          />
           <FilterChip
             label={activeCount ? tr("filters.count", { count: activeCount }) : tr("filters.title")}
             active={activeCount > 0}
@@ -264,13 +277,21 @@ export default function Search() {
           <FilterChip
             label={
               query.sort
-                ? `${tr("sort.label")}: ${tr(`sort.${query.sort}` as MessageKey)}`
-                : tr("sort.label")
+                ? `${tr("sort.short")}: ${tr(`sort.${query.sort}` as MessageKey)}`
+                : tr("sort.short")
             }
+            accessibilityLabel={tr("sort.label")}
             active={!!query.sort}
             onPress={() => setSheet("sort")}
           />
-        </View>
+        </SideScroll>
+        {places.length > 0 && (
+          <View style={s.suggestions} accessibilityRole="list">
+            {places.map((p) => (
+              <PlaceRow key={`${p.kind}${p.slug ?? p.ref}`} place={p} q={text} onPick={choose} />
+            ))}
+          </View>
+        )}
         {showFilters && (
           <View style={s.chips} accessibilityLabel={tr("chip.label")}>
             <FilterChip
@@ -346,34 +367,10 @@ export default function Search() {
           ItemSeparatorComponent={() => <View style={{ height: pad }} />}
           ListHeaderComponent={
             <View style={s.listHead}>
-              {short ? (
-                // A short screen: the heading and its summary run on as one line that wraps.
-                <Txt weight="semibold" accessibilityRole="header">
-                  {title}
-                  {page && (
-                    <Txt size="small" tone="muted">
-                      {` · ${
-                        page.listings === 1
-                          ? tr("search.summaryOne", { beds: page.beds })
-                          : tr("search.summary", { listings: page.listings, beds: page.beds })
-                      }`}
-                    </Txt>
-                  )}
-                </Txt>
-              ) : (
-                <>
-                  <Txt size={headingRole} accessibilityRole="header">
-                    {title}
-                  </Txt>
-                  {page && (
-                    <Txt size="small" tone="muted">
-                      {page.listings === 1
-                        ? tr("search.summaryOne", { beds: page.beds })
-                        : tr("search.summary", { listings: page.listings, beds: page.beds })}
-                    </Txt>
-                  )}
-                </>
-              )}
+              {/* City, heading and count as one small line that wraps only between phrases. */}
+              <Txt size="small" tone="muted" accessibilityRole="header" testID="search-heading">
+                {headingLine}
+              </Txt>
             </View>
           }
           ListEmptyComponent={
@@ -555,8 +552,10 @@ function FilterChip({
   caret = true,
   testID,
   expanded,
+  accessibilityLabel,
 }: {
   label: string;
+  accessibilityLabel?: string;
   active: boolean;
   onPress: () => void;
   caret?: boolean;
@@ -570,6 +569,7 @@ function FilterChip({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: active, ...(expanded === undefined ? {} : { expanded }) }}
       onPress={onPress}
       style={[
@@ -580,7 +580,7 @@ function FilterChip({
       ]}
       testID={testID}
     >
-      <Txt weight="semibold" tone={active ? "onPrimary" : "ink"} numberOfLines={1}>
+      <Txt weight="semibold" tone={active ? "onPrimary" : "ink"}>
         {expanded !== undefined ? `${label} ${expanded ? "▴" : "▾"}` : caret ? `${label} ▾` : label}
       </Txt>
     </Pressable>

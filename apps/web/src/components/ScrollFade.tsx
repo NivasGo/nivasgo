@@ -1,0 +1,51 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+
+/**
+ * A row that scrolls sideways when it doesn't fit (chips): nothing wraps away or is cut off, and the edge that has
+ * more content past it fades out as a hint to swipe. The fade is a CSS mask, sized in rem, and only present while
+ * there is something past that edge.
+ */
+export function ScrollFade({
+  children,
+  className = "",
+  ...aria
+}: {
+  children: ReactNode;
+  className?: string;
+  role?: string;
+  "aria-label"?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edge, setEdge] = useState({ start: false, end: false });
+  const measure = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const start = el.scrollLeft > 2;
+    const end = el.scrollWidth - el.clientWidth - el.scrollLeft > 2;
+    setEdge((old) => (old.start === start && old.end === end ? old : { start, end }));
+  }, []);
+  useEffect(() => {
+    measure();
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure]);
+  return (
+    <div
+      ref={ref}
+      onScroll={measure}
+      {...aria}
+      className={`overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}
+      style={{
+        maskImage: `linear-gradient(to right, transparent 0, black ${edge.start ? "2rem" : "0"}, black calc(100% - ${edge.end ? "2rem" : "0px"}), transparent 100%)`,
+        WebkitMaskImage: `linear-gradient(to right, transparent 0, black ${edge.start ? "2rem" : "0"}, black calc(100% - ${edge.end ? "2rem" : "0px"}), transparent 100%)`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}

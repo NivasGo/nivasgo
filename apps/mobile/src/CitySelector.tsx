@@ -10,10 +10,10 @@ import { color, font, tokens, TEXT_SCALING } from "@/theme";
 import { Txt } from "@/ui";
 
 /**
- * The city control: a pill with the current city that opens a sheet listing the cities to choose from (a
+ * The city control (in the header on Home, next to the language selector): a pill with the current city that opens a sheet listing the cities to choose from (a
  * search field above the list once it has more than CITY_SEARCH_FROM cities). Not a toggle between two.
  */
-export function CitySelector() {
+export function CitySelector({ compact = false }: { compact?: boolean } = {}) {
   const { locale, tr } = useLocale();
   const { city, setCity } = useCity();
   const cities = useApi(() => listCities({ client: publicApi }), "cities");
@@ -32,14 +32,14 @@ export function CitySelector() {
         accessibilityRole="button"
         accessibilityLabel={`${tr("city.change")}: ${current ? cityName(locale, current) : ""}`}
         onPress={() => setOpen(true)}
-        style={st.pill}
+        style={[st.pill, compact && st.compact]}
         testID="city-selector"
       >
         <Icon name="pin" size={18} />
         <Txt size="small" weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
           {current ? cityName(locale, current) : tr("city.label")}
         </Txt>
-        <Icon name="chevron-down" size={16} />
+        {!compact && <Icon name="chevron-down" size={16} />}
       </Pressable>
       <Sheet open={open} onClose={close} title={tr("city.label")}>
         {showCitySearch(all.length) && (
@@ -84,6 +84,14 @@ const st = StyleSheet.create({
     borderWidth: 1,
     borderColor: color["line-input"],
     backgroundColor: color.surface,
+  },
+  /** In the header beside the language pill: shares the row, shrinks (name ends in an ellipsis only at the very narrowest). */
+  compact: {
+    alignSelf: "center",
+    maxWidth: undefined,
+    flexShrink: 1,
+    minWidth: 0,
+    paddingHorizontal: 10,
   },
   search: {
     minHeight: tokens.touchTarget,

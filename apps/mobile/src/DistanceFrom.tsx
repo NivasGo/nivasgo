@@ -11,7 +11,7 @@ import {
 } from "@nivasgo/api-client";
 import * as Location from "expo-location";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 import { publicApi, useApi } from "@/data";
 import { Icon } from "@/Icon";
 import { placeName } from "@/listing-text";
@@ -50,6 +50,7 @@ export function DistanceFrom({
   onChange: (from: From | null) => void;
 }) {
   const { locale, tr } = useLocale();
+  const { width } = useWindowDimensions();
   const { user, withAuth } = useSession();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -165,9 +166,9 @@ export function DistanceFrom({
             style={s.pillMain}
           >
             <Icon name="pin" size={16} />
-            <Txt size="small" style={{ flexShrink: 1 }} numberOfLines={1}>
+            <Txt size="small" style={{ flexShrink: 1, maxWidth: width * 0.5 }} numberOfLines={1}>
               <Txt size="small" tone="muted">
-                {`${tr("distFrom.label")}: `}
+                {`${tr("distFrom.short")}: `}
               </Txt>
               <Txt size="small" weight="semibold">
                 {fromName}
@@ -204,13 +205,15 @@ export function DistanceFrom({
       ) : (
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={tr("distFrom.label")}
           onPress={() => setOpen(true)}
           style={[s.pill, s.pillAdd]}
           testID="distance-from"
         >
           <Icon name="pin" size={16} />
-          <Txt size="small" weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>
-            {tr("distFrom.label")}
+          {/* The short word fits the chip row; the sheet carries the full "Distance from". */}
+          <Txt size="small" weight="semibold" numberOfLines={1}>
+            {tr("distFrom.short")}
           </Txt>
         </Pressable>
       )}
@@ -303,7 +306,6 @@ export function DistanceFrom({
 
 const s = StyleSheet.create({
   pill: {
-    flexShrink: 1,
     minHeight: tokens.touchTarget,
     flexDirection: "row",
     alignItems: "center",
@@ -312,8 +314,6 @@ const s = StyleSheet.create({
     borderRadius: tokens.radius.chip,
     borderWidth: 1,
     backgroundColor: color.surface,
-    alignSelf: "flex-start",
-    maxWidth: "100%",
   },
   pillAdd: { borderStyle: "dashed", borderColor: color["line-input"], paddingRight: 14 },
   pillSet: { borderColor: color.ink },

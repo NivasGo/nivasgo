@@ -67,3 +67,37 @@ export function linesFor(
 ): number {
   return fitsOneLine(text, locale, fontSize, width) ? 1 : max;
 }
+
+/**
+ * A line of short phrases ("Hyderabad", "22 places", "73 beds available") that wraps only between phrases: the
+ * spaces inside a phrase are no-break spaces and each separator dot sticks to the phrase before it, so a word like
+ * "available" never ends up alone on a line.
+ */
+export function joinPhrases(phrases: string[]): string {
+  return phrases
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => p.replace(/ +/g, "\u00a0"))
+    .join("\u00a0\u00b7 ");
+}
+
+/** Which edges of a sideways-scrolling row have more content past them (to show a fade hint there). */
+export function fadeEdges(
+  scrollX: number,
+  contentWidth: number,
+  viewWidth: number,
+): { start: boolean; end: boolean } {
+  const slack = 2; // a couple of dp of rounding
+  return {
+    start: scrollX > slack,
+    end: contentWidth - viewWidth - scrollX > slack,
+  };
+}
+
+/** A key-facts cell is at least this wide (dp at the normal font size): its heading and lines wrap cleanly in it. */
+const FACT_CELL = 160;
+
+/** Columns for the listing's key-facts box: as many cells as fit (1 to 3), fewer as the phone's font grows. */
+export function factColumns(width: number, fontScale = 1): number {
+  return clamp(Math.floor(width / (FACT_CELL * Math.max(fontScale, 1))), 1, 3);
+}

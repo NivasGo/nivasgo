@@ -228,6 +228,13 @@ describe("listing helpers", () => {
     expect(formatDistance("en", 1240)).toBe("1.2 km");
     expect(formatClock("22:30:00")).toBe("10:30 PM");
     expect(formatClock("00:05")).toBe("12:05 AM");
+    const { formatClockRange, formatClockShort } = await import("../src/index");
+    expect(formatClockShort("10:00:00")).toBe("10\u00a0AM");
+    expect(formatClockShort("20:30")).toBe("8:30\u00a0PM");
+    // One line: no-break spaces inside each time, a word joiner after the en dash.
+    expect(formatClockRange("10:00", "20:00").replace(/\u00a0/g, " ")).toBe(
+      "10 AM\u2013\u20608 PM",
+    );
     expect(listText("en", ["2", "3"])).toBe("2 & 3");
     expect(listText("en", ["a", "b", "c"])).toBe("a, b & c");
     expect(formatDayMonth("en", "2026-12-15", now)).toBe("15 Dec");

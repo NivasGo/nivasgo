@@ -19,7 +19,7 @@ import {
 } from "react-native";
 import { placeParams, WherePicker } from "@/WherePicker";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { CitySelector } from "@/CitySelector";
+import { SideScroll } from "@/SideScroll";
 import { FooterLinks } from "@/FooterLinks";
 import { Icon, type IconName } from "@/Icon";
 import { ListingCard } from "@/ListingCard";
@@ -112,10 +112,6 @@ export default function Home() {
           />
         }
       >
-        <View style={s.top}>
-          <CitySelector />
-        </View>
-
         <ImageBackground source={BAND} style={s.band} accessible={false}>
           <View style={s.bandShade} />
           <View style={s.bandBody}>
@@ -260,11 +256,8 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
 
   return (
     <View style={s.card}>
-      <View
-        style={s.tabs}
-        accessibilityRole="radiogroup"
-        accessibilityLabel={tr("home.search.kind")}
-      >
+      {/* One row that scrolls sideways (fade at the edge) when the five kinds don't fit the width. */}
+      <SideScroll contentStyle={s.tabs} accessibilityLabel={tr("home.search.kind")}>
         {tabs.map((k) => {
           const on = kind === k;
           return (
@@ -283,7 +276,7 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
             </Pressable>
           );
         })}
-      </View>
+      </SideScroll>
       <WherePicker
         open={picker}
         onClose={() => setPicker(false)}
@@ -537,8 +530,8 @@ const s = StyleSheet.create({
     borderColor: color.line,
     overflow: "hidden",
   },
-  // The five kinds as chips that wrap onto a second row when the width is short: all reachable at a glance.
-  tabs: { flexDirection: "row", flexWrap: "wrap", gap: 8, padding: 12 },
+  // The five kinds as chips in one row that scrolls sideways when the width is short.
+  tabs: { padding: 12 },
   tab: {
     minHeight: tokens.touchTarget,
     flexDirection: "row",
