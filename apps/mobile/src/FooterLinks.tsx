@@ -22,20 +22,26 @@ export const FOOTER_LINKS: { path: string; label: MessageKey }[] = [
  */
 export function FooterLinks() {
   const { tr } = useLocale();
+  // Three links, then two: on a phone the five never wrap as four and a lone "Help".
+  const rows = [FOOTER_LINKS.slice(0, 3), FOOTER_LINKS.slice(3)];
   return (
-    <View style={st.row} accessibilityRole="menu" testID="footer-links">
-      {FOOTER_LINKS.map((l) => (
-        <Pressable
-          key={l.path}
-          accessibilityRole="link"
-          onPress={() => void Linking.openURL(`${WEB_URL}${l.path}`)}
-          style={st.link}
-          testID={`footer-${l.path.split("/").pop()}`}
-        >
-          <Txt size="small" weight="medium" style={{ color: color["accent-text"] }}>
-            {tr(l.label)}
-          </Txt>
-        </Pressable>
+    <View accessibilityRole="menu" testID="footer-links">
+      {rows.map((row) => (
+        <View key={row[0]?.path} style={st.row}>
+          {row.map((l) => (
+            <Pressable
+              key={l.path}
+              accessibilityRole="link"
+              onPress={() => void Linking.openURL(`${WEB_URL}${l.path}`)}
+              style={st.link}
+              testID={`footer-${l.path.split("/").pop()}`}
+            >
+              <Txt size="small" weight="medium" style={{ color: color["accent-text"] }}>
+                {tr(l.label)}
+              </Txt>
+            </Pressable>
+          ))}
+        </View>
       ))}
     </View>
   );

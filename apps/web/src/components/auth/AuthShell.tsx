@@ -2,7 +2,7 @@ import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { safeRedirectPath } from "@nivasgo/web-session/redirect";
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { BottomNav } from "@/components/BottomNav";
 import { LanguageMenu } from "@/components/LanguageMenu";
 import { OwnerArt } from "@/components/auth/OwnerArt";
@@ -140,14 +140,17 @@ function LegalLinks({ locale }: { locale: Locale }) {
       aria-label={t(locale, "legal.nav.title")}
       className="flex flex-wrap gap-x-4 text-small lg:hidden"
     >
-      {links.map(([href, key]) => (
-        <Link
-          key={href}
-          href={href}
-          className="flex min-h-11 min-w-11 items-center justify-center font-medium text-accent-text"
-        >
-          {t(locale, key)}
-        </Link>
+      {links.map(([href, key], i) => (
+        <Fragment key={href}>
+          {/* On phones the five links split 3 + 2, never four and a lone one. */}
+          {i === 3 && <span aria-hidden className="basis-full sm:hidden" />}
+          <Link
+            href={href}
+            className="flex min-h-11 min-w-11 items-center justify-center font-medium text-accent-text"
+          >
+            {t(locale, key)}
+          </Link>
+        </Fragment>
       ))}
     </nav>
   );

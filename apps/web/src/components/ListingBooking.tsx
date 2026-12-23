@@ -328,7 +328,7 @@ export function PhoneBookingBar({
       role="region"
       className="fixed inset-x-0 bottom-[3.5rem] z-20 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-2 md:bottom-0 lg:hidden print:hidden"
     >
-      <span className="flex min-w-0 flex-col">
+      <span className="flex max-w-[45%] shrink-0 flex-col">
         {r && (
           <>
             <b className="truncate tabular-nums">
@@ -350,7 +350,7 @@ export function PhoneBookingBar({
             ? `/listing/${slug}/request?type=book&room=${roomKey(r)}`
             : `/listing/${slug}/request?type=visit`
         }
-        className="flex h-11 shrink-0 items-center whitespace-nowrap rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:text-surface"
+        className="flex min-h-11 min-w-0 items-center justify-center rounded-chip bg-ink px-4 py-1 text-center font-semibold leading-snug text-surface no-underline hover:text-surface"
       >
         {canBook ? t(locale, "requestToBook") : t(locale, "scheduleVisit")}
       </Link>

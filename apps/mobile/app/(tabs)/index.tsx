@@ -117,12 +117,17 @@ export default function Home() {
           <View style={s.bandBody}>
             <View style={s.row}>
               <Icon name="shield" size={16} tint={color["accent-on-photo"]} />
-              <Txt size="small" weight="semibold" style={{ color: color["accent-on-photo"] }}>
+              <Txt
+                size="small"
+                weight="semibold"
+                style={{ color: color["accent-on-photo"], flexShrink: 1 }}
+              >
                 {tr("home.band.verified")}
               </Txt>
             </View>
             <Txt size="band" tone="onPrimary" accessibilityRole="header">
-              {tr("home.band.title")}
+              {/* Two even lines (the same split as the web band), never "city." alone on the second. */}
+              {`${tr("home.hero.line1")}\n${tr("home.hero.line2")}`}
             </Txt>
             <Txt tone="onPrimary">{tr("home.band.lead")}</Txt>
           </View>

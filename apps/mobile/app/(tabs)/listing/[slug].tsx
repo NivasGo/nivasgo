@@ -64,7 +64,7 @@ const ASPECTS = [
 ] as const;
 
 /** The most of the sticky bar's width its button may take. */
-const BAR_BUTTON_SHARE = 0.55;
+const BAR_BUTTON_SHARE = 0.5;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -327,7 +327,13 @@ export default function ListingScreen() {
           >
             {room && (
               <>
-                <Txt weight="semibold" numberOfLines={1} style={s.num}>
+                <Txt
+                  weight="semibold"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.75}
+                  style={s.num}
+                >
                   {tr("book.perMonth", { price: formatPaise(room.rent_paise) })}
                 </Txt>
                 <Txt size="small" tone="muted" numberOfLines={1}>
@@ -860,7 +866,29 @@ function CostSheet({
     router.push(href);
   };
   return (
-    <Sheet open={open} onClose={onClose} title={tr("book.selectedRoom")} testID="cost-sheet">
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={tr("book.selectedRoom")}
+      testID="cost-sheet"
+      footer={
+        <View style={{ flex: 1, gap: 8 }}>
+          {canBook && (
+            <Button
+              label={tr("requestToBook")}
+              onPress={() => go(`/request/${l.slug}?type=book&room=${roomKey(r)}`)}
+              testID="sheet-book"
+            />
+          )}
+          <Button
+            kind={canBook ? "secondary" : "primary"}
+            label={tr("scheduleVisit")}
+            onPress={() => go(`/request/${l.slug}?type=visit`)}
+            testID="sheet-visit"
+          />
+        </View>
+      }
+    >
       <View style={{ gap: 2 }}>
         <Txt size="lead" weight="semibold">
           {roomTypeText(locale, r)}
@@ -921,19 +949,6 @@ function CostSheet({
         </Txt>
       )}
       <View style={{ gap: 8, marginTop: 8 }}>
-        {canBook && (
-          <Button
-            label={tr("requestToBook")}
-            onPress={() => go(`/request/${l.slug}?type=book&room=${roomKey(r)}`)}
-            testID="sheet-book"
-          />
-        )}
-        <Button
-          kind={canBook ? "secondary" : "primary"}
-          label={tr("scheduleVisit")}
-          onPress={() => go(`/request/${l.slug}?type=visit`)}
-          testID="sheet-visit"
-        />
         <Txt size="small" tone="muted">
           {tr("book.payNothing")}
         </Txt>
