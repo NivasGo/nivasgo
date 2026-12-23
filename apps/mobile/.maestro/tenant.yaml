@@ -127,7 +127,7 @@ env:
     timeout: 30000
 # The list header (title, counts, Distance from, Sort) shows once the filtered results have loaded.
 - extendedWaitUntil:
-    visible: "Sort by: .*"
+    visible: "Sort by.*"
     timeout: 30000
 - takeScreenshot: ${output.shot}-tenant-7-results-pg
 - tapOn:
