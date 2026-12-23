@@ -7,7 +7,6 @@ export { tokens };
 export type { TextRole };
 export const color = tokens.color;
 
-
 export {
   font,
   fontAtWidth,

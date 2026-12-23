@@ -3,9 +3,11 @@ import { safeRedirectPath } from "@nivasgo/web-session/redirect";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BottomNav } from "@/components/BottomNav";
 import { LanguageMenu } from "@/components/LanguageMenu";
 import { OwnerArt } from "@/components/auth/OwnerArt";
 import { Logo } from "@/components/Logo";
+import { DEFAULT_CITY } from "@/lib/site";
 
 const CHECK = "M5 12.5l4.5 4.5L19 7.5";
 
@@ -28,6 +30,7 @@ export function AuthShell({
   topRight,
   panel = "reasons",
   audience = "tenant",
+  city = DEFAULT_CITY,
 }: {
   locale: Locale;
   title: MessageKey;
@@ -45,13 +48,15 @@ export function AuthShell({
   panel?: "reasons" | "signup";
   /** owner: the shared-room drawing instead of the room photo (owner walk fixes 2026-12-07). */
   audience?: "tenant" | "owner";
+  /** The city the phone bottom bar's Search tab opens. */
+  city?: string;
 }) {
   const owner = audience === "owner";
   const wide = panel === "signup";
   return (
     <div className="flex min-h-dvh flex-col bg-surface lg:flex-row">
       <div className="flex min-w-0 flex-1 flex-col lg:px-14">
-        <header className="flex h-header items-center justify-between bg-ink px-5 text-surface lg:bg-transparent lg:px-0 lg:text-ink">
+        <header className="sticky top-0 z-30 flex h-header items-center justify-between bg-ink px-5 text-surface lg:static lg:bg-transparent lg:px-0 lg:text-ink">
           <Link href="/" className="flex min-h-11 items-center no-underline" aria-label="NivasGo">
             <span className="lg:hidden">
               <Logo onDark height={26} />
@@ -84,7 +89,7 @@ export function AuthShell({
             </div>
             <main
               id="main"
-              className="relative -mt-4 flex flex-1 flex-col gap-5 rounded-t-panel bg-surface px-5 pb-8 pt-7 lg:mt-0 lg:flex-none lg:px-0 lg:pb-0 lg:pt-0"
+              className="relative -mt-4 flex flex-1 flex-col gap-5 rounded-t-panel bg-surface px-5 pb-24 pt-7 lg:pb-0 lg:mt-0 lg:flex-none lg:px-0 lg:pt-0"
             >
               {children}
               {other && (
@@ -105,10 +110,12 @@ export function AuthShell({
                   {footer}
                 </div>
               )}
+              {!owner && <LegalLinks locale={locale} />}
             </main>
           </div>
         </div>
       </div>
+      {!owner && <BottomNav locale={locale} active="account" city={city} />}
       <aside
         className={`relative m-4 ml-0 hidden overflow-hidden rounded-hero lg:block lg:w-[42%] ${wide ? "bg-ink xl:w-[35rem]" : "xl:w-[37.5rem]"}`}
         aria-hidden
@@ -116,6 +123,33 @@ export function AuthShell({
         {wide ? <SignupPanel locale={locale} /> : <ReasonsPanel locale={locale} owner={owner} />}
       </aside>
     </div>
+  );
+}
+
+/** Terms, Privacy, Grievance officer, Contact and Help under the form (the footer links of every tenant page). */
+function LegalLinks({ locale }: { locale: Locale }) {
+  const links: [string, MessageKey][] = [
+    ["/legal/terms", "footer.terms"],
+    ["/legal/privacy", "footer.privacy"],
+    ["/legal/grievance", "legal.nav.grievance"],
+    ["/contact", "footer.contact"],
+    ["/help", "header.help"],
+  ];
+  return (
+    <nav
+      aria-label={t(locale, "legal.nav.title")}
+      className="flex flex-wrap gap-x-4 text-small lg:hidden"
+    >
+      {links.map(([href, key]) => (
+        <Link
+          key={href}
+          href={href}
+          className="flex min-h-11 items-center font-medium text-accent-text"
+        >
+          {t(locale, key)}
+        </Link>
+      ))}
+    </nav>
   );
 }
 
