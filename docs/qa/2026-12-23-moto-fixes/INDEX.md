@@ -1,0 +1,101 @@
+# Validation shots (demo accounts only)
+
+Name: <matrix>-<screen>-<lang>. Matrix: A = small 360x640dp font 1.0; B = small font 1.3; C = typical 411dp font 1.0; D = large 1440x3120@560 font 1.3; E = tablet 1600x2560@320; web360 = web 360; web390 = web 390; web768 = web 768; web1366 = web 1366
+
+- A-accountin-en.jpg: Account logged in (demo tenant)
+- A-citysheet-en.jpg: City sheet
+- A-citysheet-te.jpg: City sheet
+- A-footer-en.jpg: Footer links, 3 + 2 rows, none alone
+- A-footer-te.jpg: Footer links, 3 + 2 rows, none alone
+- A-forgot-en.jpg: Forgot / reset password in the app
+- A-forgot-te.jpg: Forgot / reset password in the app
+- A-guest-en.jpg: Guest sheet (log in or continue as guest)
+- A-guest-te.jpg: Guest sheet (log in or continue as guest)
+- A-home-en.jpg: Tenant header (logo, city pill, language pill) + tab bar; two-line headline; Where box on first screen
+- A-home-hi.jpg: Tenant header (logo, city pill, language pill) + tab bar; two-line headline; Where box on first screen
+- A-home-te.jpg: Tenant header (logo, city pill, language pill) + tab bar; two-line headline; Where box on first screen
+- A-langsheet-en.jpg: Language sheet
+- A-langsheet-te.jpg: Language sheet
+- A-listing-en.jpg: Listing top: property back bar only (no NivasGo bar), tab bar, sticky bar price + room in <=2 lines
+- A-listing-hi.jpg: Listing top: property back bar only (no NivasGo bar), tab bar, sticky bar price + room in <=2 lines
+- A-listing-te.jpg: Listing top: property back bar only (no NivasGo bar), tab bar, sticky bar price + room in <=2 lines
+- A-login-en.jpg: Log in (Show on password)
+- A-login-te.jpg: Log in (Show on password)
+- A-picker-en.jpg: Move-in date picker
+- A-picker-te.jpg: Move-in date picker
+- A-request-en.jpg: Request form
+- A-request-te.jpg: Request form
+- A-rooms-en.jpg: Listing rooms and facts (times 10 AM-8 PM)
+- A-rooms-te.jpg: Listing rooms and facts (times 10 AM-8 PM)
+- A-roomsheet-en.jpg: Selected-room sheet, buttons pinned in footer
+- A-roomsheet-te.jpg: Selected-room sheet, buttons pinned in footer
+- A-search-en.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
+- A-search-hi.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
+- A-search-te.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
+- A-signup-en.jpg: Sign-up (Show on password, consent)
+- A-signup-hi.jpg: Sign-up (Show on password, consent)
+- A-signup-te.jpg: Sign-up (Show on password, consent)
+- B-home-te.jpg: Tenant header (logo, city pill, language pill) + tab bar; two-line headline; Where box on first screen
+- B-listing-te.jpg: Listing top: property back bar only (no NivasGo bar), tab bar, sticky bar price + room in <=2 lines
+- B-login-te.jpg: Log in (Show on password)
+- B-rooms-te.jpg: Listing rooms and facts (times 10 AM-8 PM)
+- B-search-te.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
+- B-signup-te.jpg: Sign-up (Show on password, consent)
+- C-accountin-en.jpg: Account logged in (demo tenant)
+- C-citysheet-en.jpg: City sheet
+- C-footer-en.jpg: Footer links, 3 + 2 rows, none alone
+- C-forgot-en.jpg: Forgot / reset password in the app
+- C-guest-en.jpg: Guest sheet (log in or continue as guest)
+- C-home-en.jpg: Tenant header (logo, city pill, language pill) + tab bar; two-line headline; Where box on first screen
+- C-langsheet-en.jpg: Language sheet
+- C-listing-en.jpg: Listing top: property back bar only (no NivasGo bar), tab bar, sticky bar price + room in <=2 lines
+- C-login-en.jpg: Log in (Show on password)
+- C-picker-en.jpg: Move-in date picker
+- C-request-en.jpg: Request form
+- C-rooms-en.jpg: Listing rooms and facts (times 10 AM-8 PM)
+- C-roomsheet-en.jpg: Selected-room sheet, buttons pinned in footer
+- C-search-en.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
+- C-signup-en.jpg: Sign-up (Show on password, consent)
+- D-home-en.jpg: Tenant header (logo, city pill, language pill) + tab bar; two-line headline; Where box on first screen
+- D-listing-en.jpg: Listing top: property back bar only (no NivasGo bar), tab bar, sticky bar price + room in <=2 lines
+- D-search-en.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
+- E-home-en.jpg: Tenant header (logo, city pill, language pill) + tab bar; two-line headline; Where box on first screen
+- E-home-te.jpg: Tenant header (logo, city pill, language pill) + tab bar; two-line headline; Where box on first screen
+- E-listing-en.jpg: Listing top: property back bar only (no NivasGo bar), tab bar, sticky bar price + room in <=2 lines
+- E-listing-te.jpg: Listing top: property back bar only (no NivasGo bar), tab bar, sticky bar price + room in <=2 lines
+- E-search-en.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
+- E-search-te.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
+- E-signup-en.jpg: Sign-up (Show on password, consent)
+- E-signup-te.jpg: Sign-up (Show on password, consent)
+- web1366-forgot-en.jpg: Forgot / reset password in the app
+- web1366-home-en.jpg: Tenant header (logo, city pill, language pill) + tab bar; two-line headline; Where box on first screen
+- web1366-listing-en.jpg: Listing top: property back bar only (no NivasGo bar), tab bar, sticky bar price + room in <=2 lines
+- web1366-login-en.jpg: Log in (Show on password)
+- web1366-search-en.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
+- web1366-signup-en.jpg: Sign-up (Show on password, consent)
+- web360-footer-en.jpg: Footer links, 3 + 2 rows, none alone
+- web360-footer-te.jpg: Footer links, 3 + 2 rows, none alone
+- web360-forgot-en.jpg: Forgot / reset password in the app
+- web360-forgot-te.jpg: Forgot / reset password in the app
+- web360-home-en.jpg: Tenant header (logo, city pill, language pill) + tab bar; two-line headline; Where box on first screen
+- web360-home-te.jpg: Tenant header (logo, city pill, language pill) + tab bar; two-line headline; Where box on first screen
+- web360-listing-en.jpg: Listing top: property back bar only (no NivasGo bar), tab bar, sticky bar price + room in <=2 lines
+- web360-listing-te.jpg: Listing top: property back bar only (no NivasGo bar), tab bar, sticky bar price + room in <=2 lines
+- web360-login-en.jpg: Log in (Show on password)
+- web360-login-te.jpg: Log in (Show on password)
+- web360-search-en.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
+- web360-search-te.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
+- web360-signup-en.jpg: Sign-up (Show on password, consent)
+- web360-signup-te.jpg: Sign-up (Show on password, consent)
+- web390-forgot-en.jpg: Forgot / reset password in the app
+- web390-home-en.jpg: Tenant header (logo, city pill, language pill) + tab bar; two-line headline; Where box on first screen
+- web390-listing-en.jpg: Listing top: property back bar only (no NivasGo bar), tab bar, sticky bar price + room in <=2 lines
+- web390-login-en.jpg: Log in (Show on password)
+- web390-search-en.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
+- web390-signup-en.jpg: Sign-up (Show on password, consent)
+- web768-forgot-en.jpg: Forgot / reset password in the app
+- web768-home-en.jpg: Tenant header (logo, city pill, language pill) + tab bar; two-line headline; Where box on first screen
+- web768-listing-en.jpg: Listing top: property back bar only (no NivasGo bar), tab bar, sticky bar price + room in <=2 lines
+- web768-login-en.jpg: Log in (Show on password)
+- web768-search-en.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
+- web768-signup-en.jpg: Sign-up (Show on password, consent)
