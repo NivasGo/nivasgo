@@ -139,7 +139,8 @@ env:
     timeout: 45000
 - tapOn:
     id: tab-account
-- tapOn: "Language: తెలుగు"
+- tapOn: "Language: English"
+- tapOn: "తెలుగు"
 - waitForAnimationToEnd
 - tapOn: యజమాని మోడ్
 - extendedWaitUntil:
