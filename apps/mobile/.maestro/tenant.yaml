@@ -113,8 +113,9 @@ env:
 # Search results: filter by type (the Type chip's sheet), then open a PG from the result cards.
 - tapOn:
     id: tab-search
-- tapOn: Locality, landmark or office
-- eraseText: 40
+- tapOn:
+    id: search-box
+- eraseText: 80
 - pressKey: Enter
 - tapOn:
     id: filters-toggle

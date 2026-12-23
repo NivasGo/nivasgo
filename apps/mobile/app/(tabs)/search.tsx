@@ -240,9 +240,12 @@ export default function Search() {
       <View style={[s.header, { paddingHorizontal: pad, paddingVertical: pad / 2, gap: pad / 2 }]}>
         {/* One compact row that scrolls sideways (fade at the edge): search, Filters, Distance, Sort. */}
         <SideScroll gap={pad / 2} accessibilityLabel={tr("chip.label")}>
+          {/* Uncontrolled: a controlled value lags fast deletes on Android and puts letters back.
+              A new search (home, a chip, a picked place) remounts it with the new text. */}
           <TextInput
+            key={`q:${seenQ ?? ""}`}
             {...TEXT_SCALING}
-            value={text}
+            defaultValue={text}
             onChangeText={(v) => {
               setText(v);
               if (v.trim().length < 2) setPlaces([]);
