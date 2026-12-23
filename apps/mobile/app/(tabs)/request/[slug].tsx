@@ -19,7 +19,16 @@ import {
 } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
+import {
+  Image,
+  PixelRatio,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DatePicker } from "@/DatePicker";
 import { istToday, moveInQuickPicks } from "@/date-core";
@@ -28,6 +37,7 @@ import { ResendLink } from "@/VerifyBanner";
 import { publicApi, useApi } from "@/data";
 import { useLocale } from "@/locale";
 import { rentUnit, roomTypeText } from "@/listing-text";
+import { pickPhotoUrl } from "@/photo-core";
 import { firstOpenRoom, roomKey } from "@/search-core";
 import { Sheet } from "@/Sheet";
 import { useSession } from "@/session";
@@ -40,6 +50,7 @@ const istDay = (iso: string) =>
 // Schedule visit / Request to book (docs/design/screens/tenant/Request.dc.html). Not logged in: "Log in"
 // or "Continue as guest" (name, email, mobile; the request waits for the link emailed to them, ADR 0036).
 export default function RequestScreen() {
+  const { width: guestWidth } = useWindowDimensions();
   const {
     slug,
     type,
@@ -95,6 +106,22 @@ export default function RequestScreen() {
       (gl ? gl.rooms[firstOpenRoom(gl.rooms, gl.fresh)] : undefined);
     return (
       <SafeAreaView style={s.screen} edges={["left", "right"]}>
+        {/* The listing stays visible behind the sheet (photo and name), not a blank page. */}
+        {gl && (
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {gl.photos[0] && (
+              <Image
+                source={{ uri: pickPhotoUrl(gl.photos[0], guestWidth, PixelRatio.get()) }}
+                style={{ width: guestWidth, aspectRatio: 4 / 3 }}
+              />
+            )}
+            <View style={{ padding: 16 }}>
+              <Txt size="h3" weight="bold">
+                {gl.name}
+              </Txt>
+            </View>
+          </View>
+        )}
         <Sheet
           open
           onClose={() => router.back()}
