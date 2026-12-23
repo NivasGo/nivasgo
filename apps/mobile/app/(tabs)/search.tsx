@@ -240,11 +240,12 @@ export default function Search() {
       <View style={[s.header, { paddingHorizontal: pad, paddingVertical: pad / 2, gap: pad / 2 }]}>
         {/* One compact row that scrolls sideways (fade at the edge): search, Filters, Distance, Sort. */}
         <SideScroll gap={pad / 2} accessibilityLabel={tr("chip.label")}>
-          {/* No autocorrect or suggestions: place names aren't dictionary words, and the keyboard's
-              half-typed word would come back after fast deletes. */}
+          {/* A tap selects the whole query (the box is narrow, so a tap would otherwise land mid-word).
+              No autocorrect: place names aren't dictionary words. */}
           <TextInput
             {...TEXT_SCALING}
             value={text}
+            selectTextOnFocus
             autoCorrect={false}
             autoComplete="off"
             onChangeText={(v) => {

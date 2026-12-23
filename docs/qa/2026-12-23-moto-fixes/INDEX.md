@@ -3,6 +3,7 @@
 Name: <matrix>-<screen>-<lang>. Matrix: A = small 360x640dp font 1.0; B = small font 1.3; C = typical 411dp font 1.0; D = large 1440x3120@560 font 1.3; E = tablet 1600x2560@320; web360 = web 360; web390 = web 390; web768 = web 768; web1366 = web 1366
 
 - A-accountin-en.jpg: Account logged in (demo tenant)
+- A-accountin-te.jpg: Account logged in (demo tenant), Telugu
 - A-citysheet-en.jpg: City sheet
 - A-citysheet-te.jpg: City sheet
 - A-footer-en.jpg: Footer links, 3 + 2 rows, none alone
@@ -41,7 +42,6 @@ Name: <matrix>-<screen>-<lang>. Matrix: A = small 360x640dp font 1.0; B = small 
 - B-rooms-te.jpg: Listing rooms and facts (times 10 AM-8 PM)
 - B-search-te.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
 - B-signup-te.jpg: Sign-up (Show on password, consent)
-- C-accountin-en.jpg: Account logged in (demo tenant)
 - C-citysheet-en.jpg: City sheet
 - C-footer-en.jpg: Footer links, 3 + 2 rows, none alone
 - C-forgot-en.jpg: Forgot / reset password in the app
@@ -99,3 +99,5 @@ Name: <matrix>-<screen>-<lang>. Matrix: A = small 360x640dp font 1.0; B = small 
 - web768-login-en.jpg: Log in (Show on password)
 - web768-search-en.jpg: Compact header (one line heading/count, one sideways chip row with fade); first card with photo fully above tab bar
 - web768-signup-en.jpg: Sign-up (Show on password, consent)
+- B-accountout-te.jpg: Account logged out (Log in screen), font 1.3
+- C-accountout-en.jpg: Account logged out (Log in screen)
