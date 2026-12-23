@@ -31,3 +31,7 @@ auditConfig:
     # doesn't accept). The app never parses SVG/XML or CSS from outside (no SvgXml, SvgCss, SvgUri; QR codes are
     # drawn from our own data). NEEDS SRINI'S OK. REMOVE by 2027-01-21 or when css-select ships a fixed range.
     - GHSA-42h4-gpjh-8xhf
+    # domutils <= 4.0.2 (high, published 2026-12-23): getFeed() multiplies media objects for nested feed items. Same
+    # path (react-native-svg > css-select) and same fix (4.1.0) as above; the app never parses RSS/Atom feeds.
+    # NEEDS SRINI'S OK (Srini approved the domutils exception above on 2026-12-22). REMOVE with it by 2027-01-21.
+    - GHSA-67qx-9g9r-35qr

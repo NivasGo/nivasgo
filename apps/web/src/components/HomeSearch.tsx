@@ -143,6 +143,7 @@ export function HomeSearch({
             onChange={setMoveIn}
             placeholder={tr("home.search.anyTime")}
             className={control}
+            floatingPicks
           />
         </Field>
         <Field label={tr("home.search.budget")} htmlFor={`${id}-budget`}>

@@ -10,20 +10,33 @@ type Props = Omit<ComponentProps<typeof DateField>, "onChange" | "value" | "min"
   locale: Locale;
   /** Earliest day, default today (India). */
   min?: string;
+  /**
+   * From the lg breakpoint, show the quick picks as a panel under the field while it has focus instead of a row
+   * below it (the home search card, where a row of chips would push the trust strip below a 768px fold).
+   */
+  floatingPicks?: boolean;
 };
 
 /**
  * A move-in date as the web's DateField (typed DD/MM/YYYY) plus a real calendar from today (the browser's own date
  * picker, opened by the calendar button) and quick picks: This week, Next week, This month. Values are ISO days.
  */
-export function MoveInPicker({ locale, value, onChange, min, max, ...field }: Props) {
+export function MoveInPicker({
+  locale,
+  value,
+  onChange,
+  min,
+  max,
+  floatingPicks = false,
+  ...field
+}: Props) {
   const native = useRef<HTMLInputElement>(null);
   const from = min ?? istToday();
   const picks = moveInQuickPicks(istToday()).filter(
     ([, day]) => day >= from && (!max || day <= max),
   );
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className={`flex min-w-0 flex-col gap-2 ${floatingPicks ? "group relative" : ""}`}>
       <div className="flex gap-2">
         <div className="flex min-w-0 flex-1 flex-col">
           <DateField
@@ -73,7 +86,13 @@ export function MoveInPicker({ locale, value, onChange, min, max, ...field }: Pr
           />
         </button>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div
+        className={`flex flex-wrap gap-2 ${
+          floatingPicks
+            ? "lg:invisible lg:absolute lg:left-0 lg:top-full lg:z-10 lg:mt-1 lg:w-max lg:max-w-[min(24rem,90vw)] lg:rounded-card lg:border lg:border-line lg:bg-surface lg:p-2 lg:shadow-float lg:group-focus-within:visible"
+            : ""
+        }`}
+      >
         {picks.map(([key, day]) => (
           <button
             key={key}

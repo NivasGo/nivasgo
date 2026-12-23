@@ -255,7 +255,7 @@ export function ResultRow({
             <h2 className="type-h3 max-md:text-[length:clamp(1.0625rem,5.2cqi,1.1875rem)]">
               <Link
                 href={href}
-                className="inline-flex items-center text-ink no-underline after:absolute after:inset-0 hover:text-ink-hover md:min-h-11"
+                className="inline-flex min-h-11 items-center text-ink no-underline after:absolute after:inset-0 hover:text-ink-hover"
               >
                 {card.name}
               </Link>

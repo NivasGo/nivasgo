@@ -154,8 +154,10 @@ export async function SearchResults({
               <SortSelect query={query} locale={locale} near={near} view={view} />
               <Link
                 href={mapHref}
-                className="flex size-11 shrink-0 items-center justify-center gap-1.5 rounded-chip border border-line-input bg-surface font-semibold text-ink no-underline sm:hidden"
+                title={view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
+                className="flex size-11 shrink-0 items-center justify-center rounded-chip border border-line-input bg-surface font-semibold text-ink no-underline sm:hidden"
               >
+                {/* Phones: the pin alone keeps Distance from and Sort on one row; its name is read out and shown on hover. */}
                 <Icon name="pin" size={16} />
                 <span className="sr-only">
                   {view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
