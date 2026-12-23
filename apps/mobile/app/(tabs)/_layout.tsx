@@ -12,6 +12,12 @@ import { color, tokens, TEXT_SCALING, useType } from "@/theme";
  * are for the device tests (apps/mobile/.maestro). The NivasGo header is the navigator's header (fixed), and log in and
  * sign up live in this group as hidden tabs, so the bar and header show on them too and Home is always one tap away.
  */
+/**
+ * Screens that have no tab of their own. `href: null` (hidden: true) makes this navigator redirect to the first tab
+ * when they are opened, so they stay real, focusable tabs whose button is removed from the bar instead.
+ */
+const NO_TAB = { tabBarButton: () => null, tabBarItemStyle: { display: "none" as const } };
+
 export default function TabsLayout() {
   const { locale, tr } = useLocale();
   const { bottom } = useSafeAreaInsets();
@@ -108,10 +114,10 @@ export default function TabsLayout() {
           }}
         />
         {/* Log in and sign up keep the bar and header; no tab of their own. the Account tab is where they start. */}
-        <Tabs.Screen name="login" options={{ href: null, title: tr("nav.account") }} />
-        <Tabs.Screen name="signup" options={{ href: null, title: tr("signup") }} />
-        <Tabs.Screen name="forgot-password" options={{ href: null, title: tr("password.reset") }} />
-        <Tabs.Screen name="reset-password" options={{ href: null, title: tr("password.reset") }} />
+        <Tabs.Screen name="login" options={{ ...NO_TAB, title: tr("nav.account") }} />
+        <Tabs.Screen name="signup" options={{ ...NO_TAB, title: tr("signup") }} />
+        <Tabs.Screen name="forgot-password" options={{ ...NO_TAB, title: tr("password.reset") }} />
+        <Tabs.Screen name="reset-password" options={{ ...NO_TAB, title: tr("password.reset") }} />
         {/* Every other tenant screen keeps the tab bar too (hidden from it): you can always get Home. */}
         {[
           "listing/[slug]",
@@ -125,7 +131,7 @@ export default function TabsLayout() {
           "payment/upi/[ref]",
           "report/[bookingId]",
         ].map((name) => (
-          <Tabs.Screen key={name} name={name} options={{ href: null }} />
+          <Tabs.Screen key={name} name={name} options={NO_TAB} />
         ))}
       </Tabs>
     </InTabs.Provider>

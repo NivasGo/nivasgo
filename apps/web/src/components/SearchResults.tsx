@@ -86,7 +86,7 @@ export async function SearchResults({
   return (
     <div className="flex flex-col">
       <div className="border-b border-line bg-surface">
-        <div className="page flex flex-col gap-3 py-2 md:py-3">
+        <div className="page flex flex-col gap-3 py-1.5 md:py-3">
           <PhoneCollapse
             label={
               activeFilterCount(query)
@@ -117,7 +117,7 @@ export async function SearchResults({
           </PhoneCollapse>
         </div>
       </div>
-      <div className="page flex flex-col gap-3 pb-12 pt-3 md:gap-4 md:pt-5">
+      <div className="page flex flex-col gap-2 pb-12 pt-2 md:gap-4 md:pt-5">
         <nav
           aria-label={t(locale, "breadcrumb")}
           className="hidden text-small text-ink-muted md:block"
@@ -137,13 +137,13 @@ export async function SearchResults({
             ))}
           </ol>
         </nav>
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="flex flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-2 md:gap-3">
+          <div className="flex flex-wrap items-end justify-between gap-2 md:gap-3">
+            <div className="flex flex-col md:gap-1">
               <h1 className="type-h3 sm:type-h2 md:type-h1">{heading}</h1>
               {summary && <p className="text-small text-ink-muted sm:text-body">{summary}</p>}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2 max-sm:w-full sm:flex-wrap">
               <DistanceFrom
                 query={query}
                 locale={locale}
@@ -154,10 +154,12 @@ export async function SearchResults({
               <SortSelect query={query} locale={locale} near={near} view={view} />
               <Link
                 href={mapHref}
-                className="flex h-11 items-center gap-1.5 rounded-chip border border-line-input bg-surface px-3 font-semibold text-ink no-underline sm:hidden"
+                className="flex size-11 shrink-0 items-center justify-center gap-1.5 rounded-chip border border-line-input bg-surface font-semibold text-ink no-underline sm:hidden"
               >
                 <Icon name="pin" size={16} />
-                {view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
+                <span className="sr-only">
+                  {view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
+                </span>
               </Link>
             </div>
           </div>

@@ -9,8 +9,8 @@ import type { Locale } from "@nivasgo/i18n";
 /** A phone narrower than this (dp) is "narrow": smaller headings, tighter rows. */
 export const NARROW_WIDTH = 380;
 /** Photo height as a share of the window height, and its limits as a share of the card width. */
-const COVER_OF_HEIGHT = 0.24;
-const COVER_MIN = 0.45;
+const COVER_OF_HEIGHT = 0.17;
+const COVER_MIN = 0.3;
 const COVER_MAX = 0.75; // 4:3
 /** Page padding as a share of the width, kept between these limits (dp). */
 const PAD_OF_WIDTH = 0.042;

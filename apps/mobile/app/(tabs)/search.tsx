@@ -544,12 +544,15 @@ function FilterChip({
   /** Set on the "Filters" button: whether the chips under it are shown. */
   expanded?: boolean;
 }) {
+  const { width } = useWindowDimensions();
+  // Tighter chips on narrow phones, so Filters, Distance from and Sort share one row.
+  const padH = Math.round(pagePadding(width) * 0.8);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: active, ...(expanded === undefined ? {} : { expanded }) }}
       onPress={onPress}
-      style={[s.chip, expanded === undefined ? null : s.toggle, active && s.chipOn]}
+      style={[s.chip, { paddingHorizontal: padH }, expanded === undefined ? null : s.toggle, active && s.chipOn]}
       testID={testID}
     >
       <Txt weight="semibold" tone={active ? "onPrimary" : "ink"}>
@@ -669,7 +672,7 @@ const s = StyleSheet.create({
   toggle: { alignSelf: "flex-start" },
   chipOn: { backgroundColor: color.ink, borderColor: color.ink },
   list: {},
-  listHead: { gap: 2, marginBottom: 12 },
+  listHead: { gap: 2, marginBottom: 8 },
   empty: {
     gap: 4,
     padding: 24,

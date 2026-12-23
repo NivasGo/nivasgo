@@ -257,34 +257,33 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
           </View>
         )}
       </View>
-      <View style={{ padding: pad, gap: Math.round(pad / 2) }}>
-        <View style={[s.between, { alignItems: "flex-start" }]}>
-          <View style={{ flex: 1, gap: 2 }}>
-            {/* Kind and who, and the rating beside it when they fit; they wrap under each other when not. */}
-            <View style={s.between}>
-              <Txt size="label" tone="accent" style={{ flexShrink: 1 }}>
-                {typeWho(locale, card)}
+      <View style={{ padding: pad, gap: Math.round(pad / 3) }}>
+        <View style={{ gap: 2 }}>
+          {/* Kind and who, the rating and the safety score share a row (they wrap when short of room), so the
+              name below gets the full width and a short name never wraps. */}
+          <View style={[s.between, { flexWrap: "wrap" }]}>
+            <Txt size="label" tone="accent" style={{ flexShrink: 1 }}>
+              {typeWho(locale, card)}
+            </Txt>
+            {rating && (
+              <Txt size="label" tone="muted" weight="medium">
+                {rating}
               </Txt>
-              {rating && (
-                <Txt size="label" tone="muted" weight="medium">
-                  {rating}
+            )}
+            {safety && (
+              <View
+                style={[s.safety, { marginLeft: "auto" }]}
+                accessible
+                accessibilityLabel={t(locale, "result.safetyLabel", { score: safety })}
+              >
+                <Icon name="shield" size={14} tint={color.available} />
+                <Txt size="label" tone="available">
+                  {t(locale, "result.safety", { score: safety })}
                 </Txt>
-              )}
-            </View>
-            <CardName locale={locale} name={card.name} room={room - (safety ? 72 : 0)} />
+              </View>
+            )}
           </View>
-          {safety && (
-            <View
-              style={s.safety}
-              accessible
-              accessibilityLabel={t(locale, "result.safetyLabel", { score: safety })}
-            >
-              <Icon name="shield" size={14} tint={color.available} />
-              <Txt size="label" tone="available">
-                {t(locale, "result.safety", { score: safety })}
-              </Txt>
-            </View>
-          )}
+          <CardName locale={locale} name={card.name} room={room} />
         </View>
         {/* One reference place for every card: then the card's own nearest point is left out. */}
         {card.transit && !(fromName && card.distance_m != null) && (
@@ -353,7 +352,7 @@ const s = StyleSheet.create({
     gap: 8,
   },
   line: { flexDirection: "row", alignItems: "center", gap: 6 },
-  facts: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 6 },
+  facts: { flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 2 },
   safety: {
     flexDirection: "row",
     alignItems: "center",
