@@ -171,6 +171,10 @@ export const tokens = {
     "grid": 8
   },
   "maxFontScale": 1.3,
+  "appScale": {
+    "refWidth": 360,
+    "minFactor": 0.9
+  },
   "minFontSize": 13,
   "touchTarget": 44
 } as const;

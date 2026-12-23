@@ -11,7 +11,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useLocale } from "@/locale";
-import { color, font, tokens, type TextRole, TEXT_SCALING } from "@/theme";
+import { color, tokens, type TextRole, TEXT_SCALING, useType } from "@/theme";
 
 type Weight = "regular" | "medium" | "semibold" | "bold";
 
@@ -51,6 +51,7 @@ export function Txt({
   testID?: string;
 }) {
   const { locale } = useLocale();
+  const type = useType();
   const tones = {
     ink: color.ink,
     muted: color["ink-muted"],
@@ -70,7 +71,7 @@ export function Txt({
       minimumFontScale={minimumFontScale}
       accessibilityRole={accessibilityRole}
       testID={testID}
-      style={[font(locale, weight, size), { color: tones[tone] }, style]}
+      style={[type(locale, weight, size), { color: tones[tone] }, style]}
     >
       {children}
     </Text>

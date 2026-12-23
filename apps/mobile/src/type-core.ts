@@ -64,6 +64,44 @@ export function font(locale: Locale, weight: Weight = "regular", role: TextRole 
 }
 
 /**
+ * How much a role's phone size is scaled for a screen width in dp: 1 at tokens.appScale.refWidth (360), down to
+ * minFactor (0.9) on narrower screens, up to the role's maxSize / size on wider ones (body and label stay put,
+ * headings grow towards their web size on large phones and tablets). Pure, so it is unit-tested.
+ */
+export function widthFactor(role: TextRole, width: number): number {
+  const { refWidth, minFactor } = tokens.appScale;
+  const t = tokens.type[role];
+  const upper = Math.max(1, t.maxSize / t.size);
+  const f = width > 0 ? width / refWidth : 1;
+  return Math.min(upper, Math.max(minFactor, f));
+}
+
+/**
+ * `font()` scaled for the screen width. Never below the minimum (13px, Telugu and Hindi 14px); line height
+ * and letter spacing follow the size. The phone's font-size setting is applied on top by React Native
+ * (TEXT_SCALING, capped at tokens.maxFontScale).
+ */
+export function fontAtWidth(
+  width: number,
+  locale: Locale,
+  weight: Weight = "regular",
+  role: TextRole = "body",
+) {
+  const base = font(locale, weight, role);
+  const factor = widthFactor(role, width);
+  if (factor === 1) return base;
+  const floor = locale === "en" ? tokens.minFontSize : TELUGU_MIN;
+  const fontSize = Math.max(floor, Math.round(base.fontSize * factor));
+  const k = fontSize / base.fontSize;
+  return {
+    ...base,
+    fontSize,
+    lineHeight: Math.ceil(base.lineHeight * k),
+    ...(base.letterSpacing ? { letterSpacing: base.letterSpacing * k } : {}),
+  };
+}
+
+/**
  * Fonts checked on Android to draw Telugu correctly: virama (్) kept, conjuncts and vowel signs joined.
  * Every Telugu text style must use one of these (test/type.test.ts). Add a font here only after an
  * emulator screenshot of "లాగిన్ అవ్వండి", "పాస్‌వర్డ్" and "మీ షార్ట్‌లిస్ట్" in it.

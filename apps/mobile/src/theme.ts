@@ -4,7 +4,31 @@ export { tokens };
 export type { TextRole };
 export const color = tokens.color;
 
-export { font, scaledSize, TELUGU_MIN, TEXT_SCALING, type Weight } from "./type-core";
+import { useWindowDimensions } from "react-native";
+import type { Locale } from "@nivasgo/i18n";
+import { fontAtWidth, type Weight } from "./type-core";
+
+export {
+  font,
+  fontAtWidth,
+  scaledSize,
+  widthFactor,
+  TELUGU_MIN,
+  TEXT_SCALING,
+  type Weight,
+} from "./type-core";
+
+/**
+ * Type that follows the screen: `const type = useType(); style={type(locale, "semibold", "h2")}`. Same
+ * arguments as `font()`, but sizes scale with the window width between the token minimum (0.9x) and the
+ * role's maximum (tokens.type.<role>.maxSize); 1x at 360dp. Use it (or <Txt>, which does) instead of
+ * `font()` in screens. The phone's font setting still applies on top, capped at tokens.maxFontScale.
+ */
+export function useType() {
+  const { width } = useWindowDimensions();
+  return (locale: Locale, weight: Weight = "regular", role: TextRole = "body") =>
+    fontAtWidth(width, locale, weight, role);
+}
 
 /** The font files app/_layout.tsx loads with expo-font, keyed by the names font() returns. */
 export const FONT_FILES = {
