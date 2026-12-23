@@ -21,8 +21,9 @@ env:
     commands:
       - tapOn: Wait
 - runFlow: subflows/app-ready.yaml
-- extendedWaitUntil:
-    visible:
+# The header, city and kind chips above the search form push its button below the fold on a phone.
+- scrollUntilVisible:
+    element:
       id: home-search
     timeout: 30000
 - takeScreenshot: ${output.shot}-tenant-0-home

@@ -17,8 +17,8 @@ import {
   formatTime,
   type MessageKey,
 } from "@nivasgo/i18n";
-import { router, useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
 import {
   Image,
   PixelRatio,
@@ -85,6 +85,20 @@ export default function RequestScreen() {
   const [guestSent, setGuestSent] = useState<string | null>(null);
   // The signed-in account's email isn't verified yet: the reason, with Resend link.
   const [unverified, setUnverified] = useState(false);
+  // This screen is a tab that stays mounted: each time it is opened it starts afresh for the visit or booking asked for.
+  useFocusEffect(
+    useCallback(() => {
+      setTab(type === "book" ? "book" : "visit");
+      setRoom(null);
+      setDay(null);
+      setSlot(null);
+      setNote("");
+      setConsent(false);
+      setAsGuest(false);
+      setGuestSent(null);
+      setError(null);
+    }, [type]),
+  );
   if (guestSent) {
     return (
       <SafeAreaView style={s.screen} edges={["left", "right"]}>
