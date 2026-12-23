@@ -27,7 +27,7 @@ export function TenantHeader() {
         style={st.logo}
         testID="header-logo"
       >
-        <Logo height={onHome && width < NARROW_WIDTH ? 22 : undefined} />
+        <Logo height={onHome && width < NARROW_WIDTH ? 20 : undefined} />
       </Pressable>
       {onHome ? (
         <View style={st.right}>

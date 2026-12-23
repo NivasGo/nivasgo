@@ -113,7 +113,11 @@ export function Button({
         style,
       ]}
     >
-      <Txt weight="semibold" tone={kind === "secondary" ? "ink" : "onPrimary"}>
+      <Txt
+        weight="semibold"
+        tone={kind === "secondary" ? "ink" : "onPrimary"}
+        style={{ textAlign: "center" }}
+      >
         {label}
       </Txt>
     </Pressable>

@@ -60,7 +60,7 @@ export function LanguageSelector({
 }
 
 const st = StyleSheet.create({
-  pillCompact: { maxWidth: undefined, flexShrink: 0 },
+  pillCompact: { maxWidth: undefined, flexShrink: 0, paddingHorizontal: 8, gap: 4 },
   pill: {
     minHeight: tokens.touchTarget,
     maxWidth: "60%",
