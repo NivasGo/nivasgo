@@ -17,6 +17,9 @@ const REQUEST_REF = /^(BK|VS)-[2-9A-HJ-NP-Z]{6}$/;
 /** A pay link's secret token (apps/api payments.create_link: 16 random bytes, base64url). */
 const PAY_TOKEN = /^[A-Za-z0-9_-]{16,64}$/;
 
+/** A password reset link's token (apps/api accounts.send_reset_link: token_urlsafe(32), 43 characters). */
+const RESET_TOKEN = /^[A-Za-z0-9_-]{32,64}$/;
+
 /** An invite link's secret token (apps/api invites: 32-64 base64url characters). */
 const INVITE_TOKEN = /^[A-Za-z0-9_-]{32,64}$/;
 
@@ -105,6 +108,15 @@ export function appPathFor(input: LinkInput, webHost: string | null): string | n
     if (first === "pay" && second && PAY_TOKEN.test(second)) return `/pay/${second}`;
     // An invite link (resident or team member) opens the app's invite screen.
     if (first === "i" && second && INVITE_TOKEN.test(second)) return `/invite/${second}`;
+    // The emailed reset link opens the app's Reset password screen (never the browser); a bad token still lands
+    // there and shows "link invalid" with a way to ask for a new one.
+    if (first === "reset-password") {
+      const token = u.query.token;
+      return token && RESET_TOKEN.test(token)
+        ? `/reset-password?token=${token}`
+        : "/reset-password";
+    }
+    if (first === "forgot-password") return "/forgot-password";
     if (first === "reviews") return "/account/reviews";
     if (first === "complaints") return "/account/complaints";
     if (first === "account") return "/account";

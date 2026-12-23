@@ -1,5 +1,5 @@
 import { errorMessage } from "@nivasgo/i18n";
-import * as Linking from "expo-linking";
+import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import {
@@ -17,8 +17,6 @@ import { useSession, type Failure, type Finish } from "@/session";
 import { color } from "@/theme";
 import { Button, Txt } from "@/ui";
 
-const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "http://localhost:3100";
-
 type Outcome = Failure | { finish: Finish } | null;
 const isFailure = (r: Outcome): r is Failure => !!r && "code" in r;
 
@@ -26,7 +24,7 @@ const isFailure = (r: Outcome): r is Failure => !!r && "code" in r;
  * Log in: "Mobile | Email" (docs/adr/0022, amended 2026-12-05). Mobile: mobile + password, which sends no
  * SMS; "Use a code instead" sends a 6-digit code, and a number with no account goes on to "Finish
  * creating your account". Email: email + password. Anything wrong is "Mobile number (Email) or password
- * is incorrect"; "Forgot password?" opens the reset page on the web (a code to the mobile, or a link).
+ * is incorrect"; "Forgot password?" opens the app's own reset screen (a code to the mobile, or a link).
  * With mobile login off (MOBILE_LOGIN_ENABLED, the default; docs/adr/0036 §2) it is email + password only.
  */
 export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
@@ -106,7 +104,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
           <Pressable
             style={{ minHeight: 44, justifyContent: "center", alignSelf: "center" }}
             accessibilityRole="link"
-            onPress={() => void Linking.openURL(`${WEB_URL}/forgot-password?via=email`)}
+            onPress={() => router.push("/forgot-password?via=email")}
           >
             <Txt weight="semibold" style={{ color: color.ink }}>
               {tr("password.forgot")}
@@ -132,7 +130,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
           <Pressable
             style={{ minHeight: 44, justifyContent: "center", alignSelf: "center" }}
             accessibilityRole="link"
-            onPress={() => void Linking.openURL(`${WEB_URL}/forgot-password?via=mobile`)}
+            onPress={() => router.push("/forgot-password?via=mobile")}
           >
             <Txt weight="semibold" style={{ color: color.ink }}>
               {tr("password.forgot")}

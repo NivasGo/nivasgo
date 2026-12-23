@@ -108,6 +108,8 @@ export default function TabsLayout() {
       {/* Log in and sign up keep the bar and header; no tab of their own. the Account tab is where they start. */}
       <Tabs.Screen name="login" options={{ href: null, title: tr("nav.account") }} />
       <Tabs.Screen name="signup" options={{ href: null, title: tr("signup") }} />
+      <Tabs.Screen name="forgot-password" options={{ href: null, title: tr("password.reset") }} />
+      <Tabs.Screen name="reset-password" options={{ href: null, title: tr("password.reset") }} />
     </Tabs>
   );
 }
