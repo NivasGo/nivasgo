@@ -9,8 +9,7 @@ test.beforeEach(async ({ context }) => {
   await useEnglish(context);
 });
 
-const summary = (page: Page) =>
-  page.locator("main").getByText(/places?\s·\s\d+\sbeds\savailable/);
+const summary = (page: Page) => page.locator("main").getByText(/places?\s·\s\d+\sbeds\savailable/);
 
 test("typed place = chosen place (name, lower case, typo, alias)", async ({ page }) => {
   await page.goto(`${WEB_URL}/search?city=hyderabad&locality=madhapur`);
