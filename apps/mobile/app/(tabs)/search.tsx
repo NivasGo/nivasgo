@@ -552,7 +552,12 @@ function FilterChip({
       accessibilityRole="button"
       accessibilityState={{ selected: active, ...(expanded === undefined ? {} : { expanded }) }}
       onPress={onPress}
-      style={[s.chip, { paddingHorizontal: padH }, expanded === undefined ? null : s.toggle, active && s.chipOn]}
+      style={[
+        s.chip,
+        { paddingHorizontal: padH },
+        expanded === undefined ? null : s.toggle,
+        active && s.chipOn,
+      ]}
       testID={testID}
     >
       <Txt weight="semibold" tone={active ? "onPrimary" : "ink"}>

@@ -144,7 +144,7 @@ function LegalLinks({ locale }: { locale: Locale }) {
         <Link
           key={href}
           href={href}
-          className="flex min-h-11 items-center font-medium text-accent-text"
+          className="flex min-h-11 min-w-11 items-center justify-center font-medium text-accent-text"
         >
           {t(locale, key)}
         </Link>
