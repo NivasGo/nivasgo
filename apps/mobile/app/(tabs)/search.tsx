@@ -22,7 +22,7 @@ import { PlaceRow } from "@/PlaceRow";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DistanceFrom, type From } from "@/DistanceFrom";
 import { ResultCard } from "@/ListingCard";
-import { NARROW_WIDTH, pagePadding } from "@/layout-core";
+import { NARROW_WIDTH, SHORT_HEIGHT, pagePadding } from "@/layout-core";
 import { placeName } from "@/listing-text";
 import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
@@ -58,7 +58,8 @@ type ChipSheet = "kind" | "who" | "budget" | "room" | "food" | "move" | "sort" |
  */
 export default function Search() {
   const { locale, tr } = useLocale();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const short = height < SHORT_HEIGHT;
   const pad = pagePadding(width);
   // A smaller heading on a narrow phone, so the first result card is on the first screen.
   const headingRole = width < NARROW_WIDTH ? "h3" : "h2";
@@ -343,8 +344,22 @@ export default function Search() {
           contentContainerStyle={[s.list, { padding: pad, paddingBottom: pad * 2 }]}
           ItemSeparatorComponent={() => <View style={{ height: pad }} />}
           ListHeaderComponent={
-            <View style={s.listHead}>
-              <Txt size={headingRole} accessibilityRole="header">
+            <View
+              style={[
+                s.listHead,
+                short && {
+                  flexDirection: "row",
+                  flexWrap: "wrap",
+                  alignItems: "baseline",
+                  columnGap: 8,
+                },
+              ]}
+            >
+              <Txt
+                size={short ? "body" : headingRole}
+                weight={short ? "semibold" : undefined}
+                accessibilityRole="header"
+              >
                 {title}
               </Txt>
               {page && (

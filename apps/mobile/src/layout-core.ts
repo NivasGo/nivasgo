@@ -8,9 +8,15 @@ import type { Locale } from "@nivasgo/i18n";
 
 /** A phone narrower than this (dp) is "narrow": smaller headings, tighter rows. */
 export const NARROW_WIDTH = 380;
+/**
+ * A window shorter than this (dp) is "short" (e.g. 360x640): the search heading and its summary share a line,
+ * and a result card puts the price and beds right under the name and runs its facts together as one wrapping
+ * line, so the whole first card shows on the first screen. Nothing is left out.
+ */
+export const SHORT_HEIGHT = 720;
 /** Photo height as a share of the window height, and its limits as a share of the card width. */
 const COVER_OF_HEIGHT = 0.17;
-const COVER_MIN = 0.3;
+const COVER_MIN = 0.26;
 const COVER_MAX = 0.75; // 4:3
 /** Page padding as a share of the width, kept between these limits (dp). */
 const PAD_OF_WIDTH = 0.042;

@@ -13,7 +13,7 @@ import {
 import { router } from "expo-router";
 import { Image, PixelRatio, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Icon, type IconName } from "@/Icon";
-import { coverHeight, linesFor, pagePadding, SHRINK_TO } from "@/layout-core";
+import { SHORT_HEIGHT, coverHeight, linesFor, pagePadding, SHRINK_TO } from "@/layout-core";
 import { acText, transitText, typeWho } from "@/listing-text";
 import { useLocale } from "@/locale";
 import { pickPhotoUrl } from "@/photo-core";
@@ -147,17 +147,20 @@ function Bottom({
   card,
   room,
   from = false,
+  tight = false,
 }: {
   locale: Locale;
   card: Card;
   /** Width the text has, to give the price line one line when it fits. */
   room: number;
   from?: boolean;
+  /** Right under the name on a short screen: no rule above, no extra space. */
+  tight?: boolean;
 }) {
   const priceText = card.rent_from_paise != null ? priceLine(locale, card, from) : "";
   const lines = linesFor(priceText, locale, font(locale, "regular", "small").fontSize, room);
   return (
-    <View style={[s.bottom, from && s.rule]}>
+    <View style={[s.bottom, from && !tight && s.rule, tight && { paddingTop: 0 }]}>
       {card.rent_from_paise != null && (
         <Txt
           size="small"
@@ -209,7 +212,8 @@ function Bottom({
  */
 export function ResultCard({ card, fromName }: { card: Card; fromName?: string | null }) {
   const { locale } = useLocale();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const short = height < SHORT_HEIGHT;
   const pad = bodyPad(width);
   const room = width - 2 * (pagePadding(width) + pad);
   const rating = ratingLine(locale, card);
@@ -285,6 +289,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
           </View>
           <CardName locale={locale} name={card.name} room={room} />
         </View>
+        {short && <Bottom locale={locale} card={card} room={room} from tight />}
         {/* One reference place for every card: then the card's own nearest point is left out. */}
         {card.transit && !(fromName && card.distance_m != null) && (
           <Transit locale={locale} transit={card.transit} />
@@ -300,15 +305,20 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
             </Txt>
           </View>
         )}
-        <View style={s.facts}>
-          {facts.map((f) => (
-            <View key={f.text} style={s.line}>
-              <Icon name={f.icon} size={16} tint={color["ink-muted"]} />
-              <Txt size="small">{f.text}</Txt>
-            </View>
-          ))}
-        </View>
-        <Bottom locale={locale} card={card} room={room} from />
+        {short ? (
+          // Every fact still shows, as one line that wraps: icons give way to " · " on a short screen.
+          <Txt size="small">{facts.map((f) => f.text).join(" · ")}</Txt>
+        ) : (
+          <View style={s.facts}>
+            {facts.map((f) => (
+              <View key={f.text} style={s.line}>
+                <Icon name={f.icon} size={16} tint={color["ink-muted"]} />
+                <Txt size="small">{f.text}</Txt>
+              </View>
+            ))}
+          </View>
+        )}
+        {!short && <Bottom locale={locale} card={card} room={room} from />}
       </View>
     </Pressable>
   );

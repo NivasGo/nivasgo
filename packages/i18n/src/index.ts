@@ -571,8 +571,8 @@ const plusDays = (iso: string, days: number): string => {
 /**
  * Move-in quick picks from `today` (an IST "YYYY-MM-DD"), for the search filter and the request form on web and
  * in the app: the last day of this week (Sunday), of next week, and of this month. The filter means "beds
- * available by then", so the end of the period is the broad choice. A pick that would repeat an earlier one
- * (the month ends within next week) is left out.
+ * available by then", so the end of the period is the broad choice. All three always show (This month may fall
+ * before the end of next week); only a pick on the very same day as an earlier one is left out.
  */
 export function moveInQuickPicks(
   today: string,
@@ -585,6 +585,8 @@ export function moveInQuickPicks(
   return [
     ["date.thisWeek", thisWeek],
     ["date.nextWeek", nextWeek],
-    ...(monthEnd > nextWeek ? ([["date.thisMonth", monthEnd]] as const) : []),
+    ...(monthEnd !== thisWeek && monthEnd !== nextWeek
+      ? ([["date.thisMonth", monthEnd]] as const)
+      : []),
   ];
 }
