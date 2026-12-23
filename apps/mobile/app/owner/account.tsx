@@ -26,7 +26,7 @@ export default function OwnerAccount() {
     ]);
   };
   return (
-    <AuthShell title="nav.account" back>
+    <AuthShell title="nav.account" back standalone>
       {user && (
         <Txt weight="semibold" testID="owner-logged-in-as">
           {tr("login.loggedInAs", { name: user.name ?? user.phone })}

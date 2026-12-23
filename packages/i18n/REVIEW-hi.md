@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3693 to review
+## UI strings (packages/i18n/src/hi.ts): 3696 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -164,6 +164,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `nav.skipToContent` | Skip to content | सीधे मुख्य सामग्री पर जाएं | draft, needs native review | |
 | `city.label` | City | शहर | draft, needs native review | |
 | `city.change` | Change city | शहर बदलें | draft, needs native review | |
+| `city.search` | Search cities | शहर खोजें | draft, needs native review | |
+| `city.none` | No city matches | कोई शहर नहीं मिला | draft, needs native review | |
+| `auth.consent` | I agree to the {terms} and the {privacy} | मैं {terms} और {privacy} स्वीकार करता/करती हूँ | draft, needs native review | |
 | `header.findPlace` | Find a place | जगह खोजें | draft, needs native review | |
 | `header.forOwners` | For property owners | प्रॉपर्टी मालिकों के लिए | draft, needs native review | |
 | `header.help` | Help | मदद | draft, needs native review | |

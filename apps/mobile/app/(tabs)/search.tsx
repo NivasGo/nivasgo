@@ -204,7 +204,7 @@ export default function Search() {
     });
 
   return (
-    <SafeAreaView style={s.screen} edges={["top"]}>
+    <SafeAreaView style={s.screen} edges={["left", "right"]}>
       <View style={s.header}>
         <TextInput
           {...TEXT_SCALING}

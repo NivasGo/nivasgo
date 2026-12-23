@@ -35,23 +35,23 @@ export default function SignupScreen() {
   const [terms, setTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // What is still missing, in order: shown on the disabled button.
-  const missing: MessageKey | null =
-    name.trim().length < 2
-      ? "auth.need.name"
-      : !email.includes("@")
-        ? "auth.need.email"
-        : phone.length !== 10
-          ? "auth.need.phone"
-          : password.length < 8
-            ? "auth.need.password"
-            : mode === "owner" && business.trim().length < 3
-              ? "auth.need.businessName"
-              : !terms
-                ? "auth.need.terms"
-                : null;
+  // What is missing, per field: shown under the field after the first tap on Create account (the button never
+  // changes its label or switches off for it).
+  const [tried, setTried] = useState(false);
+  const need = {
+    name: name.trim().length < 2 ? ("auth.need.name" as const) : null,
+    email: !email.includes("@") ? ("auth.need.email" as const) : null,
+    phone: phone.length !== 10 ? ("auth.need.phone" as const) : null,
+    password: password.length < 8 ? ("auth.need.password" as const) : null,
+    business:
+      mode === "owner" && business.trim().length < 3 ? ("auth.need.businessName" as const) : null,
+    terms: !terms ? ("auth.need.terms" as const) : null,
+  };
+  const shown = (k: keyof typeof need): MessageKey | null => (tried ? need[k] : null);
 
   async function create() {
+    setTried(true);
+    if (Object.values(need).some(Boolean)) return;
     setBusy(true);
     setError(null);
     const r = await session.signUp({
@@ -78,7 +78,7 @@ export default function SignupScreen() {
 
   if (checkEmail) {
     return (
-      <SafeAreaView style={st.screen} edges={["top", "bottom"]}>
+      <SafeAreaView style={st.screen} edges={[]}>
         <View style={st.pad}>
           <Txt weight="bold" size="h3" accessibilityRole="header">
             {tr("signup.checkEmail")}
@@ -95,6 +95,7 @@ export default function SignupScreen() {
   return (
     <AuthShell
       title="signup.heading"
+      back
       footer={
         <View style={st.row}>
           <Txt tone="muted">{tr("signup.haveAccount")}</Txt>
@@ -135,28 +136,30 @@ export default function SignupScreen() {
       </View>
       <Field
         label="signup.name"
+        error={shown("name")}
         value={name}
         onChangeText={setName}
         maxLength={80}
         autoComplete="name"
       />
       <View style={{ gap: 4 }}>
-        <EmailInput value={email} onChange={setEmail} />
+        <EmailInput value={email} onChange={setEmail} error={shown("email")} />
         <Txt size="small" tone="muted">
           {tr("signup.emailHint")}
         </Txt>
       </View>
       <View style={{ gap: 4 }}>
-        <MobileInput value={phone} onChange={setPhone} />
+        <MobileInput value={phone} onChange={setPhone} error={shown("phone")} />
         <Txt size="small" tone="muted">
           {tr("signup.mobileHint")}
         </Txt>
       </View>
-      <PasswordInput value={password} onChange={setPassword} isNew />
+      <PasswordInput value={password} onChange={setPassword} isNew error={shown("password")} />
       {mode === "owner" && (
         <View style={{ gap: 4 }}>
           <Field
             label="signup.businessName"
+            error={shown("business")}
             value={business}
             onChangeText={setBusiness}
             maxLength={80}
@@ -167,18 +170,13 @@ export default function SignupScreen() {
           </Txt>
         </View>
       )}
-      <TermsSwitch value={terms} onChange={setTerms} />
+      <TermsSwitch value={terms} onChange={setTerms} error={shown("terms")} />
       {error && (
         <Txt tone="danger" accessibilityRole="alert">
           {error}
         </Txt>
       )}
-      <Button
-        label={missing ? tr(missing) : tr("signup.create")}
-        disabled={busy || missing !== null}
-        onPress={create}
-        testID="signup-create"
-      />
+      <Button label={tr("signup.create")} disabled={busy} onPress={create} testID="signup-create" />
     </AuthShell>
   );
 }

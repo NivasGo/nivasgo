@@ -1,12 +1,12 @@
+import type { Locale } from "@nivasgo/i18n";
 import { tokens, type TextRole } from "@nivasgo/ui-tokens";
+import { useWindowDimensions } from "react-native";
+import { fontAtWidth, type Weight } from "./type-core";
 
 export { tokens };
 export type { TextRole };
 export const color = tokens.color;
 
-import { useWindowDimensions } from "react-native";
-import type { Locale } from "@nivasgo/i18n";
-import { fontAtWidth, type Weight } from "./type-core";
 
 export {
   font,

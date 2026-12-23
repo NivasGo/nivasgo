@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3691 to review
+## UI strings (packages/i18n/src/te.ts): 3694 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -162,6 +162,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `nav.skipToContent` | Skip to content | ముఖ్య విషయానికి వెళ్లండి | |
 | `city.label` | City | నగరం | |
 | `city.change` | Change city | నగరం మార్చండి | |
+| `city.search` | Search cities | నగరాలను వెతకండి | |
+| `city.none` | No city matches | ఏ నగరమూ సరిపోలలేదు | |
+| `auth.consent` | I agree to the {terms} and the {privacy} | నేను {terms} మరియు {privacy} అంగీకరిస్తున్నాను | |
 | `header.findPlace` | Find a place | వసతి వెతకండి | |
 | `header.forOwners` | For property owners | ప్రాపర్టీ యజమానుల కోసం | |
 | `header.help` | Help | సహాయం | |

@@ -1,5 +1,4 @@
 import {
-  listCities,
   listLocalities,
   listShortcuts,
   searchListings,
@@ -20,10 +19,11 @@ import {
 } from "react-native";
 import { placeParams, WherePicker } from "@/WherePicker";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { CitySelector } from "@/CitySelector";
+import { FooterLinks } from "@/FooterLinks";
 import { Icon, type IconName } from "@/Icon";
 import { ListingCard } from "@/ListingCard";
 import { placeName } from "@/listing-text";
-import { Logo } from "@/Logo";
 import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
 import { BUDGETS, istDatePlus, KINDS, toParams, type Kind } from "@/search-core";
@@ -58,8 +58,7 @@ const MOVE_IN_DAYS = [0, 7, 14, 30];
  */
 export default function Home() {
   const { locale, tr } = useLocale();
-  const { city, setCity } = useCity();
-  const cities = useApi(() => listCities({ client: publicApi }), "cities");
+  const { city } = useCity();
   const localities = useApi(
     () => listLocalities({ client: publicApi, path: { city } }),
     `loc:${city}`,
@@ -94,13 +93,11 @@ export default function Home() {
     },
     `now:${city}:${busiest.map((a) => a.slug).join(",")}`,
   );
-  const current = cities.data?.find((c) => c.slug === city);
-  const otherCity = (cities.data ?? []).find((c) => c.slug !== city && c.listings > 0);
   const go = (params: Record<string, string>) =>
     router.push({ pathname: "/search", params: { city, ...params } });
 
   return (
-    <SafeAreaView style={s.screen} edges={["top"]}>
+    <SafeAreaView style={s.screen} edges={["left", "right"]}>
       <ScrollView
         contentContainerStyle={{ paddingBottom: 40 }}
         keyboardShouldPersistTaps="handled"
@@ -116,19 +113,7 @@ export default function Home() {
         }
       >
         <View style={s.top}>
-          <Logo />
-          {current && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${tr("city.change")}: ${placeName(locale, current)}`}
-              onPress={() => otherCity && setCity(otherCity.slug)}
-              style={s.cityPill}
-            >
-              <Txt size="small" weight="medium">
-                {placeName(locale, current)} ▾
-              </Txt>
-            </Pressable>
-          )}
+          <CitySelector />
         </View>
 
         <ImageBackground source={BAND} style={s.band} accessible={false}>
@@ -229,6 +214,10 @@ export default function Home() {
             </Pressable>
           ))}
         </View>
+
+        <View style={s.footerLinks}>
+          <FooterLinks />
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -271,10 +260,8 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
 
   return (
     <View style={s.card}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={s.tabs}
+      <View
+        style={s.tabs}
         accessibilityRole="radiogroup"
         accessibilityLabel={tr("home.search.kind")}
       >
@@ -289,14 +276,14 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
               style={[s.tab, on && s.tabOn]}
               testID={`home-kind-${k}`}
             >
-              <Icon name={k} size={18} tint={on ? color.ink : color["ink-muted"]} />
-              <Txt weight="semibold" tone={on ? "ink" : "muted"}>
+              <Icon name={k} size={18} tint={on ? color.surface : color["ink-muted"]} />
+              <Txt size="small" weight="semibold" tone={on ? "onPrimary" : "muted"}>
                 {k === "all" ? tr("kinds.all") : tr(`kind.${k}`)}
               </Txt>
             </Pressable>
           );
         })}
-      </ScrollView>
+      </View>
       <WherePicker
         open={picker}
         onClose={() => setPicker(false)}
@@ -520,21 +507,11 @@ function AvailableNow({
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   top: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
     paddingHorizontal: tokens.layout.gutterMobile,
     paddingVertical: 8,
     backgroundColor: color.surface,
   },
-  cityPill: {
-    minHeight: tokens.touchTarget,
-    paddingHorizontal: 14,
-    justifyContent: "center",
-    borderRadius: tokens.radius.chip,
-    borderWidth: 1,
-    borderColor: color.line,
-  },
+  footerLinks: { paddingHorizontal: tokens.layout.gutterMobile, paddingTop: 24 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   band: { minHeight: 240 },
   bandShade: {
@@ -560,17 +537,20 @@ const s = StyleSheet.create({
     borderColor: color.line,
     overflow: "hidden",
   },
-  tabs: { paddingHorizontal: 12, gap: 4 },
+  // The five kinds as chips that wrap onto a second row when the width is short: all reachable at a glance.
+  tabs: { flexDirection: "row", flexWrap: "wrap", gap: 8, padding: 12 },
   tab: {
-    minHeight: 48,
+    minHeight: tokens.touchTarget,
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 12,
-    borderBottomWidth: 3,
-    borderBottomColor: "transparent",
+    gap: 6,
+    paddingHorizontal: 14,
+    borderRadius: tokens.radius.chip,
+    borderWidth: 1,
+    borderColor: color["line-input"],
+    backgroundColor: color.surface,
   },
-  tabOn: { borderBottomColor: color.accent },
+  tabOn: { backgroundColor: color.ink, borderColor: color.ink },
   fields: {
     padding: 16,
     gap: 12,
