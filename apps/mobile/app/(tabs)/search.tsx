@@ -240,12 +240,13 @@ export default function Search() {
       <View style={[s.header, { paddingHorizontal: pad, paddingVertical: pad / 2, gap: pad / 2 }]}>
         {/* One compact row that scrolls sideways (fade at the edge): search, Filters, Distance, Sort. */}
         <SideScroll gap={pad / 2} accessibilityLabel={tr("chip.label")}>
-          {/* Uncontrolled: a controlled value lags fast deletes on Android and puts letters back.
-              A new search (home, a chip, a picked place) remounts it with the new text. */}
+          {/* No autocorrect or suggestions: place names aren't dictionary words, and the keyboard's
+              half-typed word would come back after fast deletes. */}
           <TextInput
-            key={`q:${seenQ ?? ""}`}
             {...TEXT_SCALING}
-            defaultValue={text}
+            value={text}
+            autoCorrect={false}
+            autoComplete="off"
             onChangeText={(v) => {
               setText(v);
               if (v.trim().length < 2) setPlaces([]);
@@ -255,7 +256,6 @@ export default function Search() {
             placeholderTextColor={color["ink-muted"]}
             accessibilityLabel={tr("search.box")}
             returnKeyType="search"
-            // Search what the box shows, not the last typed state (it can lag behind fast deletes).
             onSubmitEditing={(e) => {
               const q = e.nativeEvent.text.trim();
               setText(q);
