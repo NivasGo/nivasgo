@@ -23,7 +23,8 @@ env:
       PHONE: ${PHONE}
       MODE: I own a property
 - assertVisible: Logged in as Ramesh K\.
-- tapOn: "Language: తెలుగు"
+- tapOn: "Language: English"
+- tapOn: "తెలుగు"
 - waitForAnimationToEnd
 - tapOn: యజమాని మోడ్
 - extendedWaitUntil:

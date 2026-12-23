@@ -171,6 +171,9 @@ const ts = {
     grid: px(t.layout.grid),
   },
   maxFontScale: t.maxFontScale,
+  // Phone type scales with the screen width: 1x at refWidth dp, down to minFactor on narrower screens, up to
+  // each role's maxSize / size on wider ones (apps/mobile/src/type-core.ts widthFactor).
+  appScale: t.appScale,
   minFontSize: px(t.minFontSize),
   touchTarget: px(t.touchTarget),
 };

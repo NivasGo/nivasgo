@@ -65,6 +65,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     "/account",
     "/pay/",
     "/i/",
+    "/reset-password",
   ];
 
   return {

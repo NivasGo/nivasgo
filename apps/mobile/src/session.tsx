@@ -3,6 +3,7 @@ import {
   authOptions,
   createApiClient,
   finishSignup,
+  forgotPassword as forgotPasswordApi,
   logout as apiLogout,
   logoutWithRefreshToken,
   me as getMe,
@@ -15,6 +16,8 @@ import {
   requestOtp,
   requestVisitAsGuest,
   resendVerifyLink as resendVerifyLinkApi,
+  resetPassword as resetPasswordApi,
+  resetPasswordWithCode,
   retryAfter,
   sendReauthCode as sendReauthCodeApi,
   signUp as signUpApi,
@@ -106,6 +109,15 @@ type Session = {
     id: { phone: string } | { email: string },
     password: string,
   ) => Promise<Failure | null>;
+  /** "Forgot password?": a reset link to the email, or a 6-digit code to the mobile. Same answer either way. */
+  forgotPassword: (
+    id: { phone: string } | { email: string },
+    language: Locale,
+  ) => Promise<Failure | null>;
+  /** A new password from the emailed link's token (single use, 30 minutes). Nobody is logged in after. */
+  resetWithLink: (token: string, password: string) => Promise<Failure | null>;
+  /** A new password with the code sent to the mobile; logs in on success. */
+  resetWithCode: (phone: string, code: string, password: string) => Promise<Failure | null>;
   finishAccount: (input: {
     token: string;
     name: string;
@@ -351,6 +363,31 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           client: anonymous(),
           headers: await deviceHeader(),
           body: { ...ident, password, client: "mobile" },
+        });
+        if (!data) return { code: problemCode(error), retryAfter: retryAfter(error) };
+        await adopt(data);
+        return null;
+      },
+      async forgotPassword(id, language) {
+        const body =
+          "phone" in id
+            ? { phone: id.phone, language: apiLanguage(language) }
+            : { email: id.email.trim().toLowerCase(), language: apiLanguage(language) };
+        const { error } = await forgotPasswordApi({ client: anonymous(), body });
+        return error ? { code: problemCode(error), retryAfter: retryAfter(error) } : null;
+      },
+      async resetWithLink(token, password) {
+        const { error } = await resetPasswordApi({
+          client: anonymous(),
+          body: { token, password },
+        });
+        return error ? { code: problemCode(error), retryAfter: retryAfter(error) } : null;
+      },
+      async resetWithCode(phone, code, password) {
+        const { data, error } = await resetPasswordWithCode({
+          client: anonymous(),
+          headers: await deviceHeader(),
+          body: { phone, code, password, client: "mobile" },
         });
         if (!data) return { code: problemCode(error), retryAfter: retryAfter(error) };
         await adopt(data);

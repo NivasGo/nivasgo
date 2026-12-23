@@ -351,6 +351,22 @@ export function formatClock(hhmm: string): string {
 }
 
 /**
+ * "10 AM" / "8:30 PM": like formatClock without ":00", and the space before AM/PM is a no-break space so a time
+ * never splits across lines.
+ */
+export function formatClockShort(hhmm: string): string {
+  const [h = 0, m = 0] = hhmm.split(":").map(Number);
+  const hour = h % 12 === 0 ? 12 : h % 12;
+  const mins = m === 0 ? "" : `:${String(m).padStart(2, "0")}`;
+  return `${hour}${mins}\u00a0${h >= 12 ? "PM" : "AM"}`;
+}
+
+/** "10 AM–8 PM" (en dash, no spaces, a word joiner after the dash): a time range that stays on one line. */
+export function formatClockRange(from: string, until: string): string {
+  return `${formatClockShort(from)}\u2013\u2060${formatClockShort(until)}`;
+}
+
+/**
  * "+91 90008 29660" from an Indian mobile in E.164 ("+919000829660") or 10 digits. Anything else comes
  * back unchanged (never throws on unexpected input).
  */
@@ -554,4 +570,39 @@ export function maskNumericDate(text: string): string {
   if (digits.length <= 2) return digits;
   if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
   return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+}
+
+/** Today in India (IST) as "YYYY-MM-DD", `days` from now. */
+export function istToday(days = 0, now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: IST }).format(
+    new Date(now.getTime() + days * 86_400_000),
+  );
+}
+
+const plusDays = (iso: string, days: number): string => {
+  const [y, m, d] = iso.split("-").map(Number) as [number, number, number];
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+};
+
+/**
+ * Move-in quick picks from `today` (an IST "YYYY-MM-DD"), for the search filter and the request form on web and
+ * in the app: the last day of this week (Sunday), of next week, and of this month. The filter means "beds
+ * available by then", so the end of the period is the broad choice. All three always show (This month may fall
+ * before the end of next week); only a pick on the very same day as an earlier one is left out.
+ */
+export function moveInQuickPicks(
+  today: string,
+): readonly (readonly ["date.thisWeek" | "date.nextWeek" | "date.thisMonth", string])[] {
+  const [y, m, d] = today.split("-").map(Number) as [number, number, number];
+  const weekday = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7; // Monday = 0
+  const thisWeek = plusDays(today, 6 - weekday);
+  const nextWeek = plusDays(thisWeek, 7);
+  const monthEnd = plusDays(new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10), -1);
+  return [
+    ["date.thisWeek", thisWeek],
+    ["date.nextWeek", nextWeek],
+    ...(monthEnd !== thisWeek && monthEnd !== nextWeek
+      ? ([["date.thisMonth", monthEnd]] as const)
+      : []),
+  ];
 }

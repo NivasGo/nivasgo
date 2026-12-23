@@ -3,8 +3,9 @@ appId: com.nivasgo.app.preview
 ---
 - tapOn:
     id: tab-search
-- tapOn: Locality, landmark or office
-- eraseText: 40
+- tapOn:
+    id: search-box
+- eraseText: 80
 - inputText: ${LISTING}
 - pressKey: Enter
 - extendedWaitUntil:

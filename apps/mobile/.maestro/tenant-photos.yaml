@@ -66,7 +66,8 @@ env:
 # Telugu: the same screens.
 - tapOn:
     id: tab-account
-- tapOn: "Language: తెలుగు"
+- tapOn: "Language: English"
+- tapOn: "తెలుగు"
 - waitForAnimationToEnd
 - takeScreenshot: ${output.shot}-tenant-photos-6-account-te
 - tapOn:

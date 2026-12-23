@@ -57,6 +57,8 @@ export type IconName =
   | "sliders"
   | "tag"
   | "chevron-right"
+  | "chevron-down"
+  | "globe"
   | "mobile"
   | "copy";
 
@@ -203,6 +205,10 @@ const PATHS: Record<IconName, ReactNode> = {
     </>
   ),
   "chevron-right": <Path d="m9 6 6 6-6 6" />,
+  "chevron-down": <Path d="m6 9 6 6 6-6" />,
+  globe: (
+    <Path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0Zm0 0h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z" />
+  ),
   mobile: (
     <>
       <Rect x="7" y="2" width="10" height="20" rx="2" />

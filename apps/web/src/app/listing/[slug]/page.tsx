@@ -2,6 +2,8 @@ import { getListing, listingReviews, problemCode, type ListingDetail } from "@ni
 import {
   bedsAvailableText,
   formatClock,
+  formatClockRange,
+  formatClockShort,
   formatDayMonth,
   formatDistance,
   formatPaise,
@@ -189,15 +191,14 @@ export default async function ListingPage({ params }: P) {
       icon: "gate",
       title: tr("kf.hours"),
       lines: [
-        ...(l.gate_closes_at ? [tr("kf.gate", { time: formatClock(l.gate_closes_at) })] : []),
+        ...(l.gate_closes_at ? [tr("kf.gate", { time: formatClockShort(l.gate_closes_at) })] : []),
         ...(l.visitors_until
           ? [
               l.visitors_from
-                ? tr("kf.visitors", {
-                    from: formatClock(l.visitors_from),
-                    until: formatClock(l.visitors_until),
+                ? tr("kf.visitorsRange", {
+                    range: formatClockRange(l.visitors_from, l.visitors_until),
                   })
-                : tr("kf.visitorsUntil", { until: formatClock(l.visitors_until) }),
+                : tr("kf.visitorsUntil", { until: formatClockShort(l.visitors_until) }),
             ]
           : []),
       ].concat(l.gate_closes_at || l.visitors_until ? [] : [tr("kf.noHours")]),
@@ -417,7 +418,7 @@ export default async function ListingPage({ params }: P) {
           </ul>
         </nav>
 
-        <ListingSelection rooms={l.rooms}>
+        <ListingSelection rooms={l.rooms} fresh={l.fresh}>
           <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
             <div className="flex min-w-0 flex-1 flex-col gap-10">
               <section

@@ -305,7 +305,7 @@ export default function Bookings() {
   };
 
   return (
-    <SafeAreaView style={s.screen} edges={["top"]}>
+    <SafeAreaView style={s.screen} edges={["left", "right"]}>
       <View style={s.head}>
         <Txt weight="bold" size="h3" accessibilityRole="header">
           {tr("bookingsAndVisits")}

@@ -1,32 +1,66 @@
 import type { MessageKey } from "@nivasgo/i18n";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Switch, TextInput, View, type TextInputProps } from "react-native";
+import * as Linking from "expo-linking";
+import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import { useLocale } from "@/locale";
-import { color, font, tokens, TEXT_SCALING } from "@/theme";
+import { color, tokens, TEXT_SCALING, useType } from "@/theme";
 import { Txt } from "@/ui";
 
-/** Labelled input (44px+), used by log in, sign up, finish and guest forms. */
+/**
+ * Labelled input (44px+), used by log in, sign up, finish and guest forms. A password field (secureTextEntry)
+ * always has a Show / Hide button; `error` is what is missing or wrong, shown under the field.
+ */
 export function Field({
   label,
   prefix,
+  error,
   ...input
-}: { label: MessageKey; prefix?: string } & TextInputProps) {
+}: { label: MessageKey; prefix?: string; error?: MessageKey | null } & TextInputProps) {
   const { locale, tr } = useLocale();
+  const type = useType();
+  const secure = input.secureTextEntry === true;
+  const [shown, setShown] = useState(false);
   return (
     <View style={{ gap: 4 }}>
       <Txt size="small" tone="muted">
         {tr(label)}
       </Txt>
-      <View style={[s.inputRow, input.editable === false && { opacity: 0.7 }]}>
+      <View
+        style={[
+          s.inputRow,
+          input.editable === false && { opacity: 0.7 },
+          error ? { borderColor: color.danger } : null,
+        ]}
+      >
         {prefix && <Txt weight="medium">{prefix}</Txt>}
         <TextInput
           {...TEXT_SCALING}
           placeholderTextColor={color["ink-muted"]}
           accessibilityLabel={tr(label)}
           {...input}
-          style={[font(locale, "regular", "body"), s.input, input.style]}
+          secureTextEntry={secure && !shown}
+          style={[type(locale, "regular", "body"), { lineHeight: undefined }, s.input, input.style]}
         />
+        {secure && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr(shown ? "password.hide" : "password.show")}
+            accessibilityState={{ checked: shown }}
+            onPress={() => setShown((v) => !v)}
+            style={s.show}
+            testID="password-show"
+          >
+            <Txt size="small" weight="semibold" style={{ color: color["accent-text"] }}>
+              {tr(shown ? "password.hide" : "password.show")}
+            </Txt>
+          </Pressable>
+        )}
       </View>
+      {error ? (
+        <Txt size="small" tone="danger" accessibilityRole="alert">
+          {tr(error)}
+        </Txt>
+      ) : null}
     </View>
   );
 }
@@ -36,9 +70,11 @@ export function MobileInput(p: {
   onChange: (v: string) => void;
   editable?: boolean;
   label?: MessageKey;
+  error?: MessageKey | null;
 }) {
   return (
     <Field
+      error={p.error}
       label={p.label ?? "login.phone"}
       prefix="+91"
       testID="mobile-input"
@@ -58,9 +94,11 @@ export function EmailInput(p: {
   onChange: (v: string) => void;
   label?: MessageKey;
   editable?: boolean;
+  error?: MessageKey | null;
 }) {
   return (
     <Field
+      error={p.error}
       label={p.label ?? "auth.emailLabel"}
       keyboardType="email-address"
       testID="email-input"
@@ -152,19 +190,75 @@ export function ResendCode(p: { sentAt: number; onResend: () => void; disabled?:
   );
 }
 
-export function TermsSwitch(p: { value: boolean; onChange: (v: boolean) => void }) {
-  const { tr } = useLocale();
+const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "http://localhost:3100";
+const [MARK_TERMS, MARK_PRIVACY] = ["\u0001", "\u0002"];
+
+/**
+ * Consent as a checkbox (44px target) with the Terms and the Privacy Policy as links to the web pages. The
+ * sentence is one translated string with {terms} and {privacy} in it, so the word order follows the language.
+ * `error` is shown under it when the box is needed and not ticked.
+ */
+export function TermsSwitch(p: {
+  value: boolean;
+  onChange: (v: boolean) => void;
+  error?: MessageKey | null;
+}) {
+  const { locale, tr } = useLocale();
+  const type = useType();
+  const sentence = tr("auth.consent", { terms: MARK_TERMS, privacy: MARK_PRIVACY });
+  const open = (path: string) => () => void Linking.openURL(`${WEB_URL}${path}`);
+  const link = (key: number, text: string, path: string) => (
+    <Text
+      {...TEXT_SCALING}
+      key={key}
+      accessibilityRole="link"
+      onPress={open(path)}
+      style={{ color: color["accent-text"], textDecorationLine: "underline" }}
+    >
+      {text}
+    </Text>
+  );
+  // Split the sentence at the two markers, whichever comes first in this language.
+  const parts = sentence.split(new RegExp(`(${MARK_TERMS}|${MARK_PRIVACY})`));
   return (
-    <View style={s.termsRow}>
-      <Switch
-        value={p.value}
-        onValueChange={p.onChange}
-        trackColor={{ true: color.ink }}
-        accessibilityLabel={tr("login.acceptTerms")}
-      />
-      <Txt size="small" style={{ flex: 1 }}>
-        {tr("login.acceptTerms")}
-      </Txt>
+    <View style={{ gap: 4 }}>
+      <View style={s.termsRow}>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: p.value }}
+          accessibilityLabel={tr("login.acceptTerms")}
+          onPress={() => p.onChange(!p.value)}
+          style={s.checkHit}
+          testID="terms-checkbox"
+        >
+          <View
+            style={[s.check, p.value && s.checkOn, p.error ? { borderColor: color.danger } : null]}
+          >
+            {p.value && (
+              <Txt size="label" tone="onPrimary">
+                ✓
+              </Txt>
+            )}
+          </View>
+        </Pressable>
+        <Text
+          {...TEXT_SCALING}
+          style={[type(locale, "regular", "small"), { flex: 1, color: color.ink }]}
+        >
+          {parts.map((x, i) =>
+            x === MARK_TERMS
+              ? link(i, tr("auth.termsLink"), "/legal/terms")
+              : x === MARK_PRIVACY
+                ? link(i, tr("auth.privacyLink"), "/legal/privacy")
+                : x,
+          )}
+        </Text>
+      </View>
+      {p.error ? (
+        <Txt size="small" tone="danger" accessibilityRole="alert">
+          {tr(p.error)}
+        </Txt>
+      ) : null}
     </View>
   );
 }
@@ -175,6 +269,7 @@ export function ChannelChoice(p: {
   onChange: (v: "phone" | "email") => void;
 }) {
   const { locale, tr } = useLocale();
+  const type = useType();
   return (
     <View style={s.tabs} accessibilityRole="radiogroup" accessibilityLabel={tr("auth.via")}>
       {(["phone", "email"] as const).map((c) => (
@@ -187,7 +282,7 @@ export function ChannelChoice(p: {
         >
           <Txt
             style={[
-              font(locale, p.value === c ? "semibold" : "regular"),
+              type(locale, p.value === c ? "semibold" : "regular"),
               { color: p.value === c ? color.surface : color.ink },
             ]}
           >
@@ -231,7 +326,29 @@ export const s = StyleSheet.create({
     borderRadius: tokens.radius.control,
   },
   input: { flex: 1, color: color.ink, minHeight: tokens.touchTarget },
-  termsRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: tokens.touchTarget },
+  termsRow: { flexDirection: "row", alignItems: "center", minHeight: tokens.touchTarget },
+  checkHit: {
+    minWidth: tokens.touchTarget,
+    minHeight: tokens.touchTarget,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  check: {
+    width: tokens.layout.grid * 3,
+    height: tokens.layout.grid * 3,
+    borderRadius: tokens.radius.control / 4,
+    borderWidth: 2,
+    borderColor: color["line-input"],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  checkOn: { backgroundColor: color.ink, borderColor: color.ink },
+  show: {
+    minHeight: tokens.touchTarget,
+    minWidth: tokens.touchTarget,
+    justifyContent: "center",
+    alignItems: "center",
+  },
   tabs: { flexDirection: "row", gap: 8, marginVertical: 4 },
   tab: {
     flex: 1,
@@ -251,6 +368,7 @@ export function PasswordInput(p: {
   onChange: (v: string) => void;
   label?: MessageKey;
   isNew?: boolean;
+  error?: MessageKey | null;
 }) {
   const { tr } = useLocale();
   const hint: MessageKey = !p.value
@@ -263,6 +381,7 @@ export function PasswordInput(p: {
   return (
     <View style={{ gap: 4 }}>
       <Field
+        error={p.error}
         label={p.label ?? "password"}
         secureTextEntry
         testID="password-input"

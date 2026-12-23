@@ -21,8 +21,9 @@ env:
     commands:
       - tapOn: Wait
 - runFlow: subflows/app-ready.yaml
-- extendedWaitUntil:
-    visible:
+# The header, city and kind chips above the search form push its button below the fold on a phone.
+- scrollUntilVisible:
+    element:
       id: home-search
     timeout: 30000
 - takeScreenshot: ${output.shot}-tenant-0-home
@@ -112,8 +113,9 @@ env:
 # Search results: filter by type (the Type chip's sheet), then open a PG from the result cards.
 - tapOn:
     id: tab-search
-- tapOn: Locality, landmark or office
-- eraseText: 40
+- tapOn:
+    id: search-box
+- eraseText: 80
 - pressKey: Enter
 - tapOn:
     id: filters-toggle
@@ -124,9 +126,9 @@ env:
 - extendedWaitUntil:
     visible: "Filters · 1.*"
     timeout: 30000
-# The list header (title, counts, Distance from, Sort) shows once the filtered results have loaded.
+# The list header (heading line, search box, Filters, then the sideways chips Distance and Sort) shows once the filtered results have loaded.
 - extendedWaitUntil:
-    visible: "Sort by: .*"
+    visible: "Distance.*"
     timeout: 30000
 - takeScreenshot: ${output.shot}-tenant-7-results-pg
 - tapOn:

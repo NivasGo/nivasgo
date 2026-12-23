@@ -8,11 +8,23 @@ import {
 import { errorMessage, formatDate, formatPaise, type MessageKey } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
+import {
+  FlatList,
+  PixelRatio,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import { DatePicker } from "@/DatePicker";
+import { istToday, moveInQuickPicks } from "@/date-core";
 import { PlaceRow } from "@/PlaceRow";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DistanceFrom, type From } from "@/DistanceFrom";
 import { ResultCard } from "@/ListingCard";
+import { SideScroll } from "@/SideScroll";
+import { joinPhrases, pagePadding } from "@/layout-core";
 import { placeName } from "@/listing-text";
 import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
@@ -22,7 +34,6 @@ import {
   activeFilterCount,
   currentBudget,
   hasDistanceFrom,
-  istDatePlus,
   KINDS,
   moreFilterCount,
   replaceParams,
@@ -36,7 +47,6 @@ import { Button, StateView, Txt } from "@/ui";
 
 type Sort = NonNullable<SearchQuery["sort"]>;
 const SORTS: Sort[] = ["relevance", "rent", "updated", "rating", "distance"];
-const MOVE_IN_DAYS = [0, 7, 14, 30];
 type ChipSheet = "kind" | "who" | "budget" | "room" | "food" | "move" | "sort" | "more" | null;
 
 /**
@@ -50,6 +60,15 @@ type ChipSheet = "kind" | "who" | "budget" | "room" | "food" | "move" | "sort" |
  */
 export default function Search() {
   const { locale, tr } = useLocale();
+  const { width } = useWindowDimensions();
+  const pad = pagePadding(width);
+  // The search box is the first item of the chip row: about half the screen, wider with a bigger font.
+  const searchWidth = Math.round(
+    Math.min(
+      width * 0.5 * Math.min(PixelRatio.getFontScale(), tokens.maxFontScale),
+      width - pad * 2,
+    ),
+  );
   const params = useLocalSearchParams<Params>();
   const cityCtx = useCity();
   const key = JSON.stringify(params);
@@ -178,7 +197,6 @@ export default function Search() {
   const sorts = SORTS.filter((x) => x !== "distance" || anchored);
   const more = moreFilterCount(query);
   const activeCount = activeFilterCount(query);
-  const [now] = useState(() => new Date());
 
   const typeLabel = query.kind ? tr(`kinds.${query.kind}`) : tr("kinds.any");
   const title = page?.anchor
@@ -193,6 +211,15 @@ export default function Search() {
           place: cityName,
         });
 
+  const summary = page
+    ? page.listings === 1
+      ? tr("search.summaryOne", { beds: page.beds })
+      : tr("search.summary", { listings: page.listings, beds: page.beds })
+    : "";
+  // The heading may wrap between words; the count's phrases never split ("73 beds available" stays together).
+  const lead = cityName && !title.includes(cityName) ? `${cityName} · ${title}` : title;
+  const headingLine = summary ? `${lead}\u00a0· ${joinPhrases(summary.split(" · "))}` : lead;
+
   const setFrom = (from: From | null) =>
     apply({
       from_locality: from?.from_locality ?? undefined,
@@ -203,28 +230,70 @@ export default function Search() {
       sort: from ? "distance" : query.sort === "distance" ? undefined : query.sort,
     });
 
+  const fromName = page?.from ?? null;
+  const distanceFrom = (
+    <DistanceFrom city={query.city} current={query} fromName={fromName} onChange={setFrom} />
+  );
+
   return (
-    <SafeAreaView style={s.screen} edges={["top"]}>
-      <View style={s.header}>
-        <TextInput
-          {...TEXT_SCALING}
-          value={text}
-          onChangeText={(v) => {
-            setText(v);
-            if (v.trim().length < 2) setPlaces([]);
-          }}
-          autoFocus={params.focus === "1"}
-          placeholder={tr("search.box")}
-          placeholderTextColor={color["ink-muted"]}
-          accessibilityLabel={tr("search.box")}
-          returnKeyType="search"
-          onSubmitEditing={() => {
-            setPlaces([]);
-            apply({ q: text.trim() || undefined, locality: undefined, landmark: undefined });
-          }}
-          style={[font(locale, "regular", "body"), s.input]}
-          maxLength={80}
-        />
+    <SafeAreaView style={s.screen} edges={["left", "right"]}>
+      <View style={[s.header, { paddingHorizontal: pad, paddingVertical: pad / 2, gap: pad / 2 }]}>
+        {/* One compact row that scrolls sideways (fade at the edge): search, Filters, Distance, Sort. */}
+        <SideScroll gap={pad / 2} accessibilityLabel={tr("chip.label")}>
+          {/* A tap selects the whole query (the box is narrow, so a tap would otherwise land mid-word).
+              No autocorrect: place names aren't dictionary words. */}
+          <TextInput
+            {...TEXT_SCALING}
+            value={text}
+            selectTextOnFocus
+            autoCorrect={false}
+            autoComplete="off"
+            onChangeText={(v) => {
+              setText(v);
+              if (v.trim().length < 2) setPlaces([]);
+            }}
+            autoFocus={params.focus === "1"}
+            placeholder={tr("search.boxShort")}
+            placeholderTextColor={color["ink-muted"]}
+            accessibilityLabel={tr("search.box")}
+            returnKeyType="search"
+            onSubmitEditing={(e) => {
+              const q = e.nativeEvent.text.trim();
+              setText(q);
+              setPlaces([]);
+              apply({ q: q || undefined, locality: undefined, landmark: undefined });
+            }}
+            // No fixed line height in a text field: Android clips Telugu vowel signs at the top when the font is large.
+            style={[
+              font(locale, "regular", "body"),
+              { lineHeight: undefined, width: searchWidth },
+              s.input,
+            ]}
+            maxLength={80}
+            testID="search-box"
+          />
+          <FilterChip
+            label={activeCount ? tr("filters.count", { count: activeCount }) : tr("filters.title")}
+            active={activeCount > 0}
+            caret={false}
+            onPress={() => setShowFilters((v) => !v)}
+            testID="filters-toggle"
+            expanded={showFilters}
+          />
+          {!fromName && distanceFrom}
+          <FilterChip
+            label={
+              query.sort
+                ? `${tr("sort.short")}: ${tr(`sort.${query.sort}` as MessageKey)}`
+                : tr("sort.short")
+            }
+            accessibilityLabel={tr("sort.label")}
+            active={!!query.sort}
+            onPress={() => setSheet("sort")}
+          />
+        </SideScroll>
+        {/* A chosen place gets its own row so its Save and remove buttons are never hidden off the side. */}
+        {fromName && <View style={{ flexDirection: "row" }}>{distanceFrom}</View>}
         {places.length > 0 && (
           <View style={s.suggestions} accessibilityRole="list">
             {places.map((p) => (
@@ -232,15 +301,6 @@ export default function Search() {
             ))}
           </View>
         )}
-        {/* One button; the chips (wrapping, never cut off at the edge, "More filters" last) open under it. */}
-        <FilterChip
-          label={activeCount ? tr("filters.count", { count: activeCount }) : tr("filters.title")}
-          active={activeCount > 0}
-          caret={false}
-          onPress={() => setShowFilters((v) => !v)}
-          testID="filters-toggle"
-          expanded={showFilters}
-        />
         {showFilters && (
           <View style={s.chips} accessibilityLabel={tr("chip.label")}>
             <FilterChip
@@ -312,33 +372,14 @@ export default function Search() {
           data={items}
           keyExtractor={(c) => c.id}
           renderItem={({ item }) => <ResultCard card={item} fromName={page?.cardFrom} />}
-          contentContainerStyle={s.list}
-          ItemSeparatorComponent={() => <View style={{ height: 16 }} />}
+          contentContainerStyle={[s.list, { padding: pad, paddingBottom: pad * 2 }]}
+          ItemSeparatorComponent={() => <View style={{ height: pad }} />}
           ListHeaderComponent={
             <View style={s.listHead}>
-              <Txt size="h1" accessibilityRole="header">
-                {title}
+              {/* City, heading and count as one small line that wraps only between phrases. */}
+              <Txt size="small" tone="muted" accessibilityRole="header" testID="search-heading">
+                {headingLine}
               </Txt>
-              {page && (
-                <Txt tone="muted">
-                  {page.listings === 1
-                    ? tr("search.summaryOne", { beds: page.beds })
-                    : tr("search.summary", { listings: page.listings, beds: page.beds })}
-                </Txt>
-              )}
-              <View style={s.tools}>
-                <DistanceFrom
-                  city={query.city}
-                  current={query}
-                  fromName={page?.from ?? null}
-                  onChange={setFrom}
-                />
-                <FilterChip
-                  label={`${tr("sort.label")}: ${tr(`sort.${query.sort ?? "relevance"}` as MessageKey)}`}
-                  active={false}
-                  onPress={() => setSheet("sort")}
-                />
-              </View>
             </View>
           }
           ListEmptyComponent={
@@ -479,17 +520,14 @@ export default function Search() {
           on={!query.move_in}
           onPress={() => (setSheet(null), apply({ move_in: undefined }))}
         />
-        {MOVE_IN_DAYS.map((n) => {
-          const d = istDatePlus(now, n);
-          return (
-            <Option
-              key={d}
-              label={dayLabel(d)}
-              on={query.move_in === d}
-              onPress={() => (setSheet(null), apply({ move_in: d }))}
-            />
-          );
-        })}
+        <DatePicker
+          label={tr("filters.moveIn")}
+          value={query.move_in ?? istToday()}
+          onChange={(d) => (setSheet(null), apply({ move_in: d }))}
+          min={istToday()}
+          quick={moveInQuickPicks(istToday())}
+          testID="move-in"
+        />
       </Sheet>
       <Sheet open={sheet === "sort"} onClose={() => setSheet(null)} title={tr("sort.label")}>
         {sorts.map((x) => (
@@ -523,8 +561,10 @@ function FilterChip({
   caret = true,
   testID,
   expanded,
+  accessibilityLabel,
 }: {
   label: string;
+  accessibilityLabel?: string;
   active: boolean;
   onPress: () => void;
   caret?: boolean;
@@ -532,12 +572,21 @@ function FilterChip({
   /** Set on the "Filters" button: whether the chips under it are shown. */
   expanded?: boolean;
 }) {
+  const { width } = useWindowDimensions();
+  // Tighter chips on narrow phones, so Filters, Distance from and Sort share one row.
+  const padH = Math.round(pagePadding(width) * 0.8);
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: active, ...(expanded === undefined ? {} : { expanded }) }}
       onPress={onPress}
-      style={[s.chip, expanded === undefined ? null : s.toggle, active && s.chipOn]}
+      style={[
+        s.chip,
+        { paddingHorizontal: padH },
+        expanded === undefined ? null : s.toggle,
+        active && s.chipOn,
+      ]}
       testID={testID}
     >
       <Txt weight="semibold" tone={active ? "onPrimary" : "ink"}>
@@ -627,10 +676,6 @@ const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   header: {
     backgroundColor: color.surface,
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 8,
-    gap: 10,
     borderBottomWidth: 1,
     borderBottomColor: color.line,
   },
@@ -640,6 +685,7 @@ const s = StyleSheet.create({
     borderColor: color["line-input"],
     borderRadius: tokens.radius.control,
     paddingHorizontal: 14,
+    paddingVertical: tokens.layout.grid / 2,
     color: color.ink,
   },
   suggestions: {
@@ -649,6 +695,8 @@ const s = StyleSheet.create({
     backgroundColor: color.surface,
   },
   chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  // Filters, Distance from and Sort stay on one row; a long name shrinks and ends with "…" (the sheet shows it whole).
+  chipsOneRow: { flexWrap: "nowrap" },
   chip: {
     minHeight: tokens.touchTarget,
     paddingHorizontal: 16,
@@ -660,9 +708,8 @@ const s = StyleSheet.create({
   },
   toggle: { alignSelf: "flex-start" },
   chipOn: { backgroundColor: color.ink, borderColor: color.ink },
-  list: { padding: 16, paddingBottom: 32 },
-  listHead: { gap: 4, marginBottom: 16 },
-  tools: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
+  list: {},
+  listHead: { gap: 2, marginBottom: 8 },
   empty: {
     gap: 4,
     padding: 24,

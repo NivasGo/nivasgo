@@ -149,24 +149,29 @@ export function NameField({
   locale,
   value,
   onChange,
+  error,
 }: {
   locale: Locale;
   value: string;
   onChange: (v: string) => void;
+  error?: string | null;
 }) {
   return (
-    <label className={ui.label}>
-      {t(locale, "signup.name")}
-      <input
-        className={ui.input}
-        autoComplete="name"
-        minLength={2}
-        maxLength={80}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        required
-      />
-    </label>
+    <div className="flex flex-col gap-1">
+      <label className={ui.label}>
+        {t(locale, "signup.name")}
+        <input
+          className={ui.input}
+          autoComplete="name"
+          minLength={2}
+          maxLength={80}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          required
+        />
+      </label>
+      <FieldError message={error} />
+    </div>
   );
 }
 

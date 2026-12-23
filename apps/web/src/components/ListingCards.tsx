@@ -214,7 +214,7 @@ export function ResultRow({
   return (
     <article className="relative flex flex-col overflow-hidden rounded-card border border-line bg-surface md:flex-row">
       {/* overflow-hidden + a block link: a portrait cover used to stretch the box (aspect-ratio grows with content). */}
-      <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-surface-subtle md:aspect-auto md:h-[13.125rem] md:w-[17.5rem]">
+      <div className="relative h-[clamp(5rem,12svh,16rem)] shrink-0 overflow-hidden bg-surface-subtle md:h-[13.125rem] md:w-[17.5rem]">
         <Link href={href} tabIndex={-1} aria-hidden="true" className="block size-full">
           <Cover card={card} locale={locale} className="" />
         </Link>
@@ -232,7 +232,7 @@ export function ResultRow({
           </span>
         )}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+      <div className="@container flex min-w-0 flex-1 flex-col gap-1.5 p-2.5 sm:gap-2 sm:p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-0.5">
             <p className="flex flex-wrap items-center gap-x-3 text-label">
@@ -242,8 +242,17 @@ export function ResultRow({
                   <RatingLine locale={locale} rating={card.rating} count={card.review_count ?? 0} />
                 </span>
               )}
+              {card.safety_score != null && (
+                <span
+                  aria-hidden="true"
+                  className="ml-auto flex shrink-0 items-center gap-1 rounded-chip bg-available-bg px-2 py-0.5 text-label text-available md:hidden"
+                >
+                  <Icon name="shield" size={14} />
+                  {t(locale, "result.safety", { score: card.safety_score.toFixed(1) })}
+                </span>
+              )}
             </p>
-            <h2 className="type-h3">
+            <h2 className="type-h3 max-md:text-[length:clamp(1.0625rem,5.2cqi,1.1875rem)]">
               <Link
                 href={href}
                 className="inline-flex min-h-11 items-center text-ink no-underline after:absolute after:inset-0 hover:text-ink-hover"
@@ -255,7 +264,7 @@ export function ResultRow({
           {card.safety_score != null && (
             <span
               title={t(locale, "result.safetyLabel", { score: card.safety_score.toFixed(1) })}
-              className="flex shrink-0 items-center gap-1 rounded-chip bg-available-bg px-2.5 py-1 text-label text-available"
+              className="hidden shrink-0 items-center gap-1 rounded-chip bg-available-bg px-2.5 py-1 text-label text-available md:flex"
             >
               <Icon name="shield" size={14} />
               {t(locale, "result.safety", { score: card.safety_score.toFixed(1) })}
@@ -280,7 +289,7 @@ export function ResultRow({
             })}
           </p>
         )}
-        <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-small text-ink">
+        <ul className="flex flex-wrap gap-x-3 gap-y-0 text-small leading-snug text-ink sm:gap-x-4 sm:gap-y-1.5 sm:leading-normal">
           {facts.map((f) => (
             <li key={f.text} className="flex items-center gap-1.5">
               <Icon name={f.icon} size={16} className="shrink-0 text-ink-muted" />
@@ -288,9 +297,9 @@ export function ResultRow({
             </li>
           ))}
         </ul>
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-line pt-3">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-line pt-2 sm:pt-3">
           {card.rent_from_paise != null ? (
-            <p className="text-small text-ink-muted">
+            <p className="text-[length:clamp(0.8125rem,3.9cqi,0.9375rem)] text-ink-muted max-md:basis-full">
               <b className="text-lead font-semibold tabular-nums text-ink">
                 {t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })}
               </b>{" "}

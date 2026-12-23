@@ -12,6 +12,7 @@ import { ActiveFilters } from "@/components/ActiveFilters";
 import { ResultRow } from "@/components/ListingCards";
 import { PhoneCollapse } from "@/components/PhoneCollapse";
 import { MapView, type MapCircle, type MapPin } from "@/components/MapView";
+import { ScrollFade } from "@/components/ScrollFade";
 import { SortSelect } from "@/components/SortSelect";
 import { publicClient } from "@/lib/api";
 import { activeFilterCount, searchHref, type SearchQuery } from "@/lib/search";
@@ -86,7 +87,7 @@ export async function SearchResults({
   return (
     <div className="flex flex-col">
       <div className="border-b border-line bg-surface">
-        <div className="page flex flex-col gap-3 py-3">
+        <div className="page flex flex-col gap-3 py-1.5 md:py-3">
           <PhoneCollapse
             label={
               activeFilterCount(query)
@@ -117,7 +118,7 @@ export async function SearchResults({
           </PhoneCollapse>
         </div>
       </div>
-      <div className="page flex flex-col gap-4 pb-12 pt-5">
+      <div className="page flex flex-col gap-2 pb-12 pt-2 md:gap-4 md:pt-5">
         <nav
           aria-label={t(locale, "breadcrumb")}
           className="hidden text-small text-ink-muted md:block"
@@ -137,13 +138,24 @@ export async function SearchResults({
             ))}
           </ol>
         </nav>
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="flex flex-col gap-1">
-              <h1 className="type-h1">{heading}</h1>
-              {summary && <p className="text-ink-muted">{summary}</p>}
+        <div className="flex min-w-0 flex-1 flex-col gap-2 md:gap-3">
+          <div className="flex flex-wrap items-end justify-between gap-2 md:gap-3">
+            <div className="flex flex-col max-sm:flex-row max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2 md:gap-1">
+              <h1 className="type-h3 sm:type-h2 md:type-h1">{heading}</h1>
+              {summary && (
+                <p className="text-small text-ink-muted sm:text-body">
+                  {/* Wraps only between phrases: "73 beds available" never splits. */}
+                  {summary
+                    .split(" · ")
+                    .map((part) => part.replace(/ /g, "\u00a0"))
+                    .join("\u00a0· ")}
+                </p>
+              )}
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <ScrollFade
+              phoneOnly
+              className="flex items-center gap-2 max-sm:w-full max-sm:flex-nowrap max-sm:[&>*]:shrink-0 sm:flex-wrap"
+            >
               <DistanceFrom
                 query={query}
                 locale={locale}
@@ -154,12 +166,16 @@ export async function SearchResults({
               <SortSelect query={query} locale={locale} near={near} view={view} />
               <Link
                 href={mapHref}
-                className="flex h-11 items-center gap-1.5 rounded-chip border border-line-input bg-surface px-4 font-semibold text-ink no-underline sm:hidden"
+                title={view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
+                className="flex size-11 shrink-0 items-center justify-center rounded-chip border border-line-input bg-surface font-semibold text-ink no-underline sm:hidden"
               >
+                {/* Phones: the pin alone keeps Distance from and Sort on one row; its name is read out and shown on hover. */}
                 <Icon name="pin" size={16} />
-                {view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
+                <span className="sr-only">
+                  {view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
+                </span>
               </Link>
-            </div>
+            </ScrollFade>
           </div>
 
           <ActiveFilters query={query} locale={locale} near={near} placeName={anchorName} />
@@ -184,7 +200,7 @@ export async function SearchResults({
             <ResultsMap locale={locale} items={data.items} query={query} />
           ) : (
             <>
-              <ul className="flex flex-col gap-4">
+              <ul className="flex flex-col gap-3 md:gap-4">
                 {data.items.map((card) => (
                   <li key={card.id}>
                     <ResultRow

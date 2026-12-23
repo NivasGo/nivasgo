@@ -9,9 +9,10 @@ import {
   type StyleProp,
   type TextStyle,
   type ViewStyle,
+  type TextProps,
 } from "react-native";
 import { useLocale } from "@/locale";
-import { color, font, tokens, type TextRole, TEXT_SCALING } from "@/theme";
+import { color, tokens, type TextRole, TEXT_SCALING, useType } from "@/theme";
 
 type Weight = "regular" | "medium" | "semibold" | "bold";
 
@@ -27,6 +28,7 @@ export function Txt({
   minimumFontScale,
   accessibilityRole,
   testID,
+  textBreakStrategy,
 }: {
   children: ReactNode;
   weight?: Weight;
@@ -49,8 +51,10 @@ export function Txt({
   accessibilityRole?: "header" | "text" | "alert";
   /** For device tests (Maestro). */
   testID?: string;
+  textBreakStrategy?: TextProps["textBreakStrategy"];
 }) {
   const { locale } = useLocale();
+  const type = useType();
   const tones = {
     ink: color.ink,
     muted: color["ink-muted"],
@@ -70,7 +74,8 @@ export function Txt({
       minimumFontScale={minimumFontScale}
       accessibilityRole={accessibilityRole}
       testID={testID}
-      style={[font(locale, weight, size), { color: tones[tone] }, style]}
+      textBreakStrategy={textBreakStrategy}
+      style={[type(locale, weight, size), { color: tones[tone] }, style]}
     >
       {children}
     </Text>
@@ -112,7 +117,11 @@ export function Button({
         style,
       ]}
     >
-      <Txt weight="semibold" tone={kind === "secondary" ? "ink" : "onPrimary"}>
+      <Txt
+        weight="semibold"
+        tone={kind === "secondary" ? "ink" : "onPrimary"}
+        style={{ textAlign: "center" }}
+      >
         {label}
       </Txt>
     </Pressable>

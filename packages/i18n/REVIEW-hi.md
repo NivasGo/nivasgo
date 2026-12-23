@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3693 to review
+## UI strings (packages/i18n/src/hi.ts): 3704 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -164,6 +164,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `nav.skipToContent` | Skip to content | सीधे मुख्य सामग्री पर जाएं | draft, needs native review | |
 | `city.label` | City | शहर | draft, needs native review | |
 | `city.change` | Change city | शहर बदलें | draft, needs native review | |
+| `city.search` | Search cities | शहर खोजें | draft, needs native review | |
+| `city.none` | No city matches | कोई शहर नहीं मिला | draft, needs native review | |
+| `auth.consent` | I agree to the {terms} and the {privacy} | मैं {terms} और {privacy} स्वीकार करता/करती हूँ | draft, needs native review | |
 | `header.findPlace` | Find a place | जगह खोजें | draft, needs native review | |
 | `header.forOwners` | For property owners | प्रॉपर्टी मालिकों के लिए | draft, needs native review | |
 | `header.help` | Help | मदद | draft, needs native review | |
@@ -533,6 +536,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `value.noBrokerage.title` | Zero brokerage | शून्य ब्रोकरेज | draft, needs native review | |
 | `value.noBrokerage.body` | Talk to the owner directly. Pay rent by UPI. | सीधे मालिक से बात करें। किराया UPI से दें। | draft, needs native review | |
 | `search.box` | Locality, landmark or office | इलाका, लैंडमार्क या दफ़्तर | draft, needs native review | |
+| `search.boxShort` | Search places | जगह खोजें | draft, needs native review | |
+| `distFrom.short` | Distance | दूरी | draft, needs native review | |
+| `sort.short` | Sort | क्रम | draft, needs native review | |
 | `search.boxHint` | Search locality, landmark or office (e.g. Gachibowli, Raheja Mindspace) | इलाका, लैंडमार्क या दफ़्तर खोजें (जैसे गाचीबौली, रहेजा माइंडस्पेस) | draft, needs native review | |
 | `search.suggestions` | Suggestions | सुझाव | draft, needs native review | |
 | `search.noSuggestions` | No matching areas. Press Search to look for a place by name. | कोई इलाका नहीं मिला। नाम से जगह खोजने के लिए खोजें दबाएँ। | draft, needs native review | |
@@ -832,7 +838,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `kf.wardenNo` | Not on site | साइट पर नहीं | draft, needs native review | |
 | `kf.hours` | Gate & visitors | गेट और मेहमान | draft, needs native review | |
 | `kf.gate` | Gate closes {time} | गेट {time} पर बंद | draft, needs native review | |
-| `kf.visitors` | Visitors {from}–{until} | मेहमान {from}–{until} | draft, needs native review | |
+| `kf.visitorsRange` | Visitors {range} | मेहमान {range} | draft, needs native review | |
 | `kf.visitorsUntil` | Visitors until {until} | मेहमान {until} तक | draft, needs native review | |
 | `kf.noHours` | Ask the owner | मालिक से पूछें | draft, needs native review | |
 | `kf.deposit` | Deposit & notice | डिपॉज़िट और नोटिस | draft, needs native review | |
@@ -2699,6 +2705,11 @@ registration, and a Hindi reader gets the English text on those channels.
 | `date.prevMonth` | Previous month | पिछला महीना | draft, needs native review | |
 | `date.nextMonth` | Next month | अगला महीना | draft, needs native review | |
 | `date.close` | Done | हो गया | draft, needs native review | |
+| `date.thisWeek` | This week | इस हफ़्ते | draft, needs native review | |
+| `date.nextWeek` | Next week | अगले हफ़्ते | draft, needs native review | |
+| `date.thisMonth` | This month | इस महीने | draft, needs native review | |
+| `room.perRoom` | per room / month | प्रति कमरा / माह | draft, needs native review | |
+| `guest.sheetTitle` | Log in or continue as guest | लॉग इन करें या अतिथि के रूप में आगे बढ़ें | draft, needs native review | |
 | `error.task_not_found` | That task wasn't found. | वह काम नहीं मिला। | draft, needs native review | |
 | `error.task_done` | This task is already done. | यह काम पहले ही पूरा हो चुका है। | draft, needs native review | |
 | `error.task_assignee_invalid` | Choose someone on this property's team. | इस प्रॉपर्टी की टीम में से किसी को चुनें। | draft, needs native review | |

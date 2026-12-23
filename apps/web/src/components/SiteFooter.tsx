@@ -49,7 +49,7 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
     },
   ];
   const link =
-    "flex min-h-11 min-w-11 items-center text-small text-on-ink-muted no-underline hover:text-surface md:min-h-8";
+    "flex min-h-11 min-w-11 items-center text-small text-on-ink-muted no-underline hover:text-surface lg:min-h-8";
   const badge =
     "flex h-11 items-center rounded-control border border-on-ink-line px-3 text-small font-semibold text-surface no-underline hover:text-surface hover:bg-on-ink-line";
 

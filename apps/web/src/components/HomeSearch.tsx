@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
-import { DateField } from "@/components/DateField";
+import { MoveInPicker } from "@/components/MoveInPicker";
+import { ScrollFade } from "@/components/ScrollFade";
 import { PlacePicker, type PickerCity } from "@/components/PlacePicker";
 import { KINDS, type Kind } from "@/lib/kinds";
 
@@ -21,7 +22,7 @@ export type PopularLink = { label: string; href: string };
 /**
  * The home search card (section 2): type tabs with icons (the selected one has ink text and a coral underline),
  * bordered fields (Where, Who's staying, Move in, Budget), the Search button, and "Popular:" quick links from
- * live data. Opens /search with those filters. Phones: the tabs scroll sideways, fields and Search go full width.
+ * live data. Opens /search with those filters. Phones: the tabs are chips that wrap to a second row, fields and Search go full width.
  */
 export function HomeSearch({
   city,
@@ -76,10 +77,10 @@ export function HomeSearch({
 
   return (
     <div className="flex flex-col rounded-search bg-surface shadow-card">
-      <div
+      <ScrollFade
         role="radiogroup"
         aria-label={tr("home.search.kind")}
-        className="flex gap-1 overflow-x-auto border-b border-line px-3 [scrollbar-width:none] md:px-5"
+        className="flex flex-nowrap gap-2 border-b border-line p-3 md:gap-1 md:px-5 md:py-0"
       >
         {tabs.map((tab) => {
           const on = kind === tab.value;
@@ -90,8 +91,10 @@ export function HomeSearch({
               role="radio"
               aria-checked={on}
               onClick={() => setKind(tab.value)}
-              className={`flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap border-b-[3px] px-3 font-semibold ${
-                on ? "border-accent text-ink" : "border-transparent text-ink-muted hover:text-ink"
+              className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-chip border px-3.5 font-semibold md:min-h-12 md:rounded-none md:border-0 md:border-b-[3px] md:px-3 ${
+                on
+                  ? "border-ink bg-ink text-surface md:border-accent md:bg-transparent md:text-ink"
+                  : "border-line text-ink-muted hover:text-ink md:border-transparent"
               }`}
             >
               <Icon name={tab.value} size={18} />
@@ -99,7 +102,7 @@ export function HomeSearch({
             </button>
           );
         })}
-      </div>
+      </ScrollFade>
       <form
         role="search"
         onSubmit={(e) => {
@@ -134,13 +137,14 @@ export function HomeSearch({
           </select>
         </Field>
         <Field label={tr("home.search.moveIn")} htmlFor={`${id}-move`}>
-          <DateField
+          <MoveInPicker
             locale={locale}
             id={`${id}-move`}
             value={moveIn}
             onChange={setMoveIn}
             placeholder={tr("home.search.anyTime")}
             className={control}
+            floatingPicks
           />
         </Field>
         <Field label={tr("home.search.budget")} htmlFor={`${id}-budget`}>

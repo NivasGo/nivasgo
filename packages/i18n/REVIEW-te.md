@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3691 to review
+## UI strings (packages/i18n/src/te.ts): 3702 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -162,6 +162,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `nav.skipToContent` | Skip to content | ముఖ్య విషయానికి వెళ్లండి | |
 | `city.label` | City | నగరం | |
 | `city.change` | Change city | నగరం మార్చండి | |
+| `city.search` | Search cities | నగరాలను వెతకండి | |
+| `city.none` | No city matches | ఏ నగరమూ సరిపోలలేదు | |
+| `auth.consent` | I agree to the {terms} and the {privacy} | నేను {terms} మరియు {privacy} అంగీకరిస్తున్నాను | |
 | `header.findPlace` | Find a place | వసతి వెతకండి | |
 | `header.forOwners` | For property owners | ప్రాపర్టీ యజమానుల కోసం | |
 | `header.help` | Help | సహాయం | |
@@ -531,6 +534,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `value.noBrokerage.title` | Zero brokerage | బ్రోకరేజ్ లేదు | |
 | `value.noBrokerage.body` | Talk to the owner directly. Pay rent by UPI. | యజమానితో నేరుగా మాట్లాడండి. అద్దె UPI ద్వారా చెల్లించండి. | |
 | `search.box` | Locality, landmark or office | ప్రాంతం, గుర్తు లేదా ఆఫీసు | |
+| `search.boxShort` | Search places | ప్రాంతం వెతకండి | |
+| `distFrom.short` | Distance | దూరం | |
+| `sort.short` | Sort | క్రమం | |
 | `search.boxHint` | Search locality, landmark or office (e.g. Gachibowli, Raheja Mindspace) | ప్రాంతం, గుర్తు లేదా ఆఫీసు వెతకండి (ఉదా. గచ్చిబౌలి, రహేజా మైండ్‌స్పేస్) | |
 | `search.suggestions` | Suggestions | సూచనలు | |
 | `search.noSuggestions` | No matching areas. Press Search to look for a place by name. | సరిపోయే ప్రాంతాలు లేవు. పేరుతో వసతి కోసం వెతకండి నొక్కండి. | |
@@ -830,7 +836,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `kf.wardenNo` | Not on site | ఇక్కడ ఉండరు | |
 | `kf.hours` | Gate & visitors | గేట్ & సందర్శకులు | |
 | `kf.gate` | Gate closes {time} | గేట్ {time}కి మూస్తారు | |
-| `kf.visitors` | Visitors {from}–{until} | సందర్శకులు {from}–{until} | |
+| `kf.visitorsRange` | Visitors {range} | సందర్శకులు {range} | |
 | `kf.visitorsUntil` | Visitors until {until} | సందర్శకులు {until} వరకు | |
 | `kf.noHours` | Ask the owner | యజమానిని అడగండి | |
 | `kf.deposit` | Deposit & notice | డిపాజిట్ & నోటీసు | |
@@ -2697,6 +2703,11 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `date.prevMonth` | Previous month | గత నెల | |
 | `date.nextMonth` | Next month | తదుపరి నెల | |
 | `date.close` | Done | పూర్తయింది | |
+| `date.thisWeek` | This week | ఈ వారం | |
+| `date.nextWeek` | Next week | వచ్చే వారం | |
+| `date.thisMonth` | This month | ఈ నెల | |
+| `room.perRoom` | per room / month | ఒక్క గదికి / నెలకు | |
+| `guest.sheetTitle` | Log in or continue as guest | లాగిన్ అవ్వండి లేదా అతిథిగా కొనసాగండి | |
 | `error.task_not_found` | That task wasn't found. | ఆ పని కనబడలేదు. | |
 | `error.task_done` | This task is already done. | ఈ పని ఇప్పటికే పూర్తయింది. | |
 | `error.task_assignee_invalid` | Choose someone on this property's team. | ఈ ప్రాపర్టీ బృందంలో ఒకరిని ఎంచుకోండి. | |

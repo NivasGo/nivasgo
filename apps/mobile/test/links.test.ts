@@ -31,6 +31,23 @@ describe("deep links", () => {
     expect(safeReturnPath("/invite/short")).toBeNull();
   });
 
+  it("opens the emailed reset link in the app's Reset password screen, never another host's", () => {
+    const token = "r".repeat(43); // the shape of a reset token (not a real one)
+    expect(appPathFor({ url: `https://nivasgo.in/reset-password?token=${token}` }, host)).toBe(
+      `/reset-password?token=${token}`,
+    );
+    // A malformed token still lands on the screen, which says the link is invalid.
+    expect(appPathFor({ url: "https://nivasgo.in/reset-password?token=a%20b" }, host)).toBe(
+      "/reset-password",
+    );
+    expect(appPathFor({ url: "https://nivasgo.in/forgot-password" }, host)).toBe(
+      "/forgot-password",
+    );
+    expect(
+      appPathFor({ url: `https://evil.example/reset-password?token=${token}` }, host),
+    ).toBeNull();
+  });
+
   it("opens a resident's pay link in the app, and nothing that only looks like one", () => {
     const token = "t".repeat(22); // the shape of a pay-link token (not a real one)
     expect(appPathFor({ url: `https://nivasgo.in/pay/${token}?lang=te` }, host)).toBe(

@@ -14,7 +14,7 @@ import { useRouter } from "next/navigation";
 import { createContext, useContext, useState, useTransition, type ReactNode } from "react";
 import { notifyMe } from "@/app/listing/[slug]/waitlist-actions";
 import { Icon } from "@/components/icons";
-import { roomTypeText } from "@/components/room-text";
+import { rentUnit, roomTypeText } from "@/components/room-text";
 import { DateField } from "@/components/DateField";
 
 /** A room type's stable key in URLs (the request form preselects it): sharing-ac-bath-rent. */
@@ -26,14 +26,21 @@ const Ctx = createContext<Selection | null>(null);
 
 /**
  * The listing page's room choice (part C): "Choose a room" in the main column and the booking panel in the
- * side column (a bottom bar on phones) share it. Starts on the cheapest room with a bed available.
+ * side column (a bottom bar on phones) share it. Starts on the first room with a bed available; a full room offers Notify me, never Select.
  */
-export function ListingSelection({ rooms, children }: { rooms: RoomType[]; children: ReactNode }) {
-  const firstOpen = rooms
-    .map((r, i) => ({ r, i }))
-    .filter(({ r }) => (r.available_beds ?? 0) > 0)
-    .sort((a, b) => a.r.rent_paise - b.r.rent_paise)[0]?.i;
-  const [selected, select] = useState(firstOpen ?? 0);
+export function ListingSelection({
+  rooms,
+  fresh = true,
+  children,
+}: {
+  rooms: RoomType[];
+  fresh?: boolean;
+  children: ReactNode;
+}) {
+  // The first room (in the listing's order) with a bed; else the first not confirmed full; else the first.
+  const open = rooms.findIndex((r) => fresh && (r.available_beds ?? 0) > 0);
+  const notFull = rooms.findIndex((r) => !(fresh && r.available_beds === 0));
+  const [selected, select] = useState(open >= 0 ? open : Math.max(0, notFull));
   return <Ctx.Provider value={{ rooms, selected, select }}>{children}</Ctx.Provider>;
 }
 
@@ -74,15 +81,11 @@ export function RoomChooser({
                   </span>
                 )}
               </div>
-              <span className="text-small">
-                {t(locale, r.ac ? "room.ac" : "room.nonAc")} ·{" "}
-                {t(locale, r.attached_bath ? "room.bathAttached" : "room.bathShared")}
-              </span>
               <span>
                 <b className={`text-lead tabular-nums ${full ? "" : "text-ink"}`}>
                   {formatPaise(r.rent_paise)}
                 </b>{" "}
-                <span className="text-small">{t(locale, "room.perBed")}</span>
+                <span className="text-small">{rentUnit(locale, r.sharing)}</span>
               </span>
               {/* A full room says "Full" once (the tag), unless it has a date it frees up. */}
               {!(full && !r.next_available_on) && (
@@ -213,7 +216,7 @@ export function BookingPanel(p: PanelProps) {
           <b className="type-h2 tabular-nums" data-testid="panel-price">
             {formatPaise(r.rent_paise)}
           </b>{" "}
-          <span className="text-ink-muted">{t(locale, "room.perBed")}</span>
+          <span className="text-ink-muted">{rentUnit(locale, r.sharing)}</span>
         </span>
         {p.fresh && r.available_beds != null && (
           <span
@@ -313,9 +316,11 @@ export function PhoneBookingBar({
   fresh: boolean;
 }) {
   const { rooms, selected } = useSelection();
-  const r = rooms[selected];
-  if (!r) return null;
-  const canBook = fresh && (r.available_beds ?? 0) > 0;
+  const picked = rooms[selected];
+  if (!picked) return null;
+  // The bar never offers a full room: with every room full it shows only that there are no beds.
+  const r = fresh && picked.available_beds === 0 ? undefined : picked;
+  const canBook = !!r && fresh && (r.available_beds ?? 0) > 0;
   const noBeds = fresh && rooms.every((x) => !x.available_beds); // derived from the API's counts
   return (
     <div
@@ -323,22 +328,29 @@ export function PhoneBookingBar({
       role="region"
       className="fixed inset-x-0 bottom-[3.5rem] z-20 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-2 md:bottom-0 lg:hidden print:hidden"
     >
-      <span className="flex min-w-0 flex-col">
-        <b className="tabular-nums">
-          {t(locale, "book.perMonth", { price: formatPaise(r.rent_paise) })}
-        </b>
-        <span className="truncate text-small text-ink-muted">{roomTypeText(locale, r)}</span>
+      <span className="flex max-w-[45%] shrink-0 flex-col">
+        {r && (
+          <>
+            <b className="truncate tabular-nums">
+              {t(locale, "book.perMonth", { price: formatPaise(r.rent_paise) })}
+            </b>
+            {/* One line (two with the price); the full text is the tooltip and the cost box below the page. */}
+            <span className="truncate text-small text-ink-muted" title={roomTypeText(locale, r)}>
+              {roomTypeText(locale, r)}
+            </span>
+          </>
+        )}
         {noBeds && (
           <span className="text-small font-semibold">{t(locale, "listing.noBedsNow")}</span>
         )}
       </span>
       <Link
         href={
-          canBook
+          canBook && r
             ? `/listing/${slug}/request?type=book&room=${roomKey(r)}`
             : `/listing/${slug}/request?type=visit`
         }
-        className="flex h-11 shrink-0 items-center whitespace-nowrap rounded-chip bg-ink px-5 font-semibold text-surface no-underline hover:text-surface"
+        className="flex min-h-11 min-w-0 items-center justify-center rounded-chip bg-ink px-4 py-1 text-center font-semibold leading-snug text-surface no-underline hover:text-surface"
       >
         {canBook ? t(locale, "requestToBook") : t(locale, "scheduleVisit")}
       </Link>

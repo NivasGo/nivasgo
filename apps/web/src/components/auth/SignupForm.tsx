@@ -31,8 +31,8 @@ const CHOICES: { value: Audience; title: MessageKey; text: MessageKey }[] = [
  * "Property owner"; /owner/signup opens on owner), then name, email (the login), mobile (a contact for owners, not for logging
  * in), a password, and for owners "Property name or legal name"; one consent line. No SMS. The next screen says
  * "Check your email" whatever happened (a new account is signed in; an email that already has one is told by
- * email instead), so nothing is revealed here. Errors show under their field; a disabled button says what is
- * missing. A Cloudflare Turnstile check (`siteKey`) goes with the form.
+ * email instead), so nothing is revealed here. Errors show under their field; the button always reads "Create account"
+ * and, tapped with something missing, shows what under that field. A Cloudflare Turnstile check (`siteKey`) goes with the form.
  */
 export function SignupForm({
   locale,
@@ -61,14 +61,26 @@ export function SignupForm({
   const [pending, start] = useTransition();
   const captcha = useTurnstile(siteKey, locale, "auth.protectedNoSms");
   const tr = (k: MessageKey, p?: Record<string, string | number>) => t(locale, k, p);
-  const errorFor = (f: FieldName) => (error?.field === f ? error.message : null);
+  const [tried, setTried] = useState(false);
+  // What is missing, per field (shown under the field after the first tap on Create account).
+  const need: Partial<Record<FieldName | "name" | "business", MessageKey>> = {
+    ...(name.trim().length < 2 && { name: "auth.need.name" as const }),
+    ...(!email.includes("@") && { email: "auth.need.email" as const }),
+    ...(!validMobile(phone) && { phone: "auth.need.phone" as const }),
+    ...(!password && { password: "auth.need.password" as const }),
+    ...(owner && business.trim().length < 3 && { business: "auth.need.businessName" as const }),
+    ...(!terms && { terms: "auth.need.terms" as const }),
+  };
+  const errorFor = (f: FieldName | "name" | "business") =>
+    error?.field === f ? error.message : tried && need[f] ? t(locale, need[f]!) : null;
   const fail = (code: string, retryAfter?: number) =>
     setError({ field: fieldFor(code), message: errorMessage(locale, code, retryAfter) });
 
   const submit = () =>
     start(async () => {
       setError(null);
-      if (!terms) return fail("terms_not_accepted");
+      setTried(true);
+      if (Object.keys(need).length > 0) return;
       const r = await signUpAction({
         name,
         email,
@@ -106,24 +118,9 @@ export function SignupForm({
     );
   }
 
-  // What is still missing, in order: shown on the disabled button.
-  const missing: MessageKey | null =
-    name.trim().length < 2
-      ? "auth.need.name"
-      : !email.includes("@")
-        ? "auth.need.email"
-        : !validMobile(phone)
-          ? "auth.need.phone"
-          : !password
-            ? "auth.need.password"
-            : owner && business.trim().length < 3
-              ? "auth.need.businessName"
-              : !terms
-                ? "auth.need.terms"
-                : null;
-
   return (
     <form
+      noValidate
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
@@ -155,7 +152,7 @@ export function SignupForm({
           );
         })}
       </div>
-      <NameField locale={locale} value={name} onChange={setName} />
+      <NameField locale={locale} value={name} onChange={setName} error={errorFor("name")} />
       <div className="flex flex-col gap-1">
         <EmailField locale={locale} value={email} onChange={setEmail} error={errorFor("email")} />
         <p className="text-small text-ink-subtle">{tr("signup.emailHint")}</p>
@@ -181,6 +178,7 @@ export function SignupForm({
             onChange={(e) => setBusiness(e.target.value)}
             required
           />
+          <FieldError message={errorFor("business")} />
         </label>
       )}
       <TermsField
@@ -191,8 +189,8 @@ export function SignupForm({
         notice
       />
       {captcha.widget}
-      <button type="submit" className={ui.primary} disabled={pending || missing !== null}>
-        {missing ? tr(missing) : tr("signup.create")}
+      <button type="submit" className={ui.primary} disabled={pending}>
+        {tr("signup.create")}
       </button>
       {captcha.note}
       <ErrorNote message={errorFor("form")} />
