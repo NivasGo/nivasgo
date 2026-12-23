@@ -3,6 +3,7 @@ import { Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocale } from "@/locale";
 import { tabIcon } from "@/TabIcon";
+import { InTabs } from "@/in-tabs";
 import { TenantHeader } from "@/TenantHeader";
 import { color, tokens, TEXT_SCALING, useType } from "@/theme";
 
@@ -35,81 +36,98 @@ export default function TabsLayout() {
     </Text>
   );
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: true,
-        header: () => <TenantHeader />,
-        tabBarActiveTintColor: color.ink,
-        tabBarInactiveTintColor: color["ink-muted"],
-        tabBarLabelStyle: labelStyle,
-        // Five one-word labels share the width: at the phone's largest font they were cut to "Hom…", "Sear…"
-        // (ci-largefont screenshots, 2026-12-04). The tab bar keeps its size, as iOS tab bars do; every
-        // screen's own text still follows the font setting.
-        tabBarAllowFontScaling: false,
-        tabBarStyle: {
-          // Icon, label and breathing room, from the touch target and the label's own line height.
-          height:
-            tokens.touchTarget +
-            type(locale, "medium", "label").lineHeight +
-            tokens.layout.grid +
-            bottom,
-          paddingBottom: bottom,
-          borderTopColor: color.line,
-          paddingTop: tokens.layout.grid / 2,
-        },
-        tabBarItemStyle: { justifyContent: "center", gap: 2 },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: tr("nav.home"),
-          tabBarLabel: label,
-          tabBarIcon: tabIcon("home"),
-          tabBarButtonTestID: "tab-index",
+    <InTabs.Provider value>
+      <Tabs
+        screenOptions={{
+          headerShown: true,
+          header: () => <TenantHeader />,
+          tabBarActiveTintColor: color.ink,
+          tabBarInactiveTintColor: color["ink-muted"],
+          tabBarLabelStyle: labelStyle,
+          // Five one-word labels share the width: at the phone's largest font they were cut to "Hom…", "Sear…"
+          // (ci-largefont screenshots, 2026-12-04). The tab bar keeps its size, as iOS tab bars do; every
+          // screen's own text still follows the font setting.
+          tabBarAllowFontScaling: false,
+          tabBarStyle: {
+            // Icon, label and breathing room, from the touch target and the label's own line height.
+            height:
+              tokens.touchTarget +
+              type(locale, "medium", "label").lineHeight +
+              tokens.layout.grid +
+              bottom,
+            paddingBottom: bottom,
+            borderTopColor: color.line,
+            paddingTop: tokens.layout.grid / 2,
+          },
+          tabBarItemStyle: { justifyContent: "center", gap: 2 },
         }}
-      />
-      <Tabs.Screen
-        name="search"
-        options={{
-          title: tr("nav.search"),
-          tabBarLabel: label,
-          tabBarIcon: tabIcon("search"),
-          tabBarButtonTestID: "tab-search",
-        }}
-      />
-      <Tabs.Screen
-        name="bookings"
-        options={{
-          title: tr("nav.bookings"),
-          tabBarLabel: label,
-          tabBarIcon: tabIcon("calendar"),
-          tabBarButtonTestID: "tab-bookings",
-        }}
-      />
-      <Tabs.Screen
-        name="shortlist"
-        options={{
-          title: tr("nav.shortlist"),
-          tabBarLabel: label,
-          tabBarIcon: tabIcon("heart"),
-          tabBarButtonTestID: "tab-shortlist",
-        }}
-      />
-      <Tabs.Screen
-        name="account"
-        options={{
-          title: tr("nav.account"),
-          tabBarLabel: label,
-          tabBarIcon: tabIcon("user"),
-          tabBarButtonTestID: "tab-account",
-        }}
-      />
-      {/* Log in and sign up keep the bar and header; no tab of their own. the Account tab is where they start. */}
-      <Tabs.Screen name="login" options={{ href: null, title: tr("nav.account") }} />
-      <Tabs.Screen name="signup" options={{ href: null, title: tr("signup") }} />
-      <Tabs.Screen name="forgot-password" options={{ href: null, title: tr("password.reset") }} />
-      <Tabs.Screen name="reset-password" options={{ href: null, title: tr("password.reset") }} />
-    </Tabs>
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: tr("nav.home"),
+            tabBarLabel: label,
+            tabBarIcon: tabIcon("home"),
+            tabBarButtonTestID: "tab-index",
+          }}
+        />
+        <Tabs.Screen
+          name="search"
+          options={{
+            title: tr("nav.search"),
+            tabBarLabel: label,
+            tabBarIcon: tabIcon("search"),
+            tabBarButtonTestID: "tab-search",
+          }}
+        />
+        <Tabs.Screen
+          name="bookings"
+          options={{
+            title: tr("nav.bookings"),
+            tabBarLabel: label,
+            tabBarIcon: tabIcon("calendar"),
+            tabBarButtonTestID: "tab-bookings",
+          }}
+        />
+        <Tabs.Screen
+          name="shortlist"
+          options={{
+            title: tr("nav.shortlist"),
+            tabBarLabel: label,
+            tabBarIcon: tabIcon("heart"),
+            tabBarButtonTestID: "tab-shortlist",
+          }}
+        />
+        <Tabs.Screen
+          name="account"
+          options={{
+            title: tr("nav.account"),
+            tabBarLabel: label,
+            tabBarIcon: tabIcon("user"),
+            tabBarButtonTestID: "tab-account",
+          }}
+        />
+        {/* Log in and sign up keep the bar and header; no tab of their own. the Account tab is where they start. */}
+        <Tabs.Screen name="login" options={{ href: null, title: tr("nav.account") }} />
+        <Tabs.Screen name="signup" options={{ href: null, title: tr("signup") }} />
+        <Tabs.Screen name="forgot-password" options={{ href: null, title: tr("password.reset") }} />
+        <Tabs.Screen name="reset-password" options={{ href: null, title: tr("password.reset") }} />
+        {/* Every other tenant screen keeps the tab bar too (hidden from it): you can always get Home. */}
+        {[
+          "listing/[slug]",
+          "request/[slug]",
+          "account/complaints",
+          "account/notifications",
+          "account/privacy",
+          "account/reviews",
+          "payment/choose",
+          "payment/[reference]",
+          "payment/upi/[ref]",
+          "report/[bookingId]",
+        ].map((name) => (
+          <Tabs.Screen key={name} name={name} options={{ href: null }} />
+        ))}
+      </Tabs>
+    </InTabs.Provider>
   );
 }

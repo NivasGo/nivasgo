@@ -89,7 +89,7 @@ export default function ListingScreen() {
   if (q.loading && !l) return <StateView state="loading" />;
   if (!l)
     return (
-      <SafeAreaView style={s.screen}>
+      <SafeAreaView style={s.screen} edges={["left", "right"]}>
         <StateView
           state="error"
           message={errorMessage(locale, q.error ?? "generic")}
@@ -130,7 +130,7 @@ export default function ListingScreen() {
   const city = locale === "te" ? l.city_te : l.city;
 
   return (
-    <SafeAreaView style={s.screen} edges={["top", "bottom"]}>
+    <SafeAreaView style={s.screen} edges={["left", "right"]}>
       <View style={s.topBar}>
         <Pressable
           accessibilityRole="button"

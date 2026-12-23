@@ -76,7 +76,7 @@ export default function RequestScreen() {
   const [unverified, setUnverified] = useState(false);
   if (guestSent) {
     return (
-      <SafeAreaView style={s.screen}>
+      <SafeAreaView style={s.screen} edges={["left", "right"]}>
         <View style={s.pad} accessibilityLiveRegion="polite">
           <Txt weight="bold" size="h3" accessibilityRole="header">
             {tr("signup.checkEmail")}
@@ -94,7 +94,7 @@ export default function RequestScreen() {
       gl?.rooms.find((r) => roomKey(r) === roomParam) ??
       (gl ? gl.rooms[firstOpenRoom(gl.rooms, gl.fresh)] : undefined);
     return (
-      <SafeAreaView style={s.screen}>
+      <SafeAreaView style={s.screen} edges={["left", "right"]}>
         <Sheet
           open
           onClose={() => router.back()}
@@ -262,7 +262,7 @@ export default function RequestScreen() {
   const input = [font(locale, "regular", "body"), s.input];
 
   return (
-    <SafeAreaView style={s.screen} edges={["top", "bottom"]}>
+    <SafeAreaView style={s.screen} edges={["left", "right"]}>
       <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
         <Txt weight="bold" size="h3" accessibilityRole="header">
           {l.name}

@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { IconTile, type IconName } from "@/Icon";
+import { useScreenEdges } from "@/in-tabs";
 import { Logo } from "@/Logo";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
@@ -40,9 +41,10 @@ export function Screen({
   brand?: boolean;
 }) {
   const { tr } = useLocale();
+  const edges = useScreenEdges(["top", "left", "right"]);
   if (brand)
     return (
-      <SafeAreaView style={s.screen} edges={["top", "left", "right"]}>
+      <SafeAreaView style={s.screen} edges={edges}>
         <View style={[s.bar, s.brandBar]}>
           <Logo height={22} />
           <View style={{ flex: 1, alignItems: "flex-end", minWidth: 0 }}>{right}</View>
@@ -62,7 +64,7 @@ export function Screen({
       </SafeAreaView>
     );
   return (
-    <SafeAreaView style={s.screen} edges={["top", "left", "right"]}>
+    <SafeAreaView style={s.screen} edges={edges}>
       <View style={s.bar}>
         {back && (
           <Pressable
