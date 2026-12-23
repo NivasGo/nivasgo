@@ -12,6 +12,7 @@ import { ActiveFilters } from "@/components/ActiveFilters";
 import { ResultRow } from "@/components/ListingCards";
 import { PhoneCollapse } from "@/components/PhoneCollapse";
 import { MapView, type MapCircle, type MapPin } from "@/components/MapView";
+import { ScrollFade } from "@/components/ScrollFade";
 import { SortSelect } from "@/components/SortSelect";
 import { publicClient } from "@/lib/api";
 import { activeFilterCount, searchHref, type SearchQuery } from "@/lib/search";
@@ -139,11 +140,22 @@ export async function SearchResults({
         </nav>
         <div className="flex min-w-0 flex-1 flex-col gap-2 md:gap-3">
           <div className="flex flex-wrap items-end justify-between gap-2 md:gap-3">
-            <div className="flex flex-col md:gap-1">
+            <div className="flex flex-col max-sm:flex-row max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2 md:gap-1">
               <h1 className="type-h3 sm:type-h2 md:type-h1">{heading}</h1>
-              {summary && <p className="text-small text-ink-muted sm:text-body">{summary}</p>}
+              {summary && (
+                <p className="text-small text-ink-muted sm:text-body">
+                  {/* Wraps only between phrases: "73 beds available" never splits. */}
+                  {summary
+                    .split(" · ")
+                    .map((part) => part.replace(/ /g, "\u00a0"))
+                    .join("\u00a0· ")}
+                </p>
+              )}
             </div>
-            <div className="flex items-center gap-2 max-sm:w-full sm:flex-wrap">
+            <ScrollFade
+              phoneOnly
+              className="flex items-center gap-2 max-sm:w-full max-sm:flex-nowrap max-sm:[&>*]:shrink-0 sm:flex-wrap"
+            >
               <DistanceFrom
                 query={query}
                 locale={locale}
@@ -163,7 +175,7 @@ export async function SearchResults({
                   {view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
                 </span>
               </Link>
-            </div>
+            </ScrollFade>
           </div>
 
           <ActiveFilters query={query} locale={locale} near={near} placeName={anchorName} />

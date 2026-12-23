@@ -31,7 +31,7 @@ export function SortSelect({
   ];
   const label = (s: Sort) => t(locale, s === "rent" ? "sort.price" : `sort.${s}`);
   return (
-    <label className="flex items-center gap-2 text-small text-ink-muted max-sm:min-w-0 max-sm:flex-1">
+    <label className="flex items-center gap-2 text-small text-ink-muted max-sm:shrink-0">
       <span className="max-sm:sr-only">{t(locale, "sort.label")}</span>
       <select
         value={query.sort ?? "relevance"}
@@ -43,7 +43,7 @@ export function SortSelect({
             ),
           )
         }
-        className="h-11 rounded-chip border border-line-input bg-surface px-2 text-ink max-sm:w-full max-sm:min-w-0 sm:px-3"
+        className="h-11 rounded-chip border border-line-input bg-surface px-2 text-ink sm:px-3"
       >
         {sorts.map((s) => (
           <option key={s} value={s}>

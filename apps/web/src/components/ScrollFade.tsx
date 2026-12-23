@@ -10,10 +10,13 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 export function ScrollFade({
   children,
   className = "",
+  phoneOnly = false,
   ...aria
 }: {
   children: ReactNode;
   className?: string;
+  /** Scroll sideways only below the sm breakpoint (wider windows lay the row out normally, popups stay unclipped). */
+  phoneOnly?: boolean;
   role?: string;
   "aria-label"?: string;
 }) {
@@ -39,7 +42,7 @@ export function ScrollFade({
       ref={ref}
       onScroll={measure}
       {...aria}
-      className={`overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}
+      className={`${phoneOnly ? "max-sm:overflow-x-auto" : "overflow-x-auto"} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}
       style={{
         maskImage: `linear-gradient(to right, transparent 0, black ${edge.start ? "2rem" : "0"}, black calc(100% - ${edge.end ? "2rem" : "0px"}), transparent 100%)`,
         WebkitMaskImage: `linear-gradient(to right, transparent 0, black ${edge.start ? "2rem" : "0"}, black calc(100% - ${edge.end ? "2rem" : "0px"}), transparent 100%)`,
