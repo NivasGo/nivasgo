@@ -19,7 +19,7 @@ auditConfig:
     - GHSA-m6qr-m48x-3xhh
     # cross-spawn < 7.1.1 (high): command injection on Windows when the command is not a plain program name or
     # path (published 2026-12-04). Same build-time path (@hey-api/openapi-ts), fixed in 7.1.1 (2026-11-28), so
-    # the same 2026-12-12 override covers it. NEEDS SRINI'S OK like the two above. REMOVE with them.
+    # the same 2026-12-12 override covers it. Srini approved 2026-12-23 like the two above. REMOVE with them.
     - GHSA-w3gc-668g-rf8f
     # plist < 5.0.1 (high, published 2026-12-21): recursion in the binary plist parser. Reached only through Expo's
     # iOS config tooling (@expo/config-plugins > xcode > simple-plist > plist ^3); no 3.x fix exists and 5.x is an
@@ -29,9 +29,9 @@ auditConfig:
     # domutils <= 4.0.2 (high, published 2026-12-22): CPU blow-up in removeSubsets() on huge HTML/XML documents.
     # Reached only through react-native-svg > css-select (needs domutils ^3; the fix is 4.1.0, a major css-select
     # doesn't accept). The app never parses SVG/XML or CSS from outside (no SvgXml, SvgCss, SvgUri; QR codes are
-    # drawn from our own data). NEEDS SRINI'S OK. REMOVE by 2027-01-21 or when css-select ships a fixed range.
+    # drawn from our own data). Srini approved 2026-12-23. REMOVE by 2027-01-21 or when css-select ships a fixed range.
     - GHSA-42h4-gpjh-8xhf
     # domutils <= 4.0.2 (high, published 2026-12-23): getFeed() multiplies media objects for nested feed items. Same
     # path (react-native-svg > css-select) and same fix (4.1.0) as above; the app never parses RSS/Atom feeds.
-    # NEEDS SRINI'S OK (Srini approved the domutils exception above on 2026-12-22). REMOVE with it by 2027-01-21.
+    # Srini approved 2026-12-23 (Srini approved the domutils exception above on 2026-12-22). REMOVE with it by 2027-01-21.
     - GHSA-67qx-9g9r-35qr
