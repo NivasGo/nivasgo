@@ -2,6 +2,7 @@
 
     python -m scripts.seed            # no-op if data already exists
     python -m scripts.seed --reset    # wipe all app data, then seed
+    python -m scripts.seed --refresh-demo  # rewrite the demo listings' descriptions only (QA after a seed change)
 
 Creates 3 operators, 12 properties in Hyderabad and Vijayawada, rooms and beds, fake residents
 with stays (so availability is DERIVED, never typed), vacancy confirmations, and demo photos.
@@ -1069,10 +1070,29 @@ def demo_receipt(shop: str, on, lines: list[tuple[str, int]]) -> bytes:
     img.save(out, "JPEG", quality=85)
     return out.getvalue()
 
+
+def refresh_demo(conn: psycopg.Connection) -> int:
+    """Rewrite the descriptions of the seeded demo listings (fictional address) from listing_content().
+
+    For a box that was seeded by an older version: the plain seed is a no-op once data exists, and --reset would
+    also wipe the real QA accounts. Only rows that are seed demo listings change; everything else stays."""
+    changed = 0
+    for i, (oi, name, kind, policy, locality, city, _lat, _lng, food, _base) in enumerate(PROPERTIES):
+        description = listing_content(i, name, kind, food, OPERATORS[oi]["owner"], policy, locality, city)["description"]
+        changed += conn.execute(
+            """UPDATE properties SET description = %s
+               WHERE name = %s AND locality = %s AND city = %s AND address LIKE %s""",
+            (description, name, locality, city, "%(fictional)")).rowcount
+    conn.commit()
+    return changed
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--reset", action="store_true", help="wipe all app data first")
     ap.add_argument("--no-photos", action="store_true", help="skip photo upload (no object storage)")
+    ap.add_argument("--refresh-demo", action="store_true",
+                    help="rewrite the demo listings' descriptions; touches nothing else (no accounts, no photos)")
     a = ap.parse_args()
 
     require_startup_settings("seed")
@@ -1091,6 +1111,11 @@ def main() -> None:
                 if attempt == 29:
                     raise
                 time.sleep(1)
+
+    if a.refresh_demo:
+        with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
+            print(f"seed: {refresh_demo(conn)} demo listing descriptions refreshed.")
+        return
 
     with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
         if a.reset:
