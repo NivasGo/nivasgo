@@ -1,0 +1,62 @@
+import type { Locale } from "@nivasgo/i18n";
+
+/**
+ * Sizes that follow the screen (pure, so they are unit-tested): a card's photo from the room the window leaves,
+ * page padding from the width, and how many lines a text needs. Screens call these with useWindowDimensions();
+ * no screen carries a fixed pixel width or height.
+ */
+
+/** A phone narrower than this (dp) is "narrow": smaller headings, tighter rows. */
+export const NARROW_WIDTH = 380;
+/** Photo height as a share of the window height, and its limits as a share of the card width. */
+const COVER_OF_HEIGHT = 0.24;
+const COVER_MIN = 0.45;
+const COVER_MAX = 0.75; // 4:3
+/** Page padding as a share of the width, kept between these limits (dp). */
+const PAD_OF_WIDTH = 0.042;
+const PAD_MIN = 12;
+const PAD_MAX = 24;
+/** A line may shrink to this share of its size (adjustsFontSizeToFit) before it wraps instead. */
+export const SHRINK_TO = 0.85;
+/** Average glyph width as a share of the font size, per script. */
+const GLYPH = { en: 0.5, te: 0.68, hi: 0.6 } as const;
+
+const clamp = (n: number, lo: number, hi: number) => Math.min(Math.max(n, lo), hi);
+
+/** Page padding for a window width. */
+export const pagePadding = (width: number): number =>
+  Math.round(clamp(width * PAD_OF_WIDTH, PAD_MIN, PAD_MAX));
+
+/**
+ * A card photo's height: 4:3 where the window is tall, lower where it is short, so a whole card (photo, name,
+ * price, key facts) fits on a small phone's first screen.
+ */
+export function coverHeight(cardWidth: number, windowHeight: number): number {
+  return Math.round(
+    clamp(windowHeight * COVER_OF_HEIGHT, cardWidth * COVER_MIN, cardWidth * COVER_MAX),
+  );
+}
+
+/** Whether `text` fits on one line `width` wide at `fontSize`, allowing it to shrink to SHRINK_TO. */
+export function fitsOneLine(
+  text: string,
+  locale: Locale,
+  fontSize: number,
+  width: number,
+): boolean {
+  return text.length * GLYPH[locale] * fontSize * SHRINK_TO <= width;
+}
+
+/**
+ * Lines to give a text: 1 when it fits one line (then it shrinks a little if it must, never wraps), else up to
+ * `max`, so on a very narrow screen it wraps cleanly and nothing is dropped.
+ */
+export function linesFor(
+  text: string,
+  locale: Locale,
+  fontSize: number,
+  width: number,
+  max = 3,
+): number {
+  return fitsOneLine(text, locale, fontSize, width) ? 1 : max;
+}

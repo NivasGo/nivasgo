@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { KINDS } from "@/lib/kinds";
 import { BUDGETS, searchHref, type SearchQuery } from "@/lib/search";
-import { DateField } from "@/components/DateField";
+import { MoveInPicker } from "@/components/MoveInPicker";
 
 type Props = { query: SearchQuery; locale: Locale; near?: string; view?: "map" };
 
@@ -286,7 +286,7 @@ function MoveIn({
     >
       <label className="flex flex-col gap-1">
         <span className="text-label">{t(locale, "filters.moveIn")}</span>
-        <DateField
+        <MoveInPicker
           locale={locale}
           value={date}
           onChange={(v) => setDate(v)}

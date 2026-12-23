@@ -23,7 +23,7 @@ export function transitText(locale: Locale, transit: Transit): string {
   return t(locale, "card.transit", { distance: formatDistance(locale, transit.distance_m), place });
 }
 
-/** "2 sharing · AC · attached bathroom" (design wording). */
+/** "2 sharing · AC · Attached bathroom" (design wording). */
 export function roomTypeText(
   locale: Locale,
   r: Pick<RoomType, "sharing" | "ac" | "attached_bath"> &
@@ -33,14 +33,16 @@ export function roomTypeText(
     r.sharing === 1 ? t(locale, "sharing.single") : t(locale, "sharing.n", { n: r.sharing });
   const ac = r.ac ? t(locale, "room.ac") : t(locale, "room.nonAc");
   const bath = r.attached_bath ? t(locale, "room.attachedBath") : t(locale, "room.commonBath");
-  const mid = (s: string) =>
-    locale === "en" && s !== "AC" ? s.charAt(0).toLowerCase() + s.slice(1) : s;
   // Two room types that read the same at different rents also say which floor each is on (the API says when).
   const floor = r.shares_description && r.floors?.length ? [floorText(locale, r.floors)] : [];
-  return [sharing, mid(ac), mid(bath), ...floor].join(" · ");
+  return [sharing, ac, bath, ...floor].join(" · ");
 }
 
 export const placeName = (
   locale: Locale,
   x: { name: string | null; name_te?: string | null },
 ): string => (locale === "te" && x.name_te ? x.name_te : (x.name ?? ""));
+
+/** "per bed / month", or "per room / month" for a single room (nobody shares it). */
+export const rentUnit = (locale: Locale, sharing: number): string =>
+  t(locale, sharing === 1 ? "room.perRoom" : "room.perBed");

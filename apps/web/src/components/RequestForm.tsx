@@ -30,7 +30,7 @@ import {
 import { ResendLink } from "@/components/auth/VerifyEmailBanner";
 import { FieldError, TermsField } from "@/components/auth/fields";
 import { roomTypeText } from "@/components/room-text";
-import { DateField } from "@/components/DateField";
+import { MoveInPicker } from "@/components/MoveInPicker";
 
 type Props = {
   locale: Locale;
@@ -493,7 +493,7 @@ export function RequestForm(p: Props) {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1">
               <span className="font-medium">{tr("filters.moveIn")}</span>
-              <DateField
+              <MoveInPicker
                 locale={locale}
                 required
                 min={today}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
-import { DateField } from "@/components/DateField";
+import { MoveInPicker } from "@/components/MoveInPicker";
 import { PlacePicker, type PickerCity } from "@/components/PlacePicker";
 import { KINDS, type Kind } from "@/lib/kinds";
 
@@ -134,7 +134,7 @@ export function HomeSearch({
           </select>
         </Field>
         <Field label={tr("home.search.moveIn")} htmlFor={`${id}-move`}>
-          <DateField
+          <MoveInPicker
             locale={locale}
             id={`${id}-move`}
             value={moveIn}

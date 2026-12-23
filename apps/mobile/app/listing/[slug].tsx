@@ -32,10 +32,18 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { publicApi, useApi } from "@/data";
 import { Icon, type IconName } from "@/Icon";
-import { roomTypeText, transitText, typeWho } from "@/listing-text";
+import { rentUnit, roomTypeText, transitText, typeWho } from "@/listing-text";
 import { pickPhotoUrl } from "@/photo-core";
 import { useLocale } from "@/locale";
-import { daysSince, firstOpenRoom, istDayKey, menuDays, roomKey, type DayKey } from "@/search-core";
+import {
+  daysSince,
+  firstOpenRoom,
+  isFullRoom,
+  istDayKey,
+  menuDays,
+  roomKey,
+  type DayKey,
+} from "@/search-core";
 import { useSession } from "@/session";
 import { Sheet } from "@/Sheet";
 import { useShortlisted } from "@/shortlist";
@@ -96,8 +104,10 @@ export default function ListingScreen() {
       </SafeAreaView>
     );
 
-  const selected = picked ?? firstOpenRoom(l.rooms);
-  const room = l.rooms[selected];
+  // Opens on the first room with a bed; a full room can't be picked, and the bar never shows one.
+  const selected = picked ?? firstOpenRoom(l.rooms, l.fresh);
+  const chosen = l.rooms[selected];
+  const room = chosen && !isFullRoom(chosen, l.fresh) ? chosen : undefined;
   const canBook = !!room && l.fresh && (room.available_beds ?? 0) > 0;
   /** Availability is derived: every room type confirmed full says so, whichever one is picked. */
   const noBeds = l.fresh && l.rooms.every((r) => !r.available_beds);
@@ -288,15 +298,19 @@ export default function ListingScreen() {
         </View>
       </ScrollView>
 
-      {room && (
+      {l.rooms.length > 0 && (
         <View style={s.bar} accessibilityLabel={tr("book.bar")} testID="listing-bar">
           <View style={{ flex: 1 }}>
-            <Txt weight="semibold" style={s.num}>
-              {tr("book.perMonth", { price: formatPaise(room.rent_paise) })}
-            </Txt>
-            <Txt size="small" tone="muted" numberOfLines={1}>
-              {roomTypeText(locale, room)}
-            </Txt>
+            {room && (
+              <>
+                <Txt weight="semibold" style={s.num}>
+                  {tr("book.perMonth", { price: formatPaise(room.rent_paise) })}
+                </Txt>
+                <Txt size="small" tone="muted" numberOfLines={1}>
+                  {roomTypeText(locale, room)}
+                </Txt>
+              </>
+            )}
             {noBeds && (
               <Txt size="small" weight="semibold" testID="listing-no-beds">
                 {tr("listing.noBedsNow")}
@@ -498,15 +512,11 @@ function RoomCard({
           </View>
         )}
       </View>
-      <Txt size="small" tone={full ? "muted" : "ink"}>
-        {tr(r.ac ? "room.ac" : "room.nonAc")} ·{" "}
-        {tr(r.attached_bath ? "room.bathAttached" : "room.bathShared")}
-      </Txt>
       <Txt size="small" tone="muted">
         <Txt size="lead" weight="semibold" tone={full ? "muted" : "ink"} style={s.num}>
           {formatPaise(r.rent_paise)}
         </Txt>{" "}
-        {tr("room.perBed")}
+        {rentUnit(locale, r.sharing)}
       </Txt>
       <Txt size="small" weight="semibold" tone={full ? "muted" : "available"}>
         {!l.fresh || r.available_beds == null
@@ -517,18 +527,20 @@ function RoomCard({
               ? tr("rooms.fullFrom", { date: formatDayMonth(locale, r.next_available_on) })
               : tr("rooms.full")}
       </Txt>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ selected: on }}
-        accessibilityLabel={`${on ? tr("room.selected") : tr("room.select")}: ${roomTypeText(locale, r)}`}
-        onPress={onSelect}
-        style={[s.pill, on ? s.pillOn : s.pillOff]}
-        testID={`room-select-${roomKey(r)}`}
-      >
-        <Txt weight="semibold" tone={on ? "onPrimary" : "ink"}>
-          {on ? tr("room.selected") : tr("room.select")}
-        </Txt>
-      </Pressable>
+      {!full && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: on }}
+          accessibilityLabel={`${on ? tr("room.selected") : tr("room.select")}: ${roomTypeText(locale, r)}`}
+          onPress={onSelect}
+          style={[s.pill, on ? s.pillOn : s.pillOff]}
+          testID={`room-select-${roomKey(r)}`}
+        >
+          <Txt weight="semibold" tone={on ? "onPrimary" : "ink"}>
+            {on ? tr("room.selected") : tr("room.select")}
+          </Txt>
+        </Pressable>
+      )}
       {full && <NotifyMe propertyId={l.id} room={r} />}
     </View>
   );
@@ -828,7 +840,7 @@ function CostSheet({
           <Txt size="lead" weight="semibold" style={s.num}>
             {formatPaise(r.rent_paise)}
           </Txt>{" "}
-          {tr("room.perBed")}
+          {rentUnit(locale, r.sharing)}
         </Txt>
         {l.fresh && r.available_beds != null && (
           <Txt size="small" weight="semibold" tone={full ? "muted" : "available"}>

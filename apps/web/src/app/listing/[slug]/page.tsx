@@ -417,7 +417,7 @@ export default async function ListingPage({ params }: P) {
           </ul>
         </nav>
 
-        <ListingSelection rooms={l.rooms}>
+        <ListingSelection rooms={l.rooms} fresh={l.fresh}>
           <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:gap-10">
             <div className="flex min-w-0 flex-1 flex-col gap-10">
               <section
