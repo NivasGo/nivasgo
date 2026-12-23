@@ -344,30 +344,34 @@ export default function Search() {
           contentContainerStyle={[s.list, { padding: pad, paddingBottom: pad * 2 }]}
           ItemSeparatorComponent={() => <View style={{ height: pad }} />}
           ListHeaderComponent={
-            <View
-              style={[
-                s.listHead,
-                short && {
-                  flexDirection: "row",
-                  flexWrap: "wrap",
-                  alignItems: "baseline",
-                  columnGap: 8,
-                },
-              ]}
-            >
-              <Txt
-                size={short ? "body" : headingRole}
-                weight={short ? "semibold" : undefined}
-                accessibilityRole="header"
-              >
-                {title}
-              </Txt>
-              {page && (
-                <Txt size="small" tone="muted">
-                  {page.listings === 1
-                    ? tr("search.summaryOne", { beds: page.beds })
-                    : tr("search.summary", { listings: page.listings, beds: page.beds })}
+            <View style={s.listHead}>
+              {short ? (
+                // A short screen: the heading and its summary run on as one line that wraps.
+                <Txt weight="semibold" accessibilityRole="header">
+                  {title}
+                  {page && (
+                    <Txt size="small" tone="muted">
+                      {` · ${
+                        page.listings === 1
+                          ? tr("search.summaryOne", { beds: page.beds })
+                          : tr("search.summary", { listings: page.listings, beds: page.beds })
+                      }`}
+                    </Txt>
+                  )}
                 </Txt>
+              ) : (
+                <>
+                  <Txt size={headingRole} accessibilityRole="header">
+                    {title}
+                  </Txt>
+                  {page && (
+                    <Txt size="small" tone="muted">
+                      {page.listings === 1
+                        ? tr("search.summaryOne", { beds: page.beds })
+                        : tr("search.summary", { listings: page.listings, beds: page.beds })}
+                    </Txt>
+                  )}
+                </>
               )}
             </View>
           }

@@ -244,6 +244,19 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
     ...(card.warden_on_site ? [{ icon: "warden" as const, text: t(locale, "result.warden") }] : []),
   ].slice(0, 5);
   const safety = card.safety_score != null ? card.safety_score.toFixed(1) : null;
+  const safetyPill = safety ? (
+    <View
+      style={[s.safety, short ? s.onPhoto : { marginLeft: "auto" }]}
+      accessible
+      accessibilityLabel={t(locale, "result.safetyLabel", { score: safety })}
+    >
+      <Icon name="shield" size={14} tint={color.available} />
+      <Txt size="label" tone="available">
+        {t(locale, "result.safety", { score: safety })}
+      </Txt>
+    </View>
+  ) : null;
+  const transitShown = card.transit && !(fromName && card.distance_m != null) ? card.transit : null;
   return (
     <Pressable
       accessibilityRole="link"
@@ -253,6 +266,8 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
     >
       <View>
         <Cover card={card} />
+        {/* On a short screen the safety score sits on the photo, so the text below needs one row less. */}
+        {short && safetyPill}
         {card.photo_count > 1 && (
           <View style={s.count}>
             <Txt size="label" tone="onPrimary" style={s.price}>
@@ -274,26 +289,13 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
                 {rating}
               </Txt>
             )}
-            {safety && (
-              <View
-                style={[s.safety, { marginLeft: "auto" }]}
-                accessible
-                accessibilityLabel={t(locale, "result.safetyLabel", { score: safety })}
-              >
-                <Icon name="shield" size={14} tint={color.available} />
-                <Txt size="label" tone="available">
-                  {t(locale, "result.safety", { score: safety })}
-                </Txt>
-              </View>
-            )}
+            {!short && safetyPill}
           </View>
           <CardName locale={locale} name={card.name} room={room} />
         </View>
         {short && <Bottom locale={locale} card={card} room={room} from tight />}
         {/* One reference place for every card: then the card's own nearest point is left out. */}
-        {card.transit && !(fromName && card.distance_m != null) && (
-          <Transit locale={locale} transit={card.transit} />
-        )}
+        {transitShown && !short && <Transit locale={locale} transit={transitShown} />}
         {fromName && card.distance_m != null && (
           <View style={s.line}>
             <Icon name="pin" size={16} />
@@ -307,7 +309,12 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
         )}
         {short ? (
           // Every fact still shows, as one line that wraps: icons give way to " · " on a short screen.
-          <Txt size="small">{facts.map((f) => f.text).join(" · ")}</Txt>
+          <Txt size="small">
+            {[
+              ...(transitShown ? [transitText(locale, transitShown)] : []),
+              ...facts.map((f) => f.text),
+            ].join(" · ")}
+          </Txt>
         ) : (
           <View style={s.facts}>
             {facts.map((f) => (
@@ -373,6 +380,7 @@ const s = StyleSheet.create({
     paddingVertical: 4,
   },
   fullRow: { width: "100%" },
+  onPhoto: { position: "absolute", top: 12, right: 12 },
   bottom: {
     flexDirection: "row",
     flexWrap: "wrap",

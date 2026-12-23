@@ -16,6 +16,8 @@ export const NARROW_WIDTH = 380;
 export const SHORT_HEIGHT = 720;
 /** Photo height as a share of the window height, and its limits as a share of the card width. */
 const COVER_OF_HEIGHT = 0.17;
+/** On a short window the photo gives up more of its height to the card's text. */
+const COVER_OF_SHORT_HEIGHT = 0.13;
 const COVER_MIN = 0.26;
 const COVER_MAX = 0.75; // 4:3
 /** Page padding as a share of the width, kept between these limits (dp). */
@@ -38,9 +40,8 @@ export const pagePadding = (width: number): number =>
  * price, key facts) fits on a small phone's first screen.
  */
 export function coverHeight(cardWidth: number, windowHeight: number): number {
-  return Math.round(
-    clamp(windowHeight * COVER_OF_HEIGHT, cardWidth * COVER_MIN, cardWidth * COVER_MAX),
-  );
+  const share = windowHeight < SHORT_HEIGHT ? COVER_OF_SHORT_HEIGHT : COVER_OF_HEIGHT;
+  return Math.round(clamp(windowHeight * share, cardWidth * COVER_MIN, cardWidth * COVER_MAX));
 }
 
 /** Whether `text` fits on one line `width` wide at `fontSize`, allowing it to shrink to SHRINK_TO. */

@@ -10,7 +10,7 @@ describe("layout from the screen", () => {
   it("lowers a card photo on a short window so a whole card fits", () => {
     const card = 360 - 2 * pagePadding(360);
     expect(coverHeight(card, 640)).toBeLessThan((card * 3) / 4);
-    expect(coverHeight(card, 640)).toBeGreaterThanOrEqual(card * 0.3);
+    expect(coverHeight(card, 640)).toBeGreaterThanOrEqual(card * 0.26);
     // A tall window and a tablet keep a taller photo, never past 4:3.
     expect(coverHeight(card, 900)).toBeGreaterThan(coverHeight(card, 640));
     expect(coverHeight(700, 4000)).toBe(525);
