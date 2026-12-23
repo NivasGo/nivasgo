@@ -98,7 +98,7 @@ export default function ListingScreen() {
         <Button
           label={tr("notFound.home")}
           kind="secondary"
-          onPress={() => router.replace("/")}
+          onPress={() => router.navigate("/")}
           style={{ margin: 16 }}
         />
       </SafeAreaView>
@@ -135,7 +135,7 @@ export default function ListingScreen() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={tr("nav.home")}
-          onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+          onPress={() => (router.canGoBack() ? router.back() : router.navigate("/"))}
           style={s.square}
         >
           <Txt size="h3">‹</Txt>

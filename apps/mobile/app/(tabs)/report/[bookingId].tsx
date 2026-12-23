@@ -43,7 +43,7 @@ export default function Report() {
           <Note>{tr("dispute.waiting")}</Note>
           <Button
             label={tr("nav.bookings")}
-            onPress={() => router.replace("/bookings")}
+            onPress={() => router.navigate("/bookings")}
             kind="secondary"
           />
         </>

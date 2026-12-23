@@ -37,7 +37,7 @@ export default function ResetPasswordScreen() {
         {done ? (
           <>
             <Txt>{tr("password.resetDone")}</Txt>
-            <Button label={tr("login")} onPress={() => router.replace("/login")} />
+            <Button label={tr("login")} onPress={() => router.navigate("/login")} />
           </>
         ) : (
           <>
@@ -66,7 +66,7 @@ export default function ResetPasswordScreen() {
               <Button
                 label={tr("password.sendLink")}
                 kind="secondary"
-                onPress={() => router.replace("/forgot-password")}
+                onPress={() => router.navigate("/forgot-password")}
               />
             )}
           </>

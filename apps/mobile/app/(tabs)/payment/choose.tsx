@@ -33,7 +33,7 @@ export default function Choose() {
       payBookingAmountByUpi({ client, path: { booking_id: id } }),
     );
     setBusy(false);
-    if (r?.data) router.replace(`/payment/upi/${r.data.ref}`);
+    if (r?.data) router.navigate(`/payment/upi/${r.data.ref}`);
     else setError(r ? problemCode(r.error) : "network_error");
   };
 
@@ -154,7 +154,7 @@ export default function Choose() {
           <Button
             kind="secondary"
             label={tr("bookingsAndVisits")}
-            onPress={() => router.replace("/bookings")}
+            onPress={() => router.navigate("/bookings")}
           />
         </>
       )}

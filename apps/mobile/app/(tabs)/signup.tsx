@@ -71,9 +71,9 @@ export default function SignupScreen() {
   function done() {
     if (mode === "owner" && session.user) void Linking.openURL(`${WEB_URL}/list-your-pg`);
     if (!session.user)
-      return router.replace(returnTo ? `/login?next=${encodeURIComponent(returnTo)}` : "/login");
-    if (returnTo) return router.replace(returnTo as never);
-    router.replace(mode === "owner" ? "/login" : "/");
+      return router.navigate(returnTo ? `/login?next=${encodeURIComponent(returnTo)}` : "/login");
+    if (returnTo) return router.navigate(returnTo as never);
+    router.navigate(mode === "owner" ? "/login" : "/");
   }
 
   if (checkEmail) {
@@ -91,7 +91,7 @@ export default function SignupScreen() {
   }
 
   const toLogin = () =>
-    router.replace(returnTo ? `/login?next=${encodeURIComponent(returnTo)}` : "/login");
+    router.navigate(returnTo ? `/login?next=${encodeURIComponent(returnTo)}` : "/login");
   return (
     <AuthShell
       title="signup.heading"

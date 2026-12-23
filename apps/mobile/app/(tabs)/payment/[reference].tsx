@@ -63,7 +63,7 @@ export default function PaymentScreen() {
           )}
           <Button
             label={tr("nav.bookings")}
-            onPress={() => router.replace("/bookings")}
+            onPress={() => router.navigate("/bookings")}
             kind="secondary"
           />
         </>

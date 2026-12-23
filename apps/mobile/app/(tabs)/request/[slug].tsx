@@ -183,7 +183,7 @@ export default function RequestScreen() {
   const chosen = bookable[roomIndex];
   const activeDay = day ?? days[0];
 
-  const done = () => router.replace("/bookings");
+  const done = () => router.navigate("/bookings");
 
   /** Guest: the request waits until they open the link emailed to them. */
   const submitAsGuest = async (request: { visit: VisitIn } | { booking: BookingIn }) => {

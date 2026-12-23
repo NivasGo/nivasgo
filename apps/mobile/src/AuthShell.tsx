@@ -35,7 +35,7 @@ export function AuthShell({
   footer?: ReactNode;
 }) {
   const { tr } = useLocale();
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/"));
+  const goBack = () => (router.canGoBack() ? router.back() : router.navigate("/"));
   return (
     <SafeAreaView style={st.screen} edges={standalone ? ["top"] : []}>
       <ScrollView

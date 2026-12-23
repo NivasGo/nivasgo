@@ -118,7 +118,7 @@ export default function ForgotPasswordScreen() {
                 ? setError(tr("auth.need.password"))
                 : run(
                     () => session.resetWithCode(e164, code, password),
-                    () => router.replace("/"),
+                    () => router.navigate("/"),
                   )
           }
         />
