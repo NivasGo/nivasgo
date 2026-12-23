@@ -9,6 +9,7 @@ import {
   type StyleProp,
   type TextStyle,
   type ViewStyle,
+  type TextProps,
 } from "react-native";
 import { useLocale } from "@/locale";
 import { color, tokens, type TextRole, TEXT_SCALING, useType } from "@/theme";
@@ -27,6 +28,7 @@ export function Txt({
   minimumFontScale,
   accessibilityRole,
   testID,
+  textBreakStrategy,
 }: {
   children: ReactNode;
   weight?: Weight;
@@ -49,6 +51,7 @@ export function Txt({
   accessibilityRole?: "header" | "text" | "alert";
   /** For device tests (Maestro). */
   testID?: string;
+  textBreakStrategy?: TextProps["textBreakStrategy"];
 }) {
   const { locale } = useLocale();
   const type = useType();
@@ -71,6 +74,7 @@ export function Txt({
       minimumFontScale={minimumFontScale}
       accessibilityRole={accessibilityRole}
       testID={testID}
+      textBreakStrategy={textBreakStrategy}
       style={[type(locale, weight, size), { color: tones[tone] }, style]}
     >
       {children}

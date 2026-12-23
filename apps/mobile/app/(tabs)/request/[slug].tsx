@@ -156,7 +156,8 @@ export default function RequestScreen() {
               )}
             </View>
           )}
-          <Txt>{tr("guest.choose")}</Txt>
+          {/* Balanced lines so the last word never sits alone. */}
+          <Txt textBreakStrategy="balanced">{tr("guest.choose")}</Txt>
           <Button label={tr("login")} onPress={() => router.push("/login")} />
           <Button label={tr("guest.continue")} kind="secondary" onPress={() => setAsGuest(true)} />
         </Sheet>

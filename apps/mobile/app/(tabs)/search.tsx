@@ -230,6 +230,11 @@ export default function Search() {
       sort: from ? "distance" : query.sort === "distance" ? undefined : query.sort,
     });
 
+  const fromName = page?.from ?? null;
+  const distanceFrom = (
+    <DistanceFrom city={query.city} current={query} fromName={fromName} onChange={setFrom} />
+  );
+
   return (
     <SafeAreaView style={s.screen} edges={["left", "right"]}>
       <View style={[s.header, { paddingHorizontal: pad, paddingVertical: pad / 2, gap: pad / 2 }]}>
@@ -268,12 +273,7 @@ export default function Search() {
             testID="filters-toggle"
             expanded={showFilters}
           />
-          <DistanceFrom
-            city={query.city}
-            current={query}
-            fromName={page?.from ?? null}
-            onChange={setFrom}
-          />
+          {!fromName && distanceFrom}
           <FilterChip
             label={
               query.sort
@@ -285,6 +285,8 @@ export default function Search() {
             onPress={() => setSheet("sort")}
           />
         </SideScroll>
+        {/* A chosen place gets its own row so its Save and remove buttons are never hidden off the side. */}
+        {fromName && <View style={{ flexDirection: "row" }}>{distanceFrom}</View>}
         {places.length > 0 && (
           <View style={s.suggestions} accessibilityRole="list">
             {places.map((p) => (
