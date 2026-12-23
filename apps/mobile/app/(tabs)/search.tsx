@@ -244,7 +244,7 @@ export default function Search() {
           </View>
         )}
         {/* One compact row: Filters (its chips open under it), Distance from, Sort; they wrap, never cut off. */}
-        <View style={s.chips} accessibilityLabel={tr("chip.label")}>
+        <View style={[s.chips, s.chipsOneRow]} accessibilityLabel={tr("chip.label")}>
           <FilterChip
             label={activeCount ? tr("filters.count", { count: activeCount }) : tr("filters.title")}
             active={activeCount > 0}
@@ -560,7 +560,7 @@ function FilterChip({
       ]}
       testID={testID}
     >
-      <Txt weight="semibold" tone={active ? "onPrimary" : "ink"}>
+      <Txt weight="semibold" tone={active ? "onPrimary" : "ink"} numberOfLines={1}>
         {expanded !== undefined ? `${label} ${expanded ? "▴" : "▾"}` : caret ? `${label} ▾` : label}
       </Txt>
     </Pressable>
@@ -665,6 +665,8 @@ const s = StyleSheet.create({
     backgroundColor: color.surface,
   },
   chips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  // Filters, Distance from and Sort stay on one row; a long name shrinks and ends with "…" (the sheet shows it whole).
+  chipsOneRow: { flexWrap: "nowrap" },
   chip: {
     minHeight: tokens.touchTarget,
     paddingHorizontal: 16,

@@ -303,6 +303,7 @@ export function DistanceFrom({
 
 const s = StyleSheet.create({
   pill: {
+    flexShrink: 1,
     minHeight: tokens.touchTarget,
     flexDirection: "row",
     alignItems: "center",

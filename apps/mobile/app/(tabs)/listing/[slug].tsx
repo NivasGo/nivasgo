@@ -306,7 +306,7 @@ export default function ListingScreen() {
                 <Txt weight="semibold" style={s.num}>
                   {tr("book.perMonth", { price: formatPaise(room.rent_paise) })}
                 </Txt>
-                <Txt size="small" tone="muted" numberOfLines={1}>
+                <Txt size="small" tone="muted" numberOfLines={2}>
                   {roomTypeText(locale, room)}
                 </Txt>
               </>
