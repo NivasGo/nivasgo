@@ -1,5 +1,11 @@
-import { listLocalities, problemCode, searchListings, type ListingCard } from "@nivasgo/api-client";
-import { errorMessage, t, type Locale } from "@nivasgo/i18n";
+import {
+  listCities,
+  listLocalities,
+  problemCode,
+  searchListings,
+  type ListingCard,
+} from "@nivasgo/api-client";
+import { errorMessage, searchSummaryLine, t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -13,7 +19,6 @@ import { ActiveFilters } from "@/components/ActiveFilters";
 import { ResultRow } from "@/components/ListingCards";
 import { PhoneCollapse } from "@/components/PhoneCollapse";
 import { MapView, type MapCircle, type MapPin } from "@/components/MapView";
-import { ScrollFade } from "@/components/ScrollFade";
 import { SortSelect } from "@/components/SortSelect";
 import { publicClient } from "@/lib/api";
 import { activeFilterCount, searchHref, type SearchQuery } from "@/lib/search";
@@ -47,11 +52,18 @@ export async function SearchResults({
   after?: (items: ListingCard[]) => ReactNode;
 }) {
   const client = publicClient();
-  const [{ data, error }, saved, places] = await Promise.all([
+  const [{ data, error }, saved, places, cities] = await Promise.all([
     searchListings({ client, query: view === "map" ? { ...query, limit: 100 } : query }),
     savedIds(),
     savedPlaces(),
+    listCities({ client: publicClient(3600) }),
   ]);
+  const cityRow = cities.data?.find((c) => c.slug === query.city);
+  const cityName = cityRow
+    ? locale === "te" && cityRow.name_te
+      ? cityRow.name_te
+      : cityRow.name
+    : "";
   const code = data ? null : problemCode(error);
   if (strict && (code === "city_not_found" || code === "locality_not_found")) notFound();
 
@@ -90,12 +102,14 @@ export async function SearchResults({
       <div className="border-b border-line bg-surface">
         <div className="page flex flex-col gap-sp-sm py-sp-sm md:gap-sp-md md:py-sp-md">
           <PhoneCollapse
-            label={anchorName ?? query.q ?? t(locale, "search.box")}
-            hint={
-              activeFilterCount(query)
-                ? t(locale, "filters.count", { count: activeFilterCount(query) })
-                : undefined
-            }
+            label={searchSummaryLine(locale, {
+              place: anchorName ?? query.q ?? (cityName || t(locale, "search.box")),
+              gender: query.gender,
+              moveIn: query.move_in,
+              rentMinPaise: query.rent_min_paise,
+              rentMaxPaise: query.rent_max_paise,
+            })}
+            editLabel={t(locale, "search.edit")}
           >
             <CompactSearch query={query} locale={locale} placeName={anchorName} />
           </PhoneCollapse>
@@ -106,6 +120,14 @@ export async function SearchResults({
             view={view}
             trailing={
               <>
+                <DistanceFrom
+                  query={query}
+                  locale={locale}
+                  near={near}
+                  fromName={fromName}
+                  saved={places}
+                />
+                <SortSelect query={query} locale={locale} near={near} view={view} />
                 <FiltersButton
                   query={query}
                   locale={locale}
@@ -160,19 +182,6 @@ export async function SearchResults({
                 </p>
               )}
             </div>
-            <ScrollFade
-              phoneOnly
-              className="flex items-center gap-sp-sm max-sm:w-full max-sm:flex-nowrap max-sm:[&>*]:shrink-0 sm:flex-wrap"
-            >
-              <DistanceFrom
-                query={query}
-                locale={locale}
-                near={near}
-                fromName={fromName}
-                saved={places}
-              />
-              <SortSelect query={query} locale={locale} near={near} view={view} />
-            </ScrollFade>
           </div>
 
           <ActiveFilters query={query} locale={locale} near={near} placeName={anchorName} />

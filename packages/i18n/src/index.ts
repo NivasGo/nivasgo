@@ -606,3 +606,35 @@ export function moveInQuickPicks(
       : []),
   ];
 }
+
+/**
+ * The search form folded into one line: "Hyderabad · Anyone · Any time · Any budget". Every field of the form shows,
+ * so nothing is hidden by folding it; a tap on the line opens the full form.
+ */
+export function searchSummaryLine(
+  locale: Locale,
+  s: {
+    place: string;
+    gender?: string | null;
+    moveIn?: string | null;
+    rentMinPaise?: number | null;
+    rentMaxPaise?: number | null;
+  },
+): string {
+  const min = s.rentMinPaise ?? null;
+  const max = s.rentMaxPaise ?? null;
+  const budget =
+    min != null && max != null
+      ? t(locale, "budget.range", { min: formatPaise(min), max: formatPaise(max) })
+      : max != null
+        ? t(locale, "budget.under", { max: formatPaise(max) })
+        : min != null
+          ? t(locale, "budget.over", { min: formatPaise(min) })
+          : t(locale, "chip.anyBudget");
+  return [
+    s.place,
+    t(locale, s.gender ? (`audience.${s.gender}` as MessageKey) : "who.any"),
+    s.moveIn ? formatDayMonth(locale, s.moveIn) : t(locale, "chip.anyTime"),
+    budget,
+  ].join(" · ");
+}

@@ -240,8 +240,8 @@ export function DistanceFrom({
       >
         <Icon name="pin" size={16} />
         <span className="whitespace-nowrap">
-          {t(locale, "distFrom.label")}
-          <span className="max-sm:sr-only">:</span>
+          <span className="sm:hidden">{t(locale, "distFrom.short")}</span>
+          <span className="max-sm:hidden">{t(locale, "distFrom.label")}:</span>
         </span>
         <span className="whitespace-nowrap max-sm:sr-only">{t(locale, "distFrom.add")}</span>
         <Chevron open={open} />

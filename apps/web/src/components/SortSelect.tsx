@@ -1,6 +1,6 @@
 "use client";
 
-import { t, type Locale } from "@nivasgo/i18n";
+import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { hasDistanceFrom, searchHref, type SearchQuery, type Sort } from "@/lib/search";
@@ -29,13 +29,15 @@ export function SortSelect({
     // "Top rated" is not offered, but a link that already sorts by rating keeps showing it.
     ...(query.sort === "rating" ? (["rating"] as Sort[]) : []),
   ];
-  const label = (s: Sort) => t(locale, s === "rent" ? "sort.price" : `sort.${s}`);
+  const label = (s: Sort) => t(locale, `sort.chip.${s}` as MessageKey);
   return (
     <label className="filter-chip gap-sp-sm pr-sp-sm max-sm:shrink-0">
-      <span>{t(locale, "sort.label")}:</span>
+      <span className="sm:hidden">{t(locale, "sort.short")}:</span>
+      <span className="max-sm:hidden">{t(locale, "sort.label")}:</span>
       <select
         value={query.sort ?? "relevance"}
         disabled={pending}
+        aria-label={t(locale, "sort.label")}
         onChange={(e) =>
           start(() =>
             router.push(

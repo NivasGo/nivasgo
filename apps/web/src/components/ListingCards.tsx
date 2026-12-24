@@ -214,7 +214,7 @@ export function ResultRow({
   return (
     <article className="relative flex flex-col overflow-hidden rounded-card border border-line bg-surface md:flex-row">
       {/* overflow-hidden + a block link: a portrait cover used to stretch the box (aspect-ratio grows with content). */}
-      <div className="relative h-[clamp(5rem,12svh,16rem)] shrink-0 overflow-hidden bg-surface-subtle md:h-[13.125rem] md:w-[17.5rem]">
+      <div className="relative aspect-[4/3] shrink-0 overflow-hidden bg-surface-subtle [@media(max-height:700px)]:aspect-[16/10] md:aspect-auto md:h-[13.125rem] md:w-[17.5rem]">
         <Link href={href} tabIndex={-1} aria-hidden="true" className="block size-full">
           <Cover card={card} locale={locale} className="" />
         </Link>
@@ -255,7 +255,7 @@ export function ResultRow({
             <h2 className="type-h3">
               <Link
                 href={href}
-                className="inline-flex min-h-11 items-center text-ink no-underline after:absolute after:inset-0 hover:text-ink-hover"
+                className="inline-flex items-center text-ink no-underline after:absolute after:inset-0 hover:text-ink-hover md:min-h-11"
               >
                 {card.name}
               </Link>
@@ -299,12 +299,15 @@ export function ResultRow({
         </ul>
         <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-line pt-2 sm:pt-3">
           {card.rent_from_paise != null ? (
-            <p className="text-small text-ink-muted max-md:basis-full">
+            <p className="flex flex-wrap items-baseline gap-x-2 max-md:basis-full">
               <b className="text-lead font-semibold tabular-nums text-ink">
                 {t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })}
-              </b>{" "}
-              {t(locale, "card.aMonth")}
-              {card.food_included ? `, ${t(locale, "result.mealsIncluded")}` : ""}
+              </b>
+              {/* Smaller type after the price; it drops to the next line only when the line is full (large font). */}
+              <span className="text-label text-ink-muted max-md:whitespace-nowrap">
+                {t(locale, "card.aMonth")}
+                {card.food_included ? ` · ${t(locale, "result.mealsIncludedCap")}` : ""}
+              </span>
             </p>
           ) : (
             <span />
