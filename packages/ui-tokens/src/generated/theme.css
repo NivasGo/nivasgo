@@ -291,11 +291,6 @@
   grid-template-columns: minmax(0, 1fr);
   > * + * { border-top: 1px solid var(--color-line); }
   > :first-child { border-top-left-radius: calc(var(--sb-r) - 1px); border-top-right-radius: calc(var(--sb-r) - 1px); }
-  @media (max-width: 47.99rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    > :first-child, > :last-child { grid-column: span 2; }
-    > :nth-child(3) { border-left: 1px solid var(--color-line); }
-  }
   @media (min-width: 48rem) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     > :nth-child(2) { border-top: 0; border-top-right-radius: calc(var(--sb-r) - 1px); }
