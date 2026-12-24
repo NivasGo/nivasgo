@@ -69,8 +69,8 @@ not the keyboard, so turn off keyboard suggestions/clipboard on test phones.
 ## Phone runs with a fresh build
 
 Build it on this PC (Docker): `node scripts/android-release.mjs qa-apk --api=qa` gives a signed
-`.local/release/NivasGo-<version>-v<versionCode>.apk` for QA (raise `android.versionCode` first; the last 3 builds
-are kept). Install it with `adb install -r` and log in as in "Phone runs with a password".
+`.local/release/NivasGo-<version>-v<versionCode>.apk` for QA (raise `android.versionCode` first; every build
+is kept). Install it with `adb install -r` and log in as in "Phone runs with a password".
 
 ## Change a flow
 

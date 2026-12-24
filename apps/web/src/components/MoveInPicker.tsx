@@ -87,10 +87,11 @@ export function MoveInPicker({
         </button>
       </div>
       <div
-        className={`flex flex-wrap gap-sp-sm ${
+        className={`flex-wrap gap-sp-sm ${
           floatingPicks
-            ? "invisible absolute left-0 top-full z-10 mt-1 w-max max-w-[min(24rem,90vw)] rounded-card border border-line bg-surface p-sp-sm shadow-float group-focus-within:visible"
-            : ""
+            ? // hidden, not invisible: an invisible panel still widened the page on a 320px phone
+              "absolute left-0 top-full z-10 mt-1 hidden w-max max-w-[min(24rem,90vw)] rounded-card border border-line bg-surface p-sp-sm shadow-float group-focus-within:flex"
+            : "flex"
         }`}
       >
         {picks.map(([key, day]) => (
