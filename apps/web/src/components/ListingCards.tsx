@@ -218,37 +218,45 @@ export function ResultRow({
         <Link href={href} tabIndex={-1} aria-hidden="true" className="block size-full">
           <Cover card={card} locale={locale} className="" />
         </Link>
-        {card.verified && (
-          <span className="absolute left-3 top-3">
-            <VerifiedBadge locale={locale} solid />
+        {(card.verified || card.safety_score != null) && (
+          <span className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+            {card.verified && <VerifiedBadge locale={locale} solid />}
+            {/* Phones: the safety score sits on the photo too, so the name keeps the whole line. */}
+            {card.safety_score != null && (
+              <span className="flex items-center gap-1 rounded-chip bg-available-bg px-2 py-0.5 text-label text-available md:hidden">
+                <Icon name="shield" size={14} />
+                {t(locale, "result.safety", { score: card.safety_score.toFixed(1) })}
+                <span className="sr-only">
+                  {t(locale, "result.safetyLabel", { score: card.safety_score.toFixed(1) })}
+                </span>
+              </span>
+            )}
           </span>
         )}
         <span className="absolute right-2 top-2 z-10">
           <ShortlistButton propertyId={card.id} name={card.name} initial={saved} locale={locale} />
         </span>
         {card.photo_count > 1 && (
-          <span className="absolute bottom-2 left-2 rounded-chip bg-overlay-strong px-2.5 py-0.5 text-label tabular-nums text-surface">
+          <span className="absolute bottom-2 left-2 rounded-chip bg-overlay-strong px-2.5 py-0.5 text-label tabular-nums text-surface max-md:left-auto max-md:right-2">
             {t(locale, "result.photoCount", { n: card.photo_count })}
           </span>
         )}
+        {/* Phones: type and rating sit on the photo, so the first card fits above the tab bar on a 360x640 screen. */}
+        <span className="absolute bottom-2 left-2 flex max-w-[75%] flex-wrap items-center gap-x-2 rounded-chip bg-overlay-strong px-2.5 py-0.5 text-label text-surface md:hidden">
+          <span>{typeWho(locale, card)}</span>
+          {card.rating != null && (card.review_count ?? 0) > 0 && (
+            <RatingLine locale={locale} rating={card.rating} count={card.review_count ?? 0} />
+          )}
+        </span>
       </div>
-      <div className="@container flex min-w-0 flex-1 flex-col gap-1.5 p-2.5 sm:gap-2 sm:p-4">
+      <div className="@container flex min-w-0 flex-1 flex-col gap-1 p-2.5 sm:gap-2 sm:p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-0.5">
-            <p className="flex flex-wrap items-center gap-x-3 text-label">
+            <p className="flex flex-wrap items-center gap-x-3 text-label max-md:hidden">
               <span className="text-accent-text">{typeWho(locale, card)}</span>
               {card.rating != null && (card.review_count ?? 0) > 0 && (
                 <span className="font-medium text-ink-muted">
                   <RatingLine locale={locale} rating={card.rating} count={card.review_count ?? 0} />
-                </span>
-              )}
-              {card.safety_score != null && (
-                <span
-                  aria-hidden="true"
-                  className="ml-auto flex shrink-0 items-center gap-1 rounded-chip bg-available-bg px-2 py-0.5 text-label text-available md:hidden"
-                >
-                  <Icon name="shield" size={14} />
-                  {t(locale, "result.safety", { score: card.safety_score.toFixed(1) })}
                 </span>
               )}
             </p>
@@ -275,7 +283,7 @@ export function ResultRow({
           )}
         </div>
         {card.transit && !fromLine && (
-          <p className="flex items-center gap-1.5 text-small text-ink-muted">
+          <p className="flex items-center gap-1.5 text-small text-ink-muted max-md:hidden">
             <Icon name={card.transit.mode} size={16} className="shrink-0" />
             {transitText(locale, card.transit)}
           </p>
@@ -289,7 +297,13 @@ export function ResultRow({
             })}
           </p>
         )}
-        <ul className="flex flex-wrap gap-x-3 gap-y-0 text-small leading-snug text-ink sm:gap-x-4 sm:gap-y-1.5 sm:leading-normal">
+        <ul className="flex flex-wrap gap-x-3 gap-y-0 text-label leading-snug text-ink sm:text-small sm:gap-x-4 sm:gap-y-1.5 sm:leading-normal">
+          {card.transit && !fromLine && (
+            <li className="flex items-center gap-1.5 text-ink-muted md:hidden">
+              <Icon name={card.transit.mode} size={16} className="shrink-0" />
+              {transitText(locale, card.transit)}
+            </li>
+          )}
           {facts.map((f) => (
             <li key={f.text} className="flex items-center gap-1.5">
               <Icon name={f.icon} size={16} className="shrink-0 text-ink-muted" />
@@ -299,12 +313,12 @@ export function ResultRow({
         </ul>
         <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-line pt-2 sm:pt-3">
           {card.rent_from_paise != null ? (
-            <p className="flex flex-wrap items-baseline gap-x-2 max-md:basis-full">
-              <b className="text-lead font-semibold tabular-nums text-ink">
+            <p className="flex flex-wrap items-baseline gap-x-1.5 max-md:basis-full md:gap-x-2">
+              <b className="text-body font-semibold tabular-nums text-ink md:text-lead">
                 {t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })}
               </b>
               {/* Smaller type after the price; it drops to the next line only when the line is full (large font). */}
-              <span className="text-label text-ink-muted max-md:whitespace-nowrap">
+              <span className="text-label font-normal text-ink-muted max-md:whitespace-nowrap">
                 {t(locale, "card.aMonth")}
                 {card.food_included ? ` · ${t(locale, "result.mealsIncludedCap")}` : ""}
               </span>

@@ -5,7 +5,7 @@ import {
   searchListings,
   type ListingCard,
 } from "@nivasgo/api-client";
-import { errorMessage, searchSummaryLine, t, type Locale } from "@nivasgo/i18n";
+import { errorMessage, t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -101,16 +101,9 @@ export async function SearchResults({
     <div className="flex flex-col">
       <div className="border-b border-line bg-surface">
         <div className="page flex flex-col gap-sp-sm py-sp-sm md:gap-sp-md md:py-sp-md">
-          <PhoneCollapse
-            label={searchSummaryLine(locale, {
-              place: anchorName ?? query.q ?? (cityName || t(locale, "search.box")),
-              gender: query.gender,
-              moveIn: query.move_in,
-              rentMinPaise: query.rent_min_paise,
-              rentMaxPaise: query.rent_max_paise,
-            })}
-            editLabel={t(locale, "search.edit")}
-          >
+          {/* Below 1024px the folded bar is the page heading: what is searched, then the count; the h1 below is
+              read by screen readers there and shown from 1024px. */}
+          <PhoneCollapse label={heading} sub={summary} editLabel={t(locale, "search.edit")}>
             <CompactSearch query={query} locale={locale} placeName={anchorName} />
           </PhoneCollapse>
           <FilterChips
@@ -169,11 +162,11 @@ export async function SearchResults({
           </ol>
         </nav>
         <div className="flex min-w-0 flex-1 flex-col gap-2 md:gap-3">
-          <div className="flex flex-wrap items-end justify-between gap-2 md:gap-3">
-            <div className="flex flex-col max-sm:flex-row max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2 md:gap-1">
-              <h1 className="max-sm:type-h3 max-sm:text-body sm:type-h1">{heading}</h1>
+          <div className="flex flex-wrap items-end justify-between gap-2 max-lg:sr-only md:gap-3">
+            <div className="flex flex-col md:gap-1">
+              <h1 className="type-h1">{heading}</h1>
               {summary && (
-                <p className="text-small text-ink-muted md:text-body">
+                <p className="text-body text-ink-muted">
                   {/* Wraps only between phrases: "73 beds available" never splits. */}
                   {summary
                     .split(" · ")

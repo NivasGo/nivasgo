@@ -427,13 +427,11 @@ describe("written dates follow the screen language", () => {
 });
 
 describe("searchSummaryLine", () => {
-  it("folds the four search fields into one line", async () => {
+  it("folds the search into one line: the place, then only the fields that are set", async () => {
     const { searchSummaryLine } = await import("../src/index");
-    expect(searchSummaryLine("en", { place: "Hyderabad" })).toBe(
-      "Hyderabad · Anyone · Any time · Any budget",
-    );
+    expect(searchSummaryLine("en", { place: "Hyderabad" })).toBe("Hyderabad");
     expect(
       searchSummaryLine("en", { place: "Madhapur", gender: "girls", rentMaxPaise: 800000 }),
-    ).toBe("Madhapur · Girls · Any time · Under ₹8,000");
+    ).toBe("Madhapur · Girls · Under ₹8,000");
   });
 });
