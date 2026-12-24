@@ -114,7 +114,7 @@ export async function SiteHeader({
         <div className="page flex h-header items-center gap-3 2xl:gap-4">
           <Link
             href="/"
-            className="flex min-h-11 shrink-0 items-center no-underline"
+            className="flex min-h-11 min-w-11 shrink-0 items-center no-underline"
             aria-label="NivasGo"
           >
             <HeaderLogo />
