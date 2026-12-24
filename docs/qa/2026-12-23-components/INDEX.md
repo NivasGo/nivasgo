@@ -4,6 +4,8 @@ Name: <before|after>-<matrix>-<screen>-<lang>. Matrix: web390/768/1366/1920 = we
 
 Before shots: web taken from main before the change (en, 390/768/1366/1920); app from the moto-fixes run on main (360, 360f13, 411, 411f13, 800; there is no 480 before). The 768 and 1920 before request shots show the visit tab (named requestvisit).
 
+Retaken after review (Claude Code, 2026-12-23): every app search shot and the web 390 search shots, after the results heading was made smaller (one small line with the count; on narrow phones it wraps only between phrases) and "More filters" moved to the end of the chip row.
+
 Accepted: Telugu, logged in, web header at 1280 to 1920 still has its links close to the gutter edge (pre-existing; no horizontal scroll). Hindi shots only for home, search and listing/request at 411 (app) and 390/1366 (web).
 
 | After shot                        | Screen                                  | Before shot                        | Result                                                                         |

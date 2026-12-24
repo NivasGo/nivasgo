@@ -149,7 +149,7 @@ export async function SearchResults({
         <div className="flex min-w-0 flex-1 flex-col gap-2 md:gap-3">
           <div className="flex flex-wrap items-end justify-between gap-2 md:gap-3">
             <div className="flex flex-col max-sm:flex-row max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2 md:gap-1">
-              <h1 className="type-h1">{heading}</h1>
+              <h1 className="max-sm:type-h3 max-sm:text-body sm:type-h1">{heading}</h1>
               {summary && (
                 <p className="text-small text-ink-muted md:text-body">
                   {/* Wraps only between phrases: "73 beds available" never splits. */}

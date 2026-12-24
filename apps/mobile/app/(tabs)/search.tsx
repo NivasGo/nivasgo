@@ -258,15 +258,7 @@ export default function Search() {
           </View>
         )}
         {/* One row of chips that scrolls sideways (fade at the edge), each opening a sheet: nothing is hidden behind a toggle. */}
-        <SideScroll gap={m.sm} accessibilityLabel={tr("chip.label")}>
-          <FilterChip
-            secondary
-            label={tr("chip.more")}
-            count={more}
-            onPress={() => setSheet("more")}
-            icon={(tint) => <Icon name="sliders" size={14} tint={tint} />}
-            testID="chip-more"
-          />
+        <SideScroll gap={m.sm} accessibilityLabel={tr("chip.label")} testID="chip-row">
           <FilterChip
             chevron
             label={tr("filters.type")}
@@ -312,6 +304,14 @@ export default function Search() {
             accessibilityLabel={tr("sort.label")}
             onPress={() => setSheet("sort")}
           />
+          <FilterChip
+            secondary
+            label={tr("chip.more")}
+            count={more}
+            onPress={() => setSheet("more")}
+            icon={(tint) => <Icon name="sliders" size={14} tint={tint} />}
+            testID="chip-more"
+          />
         </SideScroll>
         {/* A chosen place gets its own row so its Save and remove buttons are never hidden off the side. */}
         {fromName && <View style={{ flexDirection: "row" }}>{distanceFrom}</View>}
@@ -335,7 +335,7 @@ export default function Search() {
           ListHeaderComponent={
             <View style={s.listHead}>
               {/* City, heading and count as one small line that wraps only between phrases. */}
-              <Txt size="h3" accessibilityRole="header" testID="search-heading">
+              <Txt weight="semibold" accessibilityRole="header" testID="search-heading">
                 {lead}
                 {summary ? (
                   <Txt size="small" tone="muted">
