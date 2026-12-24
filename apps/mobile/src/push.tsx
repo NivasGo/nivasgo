@@ -2,10 +2,18 @@ import { registerPushToken, unregisterPushToken } from "@nivasgo/api-client";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Platform } from "react-native";
 import { appPathFor, webHostOf } from "@/links";
-import { fcmTokenOf } from "@/push-core";
+import { fcmTokenOf, rotatedToken } from "@/push-core";
 import { useSession } from "@/session";
 
 /**
@@ -58,6 +66,26 @@ export function PushProvider({ children }: { children: ReactNode }) {
   const { user, withAuth, onLogout } = useSession();
   const [state, setState] = useState<PushState>(Platform.OS === "android" ? "off" : "unsupported");
 
+  /** The token last sent to the API for this login; a token event carrying the same one is ignored. */
+  const sent = useRef<string | null>(null);
+
+  const send = useCallback(
+    async (token: string) => {
+      sent.current = token; // before the call: the event our own fetch fires must not send it twice
+      const r = await withAuth((client) =>
+        registerPushToken({ client, body: { token, platform: "android" } }),
+      );
+      if (r?.data) {
+        await SecureStore.setItemAsync(PUSH_KEY, token);
+        setState("on");
+      } else {
+        sent.current = null;
+        setState("off");
+      }
+    },
+    [withAuth],
+  );
+
   const register = useCallback(
     async (ask: boolean) => {
       if (!user) return;
@@ -70,25 +98,25 @@ export function PushProvider({ children }: { children: ReactNode }) {
       }
       if (token === "denied") return setState("denied");
       if (!token) return setState(Platform.OS === "android" ? "off" : "unsupported");
-      const r = await withAuth((client) =>
-        registerPushToken({ client, body: { token, platform: "android" } }),
-      );
-      if (r?.data) {
-        await SecureStore.setItemAsync(PUSH_KEY, token);
-        setState("on");
-      } else setState("off");
+      await send(token);
     },
-    [user, withAuth],
+    [user, send],
   );
 
-  // FCM replaces a token now and then (reinstall, restore, long idle): tell the API the new one.
+  // FCM replaces a token now and then (reinstall, restore, long idle): tell the API the new one. Fetching the token
+  // (deviceToken) fires this listener too, so it sends the event's token, and only when it is not the one just sent;
+  // calling register() here looped forever (fetch → event → fetch) and starved the app.
   useEffect(() => {
     if (!user || Platform.OS !== "android") return;
-    const sub = Notifications.addPushTokenListener(() => void register(false));
+    const sub = Notifications.addPushTokenListener((event) => {
+      const token = rotatedToken(event, sent.current);
+      if (token) void send(token);
+    });
     return () => sub.remove();
-  }, [user, register]);
+  }, [user, send]);
 
   useEffect(() => {
+    sent.current = null; // a new login registers its token again
     // Silent registration (ask=false) only sets state after awaiting the OS and the API.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (user) void register(false);

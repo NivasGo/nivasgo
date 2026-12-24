@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fcmTokenOf } from "../src/push-core";
+import { fcmTokenOf, rotatedToken } from "../src/push-core";
 
 const FCM = "cAbC123_def-ghi:APA91bExampleExampleExampleExample_0123456789";
 
@@ -13,5 +13,14 @@ describe("fcmTokenOf", () => {
     expect(fcmTokenOf({ type: "android", data: { x: 1 } })).toBeNull();
     expect(fcmTokenOf({ type: "android", data: "ExponentPushToken[abc]" })).toBeNull();
     expect(fcmTokenOf(null)).toBeNull();
+  });
+});
+
+describe("rotatedToken", () => {
+  it("registers a token only when it differs from the one already sent", () => {
+    expect(rotatedToken({ type: "android", data: FCM }, null)).toBe(FCM);
+    expect(rotatedToken({ type: "android", data: FCM }, FCM)).toBeNull(); // the echo of our own fetch: no loop
+    expect(rotatedToken({ type: "android", data: `${FCM}x` }, FCM)).toBe(`${FCM}x`);
+    expect(rotatedToken({ type: "ios", data: FCM }, null)).toBeNull();
   });
 });
