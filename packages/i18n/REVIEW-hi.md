@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3704 to review
+## UI strings (packages/i18n/src/hi.ts): 3712 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -539,6 +539,13 @@ registration, and a Hindi reader gets the English text on those channels.
 | `search.boxShort` | Search places | जगह खोजें | draft, needs native review | |
 | `distFrom.short` | Distance | दूरी | draft, needs native review | |
 | `sort.short` | Sort | क्रम | draft, needs native review | |
+| `search.edit` | Edit | बदलें | draft, needs native review | |
+| `sort.chip.relevance` | Best | सर्वश्रेष्ठ | draft, needs native review | |
+| `sort.chip.rent` | Price: low | कीमत: कम | draft, needs native review | |
+| `sort.chip.distance` | Distance | दूरी | draft, needs native review | |
+| `sort.chip.newest` | Newest | नए | draft, needs native review | |
+| `sort.chip.updated` | Updated | अपडेट | draft, needs native review | |
+| `sort.chip.rating` | Top rated | रेटिंग | draft, needs native review | |
 | `search.boxHint` | Search locality, landmark or office (e.g. Gachibowli, Raheja Mindspace) | इलाका, लैंडमार्क या दफ़्तर खोजें (जैसे गाचीबौली, रहेजा माइंडस्पेस) | draft, needs native review | |
 | `search.suggestions` | Suggestions | सुझाव | draft, needs native review | |
 | `search.noSuggestions` | No matching areas. Press Search to look for a place by name. | कोई इलाका नहीं मिला। नाम से जगह खोजने के लिए खोजें दबाएँ। | draft, needs native review | |
@@ -665,6 +672,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `result.safetyLabel` | Residents rate safety {score} out of 5 | निवासी सुरक्षा को 5 में से {score} रेटिंग देते हैं | draft, needs native review | |
 | `result.fromRent` | From {price} | {price} से | draft, needs native review | |
 | `result.mealsIncluded` | meals included | खाना शामिल | draft, needs native review | |
+| `result.mealsIncludedCap` | Meals included | खाना शामिल | draft, needs native review | |
 | `result.mealsDay` | {n} meals a day | दिन में {n} बार खाना | draft, needs native review | |
 | `result.gate` | Gate {time} | गेट {time} | draft, needs native review | |
 | `result.cctv` | {n} CCTV · checked {date} | {n} CCTV · जाँच {date} | draft, needs native review | |

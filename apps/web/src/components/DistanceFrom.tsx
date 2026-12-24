@@ -156,6 +156,7 @@ export function DistanceFrom({
   const alreadySaved = saved?.some(isCurrent) ?? false;
 
   const [locating, setLocating] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number } | undefined>();
   const locateMe = async () => {
     setError(null);
     setLocating(true);
@@ -187,9 +188,14 @@ export function DistanceFrom({
       else setError(errorMessage(locale, r.code));
     });
 
-  // On phones the panel is a bottom sheet drawn outside the chip row (its fade mask and scroll would clip it).
-  const inPortal = (node: ReactNode) =>
-    window.matchMedia("(max-width: 47.99rem)").matches ? createPortal(node, document.body) : node;
+  // The panel is drawn outside the chip row (its fade mask and sideways scroll would clip it): a bottom sheet on
+  // phones, from 768px a popup under the chip, placed from the chip's position on screen.
+  const inPortal = (node: ReactNode) => createPortal(node, document.body);
+  const anchor = () => {
+    const r = box.current?.getBoundingClientRect();
+    if (!r || window.matchMedia("(max-width: 47.99rem)").matches) return undefined;
+    return { top: r.bottom + 8, left: Math.max(8, Math.min(r.left, window.innerWidth - 360)) };
+  };
 
   if (fromName)
     return (
@@ -235,13 +241,16 @@ export function DistanceFrom({
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          setPos(anchor());
+          setOpen(!open);
+        }}
         className="filter-chip"
       >
         <Icon name="pin" size={16} />
         <span className="whitespace-nowrap">
-          {t(locale, "distFrom.label")}
-          <span className="max-sm:sr-only">:</span>
+          <span className="sm:hidden">{t(locale, "distFrom.short")}</span>
+          <span className="max-sm:hidden">{t(locale, "distFrom.label")}:</span>
         </span>
         <span className="whitespace-nowrap max-sm:sr-only">{t(locale, "distFrom.add")}</span>
         <Chevron open={open} />
@@ -251,7 +260,8 @@ export function DistanceFrom({
           <div
             id={id}
             ref={panel}
-            className="fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] flex-col gap-2 overflow-y-auto rounded-t-panel bg-surface p-sp-md pb-sp-xl shadow-float md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:top-full md:z-40 md:mt-2 md:w-[22rem] md:rounded-card md:border md:border-line md:p-3 md:pb-3"
+            style={pos}
+            className="fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] flex-col gap-2 overflow-y-auto rounded-t-panel bg-surface p-sp-md pb-sp-xl shadow-float md:inset-x-auto md:bottom-auto md:max-h-[70dvh] md:w-[22rem] md:rounded-card md:border md:border-line md:p-3 md:pb-3"
           >
             {saved && saved.length > 0 && (
               <div className="flex flex-col gap-1">

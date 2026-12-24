@@ -210,7 +210,7 @@ export function FilterChips({ query, locale, near, view, trailing }: Props) {
 
   return (
     <div ref={ref} role="group" aria-label={tr("chip.label")} className="relative min-w-0">
-      <ScrollFade phoneOnly className="flex items-center gap-sp-sm max-sm:flex-nowrap sm:flex-wrap">
+      <ScrollFade className="flex flex-nowrap items-center gap-sp-sm [&>*]:shrink-0">
         {chips.map((c) => (
           <FilterChip
             key={c.id}

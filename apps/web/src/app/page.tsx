@@ -120,7 +120,7 @@ export default async function HomePage() {
         {/* Phones: the band grows with its text and keeps 3rem below it, so the search card (which overlaps
             the band by 1rem) never crowds the text, in Telugu or at a larger text size either. */}
         <section
-          className="relative min-h-60 pb-12 md:h-[clamp(18rem,30vw,25rem)] md:min-h-0 md:pb-0"
+          className="relative pb-8 md:h-[clamp(18rem,30vw,25rem)] md:min-h-0 md:pb-0"
           aria-labelledby="home-h"
           data-hero
         >
@@ -136,7 +136,7 @@ export default async function HomePage() {
           <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--color-band-strong)_0%,var(--color-band-mid)_45%,var(--color-band-soft)_75%)]" />
           {/* Phones: the text runs the full width, over the bright part of the photo too. */}
           <div className="absolute inset-0 bg-band-mid md:hidden" />
-          <div className="page relative flex flex-col gap-2 pt-6 text-surface md:gap-3 md:pt-12">
+          <div className="page relative flex flex-col gap-1 pt-3 text-surface md:gap-3 md:pt-12">
             <p className="flex items-center gap-2 text-small font-semibold text-accent-on-photo">
               <Icon name="shield" size={16} />
               {t(locale, "home.band.verified")}
@@ -144,7 +144,7 @@ export default async function HomePage() {
             <h1 id="home-h" className="type-band max-w-[22ch] md:max-w-none">
               {t(locale, "home.band.title")}
             </h1>
-            <p className="max-w-[36rem] text-body md:text-lead">{t(locale, "home.band.lead")}</p>
+            <p className="max-w-[36rem] text-small md:text-lead">{t(locale, "home.band.lead")}</p>
           </div>
         </section>
 

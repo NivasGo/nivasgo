@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3702 to review
+## UI strings (packages/i18n/src/te.ts): 3710 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -537,6 +537,13 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `search.boxShort` | Search places | ప్రాంతం వెతకండి | |
 | `distFrom.short` | Distance | దూరం | |
 | `sort.short` | Sort | క్రమం | |
+| `search.edit` | Edit | మార్చండి | |
+| `sort.chip.relevance` | Best | ఉత్తమం | |
+| `sort.chip.rent` | Price: low | ధర: తక్కువ | |
+| `sort.chip.distance` | Distance | దూరం | |
+| `sort.chip.newest` | Newest | కొత్తవి | |
+| `sort.chip.updated` | Updated | కొత్త సమాచారం | |
+| `sort.chip.rating` | Top rated | రేటింగ్ | |
 | `search.boxHint` | Search locality, landmark or office (e.g. Gachibowli, Raheja Mindspace) | ప్రాంతం, గుర్తు లేదా ఆఫీసు వెతకండి (ఉదా. గచ్చిబౌలి, రహేజా మైండ్‌స్పేస్) | |
 | `search.suggestions` | Suggestions | సూచనలు | |
 | `search.noSuggestions` | No matching areas. Press Search to look for a place by name. | సరిపోయే ప్రాంతాలు లేవు. పేరుతో వసతి కోసం వెతకండి నొక్కండి. | |
@@ -663,6 +670,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `result.safetyLabel` | Residents rate safety {score} out of 5 | నివాసితులు భద్రతకు 5కి {score} ఇచ్చారు | |
 | `result.fromRent` | From {price} | {price} నుండి | |
 | `result.mealsIncluded` | meals included | భోజనం సహా | |
+| `result.mealsIncludedCap` | Meals included | భోజనం సహా | |
 | `result.mealsDay` | {n} meals a day | రోజుకు {n} భోజనాలు | |
 | `result.gate` | Gate {time} | గేట్ {time} | |
 | `result.cctv` | {n} CCTV · checked {date} | {n} CCTV · {date} తనిఖీ | |

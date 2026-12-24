@@ -116,6 +116,8 @@ export async function SiteHeader({
             <Logo />
           </Link>
           <span className="hidden nav:block">{cityPicker}</span>
+          {/* Phones and tablets: the city sits in the header itself, next to the logo. */}
+          <span className="min-w-0 nav:hidden">{cityPicker}</span>
           {children}
           <nav
             aria-label={t(locale, "nav.main")}
@@ -145,12 +147,6 @@ export async function SiteHeader({
                   </Link>
                 ))}
               </nav>
-              {cityPicker && (
-                <div className="mt-4 flex flex-col gap-1">
-                  <span className="text-label text-ink-muted">{t(locale, "header.city")}</span>
-                  {cityPicker}
-                </div>
-              )}
               <div className="mt-2 flex flex-col gap-1">
                 <span className="text-label text-ink-muted">{t(locale, "language.switch")}</span>
                 <LanguageMenu current={locale} label={t(locale, "language.switch")} block />

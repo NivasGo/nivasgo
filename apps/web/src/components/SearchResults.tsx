@@ -13,7 +13,6 @@ import { ActiveFilters } from "@/components/ActiveFilters";
 import { ResultRow } from "@/components/ListingCards";
 import { PhoneCollapse } from "@/components/PhoneCollapse";
 import { MapView, type MapCircle, type MapPin } from "@/components/MapView";
-import { ScrollFade } from "@/components/ScrollFade";
 import { SortSelect } from "@/components/SortSelect";
 import { publicClient } from "@/lib/api";
 import { activeFilterCount, searchHref, type SearchQuery } from "@/lib/search";
@@ -89,14 +88,9 @@ export async function SearchResults({
     <div className="flex flex-col">
       <div className="border-b border-line bg-surface">
         <div className="page flex flex-col gap-sp-sm py-sp-sm md:gap-sp-md md:py-sp-md">
-          <PhoneCollapse
-            label={anchorName ?? query.q ?? t(locale, "search.box")}
-            hint={
-              activeFilterCount(query)
-                ? t(locale, "filters.count", { count: activeFilterCount(query) })
-                : undefined
-            }
-          >
+          {/* Below 1024px the folded bar is the page heading: what is searched, then the count; the h1 below is
+              read by screen readers there and shown from 1024px. */}
+          <PhoneCollapse label={heading} sub={summary} editLabel={t(locale, "search.edit")}>
             <CompactSearch query={query} locale={locale} placeName={anchorName} />
           </PhoneCollapse>
           <FilterChips
@@ -106,6 +100,14 @@ export async function SearchResults({
             view={view}
             trailing={
               <>
+                <DistanceFrom
+                  query={query}
+                  locale={locale}
+                  near={near}
+                  fromName={fromName}
+                  saved={places}
+                />
+                <SortSelect query={query} locale={locale} near={near} view={view} />
                 <FiltersButton
                   query={query}
                   locale={locale}
@@ -147,11 +149,11 @@ export async function SearchResults({
           </ol>
         </nav>
         <div className="flex min-w-0 flex-1 flex-col gap-2 md:gap-3">
-          <div className="flex flex-wrap items-end justify-between gap-2 md:gap-3">
-            <div className="flex flex-col max-sm:flex-row max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2 md:gap-1">
-              <h1 className="max-sm:type-h3 max-sm:text-body sm:type-h1">{heading}</h1>
+          <div className="flex flex-wrap items-end justify-between gap-2 max-lg:sr-only md:gap-3">
+            <div className="flex flex-col md:gap-1">
+              <h1 className="type-h1">{heading}</h1>
               {summary && (
-                <p className="text-small text-ink-muted md:text-body">
+                <p className="text-body text-ink-muted">
                   {/* Wraps only between phrases: "73 beds available" never splits. */}
                   {summary
                     .split(" · ")
@@ -160,19 +162,6 @@ export async function SearchResults({
                 </p>
               )}
             </div>
-            <ScrollFade
-              phoneOnly
-              className="flex items-center gap-sp-sm max-sm:w-full max-sm:flex-nowrap max-sm:[&>*]:shrink-0 sm:flex-wrap"
-            >
-              <DistanceFrom
-                query={query}
-                locale={locale}
-                near={near}
-                fromName={fromName}
-                saved={places}
-              />
-              <SortSelect query={query} locale={locale} near={near} view={view} />
-            </ScrollFade>
           </div>
 
           <ActiveFilters query={query} locale={locale} near={near} placeName={anchorName} />

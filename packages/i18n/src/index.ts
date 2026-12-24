@@ -606,3 +606,38 @@ export function moveInQuickPicks(
       : []),
   ];
 }
+
+/**
+ * The search form folded into one line: the place, then only the fields that are set ("Madhapur · Girls · Under
+ * ₹8,000"); fields left at "Anyone / Any time / Any budget" add nothing, so the line fits one row on a phone. A tap on
+ * the line opens the full form with every field.
+ */
+export function searchSummaryLine(
+  locale: Locale,
+  s: {
+    place: string;
+    gender?: string | null;
+    moveIn?: string | null;
+    rentMinPaise?: number | null;
+    rentMaxPaise?: number | null;
+  },
+): string {
+  const min = s.rentMinPaise ?? null;
+  const max = s.rentMaxPaise ?? null;
+  const budget =
+    min != null && max != null
+      ? t(locale, "budget.range", { min: formatPaise(min), max: formatPaise(max) })
+      : max != null
+        ? t(locale, "budget.under", { max: formatPaise(max) })
+        : min != null
+          ? t(locale, "budget.over", { min: formatPaise(min) })
+          : null;
+  return [
+    s.place,
+    s.gender ? t(locale, `audience.${s.gender}` as MessageKey) : null,
+    s.moveIn ? formatDayMonth(locale, s.moveIn) : null,
+    budget,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}

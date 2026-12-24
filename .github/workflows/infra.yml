@@ -14,6 +14,7 @@ name: Infra (AWS)
 #   status         name servers, deploy role, SES identity, DKIM DNS records and access, pending e-mail confirmations (counts only)
 #   qa-seed        load the demo data on the QA box (a no-op once it exists; never PROD), prints the seed summary
 #   qa-refresh-demo  rewrite the QA demo listings' descriptions from the current seed (accounts and photos untouched)
+#   qa-confirm-demo  confirm the QA demo listings' beds, as their owners would (also daily, with the scheduled qa-health)
 #   qa-accounts    verify Srini's QA accounts (signed up first) and grant admin + owner: secret QA_ACCOUNTS =
 #                  "<admin email>,<owner email>,<tenant email>"; prints counts only (apps/api/scripts/qa_accounts.py)
 #   qa-test-emails SES sandbox: verify each address in the QA_TEST_EMAILS secret (AWS mails each one a link) and make
@@ -64,6 +65,7 @@ on:
             status,
             qa-seed,
             qa-refresh-demo,
+            qa-confirm-demo,
             qa-test-emails,
             qa-accounts,
             qa-email-failures,
@@ -120,12 +122,12 @@ jobs:
           role-session-name: infra-${{ github.run_id }}
 
       - uses: hashicorp/setup-terraform@v3
-        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-refresh-demo' && inputs.task != 'qa-test-emails' && inputs.task != 'qa-accounts'
+        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-refresh-demo' && inputs.task != 'qa-confirm-demo' && inputs.task != 'qa-test-emails' && inputs.task != 'qa-accounts'
         with:
           terraform_version: "~1.14.0"
           terraform_wrapper: false
       - name: Terraform init
-        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-refresh-demo' && inputs.task != 'qa-test-emails' && inputs.task != 'qa-accounts'
+        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-refresh-demo' && inputs.task != 'qa-confirm-demo' && inputs.task != 'qa-test-emails' && inputs.task != 'qa-accounts'
         run: |
           account=$(aws sts get-caller-identity --query Account --output text)
           for stack in shared qa; do
@@ -252,7 +254,7 @@ jobs:
           aws sns list-subscriptions --query "length(Subscriptions[?SubscriptionArn=='PendingConfirmation'])" --output text
 
       - name: QA demo data (the seed service of the running release, on the QA box through SSM)
-        if: inputs.task == 'qa-seed' || inputs.task == 'qa-refresh-demo'
+        if: github.event_name == 'schedule' || inputs.task == 'qa-seed' || inputs.task == 'qa-refresh-demo' || inputs.task == 'qa-confirm-demo'
         run: |
           ids=$(aws ec2 describe-instances --filters "Name=tag:nivasgo:env,Values=qa" "Name=tag:nivasgo:role,Values=app" \
             "Name=instance-state-name,Values=running" --query 'Reservations[].Instances[].InstanceId' --output text)
@@ -267,11 +269,16 @@ jobs:
             "IMAGE_TAG=$(basename \"$(readlink -f .)\") REGISTRY_PREFIX=\"$NIVASGO_ECR_REGISTRY/\" NIVASGO_ENV_FILE=/opt/nivasgo/.env docker compose -p nivasgo -f docker-compose.yml -f compose.qa.yml --env-file /opt/nivasgo/.env --profile tools run --rm seed SEED_COMMAND > /tmp/nivasgo-seed.log 2>&1; rc=$?; grep -E '^seed:' /tmp/nivasgo-seed.log; if [ $rc -ne 0 ]; then echo '--- seed failed, last lines (credentials filtered)'; tail -n 40 /tmp/nivasgo-seed.log | grep -viE 'password|secret|postgres(ql)?://|token|key='; fi; rm -f /tmp/nivasgo-seed.log; exit $rc"
           ], "executionTimeout": ["1200"]}
           JSON
-          # qa-refresh-demo runs the same seed service with --refresh-demo; qa-seed keeps the image's own command.
-          if [ "${{ inputs.task }}" = qa-refresh-demo ]; then seed_cmd="python -m scripts.seed --refresh-demo"; else seed_cmd=""; fi
+          # qa-refresh-demo / qa-confirm-demo (and the daily scheduled run) use the same seed service with a flag;
+          # qa-seed keeps the image's own command. The daily confirm keeps demo beds "Available"/"Full" and fresh.
+          case "$TASK" in
+            qa-refresh-demo) seed_cmd="python -m scripts.seed --refresh-demo" ;;
+            qa-confirm-demo | qa-health) seed_cmd="python -m scripts.seed --confirm-demo" ;;
+            *) seed_cmd="" ;;
+          esac
           sed -i "s|SEED_COMMAND|$seed_cmd|" "$RUNNER_TEMP/seed.json"
           cid=$(aws ssm send-command --instance-ids "${instances[0]}" --document-name AWS-RunShellScript \
-            --comment "${{ inputs.task }} (infra run ${GITHUB_RUN_ID})" --parameters "file://$RUNNER_TEMP/seed.json" \
+            --comment "$TASK (infra run ${GITHUB_RUN_ID})" --parameters "file://$RUNNER_TEMP/seed.json" \
             --query Command.CommandId --output text)
           status=Pending
           for _ in $(seq 1 80); do
@@ -789,7 +796,7 @@ jobs:
           [ "$status" = Success ] || { echo "::error::qa-disk-rescue $MODE ended with status $status"; exit 1; }
 
       - name: QA health (disk, WAL archiving, API)
-        if: github.event_name == 'schedule' || inputs.task == 'qa-health'
+        if: always() && (github.event_name == 'schedule' || inputs.task == 'qa-health')
         run: |
           ids=$(aws ec2 describe-instances --filters "Name=tag:nivasgo:env,Values=qa" "Name=tag:nivasgo:role,Values=app" \
             "Name=instance-state-name,Values=running" --query 'Reservations[].Instances[].InstanceId' --output text)

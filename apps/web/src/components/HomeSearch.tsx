@@ -77,7 +77,7 @@ export function HomeSearch({
   const control = "field-control";
 
   return (
-    <div className="flex flex-col gap-sp-md rounded-panel bg-surface p-sp-md shadow-card md:p-sp-lg">
+    <div className="flex flex-col gap-sp-sm rounded-panel bg-surface p-sp-sm shadow-card md:gap-sp-md md:p-sp-lg">
       <ScrollFade
         role="radiogroup"
         aria-label={tr("home.search.kind")}
@@ -155,8 +155,8 @@ export function HomeSearch({
         </SearchSegment>
       </SearchBar>
       {popular.length > 0 && (
-        // One line that scrolls sideways on phones and tablets, wrapping from lg up (no dangling separators).
-        <p className="flex items-center gap-x-sp-lg overflow-x-auto whitespace-nowrap text-small [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:whitespace-normal lg:[mask-image:none]">
+        // One line that scrolls sideways on phones and tablets with a fade at the edge that has more; wraps from lg up.
+        <ScrollFade className="flex items-center gap-x-sp-lg whitespace-nowrap text-small lg:flex-wrap lg:overflow-visible lg:whitespace-normal lg:[-webkit-mask-image:none] lg:[mask-image:none]">
           <span className="font-semibold text-ink-muted">{tr("home.popular")}</span>
           {popular.map((p) => (
             <Link
@@ -167,7 +167,7 @@ export function HomeSearch({
               {p.label}
             </Link>
           ))}
-        </p>
+        </ScrollFade>
       )}
     </div>
   );

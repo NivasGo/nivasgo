@@ -425,3 +425,13 @@ describe("written dates follow the screen language", () => {
     expect(formatMonth("te", "2026-11-01")).not.toBe("Nov 2026");
   });
 });
+
+describe("searchSummaryLine", () => {
+  it("folds the search into one line: the place, then only the fields that are set", async () => {
+    const { searchSummaryLine } = await import("../src/index");
+    expect(searchSummaryLine("en", { place: "Hyderabad" })).toBe("Hyderabad");
+    expect(
+      searchSummaryLine("en", { place: "Madhapur", gender: "girls", rentMaxPaise: 800000 }),
+    ).toBe("Madhapur · Girls · Under ₹8,000");
+  });
+});

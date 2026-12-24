@@ -308,8 +308,8 @@ export default async function ListingPage({ params }: P) {
           ],
         }}
       />
-      <div className="page flex flex-col gap-4 pb-28 pt-4 lg:pb-12">
-        <nav aria-label={tr("breadcrumb")} className="text-small text-ink-muted">
+      <div className="page flex flex-col gap-4 pb-28 pt-0 md:pt-4 lg:pb-12">
+        <nav aria-label={tr("breadcrumb")} className="hidden text-small text-ink-muted md:block">
           <ol className="flex flex-wrap items-center gap-x-1 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-11 [&_a]:items-center [&_a]:justify-center">
             <li>
               <Link href="/" className="text-ink-muted">
@@ -340,6 +340,14 @@ export default async function ListingPage({ params }: P) {
               <h1 className="type-h1">{l.name}</h1>
               {l.verified && <VerifiedBadge locale={locale} />}
             </div>
+            {l.rent_from_paise != null && (
+              <p className="flex flex-wrap items-baseline gap-x-2 md:hidden">
+                <b className="text-lead font-semibold tabular-nums text-ink">
+                  {tr("result.fromRent", { price: formatPaise(l.rent_from_paise) })}
+                </b>
+                <span className="text-label text-ink-muted">{tr("card.aMonth")}</span>
+              </p>
+            )}
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-muted">
               <span>
                 {locality}, {city}
@@ -362,7 +370,7 @@ export default async function ListingPage({ params }: P) {
               )}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="hidden gap-2 md:flex">
             <ShareButton
               label={tr("listing.share")}
               copiedLabel={tr("listing.linkCopied")}
@@ -378,20 +386,32 @@ export default async function ListingPage({ params }: P) {
           </div>
         </div>
 
-        <Gallery
-          photos={l.photos.map((p) => ({
-            url: p.url,
-            thumb_url: p.thumb_url,
-            card_url: p.card_url,
-            width: p.width,
-            height: p.height,
-            alt: photoAlt(p.label),
-          }))}
-          viewAllLabel={tr("listing.viewAllPhotos", { count: l.photos.length })}
-          closeLabel={tr("listing.closePhotos")}
-          dialogLabel={tr("listing.photos")}
-          emptyLabel={tr("card.noPhoto")}
-        />
+        {/* Phones: the photo comes first, edge to edge, with Share and Shortlist as icons on it. */}
+        <div className="relative max-md:order-first max-sm:-mx-gutter max-sm:[&_.rounded-photo]:rounded-none">
+          <div className="absolute right-2 top-2 z-10 flex gap-2 md:hidden">
+            <ShareButton
+              variant="icon"
+              label={tr("listing.share")}
+              copiedLabel={tr("listing.linkCopied")}
+              title={l.name}
+            />
+            <ShortlistButton propertyId={l.id} name={l.name} initial={saved} locale={locale} />
+          </div>
+          <Gallery
+            photos={l.photos.map((p) => ({
+              url: p.url,
+              thumb_url: p.thumb_url,
+              card_url: p.card_url,
+              width: p.width,
+              height: p.height,
+              alt: photoAlt(p.label),
+            }))}
+            viewAllLabel={tr("listing.viewAllPhotos", { count: l.photos.length })}
+            closeLabel={tr("listing.closePhotos")}
+            dialogLabel={tr("listing.photos")}
+            emptyLabel={tr("card.noPhoto")}
+          />
+        </div>
 
         {!l.fresh && (
           <div role="status" className="rounded-card bg-warn-bg p-4 text-warn-text">

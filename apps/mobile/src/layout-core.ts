@@ -16,12 +16,6 @@ export const NARROW_WIDTH = 380;
  * line, so the whole first card shows on the first screen. Nothing is left out.
  */
 export const SHORT_HEIGHT = 720;
-/** Photo height as a share of the window height, and its limits as a share of the card width. */
-const COVER_OF_HEIGHT = 0.17;
-/** On a short window the photo gives up more of its height to the card's text. */
-const COVER_OF_SHORT_HEIGHT = 0.13;
-const COVER_MIN = 0.26;
-const COVER_MAX = 0.75; // 4:3
 /** Page padding as a share of the width, kept between these limits (dp). */
 const PAD_OF_WIDTH = 0.042;
 const PAD_MIN = 12;
@@ -38,12 +32,11 @@ export const pagePadding = (width: number): number =>
   Math.round(clamp(width * PAD_OF_WIDTH, PAD_MIN, PAD_MAX));
 
 /**
- * A card photo's height: 4:3 where the window is tall, lower where it is short, so a whole card (photo, name,
- * price, key facts) fits on a small phone's first screen.
+ * A card photo's height: always a real photo, never a strip: 4:3 where the window is tall, 16:10 (the flattest
+ * allowed) on a short one, so a whole card still fits above the tab bar on a 360×640 phone.
  */
 export function coverHeight(cardWidth: number, windowHeight: number): number {
-  const share = windowHeight < SHORT_HEIGHT ? COVER_OF_SHORT_HEIGHT : COVER_OF_HEIGHT;
-  return Math.round(clamp(windowHeight * share, cardWidth * COVER_MIN, cardWidth * COVER_MAX));
+  return Math.round(cardWidth * (windowHeight < SHORT_HEIGHT ? 0.625 : 0.75));
 }
 
 /** Whether `text` fits on one line `width` wide at `fontSize`, allowing it to shrink to SHRINK_TO. */
@@ -54,6 +47,25 @@ export function fitsOneLine(
   width: number,
 ): boolean {
   return text.length * GLYPH[locale] * fontSize * SHRINK_TO <= width;
+}
+
+/**
+ * Whether a price (big, bold) followed by its note (small) fits one line `width` wide, allowing both to shrink to
+ * SHRINK_TO. Judged on the phone's font setting too: above 1 the line may wrap to a second line.
+ */
+export function priceFitsOneLine(
+  price: string,
+  note: string,
+  locale: Locale,
+  priceSize: number,
+  noteSize: number,
+  width: number,
+  fontScale = 1,
+): boolean {
+  if (fontScale > 1) return false;
+  const w = GLYPH[locale] * SHRINK_TO;
+  // The price is bold, so a little wider (1.1), and a space sits between the two.
+  return (price.length * priceSize * 1.1 + (note.length + 1) * noteSize) * w <= width;
 }
 
 /**

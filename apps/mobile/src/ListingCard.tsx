@@ -13,7 +13,14 @@ import {
 import { router } from "expo-router";
 import { Image, PixelRatio, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Icon, type IconName } from "@/Icon";
-import { SHORT_HEIGHT, coverHeight, linesFor, pagePadding, SHRINK_TO } from "@/layout-core";
+import {
+  SHORT_HEIGHT,
+  coverHeight,
+  linesFor,
+  pagePadding,
+  priceFitsOneLine,
+  SHRINK_TO,
+} from "@/layout-core";
 import { acText, transitText, typeWho } from "@/listing-text";
 import { useLocale } from "@/locale";
 import { pickPhotoUrl } from "@/photo-core";
@@ -21,14 +28,6 @@ import { color, font, tokens } from "@/theme";
 import { Txt } from "@/ui";
 
 export { typeWho };
-
-/** "From ₹6,000 per bed / month, meals included" as one string (to judge whether it fits a line). */
-function priceLine(locale: Locale, card: Card, from: boolean): string {
-  const price = formatPaise(card.rent_from_paise ?? 0);
-  return `${from ? t(locale, "result.fromRent", { price }) : price} ${t(locale, "card.aMonth")}${
-    from && card.food_included ? `, ${t(locale, "result.mealsIncluded")}` : ""
-  }`;
-}
 
 function ratingLine(locale: Locale, card: Pick<Card, "rating" | "review_count">): string | null {
   if (card.rating == null || !card.review_count) return null;
@@ -157,26 +156,41 @@ function Bottom({
   /** Right under the name on a short screen: no rule above, no extra space. */
   tight?: boolean;
 }) {
-  const priceText = card.rent_from_paise != null ? priceLine(locale, card, from) : "";
-  const lines = linesFor(priceText, locale, font(locale, "regular", "small").fontSize, room);
+  const { fontScale } = useWindowDimensions();
+  const price =
+    card.rent_from_paise != null
+      ? from
+        ? t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })
+        : formatPaise(card.rent_from_paise)
+      : "";
+  // "per bed / month · Meals included": smaller type after the bold price.
+  const note = `${t(locale, "card.aMonth")}${
+    from && card.food_included ? ` · ${t(locale, "result.mealsIncludedCap")}` : ""
+  }`;
+  const oneLine = priceFitsOneLine(
+    price,
+    note,
+    locale,
+    font(locale, "semibold", "lead").fontSize,
+    font(locale, "regular", "label").fontSize,
+    room,
+    fontScale,
+  );
   return (
     <View style={[s.bottom, from && !tight && s.rule, tight && { paddingTop: 0 }]}>
       {card.rent_from_paise != null && (
         <Txt
-          size="small"
+          size="label"
           tone="muted"
           style={s.fullRow}
-          numberOfLines={lines}
-          adjustsFontSizeToFit={lines === 1}
+          numberOfLines={oneLine ? 1 : undefined}
+          adjustsFontSizeToFit={oneLine}
           minimumFontScale={SHRINK_TO}
         >
           <Txt size="lead" weight="semibold" style={s.price}>
-            {from
-              ? t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })
-              : formatPaise(card.rent_from_paise)}
+            {price}
           </Txt>
-          {` ${t(locale, "card.aMonth")}`}
-          {from && card.food_included ? `, ${t(locale, "result.mealsIncluded")}` : ""}
+          {` ${note}`}
         </Txt>
       )}
       <Txt size="small">
@@ -268,29 +282,44 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
         <Cover card={card} />
         {/* On a short screen the safety score sits on the photo, so the text below needs one row less. */}
         {short && safetyPill}
+        {/* On a short screen kind, who and the rating sit on the photo too (bottom left; the count moves right). */}
+        {short && (
+          <View style={s.kindOnPhoto}>
+            <Txt size="label" tone="onPrimary">
+              {[typeWho(locale, card), rating].filter(Boolean).join("  ")}
+            </Txt>
+          </View>
+        )}
         {card.photo_count > 1 && (
-          <View style={s.count}>
+          <View style={[s.count, short && { left: undefined, right: 8 }]}>
             <Txt size="label" tone="onPrimary" style={s.price}>
               {t(locale, "result.photoCount", { n: card.photo_count })}
             </Txt>
           </View>
         )}
       </View>
-      <View style={{ padding: pad, gap: Math.round(pad / 3) }}>
+      <View
+        style={{
+          padding: short ? Math.round(pad * 0.75) : pad,
+          gap: Math.round(pad / (short ? 4 : 3)),
+        }}
+      >
         <View style={{ gap: 2 }}>
           {/* Kind and who, the rating and the safety score share a row (they wrap when short of room), so the
               name below gets the full width and a short name never wraps. */}
-          <View style={[s.between, { flexWrap: "wrap" }]}>
-            <Txt size="label" tone="accent" style={{ flexShrink: 1 }}>
-              {typeWho(locale, card)}
-            </Txt>
-            {rating && (
-              <Txt size="label" tone="muted" weight="medium">
-                {rating}
+          {!short && (
+            <View style={[s.between, { flexWrap: "wrap" }]}>
+              <Txt size="label" tone="accent" style={{ flexShrink: 1 }}>
+                {typeWho(locale, card)}
               </Txt>
-            )}
-            {!short && safetyPill}
-          </View>
+              {rating && (
+                <Txt size="label" tone="muted" weight="medium">
+                  {rating}
+                </Txt>
+              )}
+              {safetyPill}
+            </View>
+          )}
           <CardName locale={locale} name={card.name} room={room} />
         </View>
         {short && <Bottom locale={locale} card={card} room={room} from tight />}
@@ -309,7 +338,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
         )}
         {short ? (
           // Every fact still shows, as one line that wraps: icons give way to " · " on a short screen.
-          <Txt size="small">
+          <Txt size="label">
             {[
               ...(transitShown ? [transitText(locale, transitShown)] : []),
               ...facts.map((f) => f.text),
@@ -381,6 +410,16 @@ const s = StyleSheet.create({
   },
   fullRow: { width: "100%" },
   onPhoto: { position: "absolute", top: 12, right: 12 },
+  kindOnPhoto: {
+    position: "absolute",
+    left: 8,
+    bottom: 8,
+    maxWidth: "75%",
+    backgroundColor: color["overlay-strong"],
+    borderRadius: tokens.radius.chip,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+  },
   bottom: {
     flexDirection: "row",
     flexWrap: "wrap",

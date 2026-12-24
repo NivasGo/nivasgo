@@ -22,7 +22,7 @@ import { placeParams, WherePicker } from "@/WherePicker";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SideScroll } from "@/SideScroll";
 import { FilterChip } from "@/FilterChip";
-import { pagePadding } from "@/layout-core";
+import { pagePadding, SHORT_HEIGHT } from "@/layout-core";
 import { SearchBar, SearchSegment } from "@/SearchBar";
 import { FooterLinks } from "@/FooterLinks";
 import { Icon, type IconName } from "@/Icon";
@@ -61,6 +61,8 @@ const MOVE_IN_DAYS = [0, 7, 14, 30];
  * show is left out.
  */
 export default function Home() {
+  // A short phone (360x640) gets a smaller headline, so the Search button is on the first screen in every language.
+  const short = useWindowDimensions().height < SHORT_HEIGHT;
   const { locale, tr } = useLocale();
   const { city } = useCity();
   const localities = useApi(
@@ -129,11 +131,13 @@ export default function Home() {
                 {tr("home.band.verified")}
               </Txt>
             </View>
-            <Txt size="band" tone="onPrimary" accessibilityRole="header">
+            <Txt size={short ? "h2" : "band"} tone="onPrimary" accessibilityRole="header">
               {/* Two even lines (the same split as the web band), never "city." alone on the second. */}
               {`${tr("home.hero.line1")}\n${tr("home.hero.line2")}`}
             </Txt>
-            <Txt tone="onPrimary">{tr("home.band.lead")}</Txt>
+            <Txt size="small" tone="onPrimary">
+              {tr("home.band.lead")}
+            </Txt>
           </View>
         </ImageBackground>
 
@@ -451,7 +455,7 @@ const s = StyleSheet.create({
   },
   footerLinks: { paddingHorizontal: tokens.layout.gutterMobile, paddingTop: 24 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
-  band: { minHeight: 240 },
+  band: {},
   bandShade: {
     position: "absolute",
     top: 0,
@@ -462,9 +466,9 @@ const s = StyleSheet.create({
   },
   bandBody: {
     paddingHorizontal: tokens.layout.gutterMobile,
-    paddingTop: 24,
-    paddingBottom: 40,
-    gap: 8,
+    paddingTop: 12,
+    paddingBottom: 28,
+    gap: 4,
   },
   card: {
     marginTop: -16,
