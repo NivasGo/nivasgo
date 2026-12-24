@@ -40,7 +40,9 @@ export function FiltersButton(props: Props) {
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-chip border border-line-input bg-surface px-4 font-semibold"
+        className="filter-chip"
+        data-secondary="true"
+        data-selected={activeCount > 0 || undefined}
       >
         <svg
           width="16"

@@ -21,15 +21,25 @@ describe("type scaled by screen width", () => {
           `${l} ${role}`,
         ).toBeGreaterThanOrEqual(TELUGU_MIN);
     }
-    expect(fontAtWidth(300, "en", "regular", "h2").fontSize).toBeLessThan(25);
+    expect(fontAtWidth(300, "en", "regular", "h2").fontSize).toBeLessThan(20);
   });
 
-  it("grows with width up to the role's maximum, and body and label never grow", () => {
-    const h2 = [360, 412, 600, 1200].map((w) => fontAtWidth(w, "en", "regular", "h2").fontSize);
-    expect(h2).toEqual([...h2].sort((a, b) => a - b));
-    expect(h2.at(-1)).toBe(tokens.type.h2.maxSize);
-    expect(fontAtWidth(1200, "en", "regular", "body").fontSize).toBe(17);
-    expect(fontAtWidth(1200, "en", "regular", "label").fontSize).toBe(14);
+  it("every role is fluid: grows with width up to its maximum at 1440dp, body and label included", () => {
+    for (const role of roles) {
+      const sizes = [360, 412, 600, 800, 1440].map(
+        (w) => fontAtWidth(w, "en", "regular", role).fontSize,
+      );
+      expect(sizes, role).toEqual([...sizes].sort((a, b) => a - b));
+      expect(sizes.at(-1), role).toBe(Math.round(tokens.type[role].maxSize));
+      expect(sizes[0], role).toBe(tokens.type[role].size);
+      expect(sizes.at(-1)!, role).toBeGreaterThan(sizes[0]!);
+    }
+  });
+
+  it("page headings are small: h1 is 24dp on a phone and never above 32dp", () => {
+    expect(fontAtWidth(360, "en", "regular", "h1").fontSize).toBe(24);
+    expect(fontAtWidth(411, "en", "regular", "h1").fontSize).toBeLessThanOrEqual(26);
+    expect(fontAtWidth(1440, "en", "regular", "h1").fontSize).toBe(32);
   });
 
   it("keeps the line height ratio (Telugu and Hindi headroom for vowel signs)", () => {

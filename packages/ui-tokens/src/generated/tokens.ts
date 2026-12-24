@@ -41,63 +41,65 @@ export const tokens = {
     "panel": 24,
     "hero": 28,
     "chip": 999,
-    "search": 20
+    "search": 20,
+    "field": 14,
+    "bar": 999
   },
   "type": {
     "display": {
-      "size": 33,
-      "lineHeight": 36,
-      "web": "min(clamp(2.25rem, 1.15rem + 2.75vw, 4rem), 6.8vh)",
-      "webLineHeight": 1.05,
-      "maxSize": 64,
+      "size": 30,
+      "lineHeight": 33,
+      "web": "min(clamp(1.875rem, 1.5rem + 1.6667vw, 3rem), 6.8vh)",
+      "webLineHeight": 1.1,
+      "maxSize": 48,
       "heading": true,
       "weight": 700
     },
     "band": {
-      "size": 33,
-      "lineHeight": 38,
-      "web": "clamp(2.375rem, 1.7rem + 1.7vw, 3.125rem)",
-      "webLineHeight": 1.08,
-      "maxSize": 50,
+      "size": 30,
+      "lineHeight": 33,
+      "web": "clamp(1.875rem, 1.625rem + 1.1111vw, 2.625rem)",
+      "webLineHeight": 1.1,
+      "maxSize": 42,
       "heading": true,
       "weight": 700
     },
     "h1": {
-      "size": 30,
-      "lineHeight": 34,
-      "web": "clamp(1.875rem, 1.275rem + 1.7vw, 2.875rem)",
-      "webLineHeight": 1.15,
-      "maxSize": 46,
+      "size": 24,
+      "lineHeight": 29,
+      "web": "clamp(1.5rem, 1.3333rem + 0.7407vw, 2rem)",
+      "webLineHeight": 1.2,
+      "maxSize": 32,
       "heading": true
     },
     "h2": {
-      "size": 25,
-      "lineHeight": 31,
-      "web": "clamp(1.5625rem, 1.15rem + 1.3vw, 2.25rem)",
-      "webLineHeight": 1.2,
-      "maxSize": 36,
+      "size": 20,
+      "lineHeight": 25,
+      "web": "clamp(1.25rem, 1.125rem + 0.5556vw, 1.625rem)",
+      "webLineHeight": 1.25,
+      "maxSize": 26,
       "heading": true
     },
     "h3": {
-      "size": 19,
-      "lineHeight": 25,
-      "web": "clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem)",
+      "size": 18,
+      "lineHeight": 23,
+      "web": "clamp(1.125rem, 1.0625rem + 0.2778vw, 1.3125rem)",
       "webLineHeight": 1.3,
-      "maxSize": 23,
+      "maxSize": 21,
       "heading": true
     },
     "lead": {
       "size": 17,
       "lineHeight": 26,
-      "web": "clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem)",
+      "web": "clamp(1.0625rem, 1.0208rem + 0.1852vw, 1.1875rem)",
       "webLineHeight": 1.55,
       "maxSize": 19,
       "heading": false
     },
     "value": {
-      "size": 18,
-      "lineHeight": 25,
-      "web": "1.125rem",
+      "size": 17,
+      "lineHeight": 24,
+      "web": "clamp(1.0625rem, 1.0417rem + 0.0926vw, 1.125rem)",
       "webLineHeight": 1.4,
       "maxSize": 18,
       "heading": false
@@ -105,25 +107,25 @@ export const tokens = {
     "body": {
       "size": 17,
       "lineHeight": 26,
-      "web": "1.0625rem",
+      "web": "clamp(1.0625rem, 1.0521rem + 0.0463vw, 1.0938rem)",
       "webLineHeight": 1.5,
-      "maxSize": 17,
+      "maxSize": 17.5,
       "heading": false
     },
     "small": {
       "size": 15,
       "lineHeight": 22,
-      "web": "0.9375rem",
+      "web": "clamp(0.9375rem, 0.9271rem + 0.0463vw, 0.9688rem)",
       "webLineHeight": 1.47,
-      "maxSize": 15,
+      "maxSize": 15.5,
       "heading": false
     },
     "label": {
       "size": 14,
       "lineHeight": 19,
-      "web": "0.875rem",
+      "web": "clamp(0.875rem, 0.8646rem + 0.0463vw, 0.9063rem)",
       "webLineHeight": 1.36,
-      "maxSize": 14,
+      "maxSize": 14.5,
       "heading": false,
       "weight": 600
     }
@@ -173,7 +175,44 @@ export const tokens = {
   "maxFontScale": 1.3,
   "appScale": {
     "refWidth": 360,
-    "minFactor": 0.9
+    "minFactor": 0.9,
+    "maxWidth": 1440
+  },
+  "space": {
+    "xs": [
+      4,
+      6
+    ],
+    "sm": [
+      8,
+      10
+    ],
+    "md": [
+      12,
+      16
+    ],
+    "lg": [
+      16,
+      24
+    ],
+    "xl": [
+      24,
+      40
+    ]
+  },
+  "control": {
+    "field": [
+      52,
+      56
+    ],
+    "chip": [
+      34,
+      36
+    ],
+    "button": [
+      52,
+      56
+    ]
   },
   "minFontSize": 13,
   "touchTarget": 44

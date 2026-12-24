@@ -36,7 +36,12 @@ const RULES = [
   {
     id: "font-size",
     why: "a font size: use a type token (text-body, type-h2, tokens.type.*)",
-    re: /\btext-\[(?:length:)?\d|font-size\s*:(?!\s*var\(--)[^;}]+|\bfontSize\s*(?::|=\{?["\x27]?)\s*\d/g,
+    re: /\btext-\[(?:length:|(?:\d|calc|clamp|min|max))|font-size\s*:(?!\s*var\(--)[^;}]+|\bfontSize\s*(?::|=\{?["\x27`]?)\s*["\x27`]?\d/g,
+  },
+  {
+    id: "default-text-size",
+    why: "a Tailwind default text size (text-sm, text-lg, ...): there are none here, use a type token (text-small, text-body, type-h2)",
+    re: /(?<![\w-])(?:[a-z]+:)*text-(?:xs|sm|base|lg|xl|[2-9]xl)(?![\w-])/g,
   },
   {
     id: "px-length",
@@ -80,11 +85,20 @@ function selfTest() {
     "named-colour": '<Icon color="white" />',
     "arbitrary-colour": '<p className="text-[#C9D2DD]">',
     "font-size": '<h1 className="text-[22px] font-semibold">',
+    "default-text-size": '<p className="text-sm text-ink-muted">',
     "px-length": '<div className="md:h-[560px] max-w-[640px]">',
     "font-family": "font-family: Inter, sans-serif;",
   };
   const extra = {
-    "font-size": ["fontSize: 15,", "  font-size: 14px;", '<text fontSize="14">'],
+    "font-size": [
+      "fontSize: 15,",
+      "  font-size: 14px;",
+      '<text fontSize="14">',
+      '<p className="text-[length:clamp(0.8rem,3.9cqi,0.95rem)]">',
+      '<p className="md:text-[1.2rem]">',
+      'style={{ fontSize: "14px" }}',
+    ],
+    "default-text-size": ['<p className="md:text-lg">', '<p className="hover:text-2xl">'],
     "font-family": ['fontFamily: "Inter_400Regular",', '<p className="font-[Sora]">'],
     "px-length": [
       '<dialog className="w-[min(360px,100vw)]">',
@@ -98,6 +112,7 @@ function selfTest() {
     "style={{ color: color.ink, fontSize: tokens.type.body.size }}",
     'href="#reviews"',
     "&#8377;",
+    '<p className="text-small text-body text-label type-h1 text-ink text-surface">',
     '<div className="border-l-[3px] ring-[3px] border-[1.5px] max-w-[40rem]">',
   ];
   let ok = true;

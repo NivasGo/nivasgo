@@ -1,6 +1,7 @@
 "use client";
 
 import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { Field } from "@/components/Field";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { signUpAction } from "@/app/login/actions";
@@ -166,20 +167,23 @@ export function SignupForm({
         <FieldError message={errorFor("password")} />
       </div>
       {owner && (
-        <label className={ui.label}>
-          {tr("signup.businessName")}
-          <span className="text-small text-ink-muted">{tr("signup.businessNameHelp")}</span>
-          <input
-            className={ui.input}
-            autoComplete="organization"
-            minLength={3}
-            maxLength={80}
-            value={business}
-            onChange={(e) => setBusiness(e.target.value)}
-            required
-          />
-          <FieldError message={errorFor("business")} />
-        </label>
+        <div className="flex flex-col gap-1">
+          <p className="text-small text-ink-muted">{tr("signup.businessNameHelp")}</p>
+          <Field label={tr("signup.businessName")} error={errorFor("business")}>
+            {(id) => (
+              <input
+                id={id}
+                className="field-control"
+                autoComplete="organization"
+                minLength={3}
+                maxLength={80}
+                value={business}
+                onChange={(e) => setBusiness(e.target.value)}
+                required
+              />
+            )}
+          </Field>
+        </div>
       )}
       <TermsField
         locale={locale}

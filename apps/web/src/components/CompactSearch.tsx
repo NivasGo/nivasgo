@@ -3,12 +3,13 @@
 import { formatPaise, t, type Locale } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { Icon } from "@/components/icons";
+import { MoveInPicker } from "@/components/MoveInPicker";
+import { SearchBar, SearchSegment } from "@/components/SearchBar";
 import { SearchBox } from "@/components/SearchBox";
 import { BUDGETS, searchHref, type SearchQuery } from "@/lib/search";
 
 /**
- * The compact search pill on the results page (part B): area · who · budget, with a search button. A new
+ * The search bar on the results page (the same SearchBar as the home page): area · who · move-in · budget, with a search button. A new
  * search keeps the other filters (type, room, food, …) and starts at the first page.
  */
 export function CompactSearch({
@@ -24,6 +25,7 @@ export function CompactSearch({
   const id = useId();
   const [where, setWhere] = useState(placeName ?? query.q ?? "");
   const [who, setWho] = useState<string>(query.gender ?? "");
+  const [moveIn, setMoveIn] = useState(query.move_in ?? "");
   const current = BUDGETS.findIndex(
     (b) =>
       (b.min ?? undefined) ===
@@ -53,6 +55,7 @@ export function CompactSearch({
     ...query,
     cursor: undefined,
     gender: (who || undefined) as SearchQuery["gender"],
+    move_in: moveIn || undefined,
     ...(budget === -2
       ? {}
       : {
@@ -60,12 +63,11 @@ export function CompactSearch({
           rent_max_paise: b?.max !== undefined ? b.max * 100 : undefined,
         }),
   });
-  const field = "flex min-w-0 flex-col justify-center gap-0.5 px-4";
-  const control =
-    "w-full min-w-0 bg-transparent text-body text-ink outline-none placeholder:text-ink-subtle";
+  const control = "field-control";
   return (
-    <form
-      role="search"
+    <SearchBar
+      searchLabel={t(locale, "search")}
+      columns="1.7fr 1fr 1fr 1fr"
       onSubmit={(e) => {
         e.preventDefault();
         const typed = where.trim();
@@ -86,13 +88,8 @@ export function CompactSearch({
           ),
         );
       }}
-      className="grid grid-cols-2 items-center gap-y-1 rounded-panel border border-line-input bg-surface p-1.5 md:flex md:rounded-chip"
     >
-      <label
-        htmlFor={`${id}-q`}
-        className={`${field} col-span-2 min-h-11 md:min-w-[14rem] md:flex-[1.4]`}
-      >
-        <span className="text-label text-ink-muted">{t(locale, "home.search.where")}</span>
+      <SearchSegment label={t(locale, "home.search.where")} htmlFor={`${id}-q`}>
         <SearchBox
           city={query.city}
           locale={locale}
@@ -105,12 +102,8 @@ export function CompactSearch({
             className: control,
           }}
         />
-      </label>
-      <label
-        htmlFor={`${id}-who`}
-        className={`${field} min-h-11 md:flex-1 md:border-l md:border-line`}
-      >
-        <span className="text-label text-ink-muted">{t(locale, "home.search.who")}</span>
+      </SearchSegment>
+      <SearchSegment label={t(locale, "home.search.who")} htmlFor={`${id}-who`}>
         <select
           id={`${id}-who`}
           value={who}
@@ -122,12 +115,19 @@ export function CompactSearch({
           <option value="boys">{t(locale, "who.boys")}</option>
           <option value="coed">{t(locale, "audience.coed")}</option>
         </select>
-      </label>
-      <label
-        htmlFor={`${id}-budget`}
-        className={`${field} min-h-11 border-l border-line md:flex-1`}
-      >
-        <span className="text-label text-ink-muted">{t(locale, "home.search.budget")}</span>
+      </SearchSegment>
+      <SearchSegment label={t(locale, "home.search.moveIn")} htmlFor={`${id}-move`}>
+        <MoveInPicker
+          locale={locale}
+          id={`${id}-move`}
+          value={moveIn}
+          onChange={setMoveIn}
+          placeholder={t(locale, "home.search.anyTime")}
+          className={control}
+          floatingPicks
+        />
+      </SearchSegment>
+      <SearchSegment label={t(locale, "home.search.budget")} htmlFor={`${id}-budget`}>
         <select
           id={`${id}-budget`}
           value={budget}
@@ -142,14 +142,7 @@ export function CompactSearch({
             </option>
           ))}
         </select>
-      </label>
-      <button
-        type="submit"
-        aria-label={t(locale, "search")}
-        className="col-span-2 mt-1 flex h-12 w-full shrink-0 items-center justify-center self-center rounded-chip bg-ink md:mt-0 md:size-12 text-surface hover:bg-ink-hover"
-      >
-        <Icon name="search" size={20} />
-      </button>
-    </form>
+      </SearchSegment>
+    </SearchBar>
   );
 }

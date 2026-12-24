@@ -10,6 +10,7 @@ import {
   monthTitle,
   weekdayNames,
 } from "@/date-core";
+import { FieldBox } from "@/Field";
 import { Icon } from "@/Icon";
 import { useLocale } from "@/locale";
 import { s } from "@/screen";
@@ -46,12 +47,11 @@ export function DatePicker({
 
   return (
     <View style={{ gap: 8 }}>
-      <Txt size="small" weight="medium" tone="secondary">
-        {label}
-      </Txt>
-      <Txt weight="semibold" testID={testID ? `${testID}-value` : undefined}>
-        {dateText(locale, value)}
-      </Txt>
+      <FieldBox label={label}>
+        <Txt size="value" testID={testID ? `${testID}-value` : undefined}>
+          {dateText(locale, value)}
+        </Txt>
+      </FieldBox>
       <View style={s.rowWrap}>
         {quick.map(([key, days]) => {
           const day = typeof days === "string" ? days : addDays(today, days);

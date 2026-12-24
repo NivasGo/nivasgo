@@ -118,21 +118,17 @@ env:
 - eraseText: 80
 - pressKey: Enter
 - tapOn:
-    id: filters-toggle
-- tapOn:
     id: chip-type
 - tapOn:
     id: kind-pg
 - extendedWaitUntil:
-    visible: "Filters · 1.*"
+    visible: "Type · 1.*"
     timeout: 30000
-# The list header (heading line, search box, Filters, then the sideways chips Distance and Sort) shows once the filtered results have loaded.
+# The list header (search bar, then the sideways chips Type, Who, Budget, … Distance and Sort) shows once the filtered results have loaded.
 - extendedWaitUntil:
     visible: "Distance.*"
     timeout: 30000
 - takeScreenshot: ${output.shot}-tenant-7-results-pg
-- tapOn:
-    id: filters-toggle
 - tapOn:
     id: chip-more
 - extendedWaitUntil:

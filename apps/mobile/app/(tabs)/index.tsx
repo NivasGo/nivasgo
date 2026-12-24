@@ -15,11 +15,15 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { placeParams, WherePicker } from "@/WherePicker";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SideScroll } from "@/SideScroll";
+import { FilterChip } from "@/FilterChip";
+import { pagePadding } from "@/layout-core";
+import { SearchBar, SearchSegment } from "@/SearchBar";
 import { FooterLinks } from "@/FooterLinks";
 import { Icon, type IconName } from "@/Icon";
 import { ListingCard } from "@/ListingCard";
@@ -28,7 +32,7 @@ import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
 import { BUDGETS, istDatePlus, KINDS, toParams, type Kind } from "@/search-core";
 import { Option, Sheet } from "@/Sheet";
-import { color, tokens } from "@/theme";
+import { color, tokens, useMetrics } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
 // docs/design/photos through app/photos.py (apps/api/scripts/site_photos.py). No people.
@@ -227,6 +231,9 @@ export default function Home() {
 /** The search card: type tabs (icon + name, coral underline when chosen), then the fields stacked. */
 function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
   const { locale, tr } = useLocale();
+  const m = useMetrics();
+  const { width } = useWindowDimensions();
+  const pad = pagePadding(width);
   const [kind, setKind] = useState<Kind | "all">("all");
   const [where, setWhere] = useState("");
   const [picker, setPicker] = useState(false);
@@ -260,27 +267,20 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
   const tabs: (Kind | "all")[] = ["all", ...KINDS];
 
   return (
-    <View style={s.card}>
+    <View style={[s.card, { marginHorizontal: pad, padding: m.md, gap: m.md }]}>
       {/* One row that scrolls sideways (fade at the edge) when the five kinds don't fit the width. */}
-      <SideScroll contentStyle={s.tabs} accessibilityLabel={tr("home.search.kind")}>
-        {tabs.map((k) => {
-          const on = kind === k;
-          return (
-            <Pressable
-              key={k}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
-              onPress={() => setKind(k)}
-              style={[s.tab, on && s.tabOn]}
-              testID={`home-kind-${k}`}
-            >
-              <Icon name={k} size={18} tint={on ? color.surface : color["ink-muted"]} />
-              <Txt size="small" weight="semibold" tone={on ? "onPrimary" : "muted"}>
-                {k === "all" ? tr("kinds.all") : tr(`kind.${k}`)}
-              </Txt>
-            </Pressable>
-          );
-        })}
+      <SideScroll gap={m.sm} accessibilityLabel={tr("home.search.kind")}>
+        {tabs.map((k) => (
+          <FilterChip
+            key={k}
+            radio
+            selected={kind === k}
+            label={k === "all" ? tr("kinds.all") : tr(`kind.${k}`)}
+            icon={(tint) => <Icon name={k} size={16} tint={tint} />}
+            onPress={() => setKind(k)}
+            testID={`home-kind-${k}`}
+          />
+        ))}
       </SideScroll>
       <WherePicker
         open={picker}
@@ -301,50 +301,33 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
           if (params) router.push({ pathname: "/search", params: { city: c, ...params } });
         }}
       />
-      <View style={s.fields}>
-        <View style={s.field}>
-          <Txt size="label" tone="muted">
-            {tr("home.search.where")}
-          </Txt>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={tr("home.search.where")}
-            onPress={() => setPicker(true)}
-            style={s.input}
-            testID="home-where"
-          >
-            <Txt tone={where ? "ink" : "muted"} numberOfLines={1}>
-              {where || tr("home.search.wherePlaceholder")}
-            </Txt>
-          </Pressable>
-        </View>
-        <PickField
+      <SearchBar onSearch={submit} searchLabel={tr("search")} searchTestID="home-search">
+        <SearchSegment
+          label={tr("home.search.where")}
+          value={where}
+          placeholder={tr("home.search.wherePlaceholder")}
+          onPress={() => setPicker(true)}
+          testID="home-where"
+        />
+        <SearchSegment
+          chevron
           label={tr("home.search.who")}
           value={who ? tr(`who.${who}`) : tr("who.any")}
           onPress={() => setSheet("who")}
         />
-        <PickField
+        <SearchSegment
+          chevron
           label={tr("home.search.moveIn")}
           value={moveIn ? dayLabel(moveIn) : tr("home.search.anyTime")}
           onPress={() => setSheet("move")}
         />
-        <PickField
+        <SearchSegment
+          chevron
           label={tr("home.search.budget")}
           value={budget >= 0 ? budgetLabel(BUDGETS[budget]!) : tr("budget.any")}
           onPress={() => setSheet("budget")}
         />
-        <Pressable
-          accessibilityRole="button"
-          onPress={submit}
-          style={s.searchButton}
-          testID="home-search"
-        >
-          <Icon name="search" size={18} tint={color.surface} />
-          <Txt weight="semibold" tone="onPrimary">
-            {tr("search")}
-          </Txt>
-        </Pressable>
-      </View>
+      </SearchBar>
 
       <Sheet open={sheet === "who"} onClose={() => setSheet(null)} title={tr("home.search.who")}>
         {(["", "girls", "boys"] as const).map((g) => (
@@ -416,36 +399,6 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
   );
 }
 
-/** A bordered field that opens a sheet of choices (a select on the web). */
-function PickField({
-  label,
-  value,
-  onPress,
-}: {
-  label: string;
-  value: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${label}: ${value}`}
-      onPress={onPress}
-      style={[s.field, s.pick]}
-    >
-      <View style={{ flex: 1 }}>
-        <Txt size="label" tone="muted">
-          {label}
-        </Txt>
-        <Txt size="value" numberOfLines={1}>
-          {value}
-        </Txt>
-      </View>
-      <Txt tone="muted">▾</Txt>
-    </Pressable>
-  );
-}
-
 /** "Available now near you": area tabs over cards (beds confirmed in the last 24 hours). */
 function AvailableNow({
   panels,
@@ -455,6 +408,7 @@ function AvailableNow({
   onSeeAll: () => void;
 }) {
   const { locale, tr } = useLocale();
+  const m = useMetrics();
   const [active, setActive] = useState(0);
   const panel = panels[Math.min(active, panels.length - 1)];
   return (
@@ -463,30 +417,16 @@ function AvailableNow({
         {tr("home.nearYou.title")}
       </Txt>
       <Txt tone="muted">{tr("home.nearYou.sub")}</Txt>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={s.areaTabs}
-        accessibilityRole="tablist"
-        accessibilityLabel={tr("home.nearYou.areas")}
-      >
-        {panels.map(({ area }, i) => {
-          const on = i === active;
-          return (
-            <Pressable
-              key={area.slug}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              onPress={() => setActive(i)}
-              style={[s.areaTab, on && s.areaTabOn]}
-            >
-              <Txt weight="semibold" tone={on ? "onPrimary" : "ink"}>
-                {placeName(locale, area)}
-              </Txt>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+      <SideScroll gap={m.sm} accessibilityLabel={tr("home.nearYou.areas")}>
+        {panels.map(({ area }, i) => (
+          <FilterChip
+            key={area.slug}
+            label={placeName(locale, area)}
+            selected={i === active}
+            onPress={() => setActive(i)}
+          />
+        ))}
+      </SideScroll>
       <View style={{ gap: 16 }}>
         {panel?.items.map((card) => (
           <ListingCard key={card.id} card={card} />
@@ -527,53 +467,11 @@ const s = StyleSheet.create({
     gap: 8,
   },
   card: {
-    marginHorizontal: tokens.layout.gutterMobile,
     marginTop: -16,
     backgroundColor: color.surface,
-    borderRadius: tokens.radius.search,
+    borderRadius: tokens.radius.panel,
     borderWidth: 1,
     borderColor: color.line,
-    overflow: "hidden",
-  },
-  // The five kinds as chips in one row that scrolls sideways when the width is short.
-  tabs: { padding: 12 },
-  tab: {
-    minHeight: tokens.touchTarget,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 14,
-    borderRadius: tokens.radius.chip,
-    borderWidth: 1,
-    borderColor: color["line-input"],
-    backgroundColor: color.surface,
-  },
-  tabOn: { backgroundColor: color.ink, borderColor: color.ink },
-  fields: {
-    padding: 16,
-    gap: 12,
-    borderTopWidth: 1,
-    borderTopColor: color.line,
-  },
-  field: {
-    minHeight: 56,
-    borderWidth: 1,
-    borderColor: color["line-input"],
-    borderRadius: tokens.radius.control,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    justifyContent: "center",
-  },
-  pick: { flexDirection: "row", alignItems: "center", gap: 8 },
-  input: { color: color.ink, padding: 0, minHeight: 28 },
-  searchButton: {
-    minHeight: 56,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    borderRadius: tokens.radius.control,
-    backgroundColor: color.ink,
   },
   trust: {
     flexDirection: "row",
@@ -594,17 +492,6 @@ const s = StyleSheet.create({
   },
   section: { paddingHorizontal: tokens.layout.gutterMobile, paddingTop: 40, gap: 12 },
   white: { backgroundColor: color.surface, marginTop: 40, paddingBottom: 40 },
-  areaTabs: { gap: 8, paddingVertical: 4 },
-  areaTab: {
-    minHeight: tokens.touchTarget,
-    paddingHorizontal: 16,
-    justifyContent: "center",
-    borderRadius: tokens.radius.chip,
-    borderWidth: 1,
-    borderColor: color["line-input"],
-    backgroundColor: color.surface,
-  },
-  areaTabOn: { backgroundColor: color.ink, borderColor: color.ink },
   shortcut: {
     flexDirection: "row",
     alignItems: "flex-start",

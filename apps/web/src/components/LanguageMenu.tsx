@@ -69,7 +69,7 @@ export function LanguageMenu({
         aria-label={`${label}: ${localeNames[current]}`}
         disabled={pending}
         onClick={() => setOpen((o) => !o)}
-        className={`flex min-h-11 items-center gap-2 rounded-chip px-3 font-medium ${
+        className={`flex min-h-11 items-center gap-2 rounded-chip px-3 text-small font-medium ${
           outline
             ? "border border-on-ink-border text-surface hover:bg-on-ink-line lg:border-line lg:text-ink lg:hover:bg-surface-subtle"
             : "text-ink hover:bg-surface-subtle"

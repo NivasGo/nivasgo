@@ -59,7 +59,9 @@ font size or font family written outside the tokens in apps/web, apps/admin and 
 | `line-input` | `#8C939E` | Input borders (3:1 non-text contrast) |
 | `focus` | `#2D4BE0` | Focus ring, 2px, offset 2px |
 | `scrim`, `on-ink-muted`, `on-ink-line` | translucent | Photo overlays; text and dividers on ink |
-| Radius | 12 inputs and small cards (`control`, `card`) · 18 listing cards and photos (`photo`) · 24 panels (`panel`) · 28 hero (`hero`) · pill (`chip`) for buttons and chips only | |
+| Radius | 12 small cards (`control`, `card`) · 14 form fields and search-bar segments (`field`) · 18 listing cards and photos (`photo`) · 20 the stacked search bar (`search`) · 24 panels (`panel`) · 28 hero (`hero`) · pill (`chip`, `bar`) for buttons, chips and the one-row search bar | |
+| Space | `space.xs/sm/md/lg/xl` = [4,6] [8,10] [12,16] [16,24] [24,40] px (min at 360, max at 1440+) | Padding and gaps in the search bar, chips and fields; web `p-sp-md`, `gap-sp-sm`; app `useMetrics()` |
+| Control height | `control.field` [52,56] · `control.chip` [34,36] · `control.button` [52,56] px | Field and segment height, chip visual height (the 44px target is its tap area), search button; web `min-h-field`, `h-chip`; app `useMetrics()` |
 | Shadow | `shadow-float` = `0 14px 44px rgba(9,16,30,.16)` | Only the floating search bar and menus |
 
 The tests in `packages/ui-tokens/test` check every text pairing for 4.5:1 and input borders for 3:1.
@@ -87,29 +89,67 @@ The tests in `packages/ui-tokens/test` check every text pairing for 4.5:1 and in
   takes the space 16px Instrument Sans took, with a larger x-height) and headings are about 6% larger,
   so line lengths and wrapping stay as approved.
 
-Sizes are **rem** (root 16px, never changed), so browser zoom and the OS text-size setting work. Headings
-and lead are **fluid**: they grow with the window between a phone floor and a cap, so a 1366×768 laptop
-(or 1920×1080 at Windows 125–150% scaling) gets a smaller hero than a 1920×1080 monitor. Line heights are
-unitless. The app uses the phone end of the scale (`app` in tokens.json) and follows the phone's font-size
-setting up to 1.3× (`TEXT_SCALING` on every Text and TextInput).
+Sizes are **rem** (root 16px, never changed), so browser zoom and the OS text-size setting work. **Every step is
+fluid** (2026-12-23): it is its `min` on a 360px screen and its `max` from 1440px up, linear in between, on both
+platforms. Web: `clamp()` generated from `type.<role>.min/max` (px in tokens.json, rem in the CSS); app:
+`widthFactor()` in `apps/mobile/src/type-core.ts` draws the same line from the window width (`useType()`, `<Txt>`),
+then the phone's font-size setting applies on top up to 1.3× (`TEXT_SCALING` on every Text and TextInput). Line
+heights are unitless on the web, ratio × size in the app. Page headings are deliberately modest: the content is the
+star, not the title (h1 was 30-46px, now 24-32px; h2 was 25-36px, now 20-26px).
 
-| Role | Web size | ≈ phone · 1366×768 · 1920×1080 | Line height | App | Class |
+| Role | Web size (`clamp()` in rem, from the token min and max) | Phone (360) · laptop (1366) · wide (1440+) | Line height | App (min/line) | Class |
 |---|---|---|---|---|---|
-| display (home hero only) | `min(clamp(2.25rem, 1.15rem + 2.75vw, 4rem), 6.8vh)`, weight 700 | 36 · 52 · 64 | 1.05 | 33/36 | `type-display` |
-| band (owners band) | `clamp(2.375rem, 1.7rem + 1.7vw, 3.125rem)`, weight 700 | 38 · 50 · 50 | 1.08 | 33/38 | `type-band` |
-| h1 (page titles) | `clamp(1.875rem, 1.275rem + 1.7vw, 2.875rem)` | 30 · 43.5 · 46 | 1.15 | 30/34 | `type-h1` |
-| h2 (sections) | `clamp(1.5625rem, 1.15rem + 1.3vw, 2.25rem)` | 25 · 36 · 36 | 1.2 | 25/31 | `type-h2` |
-| h3 (card and panel titles) | `clamp(1.1875rem, 1.05rem + 0.45vw, 1.4375rem)` | 19 · 23 · 23 | 1.3 | 19/25 | `type-h3` |
-| lead | `clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem)` | 17 · 19 · 19 | 1.55 | 17/26 | `text-lead` |
-| value (figures in tiles) | `1.125rem` | 18 | 1.4 | 18/25 | `text-value` |
-| body | `1.0625rem` | 17 | 1.5 | 17/26 | `text-body` |
-| small | `0.9375rem` | 15 | 1.47 | 15/22 | `text-small` |
-| label | `0.875rem`, weight 600 | 14 | 1.36 | 14/19 | `text-label` |
+| display (home hero only) | `min(clamp(1.875rem, 1.5rem + 1.6667vw, 3rem), 6.8vh)`, weight 700 | 30 · 46.8 · 48 | 1.1 | 30/33 | `type-display` |
+| band (owners band) | `clamp(1.875rem, 1.625rem + 1.1111vw, 2.625rem)`, weight 700 | 30 · 41.2 · 42 | 1.1 | 30/33 | `type-band` |
+| h1 (page titles) | `clamp(1.5rem, 1.3333rem + 0.7407vw, 2rem)` | 24 · 31.5 · 32 | 1.2 | 24/29 | `type-h1` |
+| h2 (sections) | `clamp(1.25rem, 1.125rem + 0.5556vw, 1.625rem)` | 20 · 25.6 · 26 | 1.25 | 20/25 | `type-h2` |
+| h3 (card and panel titles) | `clamp(1.125rem, 1.0625rem + 0.2778vw, 1.3125rem)` | 18 · 20.8 · 21 | 1.3 | 18/23 | `type-h3` |
+| lead | `clamp(1.0625rem, 1.0208rem + 0.1852vw, 1.1875rem)` | 17 · 18.9 · 19 | 1.55 | 17/26 | `text-lead` |
+| value (what you type or pick: fields, search bar) | `clamp(1.0625rem, 1.0417rem + 0.0926vw, 1.125rem)` | 17 · 17.9 · 18 | 1.4 | 17/24 | `text-value` |
+| body | `clamp(1.0625rem, 1.0417rem + 0.0926vw, 1.125rem)` | 17 · 17.9 · 18 | 1.5 | 17/26 | `text-body` |
+| small | `clamp(0.9375rem, 0.9167rem + 0.0926vw, 1rem)` | 15 · 15.9 · 16 | 1.47 | 15/22 | `text-small` |
+| label (muted line above a value) | `clamp(0.875rem, 0.8542rem + 0.0926vw, 0.9375rem)`, weight 600 | 14 · 14.9 · 15 | 1.36 | 14/19 | `text-label` |
 
-- Never below 13px, never above 64px. No uppercase letter-spaced labels. Prices use tabular numbers (`tabular-nums`).
+- Never below 13px, never above 48px. No uppercase letter-spaced labels. Prices use tabular numbers (`tabular-nums`).
 - Owner console and admin page titles use `type-h2` (a 46px h1 next to a sidebar is too loud).
 - No px font sizes anywhere; Tailwind lengths are rem (CI: `scripts/ci/check-design-tokens.mjs`, rule
   `px-length`; px only for border and focus-ring widths).
+
+## Search bar, chips and fields (designed by Claude Code 2026-12-23; pending Srini's screenshot approval)
+
+One set of three components, built once per platform and used on every search and form screen. Web:
+`apps/web/src/components/SearchBar.tsx`, `FilterChip.tsx`, `Field.tsx` (look in the `searchbar`, `field-*` and
+`filter-chip` utilities that `packages/ui-tokens` generates). App: `apps/mobile/src/SearchBar.tsx`, `FilterChip.tsx`,
+`Field.tsx`. Nothing in them is a fixed size: heights, paddings and gaps come from `space` and `control` tokens and follow
+the screen width like the type does.
+
+**SearchBar.** ONE rounded container. Segments **Where · Who's staying · Move-in · Budget**, all the same height
+(`control.field`), split by 1px `line` dividers. Each segment: the `label` role in `ink-muted` above the `value` role in
+`ink` (a place, "Anyone", "Any time", "Any budget"). The calendar icon of Move-in is small and inline at the end of
+the value, never a boxed button; its quick picks (This week, Next week, This month) are chips in a panel under the
+field. The **Search** button is part of the bar: ink fill, at its end on laptops (pill), a full-width button under the
+rows on phones. Layout by width: stacked rows in one card (`radius.search`) under 48rem (app: under 768dp); two
+columns from 48rem; one row (pill, `radius.bar`) from 64rem. The results page uses the same bar (the Move-in segment
+included); on phones it folds into one summary row ("Madhapur · Filters · 2") that opens the stacked bar. The app's
+results page shows the bar with its Where segment (type, or pick a suggestion); Who, Budget and Move-in are the chips
+under it. States: hover and keyboard focus fill the segment with `surface-subtle` and draw an inset 2px `focus` ring.
+
+**FilterChip.** A compact pill (`control.chip`, 34-36px) in regular weight, `small` role, 1px `line-input` border,
+`surface` fill. *Selected*: filled `ink`, white text, and the count of choices: "Budget · 1" (the chosen values
+stay readable as removable chips under the row on the web). A **chevron only when the chip opens a menu or sheet**
+(Type, Who, Budget, Room, Food, Move in, Sort, Distance from); toggles and links (More filters, Show map) have an icon
+and no chevron. *Secondary* ("More filters", "Show map"): `surface-subtle` fill, no border. The **44px touch target is
+the tap area**, not the pill: a transparent pseudo-element on the web (`filter-chip::before`), `hitSlop` in the app.
+On phones the chips sit in **one row that scrolls sideways with a fade** at the edge that has more; from 640px (web) the
+row wraps. Menus open as a bottom sheet on phones and a popover under the chip from 768px.
+
+**Field.** The segment's box for every form: label (`label` role, `ink-muted`) above the value (`value` role), `control.field`
+height, `radius.field`, 1px `line-input` border. Focus: `ink` border and the 2px `focus` ring around the whole box. Error:
+`danger` border and the message under the box. A tap anywhere in the box focuses the control. Web: `<Field label error>`
+or `<label className="field-box"><span className="field-label">…</span><input className="field-control"/></label>`;
+app: `<Field label="…" />` (auth-fields.tsx) or `FieldBox`. Used by the request forms, sign up, log in, contact and
+the move-in field on the listing page; the owner console keeps its denser 44px inputs (they pick up the new type
+scale and radius).
 
 ## Brand (interim)
 

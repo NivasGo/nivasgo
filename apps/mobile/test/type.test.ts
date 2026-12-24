@@ -21,7 +21,7 @@ describe("app type scale", () => {
     });
     expect(font("en", "regular", "h2")).toMatchObject({
       fontFamily: "Baloo2-SemiBold",
-      fontSize: 25,
+      fontSize: 20,
     });
     expect(font("en", "regular", "label").fontFamily).toBe("Hind-SemiBold");
     expect(font("en", "regular", "display").fontFamily).toBe("Baloo2-Bold");

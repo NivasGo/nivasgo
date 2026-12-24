@@ -4,7 +4,9 @@ import type { SavedPlace } from "@nivasgo/api-client";
 import { errorMessage, t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { Chevron } from "@/components/FilterChip";
 import { removeSavedPlace, saveDistancePlace } from "@/app/search/actions";
 import { Icon } from "@/components/icons";
 import { locateNearestLocality } from "@/lib/nearest-locality";
@@ -50,6 +52,7 @@ export function DistanceFrom({
   const [q, setQ] = useState("");
   const [places, setPlaces] = useState<Place[] | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const cleared = searchHref({
@@ -84,7 +87,9 @@ export function DistanceFrom({
     if (!open) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
       if (
-        e instanceof KeyboardEvent ? e.key === "Escape" : !box.current?.contains(e.target as Node)
+        e instanceof KeyboardEvent
+          ? e.key === "Escape"
+          : !box.current?.contains(e.target as Node) && !panel.current?.contains(e.target as Node)
       )
         setOpen(false);
     };
@@ -182,30 +187,36 @@ export function DistanceFrom({
       else setError(errorMessage(locale, r.code));
     });
 
+  // On phones the panel is a bottom sheet drawn outside the chip row (its fade mask and scroll would clip it).
+  const inPortal = (node: ReactNode) =>
+    window.matchMedia("(max-width: 47.99rem)").matches ? createPortal(node, document.body) : node;
+
   if (fromName)
     return (
       <span className="flex flex-col gap-1">
-        <span className="flex min-h-11 flex-wrap items-center gap-x-2 rounded-chip border border-ink bg-surface py-1 pl-4 text-small">
+        <span className="filter-chip gap-sp-sm pr-0" data-selected="true">
           <Icon name="pin" size={16} />
-          <span className="whitespace-nowrap text-ink-muted">{t(locale, "distFrom.label")}:</span>
+          <span className="whitespace-nowrap text-on-ink-muted">
+            {t(locale, "distFrom.label")}:
+          </span>
           <b className="font-semibold">{fromName}</b>
           {saved && !alreadySaved && (
             <button
               type="button"
               disabled={pending}
               onClick={saveCurrent}
-              className="flex h-11 items-center rounded-chip px-2 font-semibold text-ink underline hover:bg-surface-subtle disabled:opacity-60"
+              className="relative flex items-center px-1 font-semibold text-surface underline before:absolute before:-inset-y-2 before:inset-x-0 before:content-[''] disabled:opacity-60"
             >
               {t(locale, "distFrom.save")}
             </button>
           )}
           {saved && alreadySaved && (
-            <span className="text-small text-ink-muted">{t(locale, "distFrom.saved")}</span>
+            <span className="text-on-ink-muted">{t(locale, "distFrom.saved")}</span>
           )}
           <Link
             href={cleared}
             aria-label={t(locale, "distFrom.remove")}
-            className="flex size-11 items-center justify-center rounded-chip text-ink no-underline hover:bg-surface-subtle"
+            className="relative flex size-8 items-center justify-center rounded-chip text-surface no-underline before:absolute before:-inset-1 before:content-[''] hover:text-surface"
           >
             ✕
           </Link>
@@ -225,111 +236,112 @@ export function DistanceFrom({
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 flex-wrap items-center gap-x-2 rounded-chip border border-dashed border-line-input bg-surface px-3 py-1 text-left text-small text-ink hover:bg-surface-subtle sm:px-4"
+        className="filter-chip"
       >
         <Icon name="pin" size={16} />
-        <span className="whitespace-nowrap text-ink-muted max-sm:font-semibold max-sm:text-ink">
+        <span className="whitespace-nowrap">
           {t(locale, "distFrom.label")}
           <span className="max-sm:sr-only">:</span>
         </span>
-        <span className="whitespace-nowrap font-semibold max-sm:sr-only">
-          {t(locale, "distFrom.add")}
-        </span>
+        <span className="whitespace-nowrap max-sm:sr-only">{t(locale, "distFrom.add")}</span>
+        <Chevron open={open} />
       </button>
-      {open && (
-        <div
-          id={id}
-          className="fixed inset-x-4 z-40 mt-2 flex flex-col gap-2 rounded-card border border-line bg-surface p-3 shadow-float md:absolute md:inset-x-auto md:right-0 md:w-[22rem]"
-        >
-          {saved && saved.length > 0 && (
-            <div className="flex flex-col gap-1">
-              <span className="text-label">{t(locale, "distFrom.yourPlaces")}</span>
+      {open &&
+        inPortal(
+          <div
+            id={id}
+            ref={panel}
+            className="fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] flex-col gap-2 overflow-y-auto rounded-t-panel bg-surface p-sp-md pb-sp-xl shadow-float md:absolute md:inset-x-auto md:bottom-auto md:right-0 md:top-full md:z-40 md:mt-2 md:w-[22rem] md:rounded-card md:border md:border-line md:p-3 md:pb-3"
+          >
+            {saved && saved.length > 0 && (
+              <div className="flex flex-col gap-1">
+                <span className="text-label">{t(locale, "distFrom.yourPlaces")}</span>
+                <ul className="flex flex-col">
+                  {saved.map((p) => (
+                    <li key={p.id} className="flex items-center">
+                      <Link
+                        href={savedHref(p)}
+                        className="flex min-h-11 flex-1 items-center gap-2 rounded-control px-3 text-ink no-underline hover:bg-surface-subtle"
+                      >
+                        <Icon name={p.kind === "landmark" ? "college" : "pin"} size={16} />
+                        <span className="font-semibold">{p.label}</span>
+                      </Link>
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() => remove(p.id)}
+                        aria-label={t(locale, "distFrom.removeSaved", { place: p.label })}
+                        className="flex size-11 items-center justify-center rounded-chip text-ink hover:bg-surface-subtle"
+                      >
+                        ✕
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {error && (
+                  <p role="alert" className="text-small text-danger">
+                    {error}
+                  </p>
+                )}
+              </div>
+            )}
+            <button
+              type="button"
+              disabled={locating}
+              onClick={() => void locateMe()}
+              className="flex min-h-11 items-center gap-2 rounded-control px-3 text-left font-semibold text-ink hover:bg-surface-subtle disabled:opacity-60"
+            >
+              <Icon name="pin" size={16} />
+              {t(locale, locating ? "search.locating" : "distFrom.useLocation")}
+            </button>
+            {error && !saved?.length && (
+              <p role="alert" className="text-small text-danger">
+                {error}
+              </p>
+            )}
+            <label htmlFor={`${id}-q`} className="text-label">
+              {t(locale, "distFrom.label")}
+            </label>
+            <input
+              id={`${id}-q`}
+              autoFocus
+              value={q}
+              onChange={(e) => {
+                setQ(e.target.value.slice(0, 80));
+                if (e.target.value.trim().length < 2) setPlaces(null);
+              }}
+              placeholder={t(locale, "distFrom.placeholder")}
+              className="min-h-11 rounded-control border border-line-input px-3 text-body"
+            />
+            {places && places.length === 0 && (
+              <p className="text-small text-ink-muted">{t(locale, "distFrom.none")}</p>
+            )}
+            {places && places.length > 0 && (
               <ul className="flex flex-col">
-                {saved.map((p) => (
-                  <li key={p.id} className="flex items-center">
-                    <Link
-                      href={savedHref(p)}
-                      className="flex min-h-11 flex-1 items-center gap-2 rounded-control px-3 text-ink no-underline hover:bg-surface-subtle"
-                    >
-                      <Icon name={p.kind === "landmark" ? "college" : "pin"} size={16} />
-                      <span className="font-semibold">{p.label}</span>
-                    </Link>
+                {places.map((p) => (
+                  <li key={`${p.kind}:${p.slug ?? p.ref}`}>
                     <button
                       type="button"
-                      disabled={pending}
-                      onClick={() => remove(p.id)}
-                      aria-label={t(locale, "distFrom.removeSaved", { place: p.label })}
-                      className="flex size-11 items-center justify-center rounded-chip text-ink hover:bg-surface-subtle"
+                      onClick={() => void choose(p)}
+                      className="flex min-h-11 w-full flex-col items-start justify-center rounded-control px-3 py-1 text-left hover:bg-surface-subtle"
                     >
-                      ✕
+                      <span className="font-semibold">
+                        {locale === "te" && p.name_te ? p.name_te : p.name}
+                      </span>
+                      {p.secondary && (
+                        <span className="text-small text-ink-muted">{p.secondary}</span>
+                      )}
                     </button>
                   </li>
                 ))}
               </ul>
-              {error && (
-                <p role="alert" className="text-small text-danger">
-                  {error}
-                </p>
-              )}
-            </div>
-          )}
-          <button
-            type="button"
-            disabled={locating}
-            onClick={() => void locateMe()}
-            className="flex min-h-11 items-center gap-2 rounded-control px-3 text-left font-semibold text-ink hover:bg-surface-subtle disabled:opacity-60"
-          >
-            <Icon name="pin" size={16} />
-            {t(locale, locating ? "search.locating" : "distFrom.useLocation")}
-          </button>
-          {error && !saved?.length && (
-            <p role="alert" className="text-small text-danger">
-              {error}
+            )}
+            <p className="text-small text-ink-muted">
+              {t(locale, saved ? "distFrom.noteSignedIn" : "distFrom.note")}{" "}
+              {t(locale, "distFrom.locationNote")}
             </p>
-          )}
-          <label htmlFor={`${id}-q`} className="text-label">
-            {t(locale, "distFrom.label")}
-          </label>
-          <input
-            id={`${id}-q`}
-            autoFocus
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value.slice(0, 80));
-              if (e.target.value.trim().length < 2) setPlaces(null);
-            }}
-            placeholder={t(locale, "distFrom.placeholder")}
-            className="min-h-11 rounded-control border border-line-input px-3 text-body"
-          />
-          {places && places.length === 0 && (
-            <p className="text-small text-ink-muted">{t(locale, "distFrom.none")}</p>
-          )}
-          {places && places.length > 0 && (
-            <ul className="flex flex-col">
-              {places.map((p) => (
-                <li key={`${p.kind}:${p.slug ?? p.ref}`}>
-                  <button
-                    type="button"
-                    onClick={() => void choose(p)}
-                    className="flex min-h-11 w-full flex-col items-start justify-center rounded-control px-3 py-1 text-left hover:bg-surface-subtle"
-                  >
-                    <span className="font-semibold">
-                      {locale === "te" && p.name_te ? p.name_te : p.name}
-                    </span>
-                    {p.secondary && (
-                      <span className="text-small text-ink-muted">{p.secondary}</span>
-                    )}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="text-small text-ink-muted">
-            {t(locale, saved ? "distFrom.noteSignedIn" : "distFrom.note")}{" "}
-            {t(locale, "distFrom.locationNote")}
-          </p>
-        </div>
-      )}
+          </div>,
+        )}
     </div>
   );
 }

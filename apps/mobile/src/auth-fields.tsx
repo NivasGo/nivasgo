@@ -2,8 +2,9 @@ import type { MessageKey } from "@nivasgo/i18n";
 import { useEffect, useState } from "react";
 import * as Linking from "expo-linking";
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { FieldBox } from "@/Field";
 import { useLocale } from "@/locale";
-import { color, tokens, TEXT_SCALING, useType } from "@/theme";
+import { color, tokens, TEXT_SCALING, useMetrics, useType } from "@/theme";
 import { Txt } from "@/ui";
 
 /**
@@ -20,42 +21,60 @@ export function Field({
   const type = useType();
   const secure = input.secureTextEntry === true;
   const [shown, setShown] = useState(false);
+  const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 4 }}>
-      <Txt size="small" tone="muted">
-        {tr(label)}
-      </Txt>
-      <View
-        style={[
-          s.inputRow,
-          input.editable === false && { opacity: 0.7 },
-          error ? { borderColor: color.danger } : null,
-        ]}
+      <FieldBox
+        label={tr(label)}
+        focused={focused}
+        error={!!error}
+        disabled={input.editable === false}
+        trailing={
+          secure ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr(shown ? "password.hide" : "password.show")}
+              accessibilityState={{ checked: shown }}
+              onPress={() => setShown((v) => !v)}
+              hitSlop={tokens.layout.grid}
+              testID="password-show"
+            >
+              <Txt size="small" weight="semibold" style={{ color: color["accent-text"] }}>
+                {tr(shown ? "password.hide" : "password.show")}
+              </Txt>
+            </Pressable>
+          ) : undefined
+        }
       >
-        {prefix && <Txt weight="medium">{prefix}</Txt>}
-        <TextInput
-          {...TEXT_SCALING}
-          placeholderTextColor={color["ink-muted"]}
-          accessibilityLabel={tr(label)}
-          {...input}
-          secureTextEntry={secure && !shown}
-          style={[type(locale, "regular", "body"), { lineHeight: undefined }, s.input, input.style]}
-        />
-        {secure && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={tr(shown ? "password.hide" : "password.show")}
-            accessibilityState={{ checked: shown }}
-            onPress={() => setShown((v) => !v)}
-            style={s.show}
-            testID="password-show"
-          >
-            <Txt size="small" weight="semibold" style={{ color: color["accent-text"] }}>
-              {tr(shown ? "password.hide" : "password.show")}
+        <View style={s.valueRow}>
+          {prefix && (
+            <Txt size="value" weight="medium">
+              {prefix}
             </Txt>
-          </Pressable>
-        )}
-      </View>
+          )}
+          <TextInput
+            {...TEXT_SCALING}
+            placeholderTextColor={color["ink-muted"]}
+            accessibilityLabel={tr(label)}
+            {...input}
+            onFocus={(e) => {
+              setFocused(true);
+              input.onFocus?.(e);
+            }}
+            onBlur={(e) => {
+              setFocused(false);
+              input.onBlur?.(e);
+            }}
+            secureTextEntry={secure && !shown}
+            style={[
+              type(locale, "regular", "value"),
+              { lineHeight: undefined },
+              s.input,
+              input.style,
+            ]}
+          />
+        </View>
+      </FieldBox>
       {error ? (
         <Txt size="small" tone="danger" accessibilityRole="alert">
           {tr(error)}
@@ -118,6 +137,7 @@ export function EmailInput(p: {
  */
 export function CodeInput(p: { value: string; onChange: (v: string) => void }) {
   const { tr } = useLocale();
+  const m = useMetrics();
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 6 }}>
@@ -129,6 +149,7 @@ export function CodeInput(p: { value: string; onChange: (v: string) => void }) {
               key={i}
               style={[
                 s.box,
+                { height: m.field + m.xs },
                 focused &&
                   i === Math.min(p.value.length, 5) && { borderColor: color.ink, borderWidth: 2 },
               ]}
@@ -298,8 +319,7 @@ export const s = StyleSheet.create({
   boxes: { flexDirection: "row", gap: 8 },
   box: {
     flex: 1,
-    height: 56,
-    borderRadius: tokens.radius.control,
+    borderRadius: tokens.radius.field,
     borderWidth: 1,
     borderColor: color["line-input"],
     backgroundColor: color.surface,
@@ -315,17 +335,8 @@ export const s = StyleSheet.create({
     opacity: 0.02,
     color: color.surface,
   },
-  inputRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    minHeight: tokens.touchTarget,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderColor: color["line-input"],
-    borderRadius: tokens.radius.control,
-  },
-  input: { flex: 1, color: color.ink, minHeight: tokens.touchTarget },
+  valueRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  input: { flex: 1, color: color.ink, padding: 0, minHeight: tokens.layout.grid * 3 },
   termsRow: { flexDirection: "row", alignItems: "center", minHeight: tokens.touchTarget },
   checkHit: {
     minWidth: tokens.touchTarget,

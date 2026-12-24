@@ -33,9 +33,8 @@ export function ContactForm({
   const [result, setResult] = useState<Sent | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const input =
-    "min-h-12 w-full rounded-control border border-line-input bg-surface px-3.5 text-body text-ink focus:border-ink focus:outline-none";
-  const label = "flex flex-col gap-1.5";
+  const input = "field-control";
+  const label = "field-box";
 
   if (result?.ok)
     return (
@@ -69,7 +68,7 @@ export function ContactForm({
       }}
     >
       <label className={label}>
-        <span className="font-semibold">{tr("contact.name")}</span>
+        <span className="field-label">{tr("contact.name")}</span>
         <input
           required
           minLength={2}
@@ -80,25 +79,27 @@ export function ContactForm({
           className={input}
         />
       </label>
-      <label className={label}>
-        <span className="font-semibold">{tr("contact.contact")}</span>
-        <input
-          required
-          maxLength={254}
-          autoComplete="email"
-          inputMode="email"
-          aria-describedby={`${id}-contact`}
-          value={f.contact}
-          onChange={(e) => setF({ ...f, contact: e.target.value })}
-          className={input}
-        />
-        <span id={`${id}-contact`} className="text-small text-ink-muted">
+      <div className="flex flex-col gap-1">
+        <label className={label}>
+          <span className="field-label">{tr("contact.contact")}</span>
+          <input
+            required
+            maxLength={254}
+            autoComplete="email"
+            inputMode="email"
+            aria-describedby={`${id}-contact`}
+            value={f.contact}
+            onChange={(e) => setF({ ...f, contact: e.target.value })}
+            className={input}
+          />
+        </label>
+        <span id={`${id}-contact`} className="px-sp-md text-small text-ink-muted">
           {tr("contact.contactHint")}
         </span>
-      </label>
+      </div>
       {!grievance && (
         <label className={label}>
-          <span className="font-semibold">{tr("contact.topic")}</span>
+          <span className="field-label">{tr("contact.topic")}</span>
           <select
             value={f.topic}
             onChange={(e) => setF({ ...f, topic: e.target.value })}
@@ -113,7 +114,7 @@ export function ContactForm({
         </label>
       )}
       <label className={label}>
-        <span className="font-semibold">{tr("contact.bookingRef")}</span>
+        <span className="field-label">{tr("contact.bookingRef")}</span>
         <input
           maxLength={40}
           value={f.bookingRef}
@@ -121,22 +122,24 @@ export function ContactForm({
           className={input}
         />
       </label>
-      <label className={label}>
-        <span className="font-semibold">{tr("contact.message")}</span>
-        <textarea
-          required
-          minLength={10}
-          maxLength={2000}
-          rows={5}
-          aria-describedby={`${id}-msg`}
-          value={f.message}
-          onChange={(e) => setF({ ...f, message: e.target.value })}
-          className={`${input} py-3`}
-        />
-        <span id={`${id}-msg`} className="text-small text-ink-muted">
+      <div className="flex flex-col gap-1">
+        <label className={label}>
+          <span className="field-label">{tr("contact.message")}</span>
+          <textarea
+            required
+            minLength={10}
+            maxLength={2000}
+            rows={5}
+            aria-describedby={`${id}-msg`}
+            value={f.message}
+            onChange={(e) => setF({ ...f, message: e.target.value })}
+            className={input}
+          />
+        </label>
+        <span id={`${id}-msg`} className="px-sp-md text-small text-ink-muted">
           {tr("contact.messageHint")}
         </span>
-      </label>
+      </div>
       {siteKey && <Turnstile siteKey={siteKey} onToken={setToken} locale={locale} />}
       {result && !result.ok && (
         <p role="alert" className="rounded-control bg-danger-bg p-3 text-danger">

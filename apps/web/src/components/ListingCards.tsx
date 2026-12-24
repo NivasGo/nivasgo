@@ -252,7 +252,7 @@ export function ResultRow({
                 </span>
               )}
             </p>
-            <h2 className="type-h3 max-md:text-[length:clamp(1.0625rem,5.2cqi,1.1875rem)]">
+            <h2 className="type-h3">
               <Link
                 href={href}
                 className="inline-flex min-h-11 items-center text-ink no-underline after:absolute after:inset-0 hover:text-ink-hover"
@@ -299,7 +299,7 @@ export function ResultRow({
         </ul>
         <div className="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-line pt-2 sm:pt-3">
           {card.rent_from_paise != null ? (
-            <p className="text-[length:clamp(0.8125rem,3.9cqi,0.9375rem)] text-ink-muted max-md:basis-full">
+            <p className="text-small text-ink-muted max-md:basis-full">
               <b className="text-lead font-semibold tabular-nums text-ink">
                 {t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })}
               </b>{" "}

@@ -128,7 +128,7 @@ test.describe("phone (390px)", () => {
   });
 });
 
-test("search at 360px: every filter chip is fully visible and no field is cut off", async ({
+test("search at 360px: chips scroll sideways in one row, each with a 44px tap area; no field is cut off", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
@@ -136,14 +136,21 @@ test("search at 360px: every filter chip is fully visible and no field is cut of
   await openPhoneFilters(page);
   const chips = page.getByRole("group", { name: en("chip.label") });
   await expect(chips).toBeVisible();
-  const clipped = await chips.evaluate((g) => {
-    const box = g.getBoundingClientRect();
-    return [...g.querySelectorAll("button")].filter((b) => {
-      const r = b.getBoundingClientRect();
-      return r.left < box.left - 1 || r.right > box.right + 1;
-    }).length;
+  const row = await chips.evaluate((g) => {
+    const scroller = g.querySelector("[style*='--fade']") as HTMLElement;
+    const buttons = [...scroller.querySelectorAll("button, a")] as HTMLElement[];
+    const tops = new Set(buttons.map((b) => Math.round(b.getBoundingClientRect().top)));
+    return {
+      scrolls: scroller.scrollWidth > scroller.clientWidth,
+      lines: tops.size,
+      tap: Math.min(...buttons.map((b) => parseFloat(getComputedStyle(b, "::before").height) || 0)),
+      visual: Math.max(...buttons.map((b) => b.getBoundingClientRect().height)),
+    };
   });
-  expect(clipped).toBe(0);
+  expect(row.scrolls).toBe(true);
+  expect(row.lines).toBe(1);
+  expect(row.tap).toBeGreaterThanOrEqual(44);
+  expect(row.visual).toBeLessThan(44);
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(wide).toBe(false);
   for (const sel of await page.locator("main form[role=search] select").all()) {

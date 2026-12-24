@@ -133,7 +133,7 @@ export const btn = {
     "inline-flex h-11 items-center justify-center rounded-chip bg-danger px-4 font-semibold text-surface disabled:opacity-60",
 };
 
-export const input = "h-11 w-full rounded-control border border-line-input bg-surface px-3";
+export const input = "h-11 w-full rounded-field border border-line-input bg-surface px-3";
 
 /**
  * An input with a fixed prefix ("+91") inside the field border, like the tenant login's mobile field

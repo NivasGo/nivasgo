@@ -229,13 +229,13 @@ export function BookingPanel(p: PanelProps) {
           </span>
         )}
       </div>
-      <label className="flex flex-col gap-1">
-        <span className="text-label">{t(locale, "book.moveIn")}</span>
+      <label className="field-box">
+        <span className="field-label">{t(locale, "book.moveIn")}</span>
         <DateField
           locale={locale}
           value={moveIn}
           onChange={(v) => setMoveIn(v)}
-          className="min-h-11 rounded-control border border-line-input bg-surface px-3"
+          className="field-control"
         />
       </label>
       <dl className="flex flex-col gap-2 rounded-card bg-surface-subtle p-4" data-testid="cost-box">

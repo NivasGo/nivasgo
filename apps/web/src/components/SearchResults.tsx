@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { CompactSearch } from "@/components/CompactSearch";
 import { DistanceFrom } from "@/components/DistanceFrom";
+import { FilterChip } from "@/components/FilterChip";
 import { FilterChips } from "@/components/FilterChips";
 import { FiltersButton } from "@/components/Filters";
 import { Icon } from "@/components/icons";
@@ -87,35 +88,42 @@ export async function SearchResults({
   return (
     <div className="flex flex-col">
       <div className="border-b border-line bg-surface">
-        <div className="page flex flex-col gap-3 py-1.5 md:py-3">
+        <div className="page flex flex-col gap-sp-sm py-sp-sm md:gap-sp-md md:py-sp-md">
           <PhoneCollapse
-            label={
+            label={anchorName ?? query.q ?? t(locale, "search.box")}
+            hint={
               activeFilterCount(query)
                 ? t(locale, "filters.count", { count: activeFilterCount(query) })
-                : t(locale, "filters.title")
+                : undefined
             }
           >
             <CompactSearch query={query} locale={locale} placeName={anchorName} />
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="min-w-0 basis-full md:basis-0 md:flex-1">
-                <FilterChips query={query} locale={locale} near={near} view={view} />
-              </div>
-              <FiltersButton
-                query={query}
-                locale={locale}
-                near={near}
-                activeCount={activeFilterCount(query)}
-                label={t(locale, "chip.more")}
-              />
-              <Link
-                href={mapHref}
-                className="hidden h-11 shrink-0 items-center gap-1.5 rounded-chip border border-line-input bg-surface px-4 font-semibold text-ink no-underline hover:bg-surface-subtle sm:flex"
-              >
-                <Icon name="pin" size={16} />
-                {view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
-              </Link>
-            </div>
           </PhoneCollapse>
+          <FilterChips
+            query={query}
+            locale={locale}
+            near={near}
+            view={view}
+            trailing={
+              <>
+                <FiltersButton
+                  query={query}
+                  locale={locale}
+                  near={near}
+                  activeCount={activeFilterCount(query)}
+                  label={t(locale, "chip.more")}
+                />
+                <FilterChip
+                  href={mapHref}
+                  label={
+                    view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")
+                  }
+                  secondary
+                  icon={<Icon name="pin" size={14} />}
+                />
+              </>
+            }
+          />
         </div>
       </div>
       <div className="page flex flex-col gap-2 pb-12 pt-2 md:gap-4 md:pt-5">
@@ -141,9 +149,9 @@ export async function SearchResults({
         <div className="flex min-w-0 flex-1 flex-col gap-2 md:gap-3">
           <div className="flex flex-wrap items-end justify-between gap-2 md:gap-3">
             <div className="flex flex-col max-sm:flex-row max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2 md:gap-1">
-              <h1 className="type-h3 sm:type-h2 md:type-h1">{heading}</h1>
+              <h1 className="type-h1">{heading}</h1>
               {summary && (
-                <p className="text-small text-ink-muted sm:text-body">
+                <p className="text-small text-ink-muted md:text-body">
                   {/* Wraps only between phrases: "73 beds available" never splits. */}
                   {summary
                     .split(" · ")
@@ -154,7 +162,7 @@ export async function SearchResults({
             </div>
             <ScrollFade
               phoneOnly
-              className="flex items-center gap-2 max-sm:w-full max-sm:flex-nowrap max-sm:[&>*]:shrink-0 sm:flex-wrap"
+              className="flex items-center gap-sp-sm max-sm:w-full max-sm:flex-nowrap max-sm:[&>*]:shrink-0 sm:flex-wrap"
             >
               <DistanceFrom
                 query={query}
@@ -164,17 +172,6 @@ export async function SearchResults({
                 saved={places}
               />
               <SortSelect query={query} locale={locale} near={near} view={view} />
-              <Link
-                href={mapHref}
-                title={view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
-                className="flex size-11 shrink-0 items-center justify-center rounded-chip border border-line-input bg-surface font-semibold text-ink no-underline sm:hidden"
-              >
-                {/* Phones: the pin alone keeps Distance from and Sort on one row; its name is read out and shown on hover. */}
-                <Icon name="pin" size={16} />
-                <span className="sr-only">
-                  {view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")}
-                </span>
-              </Link>
             </ScrollFade>
           </div>
 

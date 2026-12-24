@@ -64,16 +64,28 @@ export function font(locale: Locale, weight: Weight = "regular", role: TextRole 
 }
 
 /**
+ * A value that is `min` up to the reference width (360dp) and `max` from tokens.appScale.maxWidth (1440dp) up, linear in
+ * between: the same line as the web's clamp() (packages/ui-tokens/scripts/generate.mjs), so a phone, a tablet and a
+ * laptop all scale type, spacing and control heights from one rule. Pure, so it is unit-tested.
+ */
+export function scaleAt(min: number, max: number, width: number): number {
+  const { refWidth, maxWidth } = tokens.appScale;
+  if (!(width > 0) || max <= min) return min;
+  const k = Math.min(1, Math.max(0, (width - refWidth) / (maxWidth - refWidth)));
+  return min + (max - min) * k;
+}
+
+/**
  * How much a role's phone size is scaled for a screen width in dp: 1 at tokens.appScale.refWidth (360), down to
- * minFactor (0.9) on narrower screens, up to the role's maxSize / size on wider ones (body and label stay put,
- * headings grow towards their web size on large phones and tablets). Pure, so it is unit-tested.
+ * minFactor (0.9) on narrower screens, up to the role's maxSize / size on wider ones, linearly up to 1440dp. Every
+ * role is fluid between its min and max (tokens.json type), headings and body alike.
  */
 export function widthFactor(role: TextRole, width: number): number {
   const { refWidth, minFactor } = tokens.appScale;
   const t = tokens.type[role];
-  const upper = Math.max(1, t.maxSize / t.size);
-  const f = width > 0 ? width / refWidth : 1;
-  return Math.min(upper, Math.max(minFactor, f));
+  if (!(width > 0)) return 1;
+  if (width < refWidth) return Math.max(minFactor, width / refWidth);
+  return scaleAt(t.size, t.maxSize, width) / t.size;
 }
 
 /**

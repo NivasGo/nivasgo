@@ -1,6 +1,7 @@
 import type { Locale } from "@nivasgo/i18n";
 import { tokens, type TextRole } from "@nivasgo/ui-tokens";
 import { useWindowDimensions } from "react-native";
+import { metricsAt, type Metrics } from "./layout-core";
 import { fontAtWidth, type Weight } from "./type-core";
 
 export { tokens };
@@ -27,6 +28,12 @@ export function useType() {
   const { width } = useWindowDimensions();
   return (locale: Locale, weight: Weight = "regular", role: TextRole = "body") =>
     fontAtWidth(width, locale, weight, role);
+}
+
+/** Spacing and control heights that follow the window width: `const m = useMetrics(); style={{ padding: m.md, minHeight: m.field }}`. */
+export function useMetrics(): Metrics {
+  const { width } = useWindowDimensions();
+  return metricsAt(width);
 }
 
 /** The font files app/_layout.tsx loads with expo-font, keyed by the names font() returns. */

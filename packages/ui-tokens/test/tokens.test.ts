@@ -32,8 +32,8 @@ describe("ui-tokens", () => {
     expect(c["surface-subtle"]).toBe("#F5F6F8");
     expect(c.line).toBe("#E6E7EA");
     expect(c.focus).toBe("#2D4BE0");
-    expect(tokens.type.body.web).toBe("1.0625rem");
-    expect(tokens.type.display.maxSize).toBe(64);
+    expect(tokens.type.body.size).toBe(17);
+    expect(tokens.type.display.maxSize).toBe(48);
     expect(tokens.radius.photo).toBe(18);
     expect(tokens.radius.chip).toBe(999);
   });
@@ -91,17 +91,38 @@ describe("ui-tokens", () => {
     for (const t of Object.values(tokens.type)) {
       expect(t.size).toBeGreaterThanOrEqual(tokens.minFontSize);
       expect(t.maxSize).toBeGreaterThanOrEqual(t.size);
-      expect(t.maxSize).toBeLessThanOrEqual(64);
+      expect(t.maxSize).toBeLessThanOrEqual(48);
     }
+  });
+
+  it("every type step is fluid between a min and a max, and page headings are small", () => {
+    for (const [role, t] of Object.entries(tokens.type)) {
+      expect(t.maxSize, role).toBeGreaterThan(t.size);
+      expect(t.web, role).toMatch(/clamp\(/);
+    }
+    expect(tokens.type.h1.size).toBe(24);
+    expect(tokens.type.h1.maxSize).toBeLessThanOrEqual(32);
+    expect(tokens.type.h2.maxSize).toBeLessThanOrEqual(26);
+  });
+
+  it("spacing and control heights are fluid [min, max] pairs; a chip is compact, a field fills a touch target", () => {
+    for (const [k, [min, max]] of [
+      ...Object.entries(tokens.space),
+      ...Object.entries(tokens.control),
+    ]) {
+      expect(max, k).toBeGreaterThanOrEqual(min);
+    }
+    expect(tokens.control.chip[1]).toBeLessThan(tokens.touchTarget);
+    expect(tokens.control.field[0]).toBeGreaterThanOrEqual(tokens.touchTarget);
+    expect(tokens.radius.field).toBe(14);
   });
 
   it("web type sizes are rem (browser zoom and OS text size work), never px", () => {
     const rem = (v: string) => [...v.matchAll(/(\d*\.?\d+)rem/g)].map((m) => Number(m[1]) * 16);
     for (const [role, t] of Object.entries(tokens.type)) {
       expect(t.web, role).not.toMatch(/px/);
-      // The smallest rem value in the clamp() is the floor; never below 13px.
-      const floor = role === "display" ? 34 : Math.min(...rem(t.web));
-      expect(floor, role).toBeGreaterThanOrEqual(tokens.minFontSize);
+      // The first rem value in the clamp() is the floor (the smallest size); never below 13px.
+      expect(rem(t.web)[0]!, role).toBeGreaterThanOrEqual(tokens.minFontSize);
     }
     const css = read("../src/generated/theme.css");
     expect(css).not.toMatch(/--nv-[a-z0-9]+-size: [^;]*px/);
