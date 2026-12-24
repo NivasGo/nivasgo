@@ -95,9 +95,9 @@ test("sort: recommended, price, newest (and distance once there is a place)", as
   await page.goto(`${WEB_URL}/search?city=hyderabad`);
   const sort = page.getByLabel(en("sort.label"));
   await expect(sort.locator("option")).toHaveText([
-    en("sort.relevance"),
-    en("sort.price"),
-    en("sort.newest"),
+    en("sort.chip.relevance"),
+    en("sort.chip.rent"),
+    en("sort.chip.newest"),
   ]);
   await sort.selectOption("newest");
   await expect(page).toHaveURL(/sort=newest/);
