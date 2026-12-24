@@ -282,8 +282,16 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
         <Cover card={card} />
         {/* On a short screen the safety score sits on the photo, so the text below needs one row less. */}
         {short && safetyPill}
+        {/* On a short screen kind, who and the rating sit on the photo too (bottom left; the count moves right). */}
+        {short && (
+          <View style={s.kindOnPhoto}>
+            <Txt size="label" tone="onPrimary">
+              {[typeWho(locale, card), rating].filter(Boolean).join("  ")}
+            </Txt>
+          </View>
+        )}
         {card.photo_count > 1 && (
-          <View style={s.count}>
+          <View style={[s.count, short && { left: undefined, right: 8 }]}>
             <Txt size="label" tone="onPrimary" style={s.price}>
               {t(locale, "result.photoCount", { n: card.photo_count })}
             </Txt>
@@ -294,17 +302,19 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
         <View style={{ gap: 2 }}>
           {/* Kind and who, the rating and the safety score share a row (they wrap when short of room), so the
               name below gets the full width and a short name never wraps. */}
-          <View style={[s.between, { flexWrap: "wrap" }]}>
-            <Txt size="label" tone="accent" style={{ flexShrink: 1 }}>
-              {typeWho(locale, card)}
-            </Txt>
-            {rating && (
-              <Txt size="label" tone="muted" weight="medium">
-                {rating}
+          {!short && (
+            <View style={[s.between, { flexWrap: "wrap" }]}>
+              <Txt size="label" tone="accent" style={{ flexShrink: 1 }}>
+                {typeWho(locale, card)}
               </Txt>
-            )}
-            {!short && safetyPill}
-          </View>
+              {rating && (
+                <Txt size="label" tone="muted" weight="medium">
+                  {rating}
+                </Txt>
+              )}
+              {safetyPill}
+            </View>
+          )}
           <CardName locale={locale} name={card.name} room={room} />
         </View>
         {short && <Bottom locale={locale} card={card} room={room} from tight />}
@@ -395,6 +405,16 @@ const s = StyleSheet.create({
   },
   fullRow: { width: "100%" },
   onPhoto: { position: "absolute", top: 12, right: 12 },
+  kindOnPhoto: {
+    position: "absolute",
+    left: 8,
+    bottom: 8,
+    maxWidth: "75%",
+    backgroundColor: color["overlay-strong"],
+    borderRadius: tokens.radius.chip,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+  },
   bottom: {
     flexDirection: "row",
     flexWrap: "wrap",

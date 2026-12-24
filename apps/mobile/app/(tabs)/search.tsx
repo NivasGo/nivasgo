@@ -272,15 +272,23 @@ export default function Search() {
         ) : (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`${summaryLine}. ${tr("search.edit")}`}
+            accessibilityLabel={`${lead}. ${summary}. ${summaryLine}. ${tr("search.edit")}`}
             onPress={() => setEditing(true)}
             style={[s.summary, { minHeight: m.field, paddingHorizontal: m.md, gap: m.sm }]}
             testID="search-summary"
           >
             <Icon name="search" size={18} />
-            <Txt size="small" style={s.grow}>
-              {summaryLine}
-            </Txt>
+            {/* The folded bar is the page heading: what is searched, then the count (and any set filters). */}
+            <View style={s.grow}>
+              <Txt size="small" weight="semibold" testID="search-heading">
+                {lead}
+              </Txt>
+              {summary ? (
+                <Txt size="label" tone="muted">
+                  {joinPhrases(summary.split(" · "))}
+                </Txt>
+              ) : null}
+            </View>
             <Txt size="small" weight="semibold">
               {tr("search.edit")}
             </Txt>
@@ -368,17 +376,19 @@ export default function Search() {
           contentContainerStyle={[s.list, { padding: pad, paddingBottom: pad * 2 }]}
           ItemSeparatorComponent={() => <View style={{ height: pad }} />}
           ListHeaderComponent={
-            <View style={s.listHead}>
-              {/* City, heading and count as one small line that wraps only between phrases. */}
-              <Txt weight="semibold" accessibilityRole="header" testID="search-heading">
-                {lead}
-                {summary ? (
-                  <Txt size="small" tone="muted">
-                    {`\u00a0· ${joinPhrases(summary.split(" · "))}`}
-                  </Txt>
-                ) : null}
-              </Txt>
-            </View>
+            editing ? (
+              <View style={s.listHead}>
+                {/* City, heading and count as one small line that wraps only between phrases. */}
+                <Txt weight="semibold" accessibilityRole="header" testID="search-heading">
+                  {lead}
+                  {summary ? (
+                    <Txt size="small" tone="muted">
+                      {`\u00a0· ${joinPhrases(summary.split(" · "))}`}
+                    </Txt>
+                  ) : null}
+                </Txt>
+              </View>
+            ) : undefined
           }
           ListEmptyComponent={
             <View style={s.empty}>
