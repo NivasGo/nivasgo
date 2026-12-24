@@ -35,7 +35,9 @@ test("search: suggestions, locality results, filters, sort, map", async ({ page 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     en("search.heading.any", { type: en("kinds.any"), place: "Gachibowli" }),
   );
-  await expect(page.getByText(/places?\s·\s\d+\sbeds\savailable/)).toBeVisible();
+  await expect(
+    page.getByText(/places?\s·\s\d+\sbeds\savailable/).locator("visible=true"),
+  ).toBeVisible();
   const results = page.locator("main article");
   await expect(results.first()).toBeVisible();
   await shot(page, "search-desktop");

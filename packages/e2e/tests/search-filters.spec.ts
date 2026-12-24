@@ -9,7 +9,12 @@ test.beforeEach(async ({ context }) => {
   await useEnglish(context);
 });
 
-const summary = (page: Page) => page.locator("main").getByText(/places?\s·\s\d+\sbeds\savailable/);
+// The count shows in the folded search bar below 1024px and next to the h1 from 1024px: take the visible one.
+const summary = (page: Page) =>
+  page
+    .locator("main")
+    .getByText(/places?\s·\s\d+\sbeds\savailable/)
+    .locator("visible=true");
 
 test("typed place = chosen place (name, lower case, typo, alias)", async ({ page }) => {
   await page.goto(`${WEB_URL}/search?city=hyderabad&locality=madhapur`);
