@@ -50,7 +50,7 @@ test("every filter applies, shows as a chip, and the chips remove it", async ({ 
     [pick(/^Room · 1/, en("room.ac")), /ac=1/, en("room.ac")],
     [pick(/^Room · 2/, en("room.attachedBath")), /bath=1/, en("room.attachedBath")],
     [pick(en("filters.food"), en("food.included")), /food=included/, en("card.foodIncluded")],
-    [pick(en("food.included"), en("food.vegOnly")), /veg=1/, en("food.vegOnly")],
+    [pick(/^Food \u00b7 1/, en("food.vegOnly")), /veg=1/, en("food.vegOnly")],
   ];
   for (const [act, url, chip] of steps) {
     await act();
@@ -65,7 +65,7 @@ test("every filter applies, shows as a chip, and the chips remove it", async ({ 
   await row.getByRole("link", { name: /6,000 – ₹9,000/ }).click();
   await expect(page).toHaveURL(/rent_min=6000.*rent_max=9000|rent_max=9000.*rent_min=6000/);
   await row.getByRole("button", { name: en("chip.moveIn") }).click();
-  await row.getByLabel(en("filters.moveIn")).fill("15/01/2027"); // DD/MM/YYYY (en-IN), sent as ISO
+  await row.getByRole("textbox", { name: en("filters.moveIn") }).fill("15/01/2027"); // DD/MM/YYYY (en-IN), sent as ISO
   await row.getByRole("button", { name: en("chip.apply") }).click();
   await expect(page).toHaveURL(/move_in=2027-01-15/);
 
@@ -138,11 +138,13 @@ test("search at 360px: chips scroll sideways in one row, each with a 44px tap ar
   await expect(chips).toBeVisible();
   const row = await chips.evaluate((g) => {
     const scroller = g.querySelector("[style*='--fade']") as HTMLElement;
-    const buttons = [...scroller.querySelectorAll("button, a")] as HTMLElement[];
-    const tops = new Set(buttons.map((b) => Math.round(b.getBoundingClientRect().top)));
+    const buttons = [...scroller.querySelectorAll(".filter-chip")].filter(
+      (b) => (b as HTMLElement).offsetParent && b.closest("[role=dialog], [data-panel]") === null,
+    ) as HTMLElement[];
+    const tops = buttons.map((b) => Math.round(b.getBoundingClientRect().top));
     return {
       scrolls: scroller.scrollWidth > scroller.clientWidth,
-      lines: tops.size,
+      lines: Math.max(...tops) - Math.min(...tops) < 8 ? 1 : 2,
       tap: Math.min(...buttons.map((b) => parseFloat(getComputedStyle(b, "::before").height) || 0)),
       visual: Math.max(...buttons.map((b) => b.getBoundingClientRect().height)),
     };

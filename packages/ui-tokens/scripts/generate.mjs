@@ -232,7 +232,7 @@ css.push(
   "  white-space: nowrap;",
   "  text-decoration: none;",
   "  cursor: pointer;",
-  "  &::before { content: ''; position: absolute; inset-inline: 0; inset-block: min(0px, calc((var(--nv-control-chip) - 2.75rem) / 2)); }",
+  "  &::before { content: ''; position: absolute; inset-inline: 0; top: 50%; height: max(100%, 2.75rem); transform: translateY(-50%); }",
   "  &:hover { background: var(--color-surface-subtle); color: var(--color-ink); }",
   "  &[data-secondary='true'] { border-color: transparent; background: var(--color-surface-subtle); }",
   "  &[aria-pressed='true'], &[data-selected='true'] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-surface); }",
