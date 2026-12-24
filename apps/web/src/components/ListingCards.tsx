@@ -316,7 +316,7 @@ export function ResultRow({
             <p className="flex flex-wrap items-baseline gap-x-1.5 max-md:basis-full md:gap-x-2">
               <b className="text-body font-semibold tabular-nums text-ink md:text-lead">
                 {t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })}
-              </b>
+              </b>{" "}
               {/* Smaller type after the price; it drops to the next line only when the line is full (large font). */}
               <span className="text-label font-normal text-ink-muted max-md:whitespace-nowrap">
                 {t(locale, "card.aMonth")}

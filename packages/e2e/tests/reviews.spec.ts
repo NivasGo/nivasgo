@@ -154,7 +154,8 @@ test("listing shows ratings, aspect bars and reviews; search can sort by rating"
       .first(),
   ).toHaveValue("rating");
   const first = page.locator("main article").first();
-  await expect(first.getByText(/★/)).toBeVisible();
+  // The rating shows on the photo on phones and in the card text from 768px: take the visible one.
+  await expect(first.getByText(/★/).locator("visible=true")).toBeVisible();
   await first.locator("h2 a").click();
   await expect(page).toHaveURL(/\/listing\//);
   const section = page.locator("#reviews");

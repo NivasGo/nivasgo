@@ -103,8 +103,15 @@ test("result cards: freshness, price line, beds and facts", async ({ page }) => 
 test("search result card: the property-name link is a 44px touch target", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto(`${WEB_URL}/search?city=hyderabad`);
+  // On phones the name link stretches over the whole card (its ::after covers the article), so the tap area is
+  // the card, far more than 44px, while the name itself stays one compact line.
   const link = page.locator("main article h2 a").first();
   await expect(link).toBeVisible();
-  const box = await link.boundingBox();
+  const stretched = await link.evaluate((el) => {
+    const after = getComputedStyle(el, "::after");
+    return after.position === "absolute" && after.content !== "none";
+  });
+  expect(stretched).toBe(true);
+  const box = await page.locator("main article").first().boundingBox();
   expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
 });
