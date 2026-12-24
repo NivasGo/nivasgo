@@ -9,7 +9,8 @@ import { logoutAction } from "@/app/login/actions";
 import { CityPicker } from "@/components/CityPicker";
 import { HeaderFrame, MobileMenu } from "@/components/HeaderFrame";
 import { LanguageMenu } from "@/components/LanguageMenu";
-import { Logo } from "@/components/Logo";
+import { Icon } from "@/components/icons";
+import { HeaderLogo } from "@/components/Logo";
 import { ShortlistSync } from "@/components/ShortlistSync";
 import { publicClient } from "@/lib/api";
 import { ALL_PLACES_PATH } from "@/lib/kinds";
@@ -56,9 +57,12 @@ export async function SiteHeader({
     <Link
       href="/account"
       data-testid="header-hi"
-      className="flex h-11 max-w-[9rem] items-center truncate whitespace-nowrap rounded-chip border border-line-input px-3 text-small font-medium text-ink no-underline"
+      aria-label={t(locale, "header.hi", { name: firstName })}
+      className="flex h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap rounded-chip border border-line-input text-small font-medium text-ink no-underline sm:max-w-[9rem] sm:px-3"
     >
-      {t(locale, "header.hi", { name: firstName })}
+      {/* Narrow phones: a person icon (named "Hi, Anil" for screen readers) so the city stays readable. */}
+      <Icon name="user" className="sm:hidden" />
+      <span className="truncate max-sm:hidden">{t(locale, "header.hi", { name: firstName })}</span>
     </Link>
   );
   const auth = (marker: boolean) =>
@@ -110,10 +114,10 @@ export async function SiteHeader({
         <div className="page flex h-header items-center gap-3 2xl:gap-4">
           <Link
             href="/"
-            className="flex min-h-11 min-w-24 items-center no-underline"
+            className="flex min-h-11 min-w-11 shrink-0 items-center no-underline"
             aria-label="NivasGo"
           >
-            <Logo />
+            <HeaderLogo />
           </Link>
           <span className="hidden nav:block">{cityPicker}</span>
           {/* Phones and tablets: the city sits in the header itself, next to the logo. */}
@@ -133,7 +137,7 @@ export async function SiteHeader({
             <LanguageMenu current={locale} label={t(locale, "language.switch")} />
             {auth(true)}
           </div>
-          <div className="ml-auto flex items-center gap-2 nav:hidden">
+          <div className="ml-auto flex shrink-0 items-center gap-2 nav:hidden">
             {hiChip}
             <MobileMenu label={t(locale, "header.menu")} closeLabel={t(locale, "header.closeMenu")}>
               <nav aria-label={t(locale, "nav.main")} className="flex flex-col">

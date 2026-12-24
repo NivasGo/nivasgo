@@ -10,7 +10,7 @@ pnpm android:release qa-apk   --api=qa     # signed .apk for a phone
 Options: `--api=qa|prod|local|https://host` (the one setting for the server address: it becomes
 `EXPO_PUBLIC_API_URL` = `<origin>/api` and `EXPO_PUBLIC_WEB_URL` = `<origin>`; `local` is the emulator's host
 `10.0.2.2:8200/3200` over plain HTTP and is refused for the `.aab`), `--arch=arm64-v8a,x86_64`, `--out=<dir>`,
-`--no-prebuild`. Output: `<main checkout>/.local/release/NivasGo-<version>-v<versionCode>.aab|apk` (git-ignored) plus `NivasGo-<version>-v<versionCode>.txt` with the commit, API and SHA-256 of each file. The script refuses to overwrite a build, so raise `android.versionCode` in `apps/mobile/app.json` for every new build; it keeps the last 3 builds and deletes older ones. `--variant=preview` (with `qa-apk --api=local`) builds the emulator-check app into `.local/emulator-check` instead (mobile-device-tests.md).
+`--no-prebuild`. Output: `<main checkout>/.local/release/NivasGo-<version>-v<versionCode>.aab|apk` (git-ignored) plus `NivasGo-<version>-v<versionCode>.txt` with the commit, API and SHA-256 of each file. The script refuses to overwrite a build, so raise `android.versionCode` in `apps/mobile/app.json` for every new build; every build is kept (older versions are never deleted). `--variant=preview` (with `qa-apk --api=local`) builds the emulator-check app into `.local/emulator-check` instead (mobile-device-tests.md).
 
 What it does: `expo prebuild --platform android --clean` with `APP_VARIANT=production`, then `gradlew
 bundleRelease|assembleRelease`. Release signing comes from the config plugin `apps/mobile/plugins/android-release.js`

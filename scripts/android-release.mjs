@@ -36,7 +36,6 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
-  readdirSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -114,18 +113,6 @@ function selfTest() {
   assert(redact("pw is s3cretpw ok", ["s3cretpw", "ab"]) === "pw is *** ok", "redact");
   assert(outputName("play-aab", "1.0.0", 1) === "NivasGo-1.0.0-v1.aab", "aab name");
   assert(outputName("qa-apk", "1.0.0", 1) === "NivasGo-1.0.0-v1.apk", "apk name");
-  const files = [
-    "NivasGo-1.0.0-v2.aab",
-    "NivasGo-1.0.0-v2.txt",
-    "NivasGo-1.0.0-v10.apk",
-    "NivasGo-1.1.0-v9.aab",
-    "NivasGo-1.0.0-v3.apk",
-    "notes.md",
-  ];
-  assert(
-    buildsToDelete(files, 3).join() === "NivasGo-1.0.0-v2.aab,NivasGo-1.0.0-v2.txt",
-    "keep the last 3 builds",
-  );
   console.log("android-release self-test ok");
 }
 
@@ -406,7 +393,6 @@ async function main() {
   copyFileSync(built, dest);
   if (!preview) {
     writeSidecar(dest, { target, api: api.api, version, versionCode });
-    keepLastBuilds(out, 3);
   }
   console.log(
     `android-release: wrote ${dest} (${Math.round(statSync(dest).size / 1024 / 1024)} MB)`,
@@ -414,28 +400,6 @@ async function main() {
 }
 
 /** NivasGo-<version>-build<n>.txt next to the file: one line per built file (commit, API, checksum, time). */
-/** Keeps the files of the newest `keep` builds (by versionCode) in the release folder; deletes older ones. */
-export function buildsToDelete(names, keep) {
-  const re = /^NivasGo-.+-v(\d+)\.(aab|apk|txt)$/;
-  const codes = [
-    ...new Set(
-      names
-        .map((n) => re.exec(n)?.[1])
-        .filter(Boolean)
-        .map(Number),
-    ),
-  ].sort((a, b) => b - a);
-  const old = new Set(codes.slice(keep));
-  return names.filter((n) => old.has(Number(re.exec(n)?.[1])));
-}
-
-function keepLastBuilds(dir, keep) {
-  for (const name of buildsToDelete(readdirSync(dir), keep)) {
-    rmSync(join(dir, name));
-    console.log(`android-release: removed old build ${name} (keeping the last ${keep})`);
-  }
-}
-
 function writeSidecar(dest, { target, api, version, versionCode }) {
   const git = (...a) => spawnSync("git", a, { cwd: ROOT, encoding: "utf8" }).stdout.trim();
   const commit = git("rev-parse", "HEAD");

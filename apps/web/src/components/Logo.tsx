@@ -1,5 +1,6 @@
 import lockup from "@nivasgo/ui-tokens/brand/lockup.svg";
 import lockupWhite from "@nivasgo/ui-tokens/brand/lockup-white.svg";
+import mark from "@nivasgo/ui-tokens/brand/mark.svg";
 import Image from "next/image";
 
 /**
@@ -17,5 +18,29 @@ export function Logo({ onDark = false, height = 30 }: { onDark?: boolean; height
       priority
       unoptimized
     />
+  );
+}
+
+/**
+ * The lockup, or only the mark on very narrow phones (under 420px), so the header keeps room for the city and the
+ * account button without anything overlapping.
+ */
+export function HeaderLogo() {
+  return (
+    <>
+      <span className="max-[26.25rem]:hidden">
+        <Logo />
+      </span>
+      <span className="min-[26.25rem]:hidden">
+        <Image
+          src={mark}
+          alt="NivasGo"
+          height={30}
+          width={Math.round((mark.width / mark.height) * 30)}
+          priority
+          unoptimized
+        />
+      </span>
+    </>
   );
 }
