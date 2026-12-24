@@ -3,6 +3,7 @@
     python -m scripts.seed            # no-op if data already exists
     python -m scripts.seed --reset    # wipe all app data, then seed
     python -m scripts.seed --refresh-demo  # rewrite the demo listings' descriptions only (QA after a seed change)
+    python -m scripts.seed --confirm-demo  # confirm the demo listings' beds (daily on QA, with qa-health)
 
 Creates 3 operators, 12 properties in Hyderabad and Vijayawada, rooms and beds, fake residents
 with stays (so availability is DERIVED, never typed), vacancy confirmations, and demo photos.
@@ -1088,12 +1089,33 @@ def refresh_demo(conn: psycopg.Connection) -> int:
     return changed
 
 
+def confirm_demo(conn: psycopg.Connection) -> int:
+    """Confirm the beds of the seeded demo listings (fictional address), as their owner would, so QA search shows
+    "Available"/"Full" and "Beds updated today" instead of drifting into "Availability may be out of date".
+
+    Run daily on QA (infra.yml, with qa-health). The one listing that is stale on purpose (STALE) stays stale, so
+    the warning still shows where it should; real listings are never touched."""
+    changed = conn.execute(
+        """INSERT INTO vacancy_confirmations (property_id, via, confirmed_by)
+           SELECT p.id, 'web',
+                  (SELECT g.user_id FROM role_grants g
+                    WHERE g.operator_id = p.operator_id AND g.role = 'owner' AND g.revoked_at IS NULL
+                    ORDER BY g.granted_at LIMIT 1)
+             FROM properties p
+            WHERE p.address LIKE %s AND p.name <> %s""",
+        ("%(fictional)", STALE)).rowcount
+    conn.commit()
+    return changed
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--reset", action="store_true", help="wipe all app data first")
     ap.add_argument("--no-photos", action="store_true", help="skip photo upload (no object storage)")
     ap.add_argument("--refresh-demo", action="store_true",
                     help="rewrite the demo listings' descriptions; touches nothing else (no accounts, no photos)")
+    ap.add_argument("--confirm-demo", action="store_true",
+                    help="confirm the demo listings' beds (daily on QA); touches nothing else")
     a = ap.parse_args()
 
     require_startup_settings("seed")
@@ -1112,6 +1134,11 @@ def main() -> None:
                 if attempt == 29:
                     raise
                 time.sleep(1)
+
+    if a.confirm_demo:
+        with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:
+            print(f"seed: {confirm_demo(conn)} demo listings' beds confirmed.")
+        return
 
     if a.refresh_demo:
         with psycopg.connect(settings.database_url, row_factory=dict_row) as conn:

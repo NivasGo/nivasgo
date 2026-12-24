@@ -28,3 +28,24 @@ def test_refreshes_demo_listings_only(db, world):
 
     assert description(db, demo).startswith("Orchid House is co-living space for men and women in Madhapur")
     assert description(db, real) == "old dev text"  # a real owner's listing with the same name is never touched
+
+
+def confirmations(db, pid):
+    return db.execute("SELECT count(*) FROM vacancy_confirmations WHERE property_id = %s", (pid,)).fetchone()[0]
+
+
+def test_confirm_demo_confirms_demo_listings_only(db, world):
+    from scripts.seed import STALE, confirm_demo
+
+    demo = add_property(db, world["operator_id"], "Plot 13, Demo Street (fictional)")
+    real = add_property(db, world["operator_id"], "12-3-45, Road No. 2, Madhapur")
+    stale = add_property(db, world["operator_id"], "Plot 9, Demo Street (fictional)")
+    db.execute("UPDATE properties SET name = %s WHERE id = %s", (STALE, stale))
+    db.commit()
+
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as conn:
+        assert confirm_demo(conn) == 1
+
+    assert confirmations(db, demo) == 1
+    assert confirmations(db, real) == 0  # a real owner's listing is never confirmed for them
+    assert confirmations(db, stale) == 0  # the listing that is stale on purpose keeps showing the warning
