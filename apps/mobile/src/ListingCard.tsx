@@ -298,7 +298,12 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
           </View>
         )}
       </View>
-      <View style={{ padding: pad, gap: Math.round(pad / 3) }}>
+      <View
+        style={{
+          padding: short ? Math.round(pad * 0.75) : pad,
+          gap: Math.round(pad / (short ? 4 : 3)),
+        }}
+      >
         <View style={{ gap: 2 }}>
           {/* Kind and who, the rating and the safety score share a row (they wrap when short of room), so the
               name below gets the full width and a short name never wraps. */}
@@ -333,7 +338,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
         )}
         {short ? (
           // Every fact still shows, as one line that wraps: icons give way to " · " on a short screen.
-          <Txt size="small">
+          <Txt size="label">
             {[
               ...(transitShown ? [transitText(locale, transitShown)] : []),
               ...facts.map((f) => f.text),

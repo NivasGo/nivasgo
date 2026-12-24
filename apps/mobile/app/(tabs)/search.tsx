@@ -373,7 +373,10 @@ export default function Search() {
           data={items}
           keyExtractor={(c) => c.id}
           renderItem={({ item }) => <ResultCard card={item} fromName={page?.cardFrom} />}
-          contentContainerStyle={[s.list, { padding: pad, paddingBottom: pad * 2 }]}
+          contentContainerStyle={[
+            s.list,
+            { padding: pad, paddingTop: Math.round(pad / 2), paddingBottom: pad * 2 },
+          ]}
           ItemSeparatorComponent={() => <View style={{ height: pad }} />}
           ListHeaderComponent={
             editing ? (
