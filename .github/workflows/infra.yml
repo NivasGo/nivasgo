@@ -121,7 +121,7 @@ jobs:
           aws-region: ap-south-2
           role-session-name: infra-${{ github.run_id }}
 
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
         if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-refresh-demo' && inputs.task != 'qa-confirm-demo' && inputs.task != 'qa-test-emails' && inputs.task != 'qa-accounts'
         with:
           terraform_version: "~1.14.0"
