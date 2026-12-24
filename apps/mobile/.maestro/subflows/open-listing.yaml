@@ -3,6 +3,10 @@ appId: com.nivasgo.app.preview
 ---
 - tapOn:
     id: tab-search
+# The search form is one line until tapped.
+- tapOn:
+    id: search-summary
+    optional: true
 - tapOn:
     id: search-box
 - eraseText: 80

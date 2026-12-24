@@ -27,6 +27,7 @@ import {
   PixelRatio,
   Pressable,
   ScrollView,
+  Share,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -155,22 +156,40 @@ export default function ListingScreen() {
         <Txt weight="semibold" numberOfLines={1} style={{ flex: 1 }}>
           {l.name}
         </Txt>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={tr(shortlist.saved ? "shortlist.removeNamed" : "shortlist.addNamed", {
-            name: l.name,
-          })}
-          onPress={shortlist.toggle}
-          disabled={shortlist.busy}
-          style={s.square}
-        >
-          <Txt size="h3" tone={shortlist.saved ? "accent" : "ink"}>
-            {shortlist.saved ? "♥" : "♡"}
-          </Txt>
-        </Pressable>
       </View>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-        <Carousel listing={l} />
+        <Carousel listing={l}>
+          {/* Share and Shortlist: icons on the photo, 44dp tap areas. */}
+          <View style={s.onPhoto}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr("listing.share")}
+              onPress={() =>
+                void Share.share({
+                  message: `${process.env.EXPO_PUBLIC_WEB_URL ?? "https://nivasgo.in"}/listing/${l.slug}`,
+                  title: l.name,
+                })
+              }
+              style={s.round}
+              testID="listing-share"
+            >
+              <Icon name="share" size={20} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr(
+                shortlist.saved ? "shortlist.removeNamed" : "shortlist.addNamed",
+                { name: l.name },
+              )}
+              onPress={shortlist.toggle}
+              disabled={shortlist.busy}
+              style={s.round}
+              testID="listing-shortlist"
+            >
+              <Icon name="heart" size={20} tint={shortlist.saved ? color.accent : color.ink} />
+            </Pressable>
+          </View>
+        </Carousel>
 
         <View style={s.body}>
           <View style={{ gap: 6 }}>
@@ -185,6 +204,23 @@ export default function ListingScreen() {
                 <Txt size="label">{tr("verified")}</Txt>
               </View>
             )}
+            {l.reviews && (
+              <Txt>
+                <Txt tone="accent">★ </Txt>
+                {tr(l.reviews.count === 1 ? "review.ratingLineOne" : "review.ratingLine", {
+                  rating: l.reviews.rating.toFixed(1),
+                  count: l.reviews.count,
+                })}
+              </Txt>
+            )}
+            {l.rent_from_paise != null && (
+              <Txt size="label" tone="muted">
+                <Txt size="lead" weight="semibold">
+                  {tr("result.fromRent", { price: formatPaise(l.rent_from_paise) })}
+                </Txt>
+                {` ${tr("card.aMonth")}`}
+              </Txt>
+            )}
             <Txt tone="muted">
               {locality}, {city}
             </Txt>
@@ -195,15 +231,6 @@ export default function ListingScreen() {
                   {transitText(locale, l.transit[0])}
                 </Txt>
               </View>
-            )}
-            {l.reviews && (
-              <Txt>
-                <Txt tone="accent">★ </Txt>
-                {tr(l.reviews.count === 1 ? "review.ratingLineOne" : "review.ratingLine", {
-                  rating: l.reviews.rating.toFixed(1),
-                  count: l.reviews.count,
-                })}
-              </Txt>
             )}
             {l.fresh && bedsUpdated ? (
               <Txt weight="semibold" tone="available">
@@ -379,7 +406,7 @@ export default function ListingScreen() {
 }
 
 /** Photos one per screen width, swiped sideways, with "n / N" and Verified. */
-function Carousel({ listing: l }: { listing: ListingDetail }) {
+function Carousel({ listing: l, children }: { listing: ListingDetail; children?: ReactNode }) {
   const { tr } = useLocale();
   const { width } = useWindowDimensions();
   const [index, setIndex] = useState(0);
@@ -387,6 +414,7 @@ function Carousel({ listing: l }: { listing: ListingDetail }) {
     return (
       <View style={[s.noPhoto, { width }]}>
         <Txt tone="muted">{tr("card.noPhoto")}</Txt>
+        {children}
       </View>
     );
   return (
@@ -414,6 +442,7 @@ function Carousel({ listing: l }: { listing: ListingDetail }) {
           {`${index + 1} / ${l.photos.length}`}
         </Txt>
       </View>
+      {children}
     </View>
   );
 }
@@ -996,6 +1025,15 @@ const s = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 4,
     minHeight: 48,
+  },
+  onPhoto: { position: "absolute", top: 8, right: 8, flexDirection: "row", gap: 8 },
+  round: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: color.surface,
   },
   square: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   noPhoto: {

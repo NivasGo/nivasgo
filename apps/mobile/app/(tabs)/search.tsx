@@ -5,10 +5,17 @@ import {
   type ListingCard as Card,
   type Place,
 } from "@nivasgo/api-client";
-import { errorMessage, formatPaise, type MessageKey } from "@nivasgo/i18n";
+import { errorMessage, formatPaise, searchSummaryLine, type MessageKey } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { FlatList, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
+import {
+  FlatList,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { DatePicker } from "@/DatePicker";
 import { istToday, moveInQuickPicks } from "@/date-core";
 import { PlaceRow } from "@/PlaceRow";
@@ -88,6 +95,8 @@ export default function Search() {
   const fetchKey = `${qKey}|${tick}|${locale}`;
   const loading = doneKey !== fetchKey;
   const [sheet, setSheet] = useState<ChipSheet>(null);
+  // The search form is one line ("Hyderabad · Anyone · Any time · Any budget") that opens the box on a tap.
+  const [editing, setEditing] = useState(params.focus === "1");
 
   const cities = useApi(() => listCities({ client: publicApi }), "cities");
   const cityRow = cities.data?.find((c) => c.slug === query.city);
@@ -158,6 +167,7 @@ export default function Search() {
 
   const choose = (p: Place) => {
     setPlaces([]);
+    setEditing(false);
     if (p.kind === "listing" && p.slug) router.push(`/listing/${p.slug}`);
     else if (p.kind === "locality") apply({ locality: p.slug, landmark: undefined, q: undefined });
     else if (p.kind === "landmark") apply({ landmark: p.slug, locality: undefined, q: undefined });
@@ -209,6 +219,13 @@ export default function Search() {
       sort: from ? "distance" : query.sort === "distance" ? undefined : query.sort,
     });
 
+  const summaryLine = searchSummaryLine(locale, {
+    place: page?.anchor ?? query.q ?? cityName,
+    gender: query.gender,
+    moveIn: query.move_in,
+    rentMinPaise: query.rent_min_paise,
+    rentMaxPaise: query.rent_max_paise,
+  });
   const fromName = page?.from ?? null;
   const distanceFrom = (
     <DistanceFrom city={query.city} current={query} fromName={fromName} onChange={setFrom} />
@@ -217,39 +234,58 @@ export default function Search() {
   return (
     <SafeAreaView style={s.screen} edges={["left", "right"]}>
       <View style={[s.header, { paddingHorizontal: pad, paddingVertical: m.sm, gap: m.sm }]}>
-        {/* The same search bar as the home page, with just its Where segment: type, or pick a suggestion. A tap
+        {editing ? (
+          /* The same search bar as the home page, with just its Where segment: type, or pick a suggestion. A tap
             selects the whole query (the box is narrow, so a tap would otherwise land mid-word). No autocorrect:
-            place names aren't dictionary words. */}
-        <SearchBar testID="search-bar">
-          <SearchSegment label={tr("home.search.where")}>
-            <TextInput
-              {...TEXT_SCALING}
-              value={text}
-              selectTextOnFocus
-              autoCorrect={false}
-              autoComplete="off"
-              onChangeText={(v) => {
-                setText(v);
-                if (v.trim().length < 2) setPlaces([]);
-              }}
-              autoFocus={params.focus === "1"}
-              placeholder={tr("search.boxShort")}
-              placeholderTextColor={color["ink-muted"]}
-              accessibilityLabel={tr("search.box")}
-              returnKeyType="search"
-              onSubmitEditing={(e) => {
-                const q = e.nativeEvent.text.trim();
-                setText(q);
-                setPlaces([]);
-                apply({ q: q || undefined, locality: undefined, landmark: undefined });
-              }}
-              // No fixed line height in a text field: Android clips Telugu vowel signs at the top when the font is large.
-              style={[type(locale, "regular", "value"), { lineHeight: undefined }, s.input]}
-              maxLength={80}
-              testID="search-box"
-            />
-          </SearchSegment>
-        </SearchBar>
+            place names aren't dictionary words. */
+          <SearchBar testID="search-bar">
+            <SearchSegment label={tr("home.search.where")}>
+              <TextInput
+                {...TEXT_SCALING}
+                value={text}
+                selectTextOnFocus
+                autoCorrect={false}
+                autoComplete="off"
+                onChangeText={(v) => {
+                  setText(v);
+                  if (v.trim().length < 2) setPlaces([]);
+                }}
+                autoFocus
+                placeholder={tr("search.boxShort")}
+                placeholderTextColor={color["ink-muted"]}
+                accessibilityLabel={tr("search.box")}
+                returnKeyType="search"
+                onSubmitEditing={(e) => {
+                  const q = e.nativeEvent.text.trim();
+                  setText(q);
+                  setPlaces([]);
+                  setEditing(false);
+                  apply({ q: q || undefined, locality: undefined, landmark: undefined });
+                }}
+                // No fixed line height in a text field: Android clips Telugu vowel signs at the top when the font is large.
+                style={[type(locale, "regular", "value"), { lineHeight: undefined }, s.input]}
+                maxLength={80}
+                testID="search-box"
+              />
+            </SearchSegment>
+          </SearchBar>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${summaryLine}. ${tr("search.edit")}`}
+            onPress={() => setEditing(true)}
+            style={[s.summary, { minHeight: m.field, paddingHorizontal: m.md, gap: m.sm }]}
+            testID="search-summary"
+          >
+            <Icon name="search" size={18} />
+            <Txt size="small" style={s.grow}>
+              {summaryLine}
+            </Txt>
+            <Txt size="small" weight="semibold">
+              {tr("search.edit")}
+            </Txt>
+          </Pressable>
+        )}
         {places.length > 0 && (
           <View style={s.suggestions} accessibilityRole="list">
             {places.map((p) => (
@@ -299,8 +335,7 @@ export default function Search() {
           {!fromName && distanceFrom}
           <FilterChip
             chevron
-            label={tr("sort.short")}
-            count={query.sort ? 1 : 0}
+            label={`${tr("sort.short")}: ${tr(`sort.chip.${query.sort ?? "relevance"}` as MessageKey)}`}
             accessibilityLabel={tr("sort.label")}
             onPress={() => setSheet("sort")}
           />
@@ -598,6 +633,14 @@ const s = StyleSheet.create({
     backgroundColor: color.surface,
     borderBottomWidth: 1,
     borderBottomColor: color.line,
+  },
+  summary: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: color["line-input"],
+    borderRadius: tokens.radius.search,
+    backgroundColor: color.surface,
   },
   input: { color: color.ink, padding: 0, minHeight: tokens.layout.grid * 3 },
   suggestions: {

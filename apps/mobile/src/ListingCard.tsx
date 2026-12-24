@@ -13,7 +13,14 @@ import {
 import { router } from "expo-router";
 import { Image, PixelRatio, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Icon, type IconName } from "@/Icon";
-import { SHORT_HEIGHT, coverHeight, linesFor, pagePadding, SHRINK_TO } from "@/layout-core";
+import {
+  SHORT_HEIGHT,
+  coverHeight,
+  linesFor,
+  pagePadding,
+  priceFitsOneLine,
+  SHRINK_TO,
+} from "@/layout-core";
 import { acText, transitText, typeWho } from "@/listing-text";
 import { useLocale } from "@/locale";
 import { pickPhotoUrl } from "@/photo-core";
@@ -21,14 +28,6 @@ import { color, font, tokens } from "@/theme";
 import { Txt } from "@/ui";
 
 export { typeWho };
-
-/** "From ₹6,000 per bed / month, meals included" as one string (to judge whether it fits a line). */
-function priceLine(locale: Locale, card: Card, from: boolean): string {
-  const price = formatPaise(card.rent_from_paise ?? 0);
-  return `${from ? t(locale, "result.fromRent", { price }) : price} ${t(locale, "card.aMonth")}${
-    from && card.food_included ? `, ${t(locale, "result.mealsIncluded")}` : ""
-  }`;
-}
 
 function ratingLine(locale: Locale, card: Pick<Card, "rating" | "review_count">): string | null {
   if (card.rating == null || !card.review_count) return null;
@@ -157,26 +156,41 @@ function Bottom({
   /** Right under the name on a short screen: no rule above, no extra space. */
   tight?: boolean;
 }) {
-  const priceText = card.rent_from_paise != null ? priceLine(locale, card, from) : "";
-  const lines = linesFor(priceText, locale, font(locale, "regular", "small").fontSize, room);
+  const { fontScale } = useWindowDimensions();
+  const price =
+    card.rent_from_paise != null
+      ? from
+        ? t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })
+        : formatPaise(card.rent_from_paise)
+      : "";
+  // "per bed / month · Meals included": smaller type after the bold price.
+  const note = `${t(locale, "card.aMonth")}${
+    from && card.food_included ? ` · ${t(locale, "result.mealsIncludedCap")}` : ""
+  }`;
+  const oneLine = priceFitsOneLine(
+    price,
+    note,
+    locale,
+    font(locale, "semibold", "lead").fontSize,
+    font(locale, "regular", "label").fontSize,
+    room,
+    fontScale,
+  );
   return (
     <View style={[s.bottom, from && !tight && s.rule, tight && { paddingTop: 0 }]}>
       {card.rent_from_paise != null && (
         <Txt
-          size="small"
+          size="label"
           tone="muted"
           style={s.fullRow}
-          numberOfLines={lines}
-          adjustsFontSizeToFit={lines === 1}
+          numberOfLines={oneLine ? 1 : undefined}
+          adjustsFontSizeToFit={oneLine}
           minimumFontScale={SHRINK_TO}
         >
           <Txt size="lead" weight="semibold" style={s.price}>
-            {from
-              ? t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })
-              : formatPaise(card.rent_from_paise)}
+            {price}
           </Txt>
-          {` ${t(locale, "card.aMonth")}`}
-          {from && card.food_included ? `, ${t(locale, "result.mealsIncluded")}` : ""}
+          {` ${note}`}
         </Txt>
       )}
       <Txt size="small">

@@ -60,7 +60,8 @@ export type IconName =
   | "chevron-down"
   | "globe"
   | "mobile"
-  | "copy";
+  | "copy"
+  | "share";
 
 const PATHS: Record<IconName, ReactNode> = {
   all: <Path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
@@ -177,6 +178,7 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
   list: <Path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />,
   chart: <Path d="M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6" />,
+  share: <Path d="M12 15V3m0 0L8 7m4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />,
   heart: <Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />,
   star: <Path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9L12 3Z" />,
   menu: <Path d="M4 6h16M4 12h16M4 18h16" />,

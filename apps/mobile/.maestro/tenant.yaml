@@ -113,6 +113,10 @@ env:
 # Search results: filter by type (the Type chip's sheet), then open a PG from the result cards.
 - tapOn:
     id: tab-search
+# The search form is one line until tapped.
+- tapOn:
+    id: search-summary
+    optional: true
 - tapOn:
     id: search-box
 - eraseText: 80

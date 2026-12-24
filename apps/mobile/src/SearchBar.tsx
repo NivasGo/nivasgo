@@ -63,12 +63,27 @@ export function SearchBar({
       ]}
     >
       <View style={row ? s.segmentsRow : s.segmentsStack}>
-        {items.map((c, i) => (
-          <Fragment key={i}>
-            {i > 0 && <View style={row ? s.vDivider : s.hDivider} />}
-            <View style={row ? { flex: i === 0 ? 1.4 : 1 } : undefined}>{c}</View>
-          </Fragment>
-        ))}
+        {!row && items.length === 4 ? (
+          // Phones: Where, then Who's staying and Move in side by side, then Budget: three rows, not four.
+          <>
+            {items[0]}
+            <View style={s.hDivider} />
+            <View style={s.pair}>
+              <View style={s.half}>{items[1]}</View>
+              <View style={s.vDividerFull} />
+              <View style={s.half}>{items[2]}</View>
+            </View>
+            <View style={s.hDivider} />
+            {items[3]}
+          </>
+        ) : (
+          items.map((c, i) => (
+            <Fragment key={i}>
+              {i > 0 && <View style={row ? s.vDivider : s.hDivider} />}
+              <View style={row ? { flex: i === 0 ? 1.4 : 1 } : undefined}>{c}</View>
+            </Fragment>
+          ))
+        )}
       </View>
       {button && (
         <View style={!row ? { paddingHorizontal: m.md } : { marginLeft: m.xs }}>{button}</View>
@@ -120,6 +135,9 @@ const s = StyleSheet.create({
   rowBar: { flexDirection: "row", alignItems: "center" },
   segmentsRow: { flex: 1, flexDirection: "row", alignItems: "stretch" },
   segmentsStack: { flexDirection: "column" },
+  pair: { flexDirection: "row", alignItems: "stretch" },
+  half: { flex: 1, minWidth: 0 },
+  vDividerFull: { width: 1, backgroundColor: color.line },
   hDivider: { height: 1, backgroundColor: color.line },
   vDivider: { width: 1, backgroundColor: color.line, marginVertical: 8 },
   button: {
