@@ -156,6 +156,7 @@ export function DistanceFrom({
   const alreadySaved = saved?.some(isCurrent) ?? false;
 
   const [locating, setLocating] = useState(false);
+  const [pos, setPos] = useState<{ top: number; left: number } | undefined>();
   const locateMe = async () => {
     setError(null);
     setLocating(true);
@@ -240,7 +241,10 @@ export function DistanceFrom({
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          setPos(anchor());
+          setOpen(!open);
+        }}
         className="filter-chip"
       >
         <Icon name="pin" size={16} />
@@ -256,7 +260,7 @@ export function DistanceFrom({
           <div
             id={id}
             ref={panel}
-            style={anchor()}
+            style={pos}
             className="fixed inset-x-0 bottom-0 z-50 flex max-h-[80dvh] flex-col gap-2 overflow-y-auto rounded-t-panel bg-surface p-sp-md pb-sp-xl shadow-float md:inset-x-auto md:bottom-auto md:max-h-[70dvh] md:w-[22rem] md:rounded-card md:border md:border-line md:p-3 md:pb-3"
           >
             {saved && saved.length > 0 && (

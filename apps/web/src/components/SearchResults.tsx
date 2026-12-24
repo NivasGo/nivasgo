@@ -1,10 +1,4 @@
-import {
-  listCities,
-  listLocalities,
-  problemCode,
-  searchListings,
-  type ListingCard,
-} from "@nivasgo/api-client";
+import { listLocalities, problemCode, searchListings, type ListingCard } from "@nivasgo/api-client";
 import { errorMessage, t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -52,18 +46,11 @@ export async function SearchResults({
   after?: (items: ListingCard[]) => ReactNode;
 }) {
   const client = publicClient();
-  const [{ data, error }, saved, places, cities] = await Promise.all([
+  const [{ data, error }, saved, places] = await Promise.all([
     searchListings({ client, query: view === "map" ? { ...query, limit: 100 } : query }),
     savedIds(),
     savedPlaces(),
-    listCities({ client: publicClient(3600) }),
   ]);
-  const cityRow = cities.data?.find((c) => c.slug === query.city);
-  const cityName = cityRow
-    ? locale === "te" && cityRow.name_te
-      ? cityRow.name_te
-      : cityRow.name
-    : "";
   const code = data ? null : problemCode(error);
   if (strict && (code === "city_not_found" || code === "locality_not_found")) notFound();
 
