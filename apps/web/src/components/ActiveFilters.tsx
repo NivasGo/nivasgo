@@ -96,7 +96,7 @@ export function ActiveFilters({
           key={c.href + c.label}
           href={c.href}
           aria-label={tr("filters.remove", { filter: c.label })}
-          className="flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-chip border border-line-input md:h-9 bg-surface pl-3.5 pr-2.5 text-small font-medium text-ink no-underline hover:bg-surface-subtle"
+          className="filter-chip pr-sp-sm"
         >
           {c.label}
           <svg
@@ -114,7 +114,7 @@ export function ActiveFilters({
       ))}
       <Link
         href={searchHref({ city: query.city, sort: query.sort })}
-        className="flex min-h-11 shrink-0 items-center whitespace-nowrap px-2 text-small font-semibold text-ink md:min-h-9"
+        className="relative flex shrink-0 items-center whitespace-nowrap px-2 text-small font-semibold text-ink before:absolute before:-inset-y-3 before:inset-x-0 before:content-['']"
       >
         {tr("filters.clear")}
       </Link>

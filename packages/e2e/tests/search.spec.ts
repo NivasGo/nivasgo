@@ -246,7 +246,7 @@ test.describe("phone (360px)", () => {
       .click();
     await expect(page).toHaveURL(/verified=1/);
     await expect(
-      page.getByRole("button", { name: en("filters.count", { count: 1 }), exact: true }),
+      page.getByRole("button", { name: `${en("chip.more")} · 1`, exact: true }),
     ).toBeVisible();
 
     await page.locator("main article h2 a").first().click();

@@ -125,6 +125,17 @@ async function audit(page: Page, size: Size): Promise<string[]> {
           const label = el.closest("label");
           if (label && el.tagName !== "A" && el.tagName !== "BUTTON")
             box = label.getBoundingClientRect();
+          // A field inside its box (label above, value below) counts by the whole box: a tap anywhere there focuses it.
+          const fieldBox = el.closest(".field-box, .field-seg");
+          if (fieldBox && el.tagName !== "A" && el.tagName !== "BUTTON")
+            box = fieldBox.getBoundingClientRect();
+          // A chip or small button keeps a small look and gets its 44px tap area from a ::before layer (docs/design/README.md).
+          const pseudo = getComputedStyle(el.closest(".filter-chip") ?? el, "::before");
+          if (pseudo.position === "absolute" && pseudo.content !== "none") {
+            const h = parseFloat(pseudo.height) || 0;
+            const w = parseFloat(pseudo.width) || 0;
+            box = new DOMRect(box.x, box.y, Math.max(box.width, w), Math.max(box.height, h));
+          }
           const type = el.getAttribute("type");
           if ((type === "checkbox" || type === "radio") && !label && el.parentElement)
             box = el.parentElement.getBoundingClientRect();

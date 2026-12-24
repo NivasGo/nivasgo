@@ -1,4 +1,6 @@
 import type { Locale } from "@nivasgo/i18n";
+import { tokens } from "@nivasgo/ui-tokens";
+import { scaleAt } from "./type-core";
 
 /**
  * Sizes that follow the screen (pure, so they are unit-tested): a card's photo from the room the window leaves,
@@ -100,4 +102,21 @@ const FACT_CELL = 160;
 /** Columns for the listing's key-facts box: as many cells as fit (1 to 3), fewer as the phone's font grows. */
 export function factColumns(width: number, fontScale = 1): number {
   return clamp(Math.floor(width / (FACT_CELL * Math.max(fontScale, 1))), 1, 3);
+}
+
+/**
+ * Spacing steps (xs to xl) and control heights (field, chip, button) in dp for a window width: each is a [min, max]
+ * pair in tokens.json that follows the screen like the type does (and like the web's clamp() values). Components take
+ * their paddings, gaps and minimum heights from here, never a fixed number.
+ */
+export type Metrics = {
+  [K in keyof typeof tokens.space | keyof typeof tokens.control]: number;
+};
+export function metricsAt(width: number): Metrics {
+  const out: Record<string, number> = {};
+  for (const [k, [min, max]] of Object.entries(tokens.space))
+    out[k] = Math.round(scaleAt(min, max, width));
+  for (const [k, [min, max]] of Object.entries(tokens.control))
+    out[k] = Math.round(scaleAt(min, max, width));
+  return out as Metrics;
 }

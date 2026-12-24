@@ -2,12 +2,12 @@
 
 import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useEffect, useId, useState } from "react";
+import { Field } from "@/components/Field";
 
 /** Shared pieces of the log in, sign up, finish and guest forms (tokens only, 44px+ targets). */
 export const ui = {
-  input:
-    "h-12 w-full rounded-control border border-line-input bg-surface px-3.5 text-body text-ink placeholder:text-ink-subtle disabled:bg-surface-subtle",
-  label: "flex flex-col gap-1.5 text-label text-ink",
+  input: "field-control",
+  label: "field-box",
   primary:
     "h-12 w-full rounded-chip bg-ink px-5 text-body font-semibold text-surface hover:bg-ink-hover disabled:bg-surface-subtle disabled:text-ink-muted",
   secondary:
@@ -64,37 +64,28 @@ export function MobileField({
   disabled?: boolean;
   error?: string | null;
 }) {
-  const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-label text-ink">
-        {t(locale, label)}
-      </label>
-      <span
-        className={`flex h-12 items-stretch overflow-hidden rounded-control border bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus ${
-          error ? "border-danger" : "border-line-input"
-        } ${disabled ? "bg-surface-subtle" : ""}`}
-      >
-        <span className="flex items-center border-r border-line px-3.5 text-body font-medium text-ink">
-          +91
+    <Field label={t(locale, label)} error={error}>
+      {(id) => (
+        <span className="flex items-center gap-sp-sm">
+          <span className="text-value font-medium text-ink">+91</span>
+          <input
+            id={id}
+            className="field-control"
+            inputMode="tel"
+            autoComplete="tel-national"
+            maxLength={14}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="90004 43210"
+            disabled={disabled}
+            aria-invalid={!!error}
+            aria-describedby={error ? `${id}-e` : undefined}
+            required
+          />
         </span>
-        <input
-          id={id}
-          className="min-w-0 flex-1 bg-transparent px-3.5 text-body text-ink outline-none placeholder:text-ink-subtle"
-          inputMode="tel"
-          autoComplete="tel-national"
-          maxLength={14}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="90004 43210"
-          disabled={disabled}
-          aria-invalid={!!error}
-          aria-describedby={error ? `${id}-e` : undefined}
-          required
-        />
-      </span>
-      <FieldError id={`${id}-e`} message={error} />
-    </div>
+      )}
+    </Field>
   );
 }
 
@@ -120,28 +111,25 @@ export function EmailField({
   disabled?: boolean;
   error?: string | null;
 }) {
-  const id = useId();
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-label text-ink">
-        {t(locale, label)}
-      </label>
-      <input
-        id={id}
-        className={`${ui.input} ${error ? "border-danger" : ""}`}
-        type="email"
-        inputMode="email"
-        autoComplete="email"
-        maxLength={254}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        disabled={disabled}
-        required={required}
-        aria-invalid={!!error}
-        aria-describedby={error ? `${id}-e` : undefined}
-      />
-      <FieldError id={`${id}-e`} message={error} />
-    </div>
+    <Field label={t(locale, label)} error={error}>
+      {(id) => (
+        <input
+          id={id}
+          className="field-control"
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          maxLength={254}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          disabled={disabled}
+          required={required}
+          aria-invalid={!!error}
+          aria-describedby={error ? `${id}-e` : undefined}
+        />
+      )}
+    </Field>
   );
 }
 
@@ -157,11 +145,11 @@ export function NameField({
   error?: string | null;
 }) {
   return (
-    <div className="flex flex-col gap-1">
-      <label className={ui.label}>
-        {t(locale, "signup.name")}
+    <Field label={t(locale, "signup.name")} error={error}>
+      {(id) => (
         <input
-          className={ui.input}
+          id={id}
+          className="field-control"
           autoComplete="name"
           minLength={2}
           maxLength={80}
@@ -169,9 +157,8 @@ export function NameField({
           onChange={(e) => onChange(e.target.value)}
           required
         />
-      </label>
-      <FieldError message={error} />
-    </div>
+      )}
+    </Field>
   );
 }
 
@@ -437,36 +424,38 @@ export function PasswordField({
   help?: MessageKey;
 }) {
   const [shown, setShown] = useState(false);
-  const id = useId();
   const hint = isNew ? strengthHint(value) : null;
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-label text-ink">
-        {t(locale, label)}
-      </label>
       {help && <p className="text-small text-ink-muted">{t(locale, help)}</p>}
-      <span className="relative block">
-        <input
-          id={id}
-          className={`${ui.input} min-w-0 flex-1 pr-20`}
-          type={shown ? "text" : "password"}
-          autoComplete={isNew ? "new-password" : "current-password"}
-          maxLength={128}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          required={required}
-        />
-        <button
-          type="button"
-          className="absolute right-1 top-1 h-11 px-3.5 text-small font-semibold text-ink"
-          aria-pressed={shown}
-          onClick={() => setShown(!shown)}
-        >
-          {t(locale, shown ? "password.hide" : "password.show")}
-        </button>
-      </span>
+      <Field
+        label={t(locale, label)}
+        suffix={
+          <button
+            type="button"
+            className="relative shrink-0 px-1 text-small font-semibold text-ink before:absolute before:-inset-y-3 before:-inset-x-1 before:content-['']"
+            aria-pressed={shown}
+            onClick={() => setShown(!shown)}
+          >
+            {t(locale, shown ? "password.hide" : "password.show")}
+          </button>
+        }
+      >
+        {(id) => (
+          <input
+            id={id}
+            className="field-control"
+            type={shown ? "text" : "password"}
+            autoComplete={isNew ? "new-password" : "current-password"}
+            maxLength={128}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            required={required}
+          />
+        )}
+      </Field>
       {isNew && (
-        <p className="text-small text-ink-muted" aria-live="polite">
+        <p className="px-sp-md text-small text-ink-muted" aria-live="polite">
           {t(locale, hint ?? "password.rules")}
         </p>
       )}

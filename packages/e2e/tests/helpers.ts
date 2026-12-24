@@ -236,7 +236,7 @@ export async function confirmWomenOnly(page: Page): Promise<void> {
   if (await box.count()) await box.check();
 }
 
-/** Below 768px the search box and filter chips sit behind one "Filters" button; open it. */
+/** Below 768px the search bar folds into one summary row (the chips stay visible); open it. */
 export async function openPhoneFilters(page: Page): Promise<void> {
-  await page.getByRole("button", { name: new RegExp(`^${en("filters.title")}`) }).click();
+  await page.getByTestId("search-summary").click();
 }

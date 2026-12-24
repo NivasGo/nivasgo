@@ -25,7 +25,6 @@ import {
   ScrollView,
   StyleSheet,
   Switch,
-  TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -41,7 +40,7 @@ import { pickPhotoUrl } from "@/photo-core";
 import { firstOpenRoom, roomKey } from "@/search-core";
 import { Sheet } from "@/Sheet";
 import { useSession } from "@/session";
-import { color, font, tokens, TEXT_SCALING } from "@/theme";
+import { color, tokens } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
 const istDay = (iso: string) =>
@@ -301,7 +300,6 @@ export default function RequestScreen() {
 
   const roomText = (r: (typeof bookable)[number]) =>
     `${r.sharing === 1 ? tr("sharing.single") : tr("sharing.n", { n: r.sharing })} · ${r.ac ? tr("room.ac") : tr("room.nonAc")} · ${r.attached_bath ? tr("room.attachedBath") : tr("room.commonBath")}${r.shares_description && r.floors?.length ? ` · ${floorText(locale, r.floors)}` : ""} · ${formatPaise(r.rent_paise)}`;
-  const input = [font(locale, "regular", "body"), s.input];
 
   return (
     <SafeAreaView style={s.screen} edges={["left", "right"]}>
@@ -372,15 +370,13 @@ export default function RequestScreen() {
                   />
                 </View>
               )}
-              <TextInput
-                {...TEXT_SCALING}
+              <Field
+                label="visit.note"
                 value={note}
                 onChangeText={setNote}
-                placeholder={tr("visit.note")}
-                placeholderTextColor={color["ink-muted"]}
-                style={input}
                 maxLength={300}
                 multiline
+                style={{ minHeight: tokens.layout.grid * 8, textAlignVertical: "top" }}
               />
               <Txt size="small" tone="muted">
                 {tr("visit.replyInfo", { hours: slotsQ.data?.respond_hours ?? 12 })}
@@ -421,13 +417,10 @@ export default function RequestScreen() {
                 />
               ))}
             </View>
-            <TextInput
-              {...TEXT_SCALING}
+            <Field
+              label="book.occupation"
               value={occupation}
               onChangeText={setOccupation}
-              placeholder={tr("book.occupation")}
-              placeholderTextColor={color["ink-muted"]}
-              style={input}
               maxLength={60}
             />
             {chosen && (
@@ -475,16 +468,7 @@ export default function RequestScreen() {
           </View>
         )}
         {user && !user.name && (
-          <TextInput
-            {...TEXT_SCALING}
-            value={name}
-            onChangeText={setName}
-            placeholder={tr("request.yourName")}
-            placeholderTextColor={color["ink-muted"]}
-            style={input}
-            maxLength={80}
-            accessibilityLabel={tr("request.yourName")}
-          />
+          <Field label="request.yourName" value={name} onChangeText={setName} maxLength={80} />
         )}
         {error && (
           <Txt tone="danger" accessibilityRole="alert">
@@ -522,14 +506,6 @@ const s = StyleSheet.create({
   },
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   switchRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
-  input: {
-    minHeight: 48,
-    borderWidth: 1,
-    borderColor: color["line-input"],
-    borderRadius: tokens.radius.control,
-    paddingHorizontal: 12,
-    color: color.ink,
-  },
   summary: {
     backgroundColor: color["surface-subtle"],
     borderRadius: tokens.radius.control,

@@ -48,7 +48,7 @@ export async function SiteHeader({
       <CityPicker cities={options} current={city} label={t(locale, "city.change")} />
     ) : null;
   const navLink =
-    "flex min-h-11 items-center font-medium text-ink no-underline hover:text-ink-hover";
+    "flex min-h-11 items-center text-small font-medium text-ink no-underline hover:text-ink-hover";
 
   // A signed-in cue on every screen size: "Hi, Anil" opens the account page.
   const firstName = user?.name?.trim().split(/\s+/)[0];
@@ -66,10 +66,10 @@ export async function SiteHeader({
       <form action={logoutAction} className="flex items-center gap-1">
         {marker && <ShortlistSync />}
         {marker && hiChip}
-        <Link href="/bookings" className={`${navLink} whitespace-nowrap px-3`}>
+        <Link href="/bookings" className={`${navLink} whitespace-nowrap px-2`}>
           {t(locale, "bookingsAndVisits")}
         </Link>
-        <Link href="/account" className={`${navLink} whitespace-nowrap px-3`}>
+        <Link href="/account" className={`${navLink} whitespace-nowrap px-2`}>
           {t(locale, "account.title")}
         </Link>
         {marker && (
@@ -79,7 +79,7 @@ export async function SiteHeader({
         )}
         <button
           type="submit"
-          className="h-11 whitespace-nowrap rounded-chip border border-line-input px-4 font-medium text-ink hover:bg-surface-subtle"
+          className="h-11 whitespace-nowrap rounded-chip border border-line-input px-4 text-small font-medium text-ink hover:bg-surface-subtle"
         >
           {t(locale, "logout")}
         </button>
@@ -107,15 +107,19 @@ export async function SiteHeader({
         >
           {t(locale, "nav.skipToContent")}
         </a>
-        <div className="page flex h-header items-center gap-4">
-          <Link href="/" className="flex min-h-11 items-center no-underline" aria-label="NivasGo">
+        <div className="page flex h-header items-center gap-3 2xl:gap-4">
+          <Link
+            href="/"
+            className="flex min-h-11 min-w-24 items-center no-underline"
+            aria-label="NivasGo"
+          >
             <Logo />
           </Link>
           <span className="hidden nav:block">{cityPicker}</span>
           {children}
           <nav
             aria-label={t(locale, "nav.main")}
-            className="ml-auto hidden items-center gap-6 whitespace-nowrap nav:flex"
+            className="ml-auto hidden items-center gap-4 whitespace-nowrap nav:flex 2xl:gap-6"
           >
             {nav.map((n) => (
               <Link key={n.href} href={n.href} className={navLink}>

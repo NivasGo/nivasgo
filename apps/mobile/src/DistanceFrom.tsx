@@ -13,13 +13,14 @@ import * as Location from "expo-location";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
 import { publicApi, useApi } from "@/data";
+import { FilterChip } from "@/FilterChip";
 import { Icon } from "@/Icon";
 import { placeName } from "@/listing-text";
 import { useLocale } from "@/locale";
 import { nearestLocality, type SearchQuery } from "@/search-core";
 import { useSession } from "@/session";
 import { Sheet } from "@/Sheet";
-import { color, font, tokens, TEXT_SCALING } from "@/theme";
+import { color, font, tokens, TEXT_SCALING, useMetrics } from "@/theme";
 import { Txt } from "@/ui";
 
 /** The "Distance from" part of the query: a locality or landmark slug, or a point (3 decimals) with its name. */
@@ -51,6 +52,7 @@ export function DistanceFrom({
 }) {
   const { locale, tr } = useLocale();
   const { width } = useWindowDimensions();
+  const m = useMetrics();
   const { user, withAuth } = useSession();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -157,7 +159,7 @@ export function DistanceFrom({
   return (
     <>
       {fromName ? (
-        <View style={[s.pill, s.pillSet]}>
+        <View style={[s.pill, s.pillSet, { height: m.chip, paddingLeft: m.md }]}>
           {/* The name ends with "…" when long; tapping it opens the sheet, which shows it in full. */}
           <Pressable
             accessibilityRole="button"
@@ -165,12 +167,17 @@ export function DistanceFrom({
             onPress={() => setOpen(true)}
             style={s.pillMain}
           >
-            <Icon name="pin" size={16} />
-            <Txt size="small" style={{ flexShrink: 1, maxWidth: width * 0.5 }} numberOfLines={1}>
-              <Txt size="small" tone="muted">
+            <Icon name="pin" size={14} tint={color.surface} />
+            <Txt
+              size="small"
+              tone="onPrimary"
+              style={{ flexShrink: 1, maxWidth: width * 0.5 }}
+              numberOfLines={1}
+            >
+              <Txt size="small" tone="onPrimary">
                 {`${tr("distFrom.short")}: `}
               </Txt>
-              <Txt size="small" weight="semibold">
+              <Txt size="small" weight="semibold" tone="onPrimary">
                 {fromName}
               </Txt>
             </Txt>
@@ -183,13 +190,18 @@ export function DistanceFrom({
               style={s.save}
               testID="distance-from-save"
             >
-              <Txt size="small" weight="semibold" style={{ textDecorationLine: "underline" }}>
+              <Txt
+                size="small"
+                weight="semibold"
+                tone="onPrimary"
+                style={{ textDecorationLine: "underline" }}
+              >
                 {tr("distFrom.save")}
               </Txt>
             </Pressable>
           )}
           {user && alreadySaved && (
-            <Txt size="small" tone="muted" testID="distance-from-saved">
+            <Txt size="small" tone="onPrimary" testID="distance-from-saved">
               {tr("distFrom.saved")}
             </Txt>
           )}
@@ -199,23 +211,20 @@ export function DistanceFrom({
             onPress={() => onChange(null)}
             style={s.x}
           >
-            <Txt weight="semibold">✕</Txt>
+            <Txt weight="semibold" tone="onPrimary">
+              ✕
+            </Txt>
           </Pressable>
         </View>
       ) : (
-        <Pressable
-          accessibilityRole="button"
+        <FilterChip
+          chevron
+          label={tr("distFrom.short")}
           accessibilityLabel={tr("distFrom.label")}
+          icon={(tint) => <Icon name="pin" size={14} tint={tint} />}
           onPress={() => setOpen(true)}
-          style={[s.pill, s.pillAdd]}
           testID="distance-from"
-        >
-          <Icon name="pin" size={16} />
-          {/* The short word fits the chip row; the sheet carries the full "Distance from". */}
-          <Txt size="small" weight="semibold" numberOfLines={1}>
-            {tr("distFrom.short")}
-          </Txt>
-        </Pressable>
+        />
       )}
       {saveError && (
         <Txt size="small" tone="danger" accessibilityRole="alert">
@@ -306,28 +315,30 @@ export function DistanceFrom({
 
 const s = StyleSheet.create({
   pill: {
-    minHeight: tokens.touchTarget,
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingLeft: 14,
     borderRadius: tokens.radius.chip,
     borderWidth: 1,
-    backgroundColor: color.surface,
   },
-  pillAdd: { borderStyle: "dashed", borderColor: color["line-input"], paddingRight: 14 },
-  pillSet: { borderColor: color.ink },
+  pillSet: { borderColor: color.ink, backgroundColor: color.ink },
   pillMain: {
     flexShrink: 1,
-    minHeight: tokens.touchTarget,
+    alignSelf: "stretch",
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
   },
-  save: { minHeight: tokens.touchTarget, justifyContent: "center", paddingHorizontal: 6 },
+  save: {
+    minHeight: tokens.touchTarget,
+    justifyContent: "center",
+    paddingHorizontal: 6,
+    marginVertical: -8,
+  },
   x: {
     width: tokens.touchTarget,
     height: tokens.touchTarget,
+    marginVertical: -8,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -336,7 +347,7 @@ const s = StyleSheet.create({
     minHeight: 48,
     borderWidth: 1,
     borderColor: color["line-input"],
-    borderRadius: tokens.radius.control,
+    borderRadius: tokens.radius.field,
     paddingHorizontal: 14,
     color: color.ink,
   },

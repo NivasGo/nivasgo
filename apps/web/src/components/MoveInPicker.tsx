@@ -11,7 +11,7 @@ type Props = Omit<ComponentProps<typeof DateField>, "onChange" | "value" | "min"
   /** Earliest day, default today (India). */
   min?: string;
   /**
-   * From the lg breakpoint, show the quick picks as a panel under the field while it has focus instead of a row
+   * Show the quick picks as a panel under the field while it has focus instead of a row
    * below it (the home search card, where a row of chips would push the trust strip below a 768px fold).
    */
   floatingPicks?: boolean;
@@ -36,8 +36,8 @@ export function MoveInPicker({
     ([, day]) => day >= from && (!max || day <= max),
   );
   return (
-    <div className={`flex min-w-0 flex-col gap-2 ${floatingPicks ? "group relative" : ""}`}>
-      <div className="flex gap-2">
+    <div className={`flex min-w-0 flex-col gap-sp-sm ${floatingPicks ? "group relative" : ""}`}>
+      <div className="flex items-center gap-sp-xs">
         <div className="flex min-w-0 flex-1 flex-col">
           <DateField
             {...field}
@@ -59,12 +59,12 @@ export function MoveInPicker({
             if (typeof input.showPicker === "function") input.showPicker();
             else input.click();
           }}
-          className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-line-input bg-surface hover:bg-surface-subtle"
+          className="relative flex size-6 shrink-0 items-center justify-center text-ink-muted before:absolute before:-inset-3 before:content-[''] hover:text-ink"
         >
           <svg
             viewBox="0 0 24 24"
-            width="20"
-            height="20"
+            width="18"
+            height="18"
             fill="none"
             stroke="currentColor"
             strokeWidth="1.8"
@@ -87,9 +87,9 @@ export function MoveInPicker({
         </button>
       </div>
       <div
-        className={`flex flex-wrap gap-2 ${
+        className={`flex flex-wrap gap-sp-sm ${
           floatingPicks
-            ? "lg:invisible lg:absolute lg:left-0 lg:top-full lg:z-10 lg:mt-1 lg:w-max lg:max-w-[min(24rem,90vw)] lg:rounded-card lg:border lg:border-line lg:bg-surface lg:p-2 lg:shadow-float lg:group-focus-within:visible"
+            ? "invisible absolute left-0 top-full z-10 mt-1 w-max max-w-[min(24rem,90vw)] rounded-card border border-line bg-surface p-sp-sm shadow-float group-focus-within:visible"
             : ""
         }`}
       >
@@ -99,11 +99,7 @@ export function MoveInPicker({
             type="button"
             aria-pressed={value === day}
             onClick={() => onChange(day)}
-            className={`min-h-11 rounded-chip border px-4 text-small font-semibold ${
-              value === day
-                ? "border-ink bg-ink text-surface"
-                : "border-line-input bg-surface text-ink hover:bg-surface-subtle"
-            }`}
+            className="filter-chip"
           >
             {t(locale, key)}
           </button>

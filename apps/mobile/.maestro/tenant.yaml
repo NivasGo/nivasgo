@@ -118,21 +118,29 @@ env:
 - eraseText: 80
 - pressKey: Enter
 - tapOn:
-    id: filters-toggle
-- tapOn:
     id: chip-type
 - tapOn:
     id: kind-pg
 - extendedWaitUntil:
-    visible: "Filters · 1.*"
+    visible: "Type · 1.*"
     timeout: 30000
-# The list header (heading line, search box, Filters, then the sideways chips Distance and Sort) shows once the filtered results have loaded.
+# The list header (search bar, then the sideways chips Type, Who, Budget, … Distance and Sort) shows once the filtered results have loaded.
 - extendedWaitUntil:
-    visible: "Distance.*"
+    visible:
+      id: search-heading
     timeout: 30000
 - takeScreenshot: ${output.shot}-tenant-7-results-pg
-- tapOn:
-    id: filters-toggle
+# "More filters" is the last chip of the sideways row: scroll the row to it.
+- repeat:
+    while:
+      notVisible:
+        id: chip-more
+    times: 6
+    commands:
+      - swipe:
+          from:
+            id: chip-row
+          direction: LEFT
 - tapOn:
     id: chip-more
 - extendedWaitUntil:
@@ -144,6 +152,17 @@ env:
     id: sheet-close
 
 # Distance from: choose an area, then Save it to the account (signed in); the pill then says Saved.
+# The chip sits near the end of the sideways row (the row is scrolled to its end): scroll back to it.
+- repeat:
+    while:
+      notVisible:
+        id: distance-from
+    times: 6
+    commands:
+      - swipe:
+          from:
+            id: chip-row
+          direction: RIGHT
 - tapOn:
     id: distance-from
 - tapOn:

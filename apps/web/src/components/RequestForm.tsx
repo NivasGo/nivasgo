@@ -258,7 +258,7 @@ export function RequestForm(p: Props) {
 
   const chip = (on: boolean) =>
     `min-h-11 rounded-control border px-3 ${on ? "border-ink bg-surface-subtle font-semibold text-ink-hover" : "border-line-input bg-surface"}`;
-  const input = "h-11 rounded-control border border-line-input bg-surface px-3";
+  const input = "field-control";
 
   if (guestSent) return <GuestCheckEmail locale={locale} email={guestSent} />;
   if (p.guest && !asGuest) {
@@ -414,8 +414,8 @@ export function RequestForm(p: Props) {
                     )}
                   </fieldset>
                   {p.needsName && !asGuest && (
-                    <label className="flex flex-col gap-1">
-                      <span className="font-medium">{tr("request.yourName")}</span>
+                    <label className="field-box">
+                      <span className="field-label">{tr("request.yourName")}</span>
                       <input
                         required
                         minLength={2}
@@ -427,14 +427,14 @@ export function RequestForm(p: Props) {
                       />
                     </label>
                   )}
-                  <label className="flex flex-col gap-1">
-                    <span className="font-medium">{tr("visit.note")}</span>
+                  <label className="field-box">
+                    <span className="field-label">{tr("visit.note")}</span>
                     <textarea
                       rows={2}
                       maxLength={300}
                       value={note}
                       onChange={(e) => setNote(e.target.value)}
-                      className="rounded-control border border-line-input p-3"
+                      className="field-control"
                     />
                   </label>
                 </>
@@ -491,8 +491,8 @@ export function RequestForm(p: Props) {
             ))}
           </fieldset>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1">
-              <span className="font-medium">{tr("filters.moveIn")}</span>
+            <label className="field-box">
+              <span className="field-label">{tr("filters.moveIn")}</span>
               <MoveInPicker
                 locale={locale}
                 required
@@ -501,10 +501,11 @@ export function RequestForm(p: Props) {
                 value={moveIn}
                 onChange={(v) => setMoveIn(v)}
                 className={input}
+                floatingPicks
               />
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="font-medium">{tr("book.stay")}</span>
+            <label className="field-box">
+              <span className="field-label">{tr("book.stay")}</span>
               <select
                 value={stay}
                 onChange={(e) => setStay(Number(e.target.value) as 1 | 3 | 6 | 12)}
@@ -519,8 +520,8 @@ export function RequestForm(p: Props) {
             </label>
           </div>
           {p.needsName && !asGuest && (
-            <label className="flex flex-col gap-1">
-              <span className="font-medium">{tr("request.yourName")}</span>
+            <label className="field-box">
+              <span className="field-label">{tr("request.yourName")}</span>
               <input
                 required
                 minLength={2}
@@ -533,8 +534,8 @@ export function RequestForm(p: Props) {
             </label>
           )}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="flex flex-col gap-1">
-              <span className="font-medium">{tr("book.occupation")}</span>
+            <label className="field-box">
+              <span className="field-label">{tr("book.occupation")}</span>
               <input
                 maxLength={60}
                 value={occupation}
@@ -542,8 +543,8 @@ export function RequestForm(p: Props) {
                 className={input}
               />
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="font-medium">{tr("book.employer")}</span>
+            <label className="field-box">
+              <span className="field-label">{tr("book.employer")}</span>
               <input
                 maxLength={80}
                 value={employer}

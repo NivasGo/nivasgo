@@ -11,6 +11,7 @@ import {
   type ViewStyle,
   type TextProps,
 } from "react-native";
+import { FilterChip } from "@/FilterChip";
 import { useLocale } from "@/locale";
 import { color, tokens, type TextRole, TEXT_SCALING, useType } from "@/theme";
 
@@ -128,6 +129,7 @@ export function Button({
   );
 }
 
+/** A choice chip (room, stay, time slot): the FilterChip look, stretched to the width its parent gives it. */
 export function Chip({
   label,
   selected,
@@ -143,22 +145,13 @@ export function Chip({
   accessibilityLabel?: string;
 }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ selected: !!selected }}
+    <FilterChip
+      label={label}
+      selected={selected}
       onPress={onPress}
       testID={testID}
-      style={[styles.chip, selected && styles.chipOn]}
-    >
-      <Txt
-        size="label"
-        weight={selected ? "semibold" : "regular"}
-        tone={selected ? "onPrimary" : "ink"}
-      >
-        {label}
-      </Txt>
-    </Pressable>
+      accessibilityLabel={accessibilityLabel}
+    />
   );
 }
 
@@ -203,16 +196,6 @@ export const styles = StyleSheet.create({
   primary: { backgroundColor: color.ink },
   brand: { backgroundColor: color["accent-text"] },
   secondary: { borderWidth: 1, borderColor: color["line-input"], backgroundColor: color.surface },
-  chip: {
-    minHeight: tokens.touchTarget,
-    paddingHorizontal: 16,
-    borderRadius: tokens.radius.chip,
-    borderWidth: 1,
-    borderColor: color["line-input"],
-    backgroundColor: color.surface,
-    justifyContent: "center",
-  },
-  chipOn: { backgroundColor: color.ink, borderColor: color.ink },
   state: { padding: 24, gap: 12, alignItems: "center" },
   card: {
     backgroundColor: color.surface,

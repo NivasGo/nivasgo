@@ -7,6 +7,16 @@ const root = new URL("../src/", import.meta.url);
 const t = JSON.parse(readFileSync(new URL("tokens.json", root), "utf8"));
 const header = "Generated from src/tokens.json by scripts/generate.mjs. Do not edit.";
 const px = (s) => Number(String(s).replace("px", ""));
+const round = (n) => Math.round(n * 10000) / 10000;
+// A value that is `min` px on screens up to scale.from px wide and `max` px from scale.to px up, linear in between:
+// CSS clamp() in rem (zoom and the OS text size still work) and the same line for the app (type-core.ts).
+const { from: FROM, to: TO } = t.scale;
+const fluid = (min, max) => {
+  if (min === max) return `${round(min / 16)}rem`;
+  const slope = (max - min) / (TO - FROM); // px per px of viewport width
+  const base = min - slope * FROM;
+  return `clamp(${round(min / 16)}rem, ${round(base / 16)}rem + ${round(slope * 100)}vw, ${round(max / 16)}rem)`;
+};
 
 // Self-hosted fonts (fonts/web, built by scripts/build_fonts.py from the OFL sources): Baloo 2 (headings)
 // and Hind (body) for Latin; Baloo Tammudu 2 and Hind Guntur for Telugu, which only download when Telugu
@@ -67,10 +77,20 @@ css.push("  --spacing-header: var(--nv-header-h);");
 css.push(`  --spacing-section: ${L.sectionGap};`);
 css.push(`  --spacing-hero: ${L.hero};`);
 css.push(`  --spacing-gutter: ${L.gutter};`);
+// Fluid spacing (p-sp-md, gap-sp-sm) and control heights (min-h-field, h-chip): they follow the screen width.
+for (const k of Object.keys(t.space)) css.push(`  --spacing-sp-${k}: var(--nv-sp-${k});`);
+for (const k of Object.keys(t.control)) css.push(`  --spacing-${k}: var(--nv-control-${k});`);
 css.push("}", "");
 
 css.push("@layer base {", "  :root {");
-for (const [k, v] of Object.entries(t.type)) css.push(`    --nv-${k}-size: ${v.size};`);
+for (const [k, v] of Object.entries(t.type))
+  css.push(
+    `    --nv-${k}-size: ${k === "display" ? `min(${fluid(v.min, v.max)}, 6.8vh)` : fluid(v.min, v.max)};`,
+  );
+for (const [k, [min, max]] of Object.entries(t.space))
+  css.push(`    --nv-sp-${k}: ${fluid(min, max)};`);
+for (const [k, [min, max]] of Object.entries(t.control))
+  css.push(`    --nv-control-${k}: ${fluid(min, max)};`);
 css.push(
   `    --nv-header-h: ${L.header.phone};`,
   "  }",
@@ -113,6 +133,111 @@ css.push(
   "@utility grid-cards-fit {",
   `  grid-template-columns: repeat(auto-fit, minmax(min(${L.cardMin}, 100%), 1fr));`,
   "}",
+  // Form field (docs/design/README.md "Search bar, chips and fields"): the same box as a search bar segment: a small
+  // muted label above the value, one height, one radius, a focus ring on the whole box.
+  "@utility field-box {",
+  "  position: relative;",
+  "  display: flex;",
+  "  flex-direction: column;",
+  "  justify-content: center;",
+  "  min-width: 0;",
+  "  min-height: var(--nv-control-field);",
+  "  gap: 0.125rem;",
+  "  padding: var(--nv-sp-xs) var(--nv-sp-md);",
+  "  border: 1px solid var(--color-line-input);",
+  "  border-radius: var(--radius-field);",
+  "  background: var(--color-surface);",
+  "  &:focus-within { border-color: var(--color-ink); outline: 2px solid var(--color-focus); outline-offset: 2px; }",
+  "  &[aria-invalid='true'] { border-color: var(--color-danger); }",
+  "}",
+  "@utility field-label {",
+  "  font-size: var(--nv-label-size);",
+  "  line-height: 1.2;",
+  "  font-weight: 600;",
+  "  color: var(--color-ink-muted);",
+  "}",
+  "@utility field-control {",
+  "  width: 100%;",
+  "  min-width: 0;",
+  "  border: 0;",
+  "  padding: 0;",
+  "  background: transparent;",
+  "  color: var(--color-ink);",
+  "  font-size: var(--nv-value-size);",
+  "  height: 1.75rem;",
+  "  outline: none;",
+  "  &:is(textarea) { height: auto; }",
+  // A select draws its own small chevron (the browser's arrow is a different size on every platform).
+  `  &:is(select) { appearance: none; cursor: pointer; padding-right: 1.5rem; background: url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='${t.color["ink-muted"]}' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6'/></svg>`)}") no-repeat right 0.25rem center; }`,
+  "  &::placeholder { color: var(--color-ink-subtle); }",
+  "  &:disabled { color: var(--color-ink-muted); }",
+  "}",
+  // Search bar: ONE rounded container. Segments (label above value) share a height and are split by thin dividers:
+  // stacked rows on phones, two columns on tablets, one row with the Search button at its end from 64rem.
+  "@utility searchbar {",
+  "  --sb-r: var(--radius-search);",
+  "  display: flex;",
+  "  flex-direction: column;",
+  "  border: 1px solid var(--color-line-input);",
+  "  border-radius: var(--sb-r);",
+  "  background: var(--color-surface);",
+  "  @media (min-width: 64rem) { --sb-r: var(--radius-bar); flex-direction: row; align-items: center; padding: 0.25rem; }",
+  "}",
+  "@utility searchbar-segments {",
+  "  display: grid;",
+  "  grid-template-columns: minmax(0, 1fr);",
+  "  > * + * { border-top: 1px solid var(--color-line); }",
+  "  > :first-child { border-top-left-radius: calc(var(--sb-r) - 1px); border-top-right-radius: calc(var(--sb-r) - 1px); }",
+  "  @media (min-width: 48rem) {",
+  "    grid-template-columns: repeat(2, minmax(0, 1fr));",
+  "    > :nth-child(2) { border-top: 0; border-top-right-radius: calc(var(--sb-r) - 1px); }",
+  "    > :nth-child(even) { border-left: 1px solid var(--color-line); }",
+  "    > :nth-child(odd):last-child { grid-column: span 2; }",
+  "  }",
+  "  @media (min-width: 64rem) {",
+  "    flex: 1;",
+  "    grid-template-columns: var(--sb-cols, repeat(4, minmax(0, 1fr)));",
+  "    > * { border-top: 0 !important; border-radius: 0 !important; grid-column: auto !important; }",
+  "    > * + * { border-left: 1px solid var(--color-line) !important; }",
+  "    > :first-child { border-radius: var(--sb-r) 0 0 var(--sb-r) !important; }",
+  "  }",
+  "}",
+  "@utility field-seg {",
+  "  position: relative;",
+  "  display: flex;",
+  "  flex-direction: column;",
+  "  justify-content: center;",
+  "  min-width: 0;",
+  "  min-height: var(--nv-control-field);",
+  "  padding: var(--nv-sp-xs) var(--nv-sp-md);",
+  "  cursor: pointer;",
+  "  &:focus-within { background: var(--color-surface-subtle); box-shadow: inset 0 0 0 2px var(--color-focus); }",
+  "}",
+  // Filter chip: a compact pill; the 44px touch target is an invisible pseudo-element, not visual size.
+  "@utility filter-chip {",
+  "  position: relative;",
+  "  display: inline-flex;",
+  "  flex-shrink: 0;",
+  "  align-items: center;",
+  "  gap: 0.375rem;",
+  "  height: var(--nv-control-chip);",
+  "  padding-inline: var(--nv-sp-md);",
+  "  border: 1px solid var(--color-line-input);",
+  "  border-radius: var(--radius-chip);",
+  "  background: var(--color-surface);",
+  "  color: var(--color-ink);",
+  "  font-size: var(--nv-small-size);",
+  "  line-height: 1;",
+  "  font-weight: 400;",
+  "  white-space: nowrap;",
+  "  text-decoration: none;",
+  "  cursor: pointer;",
+  "  &::before { content: ''; position: absolute; inset-inline: 0; top: 50%; height: max(100%, 2.75rem); transform: translateY(-50%); }",
+  "  &:hover { background: var(--color-surface-subtle); color: var(--color-ink); }",
+  "  &[data-secondary='true'] { border-color: transparent; background: var(--color-surface-subtle); }",
+  "  &[aria-pressed='true'], &[data-selected='true'] { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-surface); }",
+  "  &[aria-pressed='true']:hover, &[data-selected='true']:hover { background: var(--color-ink-hover); color: var(--color-surface); }",
+  "}",
   // The full header nav needs this much width; below it the header shows the menu button.
   "@custom-variant nav (@media (min-width: " + L.navFrom + "));",
   "",
@@ -128,9 +253,9 @@ const ts = {
     Object.entries(t.type).map(([k, v]) => [
       k,
       {
-        size: v.app[0],
-        lineHeight: v.app[1],
-        web: v.size,
+        size: v.min,
+        lineHeight: Math.round(v.min * v.lineHeight),
+        web: k === "display" ? `min(${fluid(v.min, v.max)}, 6.8vh)` : fluid(v.min, v.max),
         webLineHeight: v.lineHeight,
         maxSize: v.max,
         heading: !!v.heading,
@@ -173,7 +298,10 @@ const ts = {
   maxFontScale: t.maxFontScale,
   // Phone type scales with the screen width: 1x at refWidth dp, down to minFactor on narrower screens, up to
   // each role's maxSize / size on wider ones (apps/mobile/src/type-core.ts widthFactor).
-  appScale: t.appScale,
+  appScale: { ...t.appScale, maxWidth: TO },
+  // Spacing and control heights: [min, max] px between refWidth and maxWidth dp (apps/mobile/src/layout-core.ts scaleAt).
+  space: t.space,
+  control: t.control,
   minFontSize: px(t.minFontSize),
   touchTarget: px(t.touchTarget),
 };
