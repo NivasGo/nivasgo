@@ -126,7 +126,7 @@ env:
     timeout: 30000
 # The list header (search bar, then the sideways chips Type, Who, Budget, … Distance and Sort) shows once the filtered results have loaded.
 - extendedWaitUntil:
-    visible: "Distance.*"
+    visible: "Places in .*"
     timeout: 30000
 - takeScreenshot: ${output.shot}-tenant-7-results-pg
 - tapOn:
@@ -140,6 +140,12 @@ env:
     id: sheet-close
 
 # Distance from: choose an area, then Save it to the account (signed in); the pill then says Saved.
+# The chip sits at the end of the sideways row: scroll the row to it.
+- scrollUntilVisible:
+    element:
+      id: distance-from
+    direction: RIGHT
+    timeout: 20000
 - tapOn:
     id: distance-from
 - tapOn:
