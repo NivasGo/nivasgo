@@ -5,7 +5,7 @@ import {
   type ListingCard as Card,
   type LocalitySummary,
 } from "@nivasgo/api-client";
-import { formatDate, formatPaise, type MessageKey } from "@nivasgo/i18n";
+import { formatDate, formatPaise, moveInQuickPicks, type MessageKey } from "@nivasgo/i18n";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
@@ -21,6 +21,7 @@ import {
 import { placeParams, WherePicker } from "@/WherePicker";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SideScroll } from "@/SideScroll";
+import { Calendar } from "@/DatePicker";
 import { FilterChip } from "@/FilterChip";
 import { pagePadding, SHORT_HEIGHT } from "@/layout-core";
 import { SearchBar, SearchSegment } from "@/SearchBar";
@@ -51,7 +52,6 @@ const TRUST: { icon: IconName; title: MessageKey; text: MessageKey }[] = [
 ];
 const AREA_TABS = 5;
 const CARDS_PER_AREA = 4;
-const MOVE_IN_DAYS = [0, 7, 14, 30];
 
 /**
  * Tenant home, following the approved web home (docs/design/screens/web/Home.dc.html, apps/web/src/app/page.tsx)
@@ -361,20 +361,16 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
             setSheet(null);
           }}
         />
-        {MOVE_IN_DAYS.map((n) => {
-          const d = istDatePlus(now, n);
-          return (
-            <Option
-              key={d}
-              label={dayLabel(d)}
-              on={moveIn === d}
-              onPress={() => {
-                setMoveIn(d);
-                setSheet(null);
-              }}
-            />
-          );
-        })}
+        <Calendar
+          value={moveIn || istDatePlus(now, 0)}
+          onChange={(d) => {
+            setMoveIn(d);
+            setSheet(null);
+          }}
+          min={istDatePlus(now, 0)}
+          quick={moveInQuickPicks(istDatePlus(now, 0))}
+          testID="home-move-in"
+        />
       </Sheet>
       <Sheet
         open={sheet === "budget"}
