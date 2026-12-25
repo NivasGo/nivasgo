@@ -4137,6 +4137,11 @@ export const en = {
   "deleteAccount.help.email": "Email: {email}",
   "deleteAccount.help.contact": "Contact us",
   "deleteAccount.footer": "Delete my account",
+  "city.comingSoon": "Coming soon",
+  "date.clear": "Clear",
+  "budget.custom": "Custom range",
+  "budget.apply": "Apply",
+  "select.done": "Done",
 } as const;
 
 export type MessageKey = keyof typeof en;
