@@ -31,7 +31,7 @@ import { placeName } from "@/listing-text";
 import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
 import { BUDGETS, istDatePlus, KINDS, toParams, type Kind } from "@/search-core";
-import { Option, Sheet } from "@/Sheet";
+import { Option, RangeChips, Segmented, Sheet } from "@/Sheet";
 import { color, tokens, useMetrics } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
@@ -334,17 +334,19 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
       </SearchBar>
 
       <Sheet open={sheet === "who"} onClose={() => setSheet(null)} title={tr("home.search.who")}>
-        {(["", "girls", "boys"] as const).map((g) => (
-          <Option
-            key={g || "any"}
-            label={g ? tr(`who.${g}`) : tr("who.any")}
-            on={who === g}
-            onPress={() => {
-              setWho(g);
-              setSheet(null);
-            }}
-          />
-        ))}
+        <Segmented
+          testIDPrefix="who"
+          value={who}
+          onChange={(g) => {
+            setWho(g);
+            setSheet(null);
+          }}
+          options={[
+            { value: "", label: tr("who.any") },
+            { value: "girls", label: tr("who.girls") },
+            { value: "boys", label: tr("who.boys") },
+          ]}
+        />
       </Sheet>
       <Sheet
         open={sheet === "move"}
@@ -387,17 +389,15 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
             setSheet(null);
           }}
         />
-        {BUDGETS.map((b, i) => (
-          <Option
-            key={i}
-            label={budgetLabel(b)}
-            on={budget === i}
-            onPress={() => {
-              setBudget(i);
-              setSheet(null);
-            }}
-          />
-        ))}
+        <RangeChips
+          testIDPrefix="budget"
+          options={BUDGETS.map((b) => ({ label: budgetLabel(b) }))}
+          selected={budget}
+          onChange={(i) => {
+            setBudget(i);
+            setSheet(null);
+          }}
+        />
       </Sheet>
     </View>
   );

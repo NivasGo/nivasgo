@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { cityName, CITY_SEARCH_FROM, filterCities, showCitySearch } from "../src/city-core";
+import {
+  cityChoices,
+  cityIsLive,
+  cityName,
+  CITY_SEARCH_FROM,
+  filterCities,
+  showCitySearch,
+} from "../src/city-core";
 
 const cities = [
   { slug: "hyderabad", name: "Hyderabad", name_te: "హైదరాబాద్" },
@@ -25,5 +32,28 @@ describe("city list", () => {
     expect(cityName("en", cities[0]!)).toBe("Hyderabad");
     expect(cityName("hi", cities[0]!)).toBe("Hyderabad");
     expect(cityName("te", { slug: "x", name: "X" })).toBe("X");
+  });
+});
+
+describe("live cities", () => {
+  const list = [
+    { slug: "pune", name: "Pune", listings: 0 },
+    { slug: "hyderabad", name: "Hyderabad", listings: 12 },
+    { slug: "vijayawada", name: "Vijayawada", listings: 3 },
+  ];
+  it("is live only with places", () => {
+    expect(cityIsLive({ listings: 0 })).toBe(false);
+    expect(cityIsLive({ listings: 1 })).toBe(true);
+  });
+  it("lists live cities first and marks the rest coming soon", () => {
+    const c = cityChoices(list, "hyderabad");
+    expect(c.map((x) => [x.city.slug, x.live])).toEqual([
+      ["hyderabad", true],
+      ["vijayawada", true],
+      ["pune", false],
+    ]);
+  });
+  it("keeps the selected city pickable even with no places", () => {
+    expect(cityChoices(list, "pune").find((x) => x.city.slug === "pune")?.live).toBe(true);
   });
 });

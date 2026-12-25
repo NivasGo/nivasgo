@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Icon } from "@/Icon";
 import { useLocale } from "@/locale";
 import { color, tokens } from "@/theme";
 import { Txt } from "@/ui";
@@ -51,6 +52,7 @@ export function Sheet({
           accessibilityLabel={tr("sheet.close")}
         />
         <SafeAreaView edges={["bottom"]} style={s.sheet} testID={testID}>
+          <View style={s.handle} />
           <View style={s.head}>
             <Txt size="h3" accessibilityRole="header" style={{ flex: 1 }}>
               {title}
@@ -75,39 +77,138 @@ export function Sheet({
   );
 }
 
-/** One choice in a sheet: a radio (one of) or a check box (any of), 44px+ tall. */
+/**
+ * One choice in a sheet, the same as the web's menus: a rounded row 52dp tall; the chosen row gets the brand
+ * tint, semibold text and a check mark at the right edge (no radio dot, no OS blue). `check` (any of) is the
+ * same row with an empty check box at the left that fills when on. `disabled` greys the row (a city that is
+ * coming soon) and `note` adds a small tag at the right.
+ */
 export function Option({
   label,
   on,
   onPress,
   check = false,
+  disabled = false,
+  note,
   testID,
 }: {
   label: string;
   on: boolean;
   onPress: () => void;
   check?: boolean;
+  disabled?: boolean;
+  note?: string;
   testID?: string;
 }) {
   return (
     <Pressable
       accessibilityRole={check ? "checkbox" : "radio"}
-      accessibilityState={{ checked: on }}
+      accessibilityState={{ checked: on, disabled }}
+      disabled={disabled}
       onPress={onPress}
-      style={s.option}
+      style={[s.option, on && s.optionOn, disabled && { opacity: 0.55 }]}
       testID={testID}
     >
-      <View style={[s.mark, check ? s.box : s.dot, on && s.markOn]}>
-        {on && (
-          <Txt size="label" tone="onPrimary">
-            {check ? "✓" : "•"}
-          </Txt>
-        )}
-      </View>
-      <Txt weight={on ? "semibold" : "regular"} style={{ flex: 1 }}>
+      {check && (
+        <View style={[s.box, on && s.boxOn]}>
+          {on && <Icon name="check" size={16} tint={color.surface} />}
+        </View>
+      )}
+      <Txt
+        weight={on ? "semibold" : "regular"}
+        style={{ flex: 1, ...(on && { color: color["accent-text"] }) }}
+      >
         {label}
       </Txt>
+      {note && (
+        <Txt size="label" tone="muted">
+          {note}
+        </Txt>
+      )}
+      {on && !check && <Icon name="check" size={22} tint={color["accent-text"]} />}
     </Pressable>
+  );
+}
+
+/**
+ * A few choices as one rounded track (Who's staying: Anyone / Women / Men): the chosen segment is filled ink with
+ * white text. Each segment is a 44dp radio.
+ */
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  testIDPrefix,
+}: {
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  testIDPrefix?: string;
+}) {
+  return (
+    <View style={s.track} accessibilityRole="radiogroup">
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            onPress={() => onChange(o.value)}
+            style={[s.segment, on && s.segmentOn]}
+            testID={testIDPrefix ? `${testIDPrefix}-${o.value || "any"}` : undefined}
+          >
+            <Txt
+              weight="semibold"
+              numberOfLines={1}
+              style={{ color: on ? color.surface : color.ink }}
+            >
+              {o.label}
+            </Txt>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Choices as wrapping chips (budget ranges): the chosen chip takes the brand tint and a check. */
+export function RangeChips({
+  options,
+  selected,
+  onChange,
+  testIDPrefix,
+}: {
+  options: readonly { label: string }[];
+  /** Index of the chosen chip, or -1 / undefined for none. */
+  selected: number | undefined;
+  onChange: (i: number) => void;
+  testIDPrefix?: string;
+}) {
+  return (
+    <View style={s.chips} accessibilityRole="radiogroup">
+      {options.map((o, i) => {
+        const on = i === selected;
+        return (
+          <Pressable
+            key={i}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            onPress={() => onChange(i)}
+            style={[s.rchip, on && s.rchipOn]}
+            testID={testIDPrefix ? `${testIDPrefix}-${i}` : undefined}
+          >
+            {on && <Icon name="check" size={16} tint={color["accent-text"]} />}
+            <Txt
+              weight={on ? "semibold" : "regular"}
+              style={on ? { color: color["accent-text"] } : undefined}
+            >
+              {o.label}
+            </Txt>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -153,16 +254,62 @@ const s = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: color.line,
   },
-  option: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 12 },
-  mark: {
+  handle: {
+    alignSelf: "center",
+    width: 40,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: color["line-input"],
+    marginTop: 8,
+  },
+  option: {
+    minHeight: 52,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 12,
+    borderRadius: tokens.radius.control,
+  },
+  optionOn: { backgroundColor: color["accent-tint"] },
+  box: {
     width: 22,
     height: 22,
+    borderRadius: 6,
     borderWidth: 1,
     borderColor: color["line-input"],
     alignItems: "center",
     justifyContent: "center",
   },
-  dot: { borderRadius: tokens.radius.chip },
-  box: { borderRadius: 4 },
-  markOn: { backgroundColor: color.ink, borderColor: color.ink },
+  boxOn: { backgroundColor: color["accent-text"], borderColor: color["accent-text"] },
+  track: {
+    flexDirection: "row",
+    padding: 4,
+    gap: 4,
+    borderRadius: tokens.radius.chip,
+    borderWidth: 1,
+    borderColor: color["line-input"],
+    backgroundColor: color["surface-subtle"],
+  },
+  segment: {
+    flex: 1,
+    minHeight: tokens.touchTarget,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: tokens.radius.chip,
+    paddingHorizontal: 6,
+  },
+  segmentOn: { backgroundColor: color.ink },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  rchip: {
+    minHeight: tokens.touchTarget,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 14,
+    borderRadius: tokens.radius.chip,
+    borderWidth: 1,
+    borderColor: color["line-input"],
+    backgroundColor: color.surface,
+  },
+  rchipOn: { backgroundColor: color["accent-tint"], borderColor: color["accent-text"] },
 });

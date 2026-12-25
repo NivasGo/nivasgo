@@ -1,7 +1,7 @@
 import { listCities } from "@nivasgo/api-client";
 import { useState } from "react";
 import { Pressable, StyleSheet, TextInput } from "react-native";
-import { cityName, filterCities, showCitySearch } from "@/city-core";
+import { cityChoices, cityName, filterCities, showCitySearch } from "@/city-core";
 import { publicApi, useApi, useCity } from "@/data";
 import { Icon } from "@/Icon";
 import { useLocale } from "@/locale";
@@ -53,11 +53,13 @@ export function CitySelector({ compact = false }: { compact?: boolean } = {}) {
             style={[font(locale), st.search]}
           />
         )}
-        {shown.map((c) => (
+        {cityChoices(shown, city).map(({ city: c, live }) => (
           <Option
             key={c.slug}
             label={cityName(locale, c)}
             on={c.slug === city}
+            disabled={!live}
+            note={live ? undefined : tr("city.comingSoon")}
             testID={`city-${c.slug}`}
             onPress={() => {
               setCity(c.slug);
