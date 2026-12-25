@@ -215,10 +215,10 @@ css.push(
   "  min-height: var(--nv-control-field);",
   "  padding: var(--nv-sp-xs) var(--nv-sp-md);",
   "  cursor: pointer;",
-  "  isolation: isolate;",
   // Focus: a rounded tint inset in the segment (segments themselves are square inside the bar), plus a ring in the
-  // focus colour for keyboard focus only.
-  "  &:focus-within::after { content: ''; position: absolute; inset: 0.25rem; z-index: -1; border-radius: var(--radius-field); background: var(--color-surface-subtle); pointer-events: none; }",
+  // focus colour for keyboard focus only. The tint is multiplied over the content rather than put behind it, so the
+  // segment needs no stacking context (one would trap the Where suggestions under the rows below).
+  "  &:focus-within::after { content: ''; position: absolute; inset: 0.25rem; border-radius: var(--radius-field); background: var(--color-surface-subtle); mix-blend-mode: multiply; pointer-events: none; }",
   "  &:has(:focus-visible)::after { box-shadow: inset 0 0 0 2px var(--color-focus); }",
   "  [data-modality='pointer'] &:has(:is(input, textarea):focus-visible)::after { box-shadow: none; }",
   "}",

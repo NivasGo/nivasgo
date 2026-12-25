@@ -164,8 +164,17 @@ export function expectSessionCookie(c: Cookie, sameSite: "Lax" | "Strict"): void
  */
 export async function chooseOption(trigger: Locator, optionName: string | RegExp): Promise<void> {
   const page = trigger.page();
-  await trigger.click();
-  await page.getByRole("option", { name: optionName }).first().click();
+  // A page that refreshes just then (e.g. Today after the header switch) remounts the control and closes its list:
+  // open it again and retry, as a person would.
+  for (let attempt = 1; ; attempt++) {
+    if ((await trigger.getAttribute("aria-expanded")) !== "true") await trigger.click();
+    try {
+      await page.getByRole("option", { name: optionName }).first().click({ timeout: 10_000 });
+      return;
+    } catch (e) {
+      if (attempt === 3) throw e;
+    }
+  }
 }
 
 /**
