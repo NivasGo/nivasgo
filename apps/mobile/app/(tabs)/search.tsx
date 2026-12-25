@@ -42,7 +42,7 @@ import {
   type Params,
   type SearchQuery,
 } from "@/search-core";
-import { Option, RangeChips, Segmented, Sheet } from "@/Sheet";
+import { Option, RangeChips, Sheet } from "@/Sheet";
 import { color, tokens, TEXT_SCALING, useMetrics, useType } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
@@ -424,16 +424,20 @@ export default function Search() {
         ))}
       </Sheet>
       <Sheet open={sheet === "who"} onClose={() => setSheet(null)} title={tr("chip.who")}>
-        <Segmented
-          testIDPrefix="who"
-          value={query.gender ?? ""}
-          onChange={(g) => (setSheet(null), apply({ gender: g || undefined }))}
-          options={[
-            { value: "", label: tr("who.any") },
-            { value: "girls", label: tr("who.girls") },
-            { value: "boys", label: tr("who.boys") },
-          ]}
+        {/* Four choices here (Co-living too), so tinted rows rather than the home sheet's three-way segmented control. */}
+        <Option
+          label={tr("who.any")}
+          on={!query.gender}
+          onPress={() => (setSheet(null), apply({ gender: undefined }))}
         />
+        {(["girls", "boys", "coed"] as const).map((g) => (
+          <Option
+            key={g}
+            label={tr(`audience.${g}`)}
+            on={query.gender === g}
+            onPress={() => (setSheet(null), apply({ gender: g }))}
+          />
+        ))}
       </Sheet>
       <Sheet open={sheet === "budget"} onClose={() => setSheet(null)} title={tr("chip.budget")}>
         <RangeChips
