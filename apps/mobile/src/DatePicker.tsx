@@ -79,7 +79,7 @@ export function Calendar({
 }) {
   const { tr, locale } = useLocale();
   const today = istToday();
-  const [month, setMonth] = useState(monthStart(value));
+  const [month, setMonth] = useState(monthStart(value || today));
   const canBack = !min || monthStart(month, -1) >= monthStart(min);
   return (
     <View style={{ gap: 8 }} testID={testID ? `${testID}-calendar` : undefined}>

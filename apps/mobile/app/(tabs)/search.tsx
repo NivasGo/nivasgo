@@ -528,7 +528,7 @@ export default function Search() {
           onPress={() => (setSheet(null), apply({ move_in: undefined }))}
         />
         <Calendar
-          value={query.move_in ?? istToday()}
+          value={query.move_in ?? ""}
           onChange={(d) => (setSheet(null), apply({ move_in: d }))}
           min={istToday()}
           quick={moveInQuickPicks(istToday())}

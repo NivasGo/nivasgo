@@ -362,7 +362,7 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
           }}
         />
         <Calendar
-          value={moveIn || istDatePlus(now, 0)}
+          value={moveIn}
           onChange={(d) => {
             setMoveIn(d);
             setSheet(null);

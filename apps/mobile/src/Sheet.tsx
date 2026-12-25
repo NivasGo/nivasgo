@@ -245,7 +245,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  body: { padding: tokens.layout.gutterMobile, gap: 4 },
+  body: { padding: tokens.layout.gutterMobile, gap: 8 },
   footer: {
     flexDirection: "row",
     gap: 12,
