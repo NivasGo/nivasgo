@@ -10,6 +10,7 @@ import {
   updateComplaintAction,
 } from "@/app/owner/complaints/actions";
 import { ComplaintTimeline, openFor, statusTone, whereText } from "@/components/ComplaintTimeline";
+import { Select } from "@/components/ui/Select";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Alert, Card, PageHeader, StatusPill, btn, input } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
@@ -98,25 +99,23 @@ export default async function ComplaintPage({
           {open && ctx.canManage && (
             <Card title={t(locale, "cp.assignTo")}>
               <form action={assignComplaintAction.bind(null, c.id)} className="flex flex-col gap-3">
-                <select
+                <Select
                   name="assignee_id"
                   required
                   defaultValue={c.assignee?.id ?? ""}
-                  aria-label={t(locale, "cp.assignTo")}
+                  ariaLabel={t(locale, "cp.assignTo")}
+                  label={t(locale, "cp.assignTo")}
+                  locale={locale}
+                  placeholder={t(locale, "cp.notAssigned")}
                   className={input}
-                >
-                  <option value="" disabled>
-                    {t(locale, "cp.notAssigned")}
-                  </option>
-                  {team.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {t(locale, "tasks.assignedTo", {
-                        name: p.name ?? t(locale, `role.${p.role}`),
-                        role: t(locale, `role.${p.role}`),
-                      })}
-                    </option>
-                  ))}
-                </select>
+                  options={team.map((p) => ({
+                    value: p.id,
+                    label: t(locale, "tasks.assignedTo", {
+                      name: p.name ?? t(locale, `role.${p.role}`),
+                      role: t(locale, `role.${p.role}`),
+                    }),
+                  }))}
+                />
                 <label className={lbl}>
                   <span className="font-medium">{t(locale, "cp.note")}</span>
                   <input name="note" maxLength={500} className={input} />

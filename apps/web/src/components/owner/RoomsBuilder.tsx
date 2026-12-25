@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { ownerOp, type OwnerOp } from "@/app/owner/actions";
 import { PlanLimitRefusal, planLimitKey } from "@/components/owner/PlanLimit";
+import { Select } from "@/components/ui/Select";
 import { Alert, Card, btn, input } from "@/components/owner/ui";
 
 const BED_STATUS: Record<MapRoom["beds"][number]["status"], MessageKey> = {
@@ -350,17 +351,17 @@ function AddRoom({
           </label>
           <label className={lbl}>
             <span className="font-medium">{tr("oc.rooms.sharing")}</span>
-            <select
-              value={f.sharing}
-              onChange={(e) => setF({ ...f, sharing: e.target.value })}
+            <Select
+              value={String(f.sharing)}
+              onChange={(v) => setF({ ...f, sharing: v })}
               className={input}
-            >
-              {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
+              locale={locale}
+              label={tr("oc.rooms.sharing")}
+              options={[1, 2, 3, 4, 5, 6, 8, 10].map((n) => ({
+                value: String(n),
+                label: String(n),
+              }))}
+            />
           </label>
           <label className={lbl}>
             <span className="font-medium">{tr("oc.rooms.rent")}</span>

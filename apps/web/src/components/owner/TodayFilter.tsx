@@ -1,11 +1,13 @@
 "use client";
 
+import type { Locale } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { Select } from "@/components/ui/Select";
 
 /**
- * Which properties Today shows (Srini, request 2026-12-13): "All properties" or one. One compact control, a native
- * select (menu, keyboard and screen readers stay native). It only filters Today (the `p` query value); the header
+ * Which properties Today shows (Srini, request 2026-12-13): "All properties" or one. One compact control (our
+ * Select: a menu, or a bottom sheet on phones). It only filters Today (the `p` query value); the header
  * switcher, which scopes the other pages, is left alone.
  */
 export function TodayFilter({
@@ -13,49 +15,31 @@ export function TodayFilter({
   current,
   allLabel,
   label,
+  locale,
 }: {
   properties: { id: string; name: string }[];
   /** A property id, or "all". */
   current: string;
   allLabel: string;
   label: string;
+  locale: Locale;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <label className="relative flex min-h-11 w-fit max-w-full items-center gap-2 rounded-control bg-surface-subtle ps-3 pe-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
-      <span className="sr-only">{label}</span>
-      <span aria-hidden className="truncate font-semibold text-ink">
-        {current === "all"
-          ? allLabel
-          : (properties.find((p) => p.id === current)?.name ?? allLabel)}
-      </span>
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        className="shrink-0 text-ink"
-      >
-        <path d="M6 9l6 6 6-6" />
-      </svg>
-      <select
-        value={current}
-        disabled={pending}
-        aria-label={label}
-        onChange={(e) => start(() => router.replace(`/owner?p=${e.target.value}`))}
-        className="absolute inset-0 size-full cursor-pointer appearance-none opacity-0"
-      >
-        <option value="all">{allLabel}</option>
-        {properties.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.name}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      value={current}
+      disabled={pending}
+      ariaLabel={label}
+      label={label}
+      locale={locale}
+      onChange={(v) => start(() => router.replace(`/owner?p=${v}`))}
+      className="min-h-11 rounded-control bg-surface-subtle ps-3 pe-2 font-semibold text-ink"
+      wrapperClassName="relative inline-grid w-fit min-w-0 max-w-full"
+      options={[
+        { value: "all", label: allLabel },
+        ...properties.map((p) => ({ value: p.id, label: p.name })),
+      ]}
+    />
   );
 }

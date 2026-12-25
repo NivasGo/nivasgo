@@ -151,6 +151,27 @@ app: `<Field label="…" />` (auth-fields.tsx) or `FieldBox`. Used by the reques
 the move-in field on the listing page; the owner console keeps its denser 44px inputs (they pick up the new type
 scale and radius).
 
+## Pickers: dropdowns, calendar, budget (Srini, 2026-12-24)
+
+No native browser control in search or forms: no `<select>`, no `<input type="date">`, no typed DD/MM/YYYY.
+
+- **Dropdown** (`components/ui/Select.tsx`, web; `Sheet` + `Option`, app): the trigger keeps the field's own look
+  with a small chevron. Choices open under the field as a rounded popover (radius-field, shadow-float, 48px rows);
+  on phones (< 40rem) as a bottom sheet with a handle, a title and Close. The chosen row has the brand tint
+  (accent-tint) and a check mark in accent-text; never the OS blue. A choice that isn't available yet (a city with
+  no places) is greyed with a tag ("Coming soon") and can't be chosen.
+- **Calendar** (`components/DateField.tsx`): the field shows "Wed, 30 Dec" (year added when not this year). A month
+  grid, Monday first, 44px days; days before the earliest allowed are muted and disabled; today has a thin ring; the
+  chosen day is filled ink. Quick picks sit inside on top (move-in: This week · Next week · This month); Clear when
+  optional. The month title opens a month view for dates further off.
+- **Budget**: range chips (Any budget · Under ₹6,000 · ₹6,000 – ₹9,000 · ₹9,000 – ₹12,000 · Above ₹12,000) and an
+  optional custom Min ₹ – Max ₹ with Apply.
+- **Cities**: only cities with places can be chosen; others read "Coming soon" (header) or are left out (search tabs).
+- **Keyboard and screen readers**: combobox/listbox and dialog/grid roles; arrows, Home/End, typing a letter,
+  Enter/Space, Esc; focus returns to the field on close.
+- **Focus**: a rounded ring in `focus` that follows the field's radius, for keyboard focus only (`:focus-visible`,
+  plus `data-modality` on `<html>` so a click into a text field shows no ring). Never the browser's square outline.
+
 ## Brand (interim)
 
 The final logo comes from a brand designer later. Until then: an arched door with a keyhole standing on

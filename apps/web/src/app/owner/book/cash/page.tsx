@@ -4,6 +4,7 @@ import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { cashCountAction, openingAction } from "@/app/owner/book/actions";
+import { Select } from "@/components/ui/Select";
 import { BookNav } from "@/components/owner/BookNav";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import {
@@ -175,10 +176,16 @@ export default async function BookCashPage({
                 <input type="hidden" name="property_id" value={p.id} />
                 <label className="flex flex-col gap-1">
                   <span className="font-medium">{t(locale, "book.openings.account")}</span>
-                  <select name="account" className={input}>
-                    <option value="cash">{account("cash")}</option>
-                    <option value="bank">{account("bank")}</option>
-                  </select>
+                  <Select
+                    name="account"
+                    className={input}
+                    locale={locale}
+                    label={t(locale, "book.openings.account")}
+                    options={[
+                      { value: "cash", label: account("cash") },
+                      { value: "bank", label: account("bank") },
+                    ]}
+                  />
                 </label>
                 <label className="flex flex-col gap-1">
                   <span className="font-medium">{t(locale, "book.form.amount")}</span>

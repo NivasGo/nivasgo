@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3710 to review
+## UI strings (packages/i18n/src/te.ts): 3715 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -3719,6 +3719,11 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `deleteAccount.help.email` | Email: {email} | ఇమెయిల్: {email} | |
 | `deleteAccount.help.contact` | Contact us | మమ్మల్ని సంప్రదించండి | |
 | `deleteAccount.footer` | Delete my account | నా ఖాతాను తొలగించండి | |
+| `city.comingSoon` | Coming soon | త్వరలో | |
+| `date.clear` | Clear | తీసివేయండి | |
+| `budget.custom` | Custom range | మీకు నచ్చిన పరిధి | |
+| `budget.apply` | Apply | వర్తింపజేయండి | |
+| `select.done` | Done | సరే | |
 
 ## WhatsApp replies (apps/api/app/whatsapp/replies.py): 13 to review
 

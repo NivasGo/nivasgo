@@ -147,12 +147,7 @@ test("listing shows ratings, aspect bars and reviews; search can sort by rating"
 }) => {
   const page = await newPage(browser);
   await page.goto(`${WEB_URL}/search?city=hyderabad&sort=rating`);
-  await expect(
-    page
-      .locator("select")
-      .filter({ has: page.locator('option[value="rating"]') })
-      .first(),
-  ).toHaveValue("rating");
+  await expect(page.getByLabel(en("sort.label"))).toContainText(en("sort.chip.rating"));
   const first = page.locator("main article").first();
   // The rating shows on the photo on phones and in the card text from 768px: take the visible one.
   await expect(first.getByText(/★/).locator("visible=true")).toBeVisible();

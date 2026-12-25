@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { moveInAction, startConsentAction, verifyConsentAction } from "@/app/owner/actions";
 import { FileUpload } from "@/components/owner/FileUpload";
+import { Select } from "@/components/ui/Select";
 import { Alert, PrefixedInput, btn, input } from "@/components/owner/ui";
 
 export type BedOption = { bedId: string; label: string; rentPaise: number; depositPaise: number };
@@ -201,26 +202,36 @@ export function MoveInForm({
         {bookings.length > 0 && (
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("oc.mi.fromBooking")}</span>
-            <select value={booking} onChange={(e) => pickBooking(e.target.value)} className={input}>
-              <option value="">{tr("oc.mi.walkIn")}</option>
-              {bookings.map((b) => (
-                <option key={b.bookingId} value={b.bookingId}>
-                  {b.firstName} · {b.bedLabel}
-                </option>
-              ))}
-            </select>
+            <Select
+              value={booking}
+              onChange={pickBooking}
+              className={input}
+              locale={locale}
+              label={tr("oc.mi.fromBooking")}
+              options={[
+                { value: "", label: tr("oc.mi.walkIn") },
+                ...bookings.map((b) => ({
+                  value: b.bookingId,
+                  label: `${b.firstName} · ${b.bedLabel}`,
+                })),
+              ]}
+            />
           </label>
         )}
         {!chosenBooking && (
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("oc.mi.bed")}</span>
-            <select value={bed} onChange={(e) => pickBed(e.target.value)} className={input}>
-              {beds.map((b) => (
-                <option key={b.bedId} value={b.bedId}>
-                  {b.label} · {formatPaise(b.rentPaise)}
-                </option>
-              ))}
-            </select>
+            <Select
+              value={bed}
+              onChange={pickBed}
+              className={input}
+              locale={locale}
+              label={tr("oc.mi.bed")}
+              options={beds.map((b) => ({
+                value: b.bedId,
+                label: `${b.label} · ${formatPaise(b.rentPaise)}`,
+              }))}
+            />
           </label>
         )}
       </fieldset>
@@ -241,16 +252,19 @@ export function MoveInForm({
           </label>
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("oc.mi.language")}</span>
-            <select
+            <Select
               value={lang}
-              onChange={(e) => setLang(e.target.value as "en" | "te" | "hi")}
+              onChange={(v) => setLang(v as "en" | "te" | "hi")}
               className={input}
               disabled={verified}
-            >
-              <option value="te">తెలుగు</option>
-              <option value="en">English</option>
-              <option value="hi">हिन्दी</option>
-            </select>
+              locale={locale}
+              label={tr("oc.mi.language")}
+              options={[
+                { value: "te", label: "తెలుగు" },
+                { value: "en", label: "English" },
+                { value: "hi", label: "हिन्दी" },
+              ]}
+            />
           </label>
         </div>
         {!verified && (
@@ -335,24 +349,34 @@ export function MoveInForm({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("oc.mi.gender")}</span>
-            <select value={f.gender} onChange={set("gender")} className={input}>
-              {(["female", "male", "other"] as const).map((g) => (
-                <option key={g} value={g}>
-                  {tr(`sex.${g}`)}
-                </option>
-              ))}
-            </select>
+            <Select
+              value={f.gender}
+              onChange={(v) => setF({ ...f, gender: v })}
+              className={input}
+              locale={locale}
+              label={tr("oc.mi.gender")}
+              options={(["female", "male", "other"] as const).map((g) => ({
+                value: g,
+                label: tr(`sex.${g}`),
+              }))}
+            />
           </label>
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("oc.mi.idType")}</span>
-            <select value={f.id_type} onChange={set("id_type")} className={input}>
-              <option value="aadhaar">{tr("id.aadhaar")}</option>
-              {(["passport", "voter_id", "driving_licence", "pan"] as const).map((k) => (
-                <option key={k} value={k}>
-                  {tr(`doc.${k}`)}
-                </option>
-              ))}
-            </select>
+            <Select
+              value={f.id_type}
+              onChange={(v) => setF({ ...f, id_type: v })}
+              className={input}
+              locale={locale}
+              label={tr("oc.mi.idType")}
+              options={[
+                { value: "aadhaar", label: tr("id.aadhaar") },
+                ...(["passport", "voter_id", "driving_licence", "pan"] as const).map((k) => ({
+                  value: k,
+                  label: tr(`doc.${k}`),
+                })),
+              ]}
+            />
           </label>
         </div>
         {field("id_masked", tr("oc.mi.idMasked"), { help: tr("oc.mi.idMaskedHelp") })}
@@ -402,17 +426,17 @@ export function MoveInForm({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="flex flex-col gap-1">
               <span className="font-medium">{tr("oc.mi.method")}</span>
-              <select
+              <Select
                 value={method}
-                onChange={(e) => setMethod(e.target.value as typeof method)}
+                onChange={(v) => setMethod(v as typeof method)}
                 className={input}
-              >
-                {(["upi", "cash", "bank", "card"] as const).map((m) => (
-                  <option key={m} value={m}>
-                    {tr(`method.${m}`)}
-                  </option>
-                ))}
-              </select>
+                locale={locale}
+                label={tr("oc.mi.method")}
+                options={(["upi", "cash", "bank", "card"] as const).map((m) => ({
+                  value: m,
+                  label: tr(`method.${m}`),
+                }))}
+              />
             </label>
             <label className="flex flex-col gap-1">
               <span className="font-medium">{tr("oc.mi.ref")}</span>

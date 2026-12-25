@@ -4,6 +4,7 @@ import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { addCategoryAction, toggleCategoryAction } from "@/app/owner/book/actions";
+import { Select } from "@/components/ui/Select";
 import { BookNav } from "@/components/owner/BookNav";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Alert, Card, PageHeader, StatusPill, btn, input } from "@/components/owner/ui";
@@ -114,10 +115,16 @@ export default async function BookCategoriesPage({
               </label>
               <label className="flex flex-col gap-1">
                 <span className="font-medium">{t(locale, "book.categories.kind")}</span>
-                <select name="direction" className={input}>
-                  <option value="out">{t(locale, "book.categories.expense")}</option>
-                  <option value="in">{t(locale, "book.categories.income")}</option>
-                </select>
+                <Select
+                  name="direction"
+                  className={input}
+                  locale={locale}
+                  label={t(locale, "book.categories.kind")}
+                  options={[
+                    { value: "out", label: t(locale, "book.categories.expense") },
+                    { value: "in", label: t(locale, "book.categories.income") },
+                  ]}
+                />
               </label>
               <button type="submit" className={btn.primary}>
                 {t(locale, "book.categories.add")}

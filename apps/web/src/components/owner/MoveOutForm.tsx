@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { moveOutAction, moveOutPreviewAction } from "@/app/owner/actions";
 import { FileUpload } from "@/components/owner/FileUpload";
 import { Alert, btn, input } from "@/components/owner/ui";
+import { Select } from "@/components/ui/Select";
 import { DateField } from "@/components/DateField";
 
 type Row = { key: number; reason: string; rupees: string; uploadId?: string };
@@ -182,18 +183,20 @@ export function MoveOutForm({
           <>
             <label className="flex flex-col gap-1">
               <span className="font-medium">{tr("oc.mo.refundBy")}</span>
-              <select
+              <Select
                 value={how}
-                onChange={(e) => setMethod(e.target.value as typeof method)}
+                onChange={(v) => setMethod(v as typeof method)}
                 className={input}
-              >
-                {canOnline && <option value="online">{tr("oc.mo.online")}</option>}
-                {(["upi", "cash", "bank"] as const).map((m) => (
-                  <option key={m} value={m}>
-                    {tr(`method.${m}`)}
-                  </option>
-                ))}
-              </select>
+                locale={locale}
+                label={tr("oc.mo.refundBy")}
+                options={[
+                  ...(canOnline ? [{ value: "online", label: tr("oc.mo.online") }] : []),
+                  ...(["upi", "cash", "bank"] as const).map((m) => ({
+                    value: m,
+                    label: tr(`method.${m}`),
+                  })),
+                ]}
+              />
             </label>
             {onlineMaxPaise > 0 && !canOnline && (
               <p className="text-small text-ink-muted">

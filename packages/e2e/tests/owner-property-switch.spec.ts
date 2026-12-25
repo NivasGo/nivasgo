@@ -29,7 +29,9 @@ test("switching property shows that property's listing; a save lands on it only"
   await openOwnerPage(page, "/owner/listing", B);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(B);
   await expect(name(page)).toHaveValue(B);
-  await expect(page.locator(`select:has(option[value="coed"])`)).toHaveValue("boys");
+  await expect(
+    page.getByRole("combobox", { name: new RegExp(`^${en("fact.for")}`) }),
+  ).toContainText(en("gender.boys"));
   const bDescription = await description(page).inputValue();
   expect(bDescription).not.toBe(aDescription);
 

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WEB_URL, compose, randomPhone } from "../stack";
-import { en, logIn, useEnglish } from "./helpers";
+import { en, logIn, pickDate, useEnglish } from "./helpers";
 
 // Listing page part C: choosing a room updates the booking panel, the cost box adds up from the room's real
 // rent and deposit, the request link carries the room and date, and the freshness labels.
@@ -55,7 +55,7 @@ test("choosing a room updates the panel; the cost box adds up", async ({ page })
     .first()
     .getByRole("button", { name: /^(Select|Selected)$/ })
     .click();
-  await panel.getByLabel(en("book.moveIn")).fill("20/01/2027"); // DD/MM/YYYY (en-IN), sent as ISO
+  await pickDate(page, panel.getByLabel(en("book.moveIn")), "2027-01-20"); // sent as ISO
   const href = await panel.getByRole("link", { name: en("requestToBook") }).getAttribute("href");
   expect(href).toMatch(/type=book&room=\d-[01]-[01]-\d+&move_in=2027-01-20$/);
   await expect(

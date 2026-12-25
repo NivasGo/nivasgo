@@ -147,7 +147,11 @@ css.push(
   "  border: 1px solid var(--color-line-input);",
   "  border-radius: var(--radius-field);",
   "  background: var(--color-surface);",
-  "  &:focus-within { border-color: var(--color-ink); outline: 2px solid var(--color-focus); outline-offset: 2px; }",
+  "  &:focus-within { border-color: var(--color-ink); }",
+  // The ring follows the box's radius and shows for keyboard focus only; a click into a text field (which browsers
+  // always mark :focus-visible) just darkens the border. data-modality is set on <html> by InputModality.
+  "  &:has(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }",
+  "  [data-modality='pointer'] &:has(:is(input, textarea):focus-visible) { outline: none; }",
   "  &[aria-invalid='true'] { border-color: var(--color-danger); }",
   "}",
   "@utility field-label {",
@@ -211,7 +215,12 @@ css.push(
   "  min-height: var(--nv-control-field);",
   "  padding: var(--nv-sp-xs) var(--nv-sp-md);",
   "  cursor: pointer;",
-  "  &:focus-within { background: var(--color-surface-subtle); box-shadow: inset 0 0 0 2px var(--color-focus); }",
+  "  isolation: isolate;",
+  // Focus: a rounded tint inset in the segment (segments themselves are square inside the bar), plus a ring in the
+  // focus colour for keyboard focus only.
+  "  &:focus-within::after { content: ''; position: absolute; inset: 0.25rem; z-index: -1; border-radius: var(--radius-field); background: var(--color-surface-subtle); pointer-events: none; }",
+  "  &:has(:focus-visible)::after { box-shadow: inset 0 0 0 2px var(--color-focus); }",
+  "  [data-modality='pointer'] &:has(:is(input, textarea):focus-visible)::after { box-shadow: none; }",
   "}",
   // Filter chip: a compact pill; the 44px touch target is an invisible pseudo-element, not visual size.
   "@utility filter-chip {",

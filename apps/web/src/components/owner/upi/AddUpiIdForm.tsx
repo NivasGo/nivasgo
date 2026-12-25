@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { addUpiIdAction } from "@/app/owner/payments/upi-actions";
 import { useReauth } from "@/components/auth/ConfirmItsYou";
+import { Select } from "@/components/ui/Select";
 import { btn, input } from "@/components/owner/ui";
 
 type Property = { id: string; name: string };
@@ -111,18 +112,15 @@ export function AddUpiIdForm({
           {chooseProperty && (
             <label className="flex flex-col gap-1" htmlFor={`${id}-p`}>
               <span className="text-small text-ink-muted">{t(locale, "uo.add.for")}</span>
-              <select
+              <Select
                 id={`${id}-p`}
                 className={input}
                 value={property ?? ""}
-                onChange={(e) => setProperty(e.target.value)}
-              >
-                {properties.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setProperty}
+                locale={locale}
+                label={t(locale, "uo.add.for")}
+                options={properties.map((p) => ({ value: p.id, label: p.name }))}
+              />
             </label>
           )}
           <label className="flex flex-col gap-1" htmlFor={`${id}-id`}>

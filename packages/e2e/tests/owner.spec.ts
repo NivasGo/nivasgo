@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 import { SEED_OWNER_PHONE, WEB_URL, clearRateLimits, randomPhone } from "../stack";
 import { t } from "@nivasgo/i18n";
-import { en, logIn, openOwnerPage, useEnglish, screenshot } from "./helpers";
+import { chooseOption, en, logIn, openOwnerPage, useEnglish, screenshot } from "./helpers";
 
 // Phase 5: the owner console. Uses the seeded owner (+91 90000 10001) and their first PG.
 
@@ -43,7 +43,7 @@ async function addRoom(page: Page, rent = "9000"): Promise<string> {
     .locator("form")
     .filter({ has: page.getByRole("button", { name: en("oc.rooms.add") }) });
   await form.getByLabel(en("oc.rooms.label")).fill(label);
-  await form.getByLabel(en("oc.rooms.sharing")).selectOption("1");
+  await chooseOption(form.getByLabel(en("oc.rooms.sharing")), "1");
   await form.getByLabel(en("oc.rooms.rent")).fill(rent);
   await form.getByRole("button", { name: en("oc.rooms.add") }).click();
   await expect(page.getByRole("heading", { name: en("oc.room", { label }) })).toBeVisible();
@@ -112,9 +112,7 @@ test("rooms, move-in with consent given on paper, then move-out with a deduction
 
   // Move-in: SMS is off (no consent code), so the owner ticks "Consent given on paper" and uploads the signed form.
   await page.goto(`${WEB_URL}/owner/move-in`);
-  const bedSelect = page.getByLabel(en("oc.mi.bed"));
-  const option = bedSelect.locator("option", { hasText: en("oc.room", { label: `${room} A` }) });
-  await bedSelect.selectOption((await option.getAttribute("value"))!);
+  await chooseOption(page.getByLabel(en("oc.mi.bed")), en("oc.room", { label: `${room} A` }));
   const resident = randomPhone();
   await page.getByLabel(en("login.phone")).fill(resident.slice(3));
   await expect(page.getByRole("button", { name: en("oc.mi.sendCode") })).toHaveCount(0);
@@ -128,7 +126,7 @@ test("rooms, move-in with consent given on paper, then move-out with a deduction
   await expect(page.getByText(`✓ ${en("oc.res.uploaded")}`)).toBeVisible();
 
   await page.getByLabel(en("oc.mi.name")).fill("E2E Sravani Reddy");
-  await page.getByLabel(en("oc.mi.gender")).selectOption("female");
+  await chooseOption(page.getByLabel(en("oc.mi.gender")), en("sex.female"));
   await page.getByLabel(en("oc.mi.idMasked")).fill("XXXX-XXXX-4321");
   await page.getByLabel(en("oc.mi.address")).fill("4-12, Main Road, Guntur");
   await page.getByLabel(en("oc.mi.emergencyName")).fill("Lakshmi");
@@ -183,9 +181,7 @@ test("move-in with no consent yet: the stay is made, consent pending on the list
   const consentShot = (name: string) => screenshot(page, "consent", name, { fullPage: true });
   const room = await addRoom(page);
   await page.goto(`${WEB_URL}/owner/move-in`, { waitUntil: "networkidle" });
-  const bedSelect = page.getByLabel(en("oc.mi.bed"));
-  const option = bedSelect.locator("option", { hasText: en("oc.room", { label: `${room} A` }) });
-  await bedSelect.selectOption((await option.getAttribute("value"))!);
+  await chooseOption(page.getByLabel(en("oc.mi.bed")), en("oc.room", { label: `${room} A` }));
   // SMS is off: no code step; the note says the invite link asks for consent.
   await expect(page.getByRole("button", { name: en("oc.mi.sendCode") })).toHaveCount(0);
   await expect(page.getByText(en("oc.mi.inviteNote"))).toBeVisible();
@@ -199,7 +195,7 @@ test("move-in with no consent yet: the stay is made, consent pending on the list
   const resident = randomPhone();
   await page.getByLabel(en("login.phone")).fill(resident.slice(3));
   await page.getByLabel(en("oc.mi.name")).fill("E2E Pending Consent");
-  await page.getByLabel(en("oc.mi.gender")).selectOption("female");
+  await chooseOption(page.getByLabel(en("oc.mi.gender")), en("sex.female"));
   await page.getByLabel(en("oc.mi.idMasked")).fill("XXXX-XXXX-8765");
   await page.getByLabel(en("oc.mi.address")).fill("2-7, Station Road, Tenali");
   await page.getByLabel(en("oc.mi.emergencyName")).fill("Padma");
@@ -234,7 +230,8 @@ test("one tap says beds are up to date; the listing editor lists transit points 
   const page = await personPage(browser, SEED_OWNER_PHONE);
   await page.goto(`${WEB_URL}/owner`);
   // Today shows all properties; this check is about one (the first), so filter to it.
-  await page.getByLabel(en("today.showProperties")).selectOption({ index: 1 });
+  await page.getByLabel(en("today.showProperties")).click();
+  await page.getByRole("option").nth(1).click();
   await page.waitForURL(/\/owner\?p=/);
   // Today's "Needs you now" asks once a day (Srini, 2026-12-07); the seed may have confirmed this property already
   // today, so tap it if it is there. Either way, once confirmed today it is off the list.
@@ -311,10 +308,10 @@ test("onboarding: a new person lists a PG, lands on rooms, and staff-only pages 
   await page.getByLabel(en("ob.yourName")).fill("E2E Ramesh Babu");
   await page.getByLabel(en("ob.business")).fill("Ramesh Hostels");
   await page.getByLabel(en("oc.le.name")).fill(`E2E Boys PG ${Date.now() % 10000}`);
-  await page
-    .locator("label", { hasText: new RegExp(`^${en("fact.for")}`) })
-    .locator("select")
-    .selectOption("boys");
+  await chooseOption(
+    page.locator("label", { hasText: new RegExp(`^${en("fact.for")}`) }).getByRole("combobox"),
+    en("gender.boys"),
+  );
   await page.getByLabel(en("oc.le.address")).fill("8-3-222, Street 4, Ameerpet");
   await page.getByLabel(en("ob.terms")).check();
   await shot(page, "onboarding-phone");
@@ -329,7 +326,7 @@ test("onboarding: a new person lists a PG, lands on rooms, and staff-only pages 
   expect(overflow).toBeLessThanOrEqual(0);
 
   // Free allows one property: "Add property" in the switcher shows the plan-limit prompt, not a form that fails.
-  await page.getByLabel(en("oc.switchProperty")).selectOption("__add__");
+  await chooseOption(page.getByLabel(en("oc.switchProperty")), en("oc.addProperty"));
   await expect(page).toHaveURL(/\/owner\/properties\/new/);
   await expect(
     page.getByRole("heading", { level: 1, name: en("oc.addProperty.title") }),

@@ -3,6 +3,7 @@
 import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useId, useState, useTransition } from "react";
 import { sendTicket, type Sent } from "@/app/contact/actions";
+import { Select } from "@/components/ui/Select";
 import { Turnstile } from "@/components/Turnstile";
 
 const TOPICS = ["booking", "payment", "safety", "listing", "account", "other"] as const;
@@ -100,17 +101,18 @@ export function ContactForm({
       {!grievance && (
         <label className={label}>
           <span className="field-label">{tr("contact.topic")}</span>
-          <select
+          <Select
             value={f.topic}
-            onChange={(e) => setF({ ...f, topic: e.target.value })}
-            className={input}
-          >
-            {TOPICS.map((x) => (
-              <option key={x} value={x}>
-                {tr(`contact.topic.${x}` as MessageKey)}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setF({ ...f, topic: v })}
+            className={`${input} w-full after:absolute after:inset-0 after:content-['']`}
+            wrapperClassName="inline-grid w-full min-w-0"
+            locale={locale}
+            label={tr("contact.topic")}
+            options={TOPICS.map((x) => ({
+              value: x,
+              label: tr(`contact.topic.${x}` as MessageKey),
+            }))}
+          />
         </label>
       )}
       <label className={label}>

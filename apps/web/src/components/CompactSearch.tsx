@@ -1,12 +1,14 @@
 "use client";
 
-import { formatPaise, t, type Locale } from "@nivasgo/i18n";
+import { t, type Locale } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { MoveInPicker } from "@/components/MoveInPicker";
 import { SearchBar, SearchSegment } from "@/components/SearchBar";
 import { SearchBox } from "@/components/SearchBox";
-import { BUDGETS, searchHref, type SearchQuery } from "@/lib/search";
+import { BudgetPicker, type Budget } from "@/components/ui/BudgetPicker";
+import { Select } from "@/components/ui/Select";
+import { searchHref, type SearchQuery } from "@/lib/search";
 
 /**
  * The search bar on the results page (the same SearchBar as the home page): area · who · move-in · budget, with a search button. A new
@@ -26,42 +28,21 @@ export function CompactSearch({
   const [where, setWhere] = useState(placeName ?? query.q ?? "");
   const [who, setWho] = useState<string>(query.gender ?? "");
   const [moveIn, setMoveIn] = useState(query.move_in ?? "");
-  const current = BUDGETS.findIndex(
-    (b) =>
-      (b.min ?? undefined) ===
-        (query.rent_min_paise != null ? query.rent_min_paise / 100 : undefined) &&
-      (b.max ?? undefined) ===
-        (query.rent_max_paise != null ? query.rent_max_paise / 100 : undefined),
-  );
-  // A budget from the "More filters" sheet or a link (e.g. rent_max=9000) that is not one of the presets: shown as
-  // its own option (value -2) so the field says what is applied, not "Any budget".
-  const custom =
-    current === -1 && (query.rent_min_paise != null || query.rent_max_paise != null)
+  const applied: Budget =
+    query.rent_min_paise != null || query.rent_max_paise != null
       ? {
           min: query.rent_min_paise != null ? query.rent_min_paise / 100 : undefined,
           max: query.rent_max_paise != null ? query.rent_max_paise / 100 : undefined,
         }
       : null;
-  const [budget, setBudget] = useState(custom ? -2 : current);
-  const rupees = (r: number) => formatPaise(r * 100);
-  const budgetLabel = (x: { min?: number; max?: number }) =>
-    x.min && x.max
-      ? t(locale, "budget.range", { min: rupees(x.min), max: rupees(x.max) })
-      : x.max
-        ? t(locale, "budget.under", { max: rupees(x.max) })
-        : t(locale, "budget.over", { min: rupees(x.min ?? 0) });
-  const b = BUDGETS[budget];
+  const [budget, setBudget] = useState<Budget>(applied);
   const next = (): SearchQuery => ({
     ...query,
     cursor: undefined,
     gender: (who || undefined) as SearchQuery["gender"],
     move_in: moveIn || undefined,
-    ...(budget === -2
-      ? {}
-      : {
-          rent_min_paise: b?.min !== undefined ? b.min * 100 : undefined,
-          rent_max_paise: b?.max !== undefined ? b.max * 100 : undefined,
-        }),
+    rent_min_paise: budget?.min != null ? budget.min * 100 : undefined,
+    rent_max_paise: budget?.max != null ? budget.max * 100 : undefined,
   });
   const control = "field-control";
   return (
@@ -104,44 +85,40 @@ export function CompactSearch({
         />
       </SearchSegment>
       <SearchSegment label={t(locale, "home.search.who")} htmlFor={`${id}-who`}>
-        <select
+        <Select
           id={`${id}-who`}
+          locale={locale}
+          label={t(locale, "home.search.who")}
           value={who}
-          onChange={(e) => setWho(e.target.value)}
-          className={`${control} appearance-none`}
-        >
-          <option value="">{t(locale, "who.any")}</option>
-          <option value="girls">{t(locale, "who.girls")}</option>
-          <option value="boys">{t(locale, "who.boys")}</option>
-          <option value="coed">{t(locale, "audience.coed")}</option>
-        </select>
+          onChange={setWho}
+          options={[
+            { value: "", label: t(locale, "who.any") },
+            { value: "girls", label: t(locale, "who.girls") },
+            { value: "boys", label: t(locale, "who.boys") },
+            { value: "coed", label: t(locale, "audience.coed") },
+          ]}
+          className={`${control} w-full`}
+        />
       </SearchSegment>
       <SearchSegment label={t(locale, "home.search.moveIn")} htmlFor={`${id}-move`}>
         <MoveInPicker
+          ariaLabel={t(locale, "home.search.moveIn")}
           locale={locale}
           id={`${id}-move`}
           value={moveIn}
           onChange={setMoveIn}
           placeholder={t(locale, "home.search.anyTime")}
           className={control}
-          floatingPicks
         />
       </SearchSegment>
       <SearchSegment label={t(locale, "home.search.budget")} htmlFor={`${id}-budget`}>
-        <select
+        <BudgetPicker
           id={`${id}-budget`}
+          locale={locale}
           value={budget}
-          onChange={(e) => setBudget(Number(e.target.value))}
-          className={`${control} appearance-none`}
-        >
-          <option value={-1}>{t(locale, "budget.any")}</option>
-          {custom && <option value={-2}>{budgetLabel(custom)}</option>}
-          {BUDGETS.map((x, i) => (
-            <option key={i} value={i}>
-              {budgetLabel(x)}
-            </option>
-          ))}
-        </select>
+          onChange={setBudget}
+          className={`${control} w-full`}
+        />
       </SearchSegment>
     </SearchBar>
   );

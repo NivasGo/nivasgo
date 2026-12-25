@@ -2,6 +2,7 @@
 
 import { formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
+import { Icon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { FilterChip } from "@/components/FilterChip";
@@ -195,7 +196,10 @@ export function FilterChips({ query, locale, near, view, trailing }: Props) {
     if (!open) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
       if (
-        e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)
+        e instanceof KeyboardEvent
+          ? e.key === "Escape" && !e.defaultPrevented // Esc in a calendar inside closes only the calendar
+          : !ref.current?.contains(e.target as Node) &&
+            !(e.target as Element | null)?.closest?.("[data-picker-panel]")
       )
         setOpen(null);
     };
@@ -259,23 +263,28 @@ function Option({
   check?: boolean;
   children: ReactNode;
 }) {
+  // Same rows as our dropdowns (ui/Select): the chosen one has the brand tint and a check mark; several-choice rows
+  // keep a box on the left.
   return (
     <Link
       href={href}
       aria-current={on ? "true" : undefined}
-      className={`flex min-h-11 items-center gap-2 rounded-control px-3 text-ink no-underline hover:bg-surface-subtle hover:text-ink ${
-        on ? "font-semibold" : ""
+      className={`flex min-h-12 items-center gap-3 rounded-control px-3 text-ink no-underline hover:text-ink ${
+        on ? "bg-accent-tint font-semibold" : "hover:bg-surface-subtle"
       }`}
     >
-      <span
-        aria-hidden="true"
-        className={`flex size-5 shrink-0 items-center justify-center border ${check ? "rounded" : "rounded-chip"} ${
-          on ? "border-ink bg-ink text-surface" : "border-line-input"
-        }`}
-      >
-        {on && (check ? "✓" : "•")}
-      </span>
-      {children}
+      {check && (
+        <span
+          aria-hidden="true"
+          className={`flex size-5 shrink-0 items-center justify-center rounded border ${
+            on ? "border-ink bg-ink text-surface" : "border-line-input"
+          }`}
+        >
+          {on && <Icon name="check" size={14} />}
+        </span>
+      )}
+      <span className="min-w-0 flex-1">{children}</span>
+      {on && !check && <Icon name="check" size={18} className="shrink-0 text-accent-text" />}
     </Link>
   );
 }

@@ -108,6 +108,7 @@ export async function OwnerShell({
                 }))}
                 current={ctx.property?.id ?? ""}
                 label={t(locale, "oc.switchProperty")}
+                locale={locale}
                 add={
                   ctx.isOwner
                     ? { href: "/owner/properties/new", label: t(locale, "oc.addProperty") }

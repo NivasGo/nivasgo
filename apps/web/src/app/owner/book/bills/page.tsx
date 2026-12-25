@@ -14,6 +14,7 @@ import {
   skipBillAction,
   toggleRecurringAction,
 } from "@/app/owner/book/actions";
+import { Select } from "@/components/ui/Select";
 import { BookNav } from "@/components/owner/BookNav";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Alert, Card, EmptyState, PageHeader, StatusPill, btn, input } from "@/components/owner/ui";
@@ -235,15 +236,16 @@ export default async function BookBillsPage({
                 <input type="hidden" name="property_id" value={p.id} />
                 <label className="flex flex-col gap-1">
                   <span className="font-medium">{t(locale, "book.form.category")}</span>
-                  <select name="category_id" required className={input}>
-                    {categories.data
+                  <Select
+                    name="category_id"
+                    required
+                    className={input}
+                    locale={locale}
+                    label={t(locale, "book.form.category")}
+                    options={categories.data
                       .filter((c) => c.direction === "out" && !c.hidden)
-                      .map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {categoryText(locale, c.key, c.name)}
-                        </option>
-                      ))}
-                  </select>
+                      .map((c) => ({ value: c.id, label: categoryText(locale, c.key, c.name) }))}
+                  />
                 </label>
                 <label className="flex flex-col gap-1">
                   <span className="font-medium">{t(locale, "book.form.amount")}</span>
@@ -261,20 +263,30 @@ export default async function BookBillsPage({
                 </label>
                 <label className="flex flex-col gap-1">
                   <span className="font-medium">{t(locale, "book.form.paidBy")}</span>
-                  <select name="method" className={input} defaultValue="upi">
-                    {(["cash", "upi", "bank", "card"] as const).map((m) => (
-                      <option key={m} value={m}>
-                        {methodText(locale, m)}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                    name="method"
+                    className={input}
+                    defaultValue="upi"
+                    locale={locale}
+                    label={t(locale, "book.form.paidBy")}
+                    options={(["cash", "upi", "bank", "card"] as const).map((m) => ({
+                      value: m,
+                      label: methodText(locale, m),
+                    }))}
+                  />
                 </label>
                 <label className="flex flex-col gap-1">
                   <span className="font-medium">{t(locale, "book.recurring.frequency")}</span>
-                  <select name="frequency" className={input}>
-                    <option value="monthly">{t(locale, "book.recurring.monthly")}</option>
-                    <option value="weekly">{t(locale, "book.recurring.weekly")}</option>
-                  </select>
+                  <Select
+                    name="frequency"
+                    className={input}
+                    locale={locale}
+                    label={t(locale, "book.recurring.frequency")}
+                    options={[
+                      { value: "monthly", label: t(locale, "book.recurring.monthly") },
+                      { value: "weekly", label: t(locale, "book.recurring.weekly") },
+                    ]}
+                  />
                 </label>
                 <label className="flex flex-col gap-1">
                   <span className="font-medium">{t(locale, "book.recurring.dayOfMonth")}</span>
@@ -289,13 +301,16 @@ export default async function BookBillsPage({
                 </label>
                 <label className="flex flex-col gap-1">
                   <span className="font-medium">{t(locale, "book.recurring.weekday")}</span>
-                  <select name="weekday" className={input}>
-                    {[1, 2, 3, 4, 5, 6, 7].map((d) => (
-                      <option key={d} value={d}>
-                        {t(locale, `book.weekday.${d}` as MessageKey)}
-                      </option>
-                    ))}
-                  </select>
+                  <Select
+                    name="weekday"
+                    className={input}
+                    locale={locale}
+                    label={t(locale, "book.recurring.weekday")}
+                    options={[1, 2, 3, 4, 5, 6, 7].map((d) => ({
+                      value: String(d),
+                      label: t(locale, `book.weekday.${d}` as MessageKey),
+                    }))}
+                  />
                 </label>
                 <button type="submit" className={`${btn.primary} self-end justify-self-start`}>
                   {t(locale, "book.recurring.save")}

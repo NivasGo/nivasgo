@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { payStaffAction, salaryPostingAction, updateStaffAction } from "@/app/owner/staff/actions";
+import { Select } from "@/components/ui/Select";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { StaffLoginSelect } from "@/components/owner/StaffLoginSelect";
 import { Alert, Card, EmptyState, PageHeader, StatusPill, btn, input } from "@/components/owner/ui";
@@ -156,13 +157,17 @@ export default async function StaffMemberPage({
             </label>
             <label className="flex flex-col gap-1">
               <span className="font-medium">{t(locale, "book.form.paidBy")}</span>
-              <select name="method" className={input} defaultValue="cash">
-                {(["cash", "upi", "bank", "card"] as const).map((x) => (
-                  <option key={x} value={x}>
-                    {methodText(locale, x)}
-                  </option>
-                ))}
-              </select>
+              <Select
+                name="method"
+                className={input}
+                defaultValue="cash"
+                locale={locale}
+                label={t(locale, "book.form.paidBy")}
+                options={(["cash", "upi", "bank", "card"] as const).map((x) => ({
+                  value: x,
+                  label: methodText(locale, x),
+                }))}
+              />
             </label>
             <label className="flex flex-col gap-1">
               <span className="font-medium">{t(locale, "book.form.date")}</span>
@@ -207,28 +212,32 @@ export default async function StaffMemberPage({
           >
             <label className="flex flex-col gap-1">
               <span className="font-medium">{t(locale, "staff.posting.day")}</span>
-              <select
+              <Select
                 name="day"
                 className={input}
                 defaultValue={String(posting?.day_of_month ?? 1)}
-                data-testid="posting-day"
-              >
-                {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
+                testId="posting-day"
+                locale={locale}
+                label={t(locale, "staff.posting.day")}
+                options={Array.from({ length: 31 }, (_, i) => ({
+                  value: String(i + 1),
+                  label: String(i + 1),
+                }))}
+              />
             </label>
             <label className="flex flex-col gap-1">
               <span className="font-medium">{t(locale, "book.form.paidBy")}</span>
-              <select name="method" className={input} defaultValue={posting?.method ?? "cash"}>
-                {(["cash", "upi", "bank", "card"] as const).map((x) => (
-                  <option key={x} value={x}>
-                    {methodText(locale, x)}
-                  </option>
-                ))}
-              </select>
+              <Select
+                name="method"
+                className={input}
+                defaultValue={posting?.method ?? "cash"}
+                locale={locale}
+                label={t(locale, "book.form.paidBy")}
+                options={(["cash", "upi", "bank", "card"] as const).map((x) => ({
+                  value: x,
+                  label: methodText(locale, x),
+                }))}
+              />
             </label>
             <button
               type="submit"
@@ -306,13 +315,17 @@ export default async function StaffMemberPage({
           </label>
           <label className="flex flex-col gap-1">
             <span className="font-medium">{t(locale, "staff.job")}</span>
-            <select name="job" className={input} defaultValue={m.job}>
-              {JOBS.map((j) => (
-                <option key={j} value={j}>
-                  {t(locale, `staff.job.${j}` as MessageKey)}
-                </option>
-              ))}
-            </select>
+            <Select
+              name="job"
+              className={input}
+              defaultValue={m.job}
+              locale={locale}
+              label={t(locale, "staff.job")}
+              options={JOBS.map((j) => ({
+                value: j,
+                label: t(locale, `staff.job.${j}` as MessageKey),
+              }))}
+            />
           </label>
           <label className="flex flex-col gap-1">
             <span className="font-medium">{t(locale, "staff.salary")}</span>
@@ -347,10 +360,17 @@ export default async function StaffMemberPage({
           )}
           <label className="flex flex-col gap-1">
             <span className="font-medium">{t(locale, "staff.status")}</span>
-            <select name="active" className={input} defaultValue={m.active ? "true" : "false"}>
-              <option value="true">{t(locale, "staff.active")}</option>
-              <option value="false">{t(locale, "staff.left")}</option>
-            </select>
+            <Select
+              name="active"
+              className={input}
+              defaultValue={m.active ? "true" : "false"}
+              locale={locale}
+              label={t(locale, "staff.status")}
+              options={[
+                { value: "true", label: t(locale, "staff.active") },
+                { value: "false", label: t(locale, "staff.left") },
+              ]}
+            />
           </label>
           <button type="submit" className={`${btn.secondary} self-end justify-self-start`}>
             {t(locale, "staff.save")}

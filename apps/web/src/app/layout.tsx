@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { tokens } from "@nivasgo/ui-tokens";
+import { InputModality } from "@/components/ui/InputModality";
 import { getLocale } from "@/lib/locale";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -26,7 +27,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const locale = await getLocale();
   return (
     <html lang={locale}>
-      <body className="min-h-dvh bg-surface antialiased">{children}</body>
+      <body className="min-h-dvh bg-surface antialiased">
+        <InputModality />
+        {children}
+      </body>
     </html>
   );
 }

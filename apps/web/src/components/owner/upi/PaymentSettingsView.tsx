@@ -20,6 +20,7 @@ import {
 } from "@/app/owner/payments/upi-actions";
 import { AddUpiIdForm } from "@/components/owner/upi/AddUpiIdForm";
 import { OnlineChangeCard } from "@/components/owner/upi/OnlineChangeCard";
+import { Select } from "@/components/ui/Select";
 import { Card, btn, input } from "@/components/owner/ui";
 
 type Property = { id: string; name: string };
@@ -312,18 +313,18 @@ export function PaymentSettingsView({
       <Card title={t(locale, "uo.ps.holdTitle")} icon="shield" id="hold">
         <label className="flex flex-col gap-1">
           <span className="sr-only">{t(locale, "uo.ps.holdTitle")}</span>
-          <select
+          <Select
             className={`${input} max-w-60`}
-            value={settings.booking_hold_hours}
+            value={String(settings.booking_hold_hours)}
             disabled={pending}
-            onChange={(e) => run(() => holdHoursAction(Number(e.target.value), operatorId))}
-          >
-            {holdOptions(settings).map((h) => (
-              <option key={h} value={h}>
-                {t(locale, "uo.ps.hours", { n: h })}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => run(() => holdHoursAction(Number(v), operatorId))}
+            locale={locale}
+            label={t(locale, "uo.ps.holdTitle")}
+            options={holdOptions(settings).map((h) => ({
+              value: String(h),
+              label: t(locale, "uo.ps.hours", { n: h }),
+            }))}
+          />
         </label>
         <p className="text-small text-ink-muted">{t(locale, "uo.ps.holdHelp")}</p>
       </Card>
@@ -348,17 +349,17 @@ export function PaymentSettingsView({
           {rentDay.mode === "fixed" && (
             <label className="flex flex-col gap-1">
               <span>{t(locale, "uo.ps.rentDayDate")}</span>
-              <select
+              <Select
                 className={`${input} max-w-60`}
-                value={rentDay.fixed_day ?? 1}
-                onChange={(e) => chooseRentDay("fixed", Number(e.target.value))}
-              >
-                {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
-                  <option key={d} value={d}>
-                    {t(locale, "uo.ps.dayOfMonth", { n: d })}
-                  </option>
-                ))}
-              </select>
+                value={String(rentDay.fixed_day ?? 1)}
+                onChange={(v) => chooseRentDay("fixed", Number(v))}
+                locale={locale}
+                label={t(locale, "uo.ps.rentDayDate")}
+                options={Array.from({ length: 28 }, (_, i) => i + 1).map((d) => ({
+                  value: String(d),
+                  label: t(locale, "uo.ps.dayOfMonth", { n: d }),
+                }))}
+              />
             </label>
           )}
         </fieldset>

@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3712 to review
+## UI strings (packages/i18n/src/hi.ts): 3717 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -3721,6 +3721,11 @@ registration, and a Hindi reader gets the English text on those channels.
 | `deleteAccount.help.email` | Email: {email} | ईमेल: {email} | draft, needs native review | |
 | `deleteAccount.help.contact` | Contact us | हमसे संपर्क करें | draft, needs native review | |
 | `deleteAccount.footer` | Delete my account | मेरा खाता मिटाएं | draft, needs native review | |
+| `city.comingSoon` | Coming soon | जल्द आ रहा है | draft, needs native review | |
+| `date.clear` | Clear | हटाएँ | draft, needs native review | |
+| `budget.custom` | Custom range | अपनी सीमा | draft, needs native review | |
+| `budget.apply` | Apply | लागू करें | draft, needs native review | |
+| `select.done` | Done | ठीक है | draft, needs native review | |
 
 ## Email and push templates (apps/api/app/notifications/catalog_hi.py): 134 to review
 

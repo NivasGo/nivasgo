@@ -3,6 +3,7 @@
 import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
+import { Select } from "@/components/ui/Select";
 import { hasDistanceFrom, searchHref, type SearchQuery, type Sort } from "@/lib/search";
 
 /** Sort: Recommended, Price low–high, Distance (only with a place to measure from), Newest. */
@@ -31,28 +32,26 @@ export function SortSelect({
   ];
   const label = (s: Sort) => t(locale, `sort.chip.${s}` as MessageKey);
   return (
-    <label className="filter-chip gap-sp-sm pr-sp-sm max-sm:shrink-0">
-      <span className="sm:hidden">{t(locale, "sort.short")}:</span>
-      <span className="max-sm:hidden">{t(locale, "sort.label")}:</span>
-      <select
-        value={query.sort ?? "relevance"}
-        disabled={pending}
-        aria-label={t(locale, "sort.label")}
-        onChange={(e) =>
-          start(() =>
-            router.push(
-              searchHref({ ...query, sort: e.target.value as Sort, cursor: undefined, near, view }),
-            ),
-          )
-        }
-        className="cursor-pointer bg-transparent font-semibold text-ink outline-none"
-      >
-        {sorts.map((s) => (
-          <option key={s} value={s}>
-            {label(s)}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      locale={locale}
+      label={t(locale, "sort.label")}
+      ariaLabel={t(locale, "sort.label")}
+      value={query.sort ?? "relevance"}
+      disabled={pending}
+      onChange={(v) =>
+        start(() =>
+          router.push(searchHref({ ...query, sort: v as Sort, cursor: undefined, near, view })),
+        )
+      }
+      options={sorts.map((s) => ({ value: s, label: label(s) }))}
+      prefix={
+        <span className="shrink-0 font-normal">
+          <span className="sm:hidden">{t(locale, "sort.short")}:</span>
+          <span className="max-sm:hidden">{t(locale, "sort.label")}:</span>
+        </span>
+      }
+      className="filter-chip gap-sp-sm pr-sp-sm font-semibold"
+      wrapperClassName="relative inline-grid max-sm:shrink-0"
+    />
   );
 }

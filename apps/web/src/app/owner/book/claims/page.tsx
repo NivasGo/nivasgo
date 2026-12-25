@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { approveClaimAction, rejectClaimAction } from "@/app/owner/book/actions";
+import { Select } from "@/components/ui/Select";
 import { BookNav, ScopeSwitch } from "@/components/owner/BookNav";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Alert, Card, EmptyState, PageHeader, StatusPill, btn, input } from "@/components/owner/ui";
@@ -200,13 +201,17 @@ export default async function BookClaimsPage({
                         {keep}
                         <label className="flex flex-col gap-1 text-small">
                           {t(locale, "claims.paidBack")}
-                          <select name="method" className={input} defaultValue="cash">
-                            {(["cash", "upi", "bank", "card"] as const).map((m) => (
-                              <option key={m} value={m}>
-                                {methodText(locale, m)}
-                              </option>
-                            ))}
-                          </select>
+                          <Select
+                            name="method"
+                            className={input}
+                            defaultValue="cash"
+                            locale={locale}
+                            label={t(locale, "claims.paidBack")}
+                            options={(["cash", "upi", "bank", "card"] as const).map((m) => ({
+                              value: m,
+                              label: methodText(locale, m),
+                            }))}
+                          />
                         </label>
                         <button type="submit" className={`${btn.primary} self-start`}>
                           {t(locale, "claims.approve")}

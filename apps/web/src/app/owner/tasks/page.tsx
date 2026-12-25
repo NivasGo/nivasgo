@@ -17,6 +17,7 @@ import {
   doneTaskAction,
   reopenTaskAction,
 } from "@/app/owner/tasks/actions";
+import { Select } from "@/components/ui/Select";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { Alert, Card, EmptyState, PageHeader, StatusPill, btn, input } from "@/components/owner/ui";
 import { getLocale } from "@/lib/locale";
@@ -58,26 +59,30 @@ function AssigneeSelect({
   value?: string | null;
 }) {
   return (
-    <select name="assignee_id" defaultValue={value ?? ""} className={input}>
-      <option value="">{t(locale, "tasks.anyone")}</option>
-      {team.map((p) => (
-        <option key={p.id} value={p.id}>
-          {personText(locale, p)}
-        </option>
-      ))}
-    </select>
+    <Select
+      name="assignee_id"
+      defaultValue={value ?? ""}
+      className={input}
+      locale={locale}
+      label={t(locale, "tasks.field.assignee")}
+      options={[
+        { value: "", label: t(locale, "tasks.anyone") },
+        ...team.map((p) => ({ value: p.id, label: personText(locale, p) })),
+      ]}
+    />
   );
 }
 
 function RepeatSelect({ locale, value = "none" }: { locale: Locale; value?: string }) {
   return (
-    <select name="repeat" defaultValue={value} className={input}>
-      {REPEATS.map((r) => (
-        <option key={r} value={r}>
-          {t(locale, `tasks.repeat.${r}`)}
-        </option>
-      ))}
-    </select>
+    <Select
+      name="repeat"
+      defaultValue={value}
+      className={input}
+      locale={locale}
+      label={t(locale, "tasks.field.repeat")}
+      options={REPEATS.map((r) => ({ value: r, label: t(locale, `tasks.repeat.${r}`) }))}
+    />
   );
 }
 

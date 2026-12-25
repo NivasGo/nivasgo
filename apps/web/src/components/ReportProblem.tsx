@@ -3,6 +3,7 @@
 import { errorMessage, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useState, useTransition } from "react";
 import { reportProblemAction } from "@/app/account/actions";
+import { Select } from "@/components/ui/Select";
 
 const KINDS = ["booking_amount", "refund", "listing_mismatch", "conduct", "other"] as const;
 type Kind = (typeof KINDS)[number];
@@ -42,17 +43,17 @@ export function ReportProblem({ locale, bookingId }: { locale: Locale; bookingId
     >
       <label className="flex flex-col gap-1">
         <span className="font-medium">{t(locale, "dispute.kind")}</span>
-        <select
+        <Select
           value={kind}
-          onChange={(e) => setKind(e.target.value as Kind)}
-          className="h-11 rounded-control border border-line-input bg-surface px-3"
-        >
-          {KINDS.map((k) => (
-            <option key={k} value={k}>
-              {t(locale, `dispute.kind.${k}` as MessageKey)}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => setKind(v as Kind)}
+          className="h-11 w-full rounded-control border border-line-input bg-surface px-3"
+          locale={locale}
+          label={t(locale, "dispute.kind")}
+          options={KINDS.map((k) => ({
+            value: k,
+            label: t(locale, `dispute.kind.${k}` as MessageKey),
+          }))}
+        />
       </label>
       <label className="flex flex-col gap-1">
         <span className="font-medium">{t(locale, "dispute.what")}</span>

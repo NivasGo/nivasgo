@@ -12,6 +12,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { addStaffAction } from "@/app/owner/staff/actions";
 import { ScopeSwitch } from "@/components/owner/BookNav";
+import { Select } from "@/components/ui/Select";
 import { OwnerShell } from "@/components/owner/OwnerShell";
 import { StaffLoginSelect } from "@/components/owner/StaffLoginSelect";
 import { TeamManager } from "@/components/owner/TeamManager";
@@ -172,13 +173,17 @@ export default async function StaffPage({
               </label>
               <label className="flex flex-col gap-1">
                 <span className="font-medium">{t(locale, "staff.job")}</span>
-                <select name="job" className={input} defaultValue="cook">
-                  {JOBS.map((j) => (
-                    <option key={j} value={j}>
-                      {t(locale, `staff.job.${j}` as MessageKey)}
-                    </option>
-                  ))}
-                </select>
+                <Select
+                  name="job"
+                  className={input}
+                  defaultValue="cook"
+                  locale={locale}
+                  label={t(locale, "staff.job")}
+                  options={JOBS.map((j) => ({
+                    value: j,
+                    label: t(locale, `staff.job.${j}` as MessageKey),
+                  }))}
+                />
               </label>
               <label className="flex flex-col gap-1">
                 <span className="font-medium">{t(locale, "staff.salary")}</span>

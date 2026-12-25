@@ -152,6 +152,7 @@ export default async function OwnerDashboard({
           current={only?.id ?? "all"}
           allLabel={t(locale, "today.allProperties")}
           label={t(locale, "today.showProperties")}
+          locale={locale}
         />
       )}
       {!p ? (

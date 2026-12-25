@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WEB_URL, randomPhone } from "../stack";
-import { en, logIn, useEnglish, screenshot, openPhoneFilters } from "./helpers";
+import { chooseOption, en, logIn, useEnglish, screenshot, openPhoneFilters } from "./helpers";
 
 // Phase 3: search and listings on the tenant site, against the seeded stack.
 // Screenshots of key screens go to screenshots/ (helpers.ts: screenshot; CI uploads them as ci-screenshots).
@@ -61,7 +61,7 @@ test("search: suggestions, locality results, filters, sort, map", async ({ page 
   await expect(more.getByRole("alert")).toHaveText(en("filters.rentInvalid"));
   await page.keyboard.press("Escape");
 
-  await page.getByLabel(en("sort.label")).selectOption("distance");
+  await chooseOption(page.getByLabel(en("sort.label")), en("sort.chip.distance"));
   await expect(page).toHaveURL(/sort=distance/);
 
   await page.getByRole("link", { name: en("search.showMap") }).click();

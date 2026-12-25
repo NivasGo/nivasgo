@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { WEB_URL } from "../stack";
-import { en, useEnglish, openPhoneFilters } from "./helpers";
+import { chooseOption, en, pickDate, useEnglish, openPhoneFilters } from "./helpers";
 
 // Section 8: typed search finds the same places as choosing the place; every filter applies, shows as a
 // removable chip and is reflected in the URL; sort; the phone filter sheet says "Show N places".
@@ -70,7 +70,11 @@ test("every filter applies, shows as a chip, and the chips remove it", async ({ 
   await row.getByRole("link", { name: /6,000 – ₹9,000/ }).click();
   await expect(page).toHaveURL(/rent_min=6000.*rent_max=9000|rent_max=9000.*rent_min=6000/);
   await row.getByRole("button", { name: en("chip.moveIn") }).click();
-  await row.getByRole("textbox", { name: en("filters.moveIn") }).fill("15/01/2027"); // DD/MM/YYYY (en-IN), sent as ISO
+  await pickDate(
+    page,
+    row.getByRole("button", { name: en("filters.moveIn"), exact: true }),
+    "2027-01-15",
+  ); // sent as ISO
   await row.getByRole("button", { name: en("chip.apply") }).click();
   await expect(page).toHaveURL(/move_in=2027-01-15/);
 
@@ -99,14 +103,16 @@ test("every filter applies, shows as a chip, and the chips remove it", async ({ 
 test("sort: recommended, price, newest (and distance once there is a place)", async ({ page }) => {
   await page.goto(`${WEB_URL}/search?city=hyderabad`);
   const sort = page.getByLabel(en("sort.label"));
-  await expect(sort.locator("option")).toHaveText([
+  await sort.click();
+  await expect(page.getByRole("option")).toHaveText([
     en("sort.chip.relevance"),
     en("sort.chip.rent"),
     en("sort.chip.newest"),
   ]);
-  await sort.selectOption("newest");
+  await page.keyboard.press("Escape");
+  await chooseOption(sort, en("sort.chip.newest"));
   await expect(page).toHaveURL(/sort=newest/);
-  await sort.selectOption("rent");
+  await chooseOption(page.getByLabel(en("sort.label")), en("sort.chip.rent"));
   await expect(page).toHaveURL(/sort=rent/);
 });
 
