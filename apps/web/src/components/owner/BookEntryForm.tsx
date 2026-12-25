@@ -3,6 +3,7 @@
 import { formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useRef, useState, useTransition } from "react";
 import { FileUpload } from "@/components/owner/FileUpload";
+import { Select } from "@/components/ui/Select";
 import { btn, input } from "@/components/owner/ui";
 import { DateField } from "@/components/DateField";
 
@@ -60,21 +61,18 @@ export function BookEntryForm({
       {properties.length > 1 ? (
         <label className="flex flex-col gap-1">
           <span className="font-medium">{t(locale, "book.form.property")}</span>
-          <select
+          <Select
             name="property_id"
             value={property}
-            onChange={(e) => {
-              setProperty(e.target.value);
+            onChange={(v) => {
+              setProperty(v);
               setReceipt("");
             }}
             className={input}
-          >
-            {properties.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+            locale={locale}
+            label={t(locale, "book.form.property")}
+            options={properties.map((p) => ({ value: p.id, label: p.name }))}
+          />
         </label>
       ) : (
         <input type="hidden" name="property_id" value={property} />
@@ -92,13 +90,15 @@ export function BookEntryForm({
       </label>
       <label className="flex flex-col gap-1">
         <span className="font-medium">{t(locale, "book.form.category")}</span>
-        <select name="category_id" required className={input} defaultValue={categories[0]?.id}>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.label}
-            </option>
-          ))}
-        </select>
+        <Select
+          name="category_id"
+          required
+          className={input}
+          defaultValue={categories[0]?.id}
+          locale={locale}
+          label={t(locale, "book.form.category")}
+          options={categories.map((c) => ({ value: c.id, label: c.label }))}
+        />
       </label>
       <fieldset className="flex flex-col gap-1">
         <legend className="font-medium">

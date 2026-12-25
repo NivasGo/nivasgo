@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { WEB_URL, codeFromMailpit, compose, randomPhone } from "../stack";
-import { en, useEnglish } from "./helpers";
+import { chooseOption, en, useEnglish } from "./helpers";
 
 // Section 3b: Contact us. The form creates a support ticket, shows its number, and queues the
 // acknowledgement (email) with that number. The grievance form makes a "grievance" ticket. Anonymous forms
@@ -21,7 +21,7 @@ test("write to us: a ticket is created and the acknowledgement is queued", async
   await expect(page.getByText(en("contact.call.soon"))).toBeVisible(); // no support number configured
   await page.getByLabel(en("contact.name")).fill("Priya Reddy");
   await page.getByLabel(en("contact.contact")).fill(email);
-  await page.getByLabel(en("contact.topic")).selectOption("payment");
+  await chooseOption(page.getByLabel(en("contact.topic")), en("contact.topic.payment"));
   await page
     .getByLabel(en("contact.message"))
     .fill("My booking amount payment shows pending since morning.");

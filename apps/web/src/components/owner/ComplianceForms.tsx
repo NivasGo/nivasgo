@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { ownerOp } from "@/app/owner/actions";
 import { FileUpload } from "@/components/owner/FileUpload";
 import { Alert, btn, input } from "@/components/owner/ui";
+import { Select } from "@/components/ui/Select";
 import { DateField } from "@/components/DateField";
 
 export const DOC_TYPES = [
@@ -76,17 +77,14 @@ export function DocumentForm({
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <label className={lbl}>
           <span className="font-medium">{tr("oc.comp.type")}</span>
-          <select
+          <Select
             value={f.doc_type}
-            onChange={(e) => setF({ ...f, doc_type: e.target.value })}
+            onChange={(v) => setF({ ...f, doc_type: v })}
             className={input}
-          >
-            {DOC_TYPES.map((d) => (
-              <option key={d} value={d}>
-                {tr(`check.${d}`)}
-              </option>
-            ))}
-          </select>
+            locale={locale}
+            label={tr("oc.comp.type")}
+            options={DOC_TYPES.map((d) => ({ value: d, label: tr(`check.${d}`) }))}
+          />
         </label>
         <label className={lbl}>
           <span className="font-medium">{tr("oc.comp.number")}</span>

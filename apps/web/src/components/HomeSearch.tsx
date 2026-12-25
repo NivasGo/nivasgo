@@ -1,6 +1,6 @@
 "use client";
 
-import { formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
@@ -10,14 +10,9 @@ import { SearchBar, SearchSegment } from "@/components/SearchBar";
 import { MoveInPicker } from "@/components/MoveInPicker";
 import { ScrollFade } from "@/components/ScrollFade";
 import { PlacePicker, type PickerCity } from "@/components/PlacePicker";
+import { BudgetPicker, type Budget } from "@/components/ui/BudgetPicker";
+import { Select } from "@/components/ui/Select";
 import { KINDS, type Kind } from "@/lib/kinds";
-
-const BUDGETS: { min?: number; max?: number }[] = [
-  { max: 6000 },
-  { min: 6000, max: 9000 },
-  { min: 9000, max: 12000 },
-  { min: 12000 },
-];
 
 export type PopularLink = { label: string; href: string };
 
@@ -43,24 +38,17 @@ export function HomeSearch({
   const [where, setWhere] = useState("");
   const [who, setWho] = useState<"" | "girls" | "boys">("");
   const [moveIn, setMoveIn] = useState("");
-  const [budget, setBudget] = useState(-1);
+  const [budget, setBudget] = useState<Budget>(null);
   const tr = (k: MessageKey, p?: Record<string, string | number>) => t(locale, k, p);
-  const rupees = (r: number) => formatPaise(r * 100);
-  const budgetLabel = (x: { min?: number; max?: number }) =>
-    x.min && x.max
-      ? tr("budget.range", { min: rupees(x.min), max: rupees(x.max) })
-      : x.max
-        ? tr("budget.under", { max: rupees(x.max) })
-        : tr("budget.over", { min: rupees(x.min ?? 0) });
 
   const filters = (): Record<string, string | undefined> => {
-    const b = BUDGETS[budget];
+    const b = budget;
     return {
       kind: kind !== "all" ? kind : undefined,
       gender: who || undefined,
       move_in: moveIn || undefined,
-      rent_min: b?.min !== undefined ? String(b.min) : undefined,
-      rent_max: b?.max !== undefined ? String(b.max) : undefined,
+      rent_min: b?.min != null ? String(b.min) : undefined,
+      rent_max: b?.max != null ? String(b.max) : undefined,
     };
   };
   const submit = () => {
@@ -116,42 +104,39 @@ export function HomeSearch({
           />
         </SearchSegment>
         <SearchSegment label={tr("home.search.who")} htmlFor={`${id}-who`}>
-          <select
+          <Select
             id={`${id}-who`}
+            locale={locale}
+            label={tr("home.search.who")}
             value={who}
-            onChange={(e) => setWho(e.target.value as typeof who)}
-            className={`${control} appearance-none`}
-          >
-            <option value="">{tr("who.any")}</option>
-            <option value="girls">{tr("who.girls")}</option>
-            <option value="boys">{tr("who.boys")}</option>
-          </select>
+            onChange={(v) => setWho(v as typeof who)}
+            options={[
+              { value: "", label: tr("who.any") },
+              { value: "girls", label: tr("who.girls") },
+              { value: "boys", label: tr("who.boys") },
+            ]}
+            className={`${control} w-full`}
+          />
         </SearchSegment>
         <SearchSegment label={tr("home.search.moveIn")} htmlFor={`${id}-move`}>
           <MoveInPicker
+            ariaLabel={tr("home.search.moveIn")}
             locale={locale}
             id={`${id}-move`}
             value={moveIn}
             onChange={setMoveIn}
             placeholder={tr("home.search.anyTime")}
             className={control}
-            floatingPicks
           />
         </SearchSegment>
         <SearchSegment label={tr("home.search.budget")} htmlFor={`${id}-budget`}>
-          <select
+          <BudgetPicker
             id={`${id}-budget`}
+            locale={locale}
             value={budget}
-            onChange={(e) => setBudget(Number(e.target.value))}
-            className={`${control} appearance-none`}
-          >
-            <option value={-1}>{tr("budget.any")}</option>
-            {BUDGETS.map((x, i) => (
-              <option key={i} value={i}>
-                {budgetLabel(x)}
-              </option>
-            ))}
-          </select>
+            onChange={setBudget}
+            className={`${control} w-full`}
+          />
         </SearchSegment>
       </SearchBar>
       {popular.length > 0 && (

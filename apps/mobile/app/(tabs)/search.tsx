@@ -16,7 +16,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { DatePicker } from "@/DatePicker";
+import { Calendar } from "@/DatePicker";
 import { istToday, moveInQuickPicks } from "@/date-core";
 import { PlaceRow } from "@/PlaceRow";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -42,7 +42,7 @@ import {
   type Params,
   type SearchQuery,
 } from "@/search-core";
-import { Option, Sheet } from "@/Sheet";
+import { Option, RangeChips, Sheet } from "@/Sheet";
 import { color, tokens, TEXT_SCALING, useMetrics, useType } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
@@ -424,6 +424,7 @@ export default function Search() {
         ))}
       </Sheet>
       <Sheet open={sheet === "who"} onClose={() => setSheet(null)} title={tr("chip.who")}>
+        {/* Four choices here (Co-living too), so tinted rows rather than the home sheet's three-way segmented control. */}
         <Option
           label={tr("who.any")}
           on={!query.gender}
@@ -439,6 +440,19 @@ export default function Search() {
         ))}
       </Sheet>
       <Sheet open={sheet === "budget"} onClose={() => setSheet(null)} title={tr("chip.budget")}>
+        <RangeChips
+          testIDPrefix="budget"
+          options={BUDGETS.map((b) => ({ label: budgetLabel(b) }))}
+          selected={budget}
+          onChange={(i) => {
+            const b = BUDGETS[i]!;
+            setSheet(null);
+            apply({
+              rent_min_paise: b.min !== undefined ? b.min * 100 : undefined,
+              rent_max_paise: b.max !== undefined ? b.max * 100 : undefined,
+            });
+          }}
+        />
         <Option
           label={tr("chip.anyBudget")}
           on={!query.rent_min_paise && !query.rent_max_paise}
@@ -447,20 +461,6 @@ export default function Search() {
             apply({ rent_min_paise: undefined, rent_max_paise: undefined })
           )}
         />
-        {BUDGETS.map((b, i) => (
-          <Option
-            key={i}
-            label={budgetLabel(b)}
-            on={i === budget}
-            onPress={() => (
-              setSheet(null),
-              apply({
-                rent_min_paise: b.min !== undefined ? b.min * 100 : undefined,
-                rent_max_paise: b.max !== undefined ? b.max * 100 : undefined,
-              })
-            )}
-          />
-        ))}
       </Sheet>
       <Sheet
         open={sheet === "room"}
@@ -531,9 +531,8 @@ export default function Search() {
           on={!query.move_in}
           onPress={() => (setSheet(null), apply({ move_in: undefined }))}
         />
-        <DatePicker
-          label={tr("filters.moveIn")}
-          value={query.move_in ?? istToday()}
+        <Calendar
+          value={query.move_in ?? ""}
           onChange={(d) => (setSheet(null), apply({ move_in: d }))}
           min={istToday()}
           quick={moveInQuickPicks(istToday())}

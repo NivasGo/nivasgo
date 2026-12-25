@@ -29,6 +29,7 @@ import {
 } from "@/components/auth/GuestDetails";
 import { ResendLink } from "@/components/auth/VerifyEmailBanner";
 import { FieldError, TermsField } from "@/components/auth/fields";
+import { Select } from "@/components/ui/Select";
 import { roomTypeText } from "@/components/room-text";
 import { MoveInPicker } from "@/components/MoveInPicker";
 
@@ -501,22 +502,22 @@ export function RequestForm(p: Props) {
                 value={moveIn}
                 onChange={(v) => setMoveIn(v)}
                 className={input}
-                floatingPicks
               />
             </label>
             <label className="field-box">
               <span className="field-label">{tr("book.stay")}</span>
-              <select
-                value={stay}
-                onChange={(e) => setStay(Number(e.target.value) as 1 | 3 | 6 | 12)}
-                className={input}
-              >
-                {([1, 3, 6, 12] as const).map((m) => (
-                  <option key={m} value={m}>
-                    {tr(`stay.${m}`)}
-                  </option>
-                ))}
-              </select>
+              <Select
+                value={String(stay)}
+                onChange={(v) => setStay(Number(v) as 1 | 3 | 6 | 12)}
+                className={`${input} w-full after:absolute after:inset-0 after:content-['']`}
+                wrapperClassName="inline-grid w-full min-w-0"
+                locale={locale}
+                label={tr("book.stay")}
+                options={([1, 3, 6, 12] as const).map((m) => ({
+                  value: String(m),
+                  label: tr(`stay.${m}`),
+                }))}
+              />
             </label>
           </div>
           {p.needsName && !asGuest && (

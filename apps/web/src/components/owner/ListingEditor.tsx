@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState, useTransition } from "react";
 import { geocodeAction, ownerOp } from "@/app/owner/actions";
 import { AddPhotos, EditPhotoButton } from "@/components/owner/PhotoActions";
+import { Select } from "@/components/ui/Select";
 import { Alert, Card, PrefixedInput, btn, input } from "@/components/owner/ui";
 import { KINDS, type Kind } from "@/lib/kinds";
 import { photoSrcSet } from "@/lib/photo-sizes";
@@ -294,25 +295,27 @@ export function ListingEditor({
                 ) : (
                   <p className="text-small text-ink-muted">{tr("pe.notEditable.old")}</p>
                 )}
-                <select
-                  aria-label={tr("oc.le.photoLabel")}
+                <Select
+                  ariaLabel={tr("oc.le.photoLabel")}
+                  label={tr("oc.le.photoLabel")}
+                  locale={locale}
                   value={ph.label}
                   disabled={pending}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     photoOp({
                       op: "photo",
                       photoId: ph.id,
-                      label: e.target.value as Photo["label"],
+                      label: v as Photo["label"],
                     })
                   }
-                  className="h-11 rounded-control border border-line-input bg-surface px-1 text-small"
-                >
-                  {(["room", "bathroom", "food", "building", "other"] as const).map((l) => (
-                    <option key={l} value={l}>
-                      {tr(`photo.label.${l}`)}
-                    </option>
-                  ))}
-                </select>
+                  className="h-11 w-full rounded-control border border-line-input bg-surface px-1 text-small"
+                  options={(["room", "bathroom", "food", "building", "other"] as const).map(
+                    (l) => ({
+                      value: l,
+                      label: tr(`photo.label.${l}`),
+                    }),
+                  )}
+                />
                 {/* The same four controls on every tile, in the same places; ones that do not apply are disabled. */}
                 <div className="mt-auto grid grid-cols-2 gap-1">
                   <button
@@ -382,45 +385,42 @@ export function ListingEditor({
               </label>
               <label className={lbl}>
                 <span className="font-medium">{tr("fact.type")}</span>
-                <select
+                <Select
                   value={f.kind}
-                  onChange={(e) => setF({ ...f, kind: e.target.value })}
+                  onChange={(v) => setF({ ...f, kind: v })}
                   className={input}
-                >
-                  {KINDS.map((k) => (
-                    <option key={k} value={k}>
-                      {tr(`kind.${k}`)}
-                    </option>
-                  ))}
-                </select>
+                  locale={locale}
+                  label={tr("fact.type")}
+                  options={KINDS.map((k) => ({ value: k, label: tr(`kind.${k}`) }))}
+                />
               </label>
               <label className={lbl}>
                 <span className="font-medium">{tr("fact.for")}</span>
-                <select
+                <Select
                   value={f.gender_policy}
-                  onChange={(e) => setF({ ...f, gender_policy: e.target.value })}
+                  onChange={(v) => setF({ ...f, gender_policy: v })}
                   className={input}
-                >
-                  {(["girls", "boys", "coed"] as const).map((g) => (
-                    <option key={g} value={g}>
-                      {tr(`gender.${g}`)}
-                    </option>
-                  ))}
-                </select>
+                  locale={locale}
+                  label={tr("fact.for")}
+                  options={(["girls", "boys", "coed"] as const).map((g) => ({
+                    value: g,
+                    label: tr(`gender.${g}`),
+                  }))}
+                />
               </label>
               <label className={lbl}>
                 <span className="font-medium">{tr("oc.le.locality")}</span>
-                <select
+                <Select
                   value={f.locality_slug}
-                  onChange={(e) => setF({ ...f, locality_slug: e.target.value })}
+                  onChange={(v) => setF({ ...f, locality_slug: v })}
                   className={input}
-                >
-                  {localities.map((l) => (
-                    <option key={l.slug} value={l.slug}>
-                      {locale === "te" && l.name_te ? l.name_te : l.name}
-                    </option>
-                  ))}
-                </select>
+                  locale={locale}
+                  label={tr("oc.le.locality")}
+                  options={localities.map((l) => ({
+                    value: l.slug,
+                    label: locale === "te" && l.name_te ? l.name_te : l.name,
+                  }))}
+                />
               </label>
             </div>
             <label className={lbl}>
@@ -788,23 +788,16 @@ export function ListingEditor({
               <div key={i} className="flex flex-wrap items-end gap-2">
                 <label className={lbl}>
                   <span className="text-small">{tr("oc.hours.day")}</span>
-                  <select
-                    value={h.weekday}
-                    onChange={(e) =>
-                      setSlots(
-                        slots.map((x, j) =>
-                          j === i ? { ...x, weekday: Number(e.target.value) } : x,
-                        ),
-                      )
+                  <Select
+                    value={String(h.weekday)}
+                    onChange={(v) =>
+                      setSlots(slots.map((x, j) => (j === i ? { ...x, weekday: Number(v) } : x)))
                     }
                     className="h-11 rounded-control border border-line-input bg-surface px-2"
-                  >
-                    {DAYS.map((d, n) => (
-                      <option key={d} value={n + 1}>
-                        {tr(`day.${d}`)}
-                      </option>
-                    ))}
-                  </select>
+                    locale={locale}
+                    label={tr("oc.hours.day")}
+                    options={DAYS.map((d, n) => ({ value: String(n + 1), label: tr(`day.${d}`) }))}
+                  />
                 </label>
                 <label className={lbl}>
                   <span className="text-small">{tr("oc.hours.from")}</span>

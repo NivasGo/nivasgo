@@ -1,6 +1,7 @@
 "use client";
 
 import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { Select } from "@/components/ui/Select";
 import { input } from "@/components/owner/ui";
 import { KINDS, type Kind } from "@/lib/kinds";
 
@@ -63,68 +64,59 @@ export function PropertyFields({
         </label>
         <label className={lbl}>
           <span className="font-medium">{tr("fact.for")}</span>
-          <select
+          <Select
             value={f.gender_policy}
-            onChange={(e) =>
-              onChange({ ...f, gender_policy: e.target.value as PropertyValues["gender_policy"] })
+            onChange={(v) =>
+              onChange({ ...f, gender_policy: v as PropertyValues["gender_policy"] })
             }
             className={input}
-          >
-            {(["girls", "boys", "coed"] as const).map((g) => (
-              <option key={g} value={g}>
-                {tr(`gender.${g}`)}
-              </option>
-            ))}
-          </select>
+            locale={locale}
+            label={tr("fact.for")}
+            options={(["girls", "boys", "coed"] as const).map((g) => ({
+              value: g,
+              label: tr(`gender.${g}`),
+            }))}
+          />
         </label>
         <label className={lbl}>
           <span className="font-medium">{tr("fact.type")}</span>
-          <select
+          <Select
             value={f.kind}
-            onChange={(e) => onChange({ ...f, kind: e.target.value as Kind })}
+            onChange={(v) => onChange({ ...f, kind: v as Kind })}
             className={input}
-          >
-            {KINDS.map((k) => (
-              <option key={k} value={k}>
-                {tr(`kind.${k}`)}
-              </option>
-            ))}
-          </select>
+            locale={locale}
+            label={tr("fact.type")}
+            options={KINDS.map((k) => ({ value: k, label: tr(`kind.${k}`) }))}
+          />
         </label>
         <label className={lbl}>
           <span className="font-medium">{tr("ob.city")}</span>
-          <select
+          <Select
             value={f.city_slug}
-            onChange={(e) => {
-              const c = cities.find((x) => x.slug === e.target.value);
+            onChange={(v) => {
+              const c = cities.find((x) => x.slug === v);
               onChange({
                 ...f,
-                city_slug: e.target.value,
+                city_slug: v,
                 locality_slug: c?.localities[0]?.slug ?? "",
               });
             }}
             className={input}
-          >
-            {cities.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+            locale={locale}
+            label={tr("ob.city")}
+            options={cities.map((c) => ({ value: c.slug, label: c.name }))}
+          />
         </label>
         <label className={lbl}>
           <span className="font-medium">{tr("oc.le.locality")}</span>
-          <select
+          <Select
             value={f.locality_slug}
-            onChange={(e) => onChange({ ...f, locality_slug: e.target.value })}
+            onChange={(v) => onChange({ ...f, locality_slug: v })}
             className={input}
-          >
-            {(city?.localities ?? []).map((l) => (
-              <option key={l.slug} value={l.slug}>
-                {l.name}
-              </option>
-            ))}
-          </select>
+            locale={locale}
+            label={tr("oc.le.locality")}
+            options={(city?.localities ?? []).map((l) => ({ value: l.slug, label: l.name }))}
+          />
         </label>
         <label className={`${lbl} sm:col-span-2`}>
           <span className="font-medium">{tr("oc.le.address")}</span>

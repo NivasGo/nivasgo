@@ -3952,6 +3952,11 @@ export const te: Record<MessageKey, string> = {
   "deleteAccount.help.email": "ఇమెయిల్: {email}",
   "deleteAccount.help.contact": "మమ్మల్ని సంప్రదించండి",
   "deleteAccount.footer": "నా ఖాతాను తొలగించండి",
+  "city.comingSoon": "త్వరలో",
+  "date.clear": "తీసివేయండి",
+  "budget.custom": "మీకు నచ్చిన పరిధి",
+  "budget.apply": "వర్తింపజేయండి",
+  "select.done": "సరే",
 };
 
 /** Telugu strings taken verbatim from a reviewed source (docs/design/README.md wording table). */

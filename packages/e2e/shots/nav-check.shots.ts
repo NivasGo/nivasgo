@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { t } from "@nivasgo/i18n";
 import { test, type Browser, type Locator, type Page } from "@playwright/test";
 import { ADMIN_URL, WEB_URL } from "../stack";
-import { en, logIn, useEnglish } from "../tests/helpers";
+import { chooseOption, en, logIn, useEnglish } from "../tests/helpers";
 
 // Owner navigation check (CLAUDE.md "Definition of done"; Srini, 2026-12-07). Against the running local stack
 // (`pnpm local:up`), as the seed owner of Ashoka Men's PG: from Today, count the taps to Record rent, Add expense,
@@ -54,9 +54,8 @@ async function settle(page: Page): Promise<void> {
 async function chooseProperty(page: Page): Promise<void> {
   await page.goto(`${WEB_URL}/owner`);
   const switcher = page.getByLabel(en("oc.switchProperty"));
-  const value = await switcher.locator("option", { hasText: PROPERTY }).getAttribute("value");
-  if (value && (await switcher.inputValue()) !== value) {
-    await switcher.selectOption(value);
+  if (!(await switcher.innerText()).includes(PROPERTY)) {
+    await chooseOption(switcher, PROPERTY);
     await page.waitForLoadState("networkidle");
   }
 }

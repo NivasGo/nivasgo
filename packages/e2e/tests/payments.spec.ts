@@ -241,7 +241,9 @@ test("rent: the owner sends a pay link, the resident pays without logging in, re
   const form = owner.locator("form", {
     has: owner.getByRole("button", { name: en("oc.pay.recordButton") }),
   });
-  const options = await form.getByRole("combobox").first().locator("option").allInnerTexts();
+  await form.getByRole("combobox").first().click();
+  const options = await owner.getByRole("option").allInnerTexts();
+  await owner.keyboard.press("Escape");
   expect(options.length).toBeGreaterThan(0);
   for (const o of options) expect(o).toMatch(/Owes ₹[\d,]+$/);
   const owed = /Owes ₹([\d,]+)$/.exec(options[0] ?? "")?.[1]?.replace(/,/g, "");

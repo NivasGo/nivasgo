@@ -45,11 +45,14 @@ test("owner: email login opens the owner console, switching PG keeps the session
 
   // Switching to another PG (the one-line switcher in the header) keeps the session.
   const switcher = page.getByLabel(en("oc.switchProperty"));
-  const options = switcher.locator("option:not([value='__add__'])");
+  await switcher.click();
+  const options = page.getByRole("option").filter({ hasNotText: en("oc.addProperty") });
   if ((await options.count()) > 1) {
-    await switcher.selectOption((await options.nth(1).getAttribute("value"))!);
+    await options.nth(1).click();
     await expect(page).toHaveURL(/\/owner/);
     await expect(nav).toBeVisible();
+  } else {
+    await page.keyboard.press("Escape");
   }
 
   expectSessionCookie(cookieNamed(await context.cookies(WEB_URL), "ng_at"), "Lax");

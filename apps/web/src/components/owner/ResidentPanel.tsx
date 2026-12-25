@@ -17,6 +17,7 @@ import { ownerOp, recordPaperConsentAction } from "@/app/owner/actions";
 import { FileUpload } from "@/components/owner/FileUpload";
 import { MeterCard, MeterCardError } from "@/components/owner/MeterCard";
 import { ResidentInvite } from "@/components/owner/ResidentInvite";
+import { Select } from "@/components/ui/Select";
 import { StatusPill, btn } from "@/components/owner/ui";
 
 const KINDS = ["aadhaar_masked", "passport", "voter_id", "driving_licence", "pan"] as const;
@@ -268,28 +269,28 @@ export function ResidentPanel({
       )}
       <label className="flex flex-col gap-1">
         <span className="font-medium">{tr("oc.col.police")}</span>
-        <select
+        <Select
           value={r.police_verification}
           disabled={pending}
-          onChange={(e) =>
+          locale={locale}
+          label={tr("oc.col.police")}
+          onChange={(v) =>
             start(async () => {
               const res = await ownerOp({
                 op: "police",
                 stayId: r.stay_id,
-                status: e.target.value as "not_started" | "submitted" | "verified" | "rejected",
+                status: v as "not_started" | "submitted" | "verified" | "rejected",
               });
               if (res.ok) router.refresh();
               else setError(errorMessage(locale, res.code));
             })
           }
-          className="h-11 rounded-control border border-line-input bg-surface px-2"
-        >
-          {(["not_started", "submitted", "verified", "rejected"] as const).map((s) => (
-            <option key={s} value={s}>
-              {tr(`police.${s}`)}
-            </option>
-          ))}
-        </select>
+          className="h-11 w-full rounded-control border border-line-input bg-surface px-2"
+          options={(["not_started", "submitted", "verified", "rejected"] as const).map((s) => ({
+            value: s,
+            label: tr(`police.${s}`),
+          }))}
+        />
       </label>
       <div className="flex flex-col gap-2">
         <b>{tr("oc.res.idDocs")}</b>
@@ -317,17 +318,14 @@ export function ResidentPanel({
         )}
         <label className="flex flex-col gap-1">
           <span className="font-medium">{tr("oc.res.docKind")}</span>
-          <select
+          <Select
             value={kind}
-            onChange={(e) => setKind(e.target.value as (typeof KINDS)[number])}
-            className="h-11 rounded-control border border-line-input bg-surface px-2"
-          >
-            {KINDS.map((k) => (
-              <option key={k} value={k}>
-                {tr(`doc.${k}`)}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setKind(v as (typeof KINDS)[number])}
+            className="h-11 w-full rounded-control border border-line-input bg-surface px-2"
+            locale={locale}
+            label={tr("oc.res.docKind")}
+            options={KINDS.map((k) => ({ value: k, label: tr(`doc.${k}`) }))}
+          />
         </label>
         <p className="text-small text-warn-text">{tr("oc.res.aadhaarRule")}</p>
         <FileUpload

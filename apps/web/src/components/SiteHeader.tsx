@@ -35,9 +35,11 @@ export async function SiteHeader({
     listCities({ client: publicClient(3600) }),
     currentUser(WEB_SESSION),
   ]);
+  // Every active city is listed; one with no places yet reads "Coming soon" and can't be chosen.
   const options = (cities ?? []).map((c) => ({
     slug: c.slug,
     name: locale === "te" ? c.name_te : c.name,
+    live: c.listings > 0 || c.slug === city,
   }));
   const nav = [
     { href: `/${ALL_PLACES_PATH}/${city}`, label: t(locale, "header.findPlace") },
@@ -45,9 +47,7 @@ export async function SiteHeader({
     { href: "/help", label: t(locale, "header.help") },
   ];
   const cityPicker =
-    options.length > 0 ? (
-      <CityPicker cities={options} current={city} label={t(locale, "city.change")} />
-    ) : null;
+    options.length > 0 ? <CityPicker cities={options} current={city} locale={locale} /> : null;
   const navLink =
     "flex min-h-11 items-center text-small font-medium text-ink no-underline hover:text-ink-hover";
 

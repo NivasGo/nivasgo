@@ -16,6 +16,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { loadSlots, ownerAction } from "@/app/owner/requests/actions";
+import { Select } from "@/components/ui/Select";
 import { Countdown } from "@/components/RequestActions";
 import { AcceptButton, bedName } from "@/components/owner/AcceptSheet";
 import { roomTypeText } from "@/components/room-text";
@@ -241,19 +242,18 @@ export function OwnerRequestCard({
             </button>
           ) : (
             <>
-              <select
-                aria-label={tr("owner.suggestTime")}
+              <Select
+                ariaLabel={tr("owner.suggestTime")}
+                label={tr("owner.suggestTime")}
+                locale={locale}
                 value={slot}
-                onChange={(e) => setSlot(e.target.value)}
+                onChange={setSlot}
                 className="h-11 rounded-control border border-line-input px-2"
-              >
-                <option value="">{tr("visit.pickTime")}</option>
-                {slots.map((s) => (
-                  <option key={s} value={s}>
-                    {when(locale, s)}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: "", label: tr("visit.pickTime") },
+                  ...slots.map((s) => ({ value: s, label: when(locale, s) })),
+                ]}
+              />
               <button
                 type="button"
                 disabled={!slot || pending}

@@ -152,7 +152,10 @@ export default async function HomePage() {
         <div className="page relative z-10 -mt-4 md:-mt-12 lg:-mt-[6.5rem]" data-home-search>
           <HomeSearch
             city={slug}
-            cities={(cities ?? []).map((c) => ({ slug: c.slug, name: c.name, name_te: c.name_te }))}
+            cities={(cities ?? [])
+              // Only cities with places to show (Srini, 2026-12-24): never a tab that opens zero places.
+              .filter((c) => c.listings > 0 || c.slug === slug)
+              .map((c) => ({ slug: c.slug, name: c.name, name_te: c.name_te }))}
             locale={locale}
             popular={popular}
           />

@@ -27,7 +27,7 @@ test("distance from an office: each card says how far, and they are nearest firs
     .click();
   await expect(page).toHaveURL(/from_landmark=financial-district/);
   await expect(page).toHaveURL(/sort=distance/);
-  await expect(page.getByLabel(en("sort.label"))).toHaveValue("distance");
+  await expect(page.getByLabel(en("sort.label"))).toContainText(en("sort.chip.distance"));
 
   const lines = page.locator("main article").getByText(/ from Financial District$/);
   await expect(lines.first()).toBeVisible();

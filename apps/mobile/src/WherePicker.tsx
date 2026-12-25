@@ -15,6 +15,7 @@ import { Icon } from "@/Icon";
 import { placeName } from "@/listing-text";
 import { useLocale } from "@/locale";
 import { PlaceRow } from "@/PlaceRow";
+import { cityChoices } from "@/city-core";
 import { isSpot } from "@/place-core";
 import { nearestLocality } from "@/search-core";
 import { color, font, tokens, TEXT_SCALING } from "@/theme";
@@ -224,21 +225,23 @@ function WhereBody({ onClose, city, onCity, initial, onPickPlace, onSubmitText }
             accessibilityRole="tablist"
             accessibilityLabel={tr("where.city")}
           >
-            {(cities.data ?? []).map((c) => {
+            {cityChoices(cities.data ?? [], city).map(({ city: c, live }) => {
               const on = c.slug === city;
               return (
                 <Pressable
                   key={c.slug}
                   accessibilityRole="tab"
-                  accessibilityState={{ selected: on }}
+                  accessibilityState={{ selected: on, disabled: !live }}
+                  disabled={!live}
                   onPress={() => {
                     onCity(c.slug);
                     setItems([]);
                   }}
-                  style={[st.tab, on && st.tabOn]}
+                  style={[st.tab, on && st.tabOn, !live && { opacity: 0.55 }]}
                 >
                   <Txt weight="semibold" style={{ color: on ? color.surface : color.ink }}>
                     {placeName(locale, c)}
+                    {live ? "" : ` · ${tr("city.comingSoon")}`}
                   </Txt>
                 </Pressable>
               );

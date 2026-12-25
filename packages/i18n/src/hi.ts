@@ -3989,4 +3989,9 @@ export const hi: Record<MessageKey, string> = {
   "deleteAccount.help.email": "ईमेल: {email}",
   "deleteAccount.help.contact": "हमसे संपर्क करें",
   "deleteAccount.footer": "मेरा खाता मिटाएं",
+  "city.comingSoon": "जल्द आ रहा है",
+  "date.clear": "हटाएँ",
+  "budget.custom": "अपनी सीमा",
+  "budget.apply": "लागू करें",
+  "select.done": "ठीक है",
 };

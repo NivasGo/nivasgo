@@ -159,23 +159,56 @@ export function expectSessionCookie(c: Cookie, sameSite: "Lax" | "Strict"): void
 }
 
 /**
+ * Opens a choice in one of our dropdowns (the Select component: a combobox button and a listbox of options, a bottom
+ * sheet on phones) and picks `optionName`.
+ */
+export async function chooseOption(trigger: Locator, optionName: string | RegExp): Promise<void> {
+  const page = trigger.page();
+  // A page that refreshes just then (e.g. Today after the header switch) remounts the control and closes its list:
+  // open it again and retry, as a person would.
+  for (let attempt = 1; ; attempt++) {
+    if ((await trigger.getAttribute("aria-expanded")) !== "true") await trigger.click();
+    try {
+      await page.getByRole("option", { name: optionName }).first().click({ timeout: 10_000 });
+      return;
+    } catch (e) {
+      if (attempt === 3) throw e;
+    }
+  }
+}
+
+/**
+ * Picks a day (ISO, YYYY-MM-DD) in our calendar popover: opens the date field, pages with "Next month" until the
+ * day's button (data-day) shows, and clicks it.
+ */
+export async function pickDate(page: Page, trigger: Locator, iso: string): Promise<void> {
+  await trigger.click();
+  const day = page.locator(`button[data-day="${iso}"]`);
+  const next = page.getByRole("button", { name: en("date.nextMonth") });
+  for (let i = 0; i < 36 && !(await day.isVisible()); i++) await next.click();
+  await day.click();
+}
+
+/**
  * Opens an owner-console page for the PG called `pgName` (picked in the PG switcher). Today shows every property
  * unless filtered, so for Today the filter is set to that PG too.
  */
 export async function openOwnerPage(page: Page, path: string, pgName: string): Promise<void> {
   await page.goto(`${WEB_URL}${path}`, { waitUntil: "networkidle" });
   const switcher = page.getByLabel(en("oc.switchProperty"));
-  const option = switcher.locator("option", { hasText: pgName });
-  const value = await option.getAttribute("value");
-  if (value && (await switcher.inputValue()) !== value) {
-    await switcher.selectOption(value);
+  if ((await switcher.count()) && !(await switcher.innerText()).includes(pgName)) {
+    await chooseOption(switcher, new RegExp(pgName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
     // Today (all properties) does not name the PG in its heading; its filter is set below.
     if (path !== "/owner")
       await expect(page.getByRole("heading", { level: 1 }).locator("..")).toContainText(pgName);
     await page.waitForLoadState("networkidle");
   }
-  if (value && path === "/owner") {
-    await page.goto(`${WEB_URL}/owner?p=${value}`, { waitUntil: "networkidle" });
+  if (path === "/owner") {
+    const filter = page.getByLabel(en("today.showProperties"));
+    if (await filter.count()) {
+      await chooseOption(filter, pgName);
+      await page.waitForLoadState("networkidle");
+    }
   }
 }
 

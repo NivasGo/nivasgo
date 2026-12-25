@@ -12,6 +12,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ownerOp, type OwnerOp } from "@/app/owner/actions";
+import { Select } from "@/components/ui/Select";
 import { Alert, Card, btn, input } from "@/components/owner/ui";
 
 const ENTRY: Record<PaymentRow["entry_type"], MessageKey> = {
@@ -312,21 +313,20 @@ function RecordPayment({
       >
         <label className="flex flex-col gap-1">
           <span className="font-medium">{tr("resident")}</span>
-          <select
+          <Select
             value={stayId}
-            onChange={(e) => {
-              setStayId(e.target.value);
-              setRupees(owedRupees(owing.find((r) => r.stay_id === e.target.value)));
+            onChange={(v) => {
+              setStayId(v);
+              setRupees(owedRupees(owing.find((r) => r.stay_id === v)));
             }}
             className={input}
-          >
-            {owing.map((r) => (
-              <option key={r.stay_id} value={r.stay_id}>
-                {r.room_label} {r.bed_label} · {r.full_name} ·{" "}
-                {tr("oc.pay.owes", { amount: formatPaise(r.pending_rent_paise) })}
-              </option>
-            ))}
-          </select>
+            locale={locale}
+            label={tr("resident")}
+            options={owing.map((r) => ({
+              value: r.stay_id,
+              label: `${r.room_label} ${r.bed_label} · ${r.full_name} · ${tr("oc.pay.owes", { amount: formatPaise(r.pending_rent_paise) })}`,
+            }))}
+          />
         </label>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1">
@@ -341,17 +341,17 @@ function RecordPayment({
           </label>
           <label className="flex flex-col gap-1">
             <span className="font-medium">{tr("oc.mi.method")}</span>
-            <select
+            <Select
               value={method}
-              onChange={(e) => setMethod(e.target.value as typeof method)}
+              onChange={(v) => setMethod(v as typeof method)}
               className={input}
-            >
-              {(["upi", "cash", "bank", "card"] as const).map((m) => (
-                <option key={m} value={m}>
-                  {tr(`method.${m}`)}
-                </option>
-              ))}
-            </select>
+              locale={locale}
+              label={tr("oc.mi.method")}
+              options={(["upi", "cash", "bank", "card"] as const).map((m) => ({
+                value: m,
+                label: tr(`method.${m}`),
+              }))}
+            />
           </label>
         </div>
         <label className="flex flex-col gap-1">
