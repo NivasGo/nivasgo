@@ -1,0 +1,87 @@
+name: iOS simulator build
+
+# A Release build of the phone app for the iOS simulator (docs/runbooks/ios-release.md). Run by hand only: never on a
+# pull request or push. Srini approved this exception to "no device tests in CI" and "no artifacts" (2026-12-28):
+# the Intel Mac's Xcode is below Expo SDK 58's minimum, and Xcode 27 doesn't run on Intel, so iOS builds happen here.
+# The result is a universal (arm64 + x86_64) simulator .app, kept 1 day. It holds only EXPO_PUBLIC_* values, which are
+# visible in any app anyway: no secrets, no Firebase file. No Apple account, signing identity or Expo account.
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: "local = the Mac's own stack (pnpm local:up; http to localhost only), qa = qa.nivasgo.com (https)"
+        type: choice
+        options: [local, qa]
+        default: local
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-simulator-${{ inputs.api }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Release build for the simulator (preview variant)
+    runs-on: macos-26 # the standard (free) arm64 runner; never a larger runner
+    timeout-minutes: 60
+    env:
+      APP_VARIANT: preview
+      # app.config.ts allows plain http (NSAllowsLocalNetworking) only when the API is localhost.
+      EXPO_PUBLIC_API_URL: ${{ inputs.api == 'qa' && 'https://qa.nivasgo.com/api' || 'http://localhost:8200' }}
+      EXPO_PUBLIC_WEB_URL: ${{ inputs.api == 'qa' && 'https://qa.nivasgo.com' || 'http://localhost:3200' }}
+      EXPO_NO_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Xcode 26.4 or later (Expo SDK 58 minimum)
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          xcodebuild -version
+      - name: Prebuild (apps/mobile/ios stays git-ignored)
+        working-directory: apps/mobile
+        run: npx expo prebuild --platform ios --no-install
+      - uses: actions/cache@v6
+        with:
+          path: |
+            apps/mobile/ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml', 'apps/mobile/app.json', 'apps/mobile/app.config.ts', 'apps/mobile/plugins/**') }}
+      - name: Pods
+        working-directory: apps/mobile/ios
+        run: pod install
+      - name: Build (Release, simulator, arm64 + x86_64 for the Intel Mac)
+        working-directory: apps/mobile/ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace NivasGopreview.xcworkspace -scheme NivasGopreview -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO | tail -n 200
+      - name: Ad-hoc sign (keychain for expo-secure-store), check, zip
+        working-directory: apps/mobile/ios
+        env:
+          API: ${{ inputs.api }}
+        run: |
+          app=build/Build/Products/Release-iphonesimulator/NivasGopreview.app
+          codesign --force --sign - --timestamp=none "$app"
+          lipo -archs "$app/NivasGopreview" | tee /dev/stderr | grep -q x86_64
+          if find "$app" \( -iname 'GoogleService-Info.plist' -o -iname 'google-services.json' -o -name '.env*' \) | grep .; then
+            echo "secret-bearing file in the app"; exit 1
+          fi
+          ats=$(plutil -extract NSAppTransportSecurity json -o - "$app/Info.plist")
+          echo "App Transport Security: $ats"
+          echo "$ats" | grep -q '"NSAllowsArbitraryLoads":false' || { echo "arbitrary http allowed"; exit 1; }
+          if [ "$API" = qa ]; then echo "$ats" | grep -q '"NSAllowsLocalNetworking":false' || { echo "qa build allows http"; exit 1; }; fi
+          ditto -c -k --keepParent "$app" "$GITHUB_WORKSPACE/NivasGo-preview-simulator-$API.zip"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: NivasGo-preview-simulator-${{ inputs.api }}
+          path: NivasGo-preview-simulator-${{ inputs.api }}.zip
+          retention-days: 1
+          if-no-files-found: error
