@@ -65,6 +65,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const suffix = production ? "" : `.${variant}`;
   const webUrl = process.env.EXPO_PUBLIC_WEB_URL ?? "";
   const webHost = /^https:\/\/([^/]+)/.exec(webUrl)?.[1] ?? null; // app links only for an https domain
+  // Plain http only to this Mac's own stack (simulator build against pnpm local:up). Any other build, QA and the
+  // store app included, is https only: Expo's template would allow local networking everywhere.
+  const localApi = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(
+    process.env.EXPO_PUBLIC_API_URL ?? "",
+  );
   // Not /payment: the in-app checkout must stay in the browser; its return page links back (nivasgo://).
   const linkPaths = [
     "/listing",
@@ -92,6 +97,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         NSPhotoLibraryUsageDescription: PHOTOS_TEXT,
         NSLocationWhenInUseUsageDescription: LOCATION_TEXT,
         RCTAsyncStorageExcludeFromBackup: true,
+        NSAppTransportSecurity: {
+          NSAllowsArbitraryLoads: false,
+          NSAllowsLocalNetworking: localApi,
+        },
       },
     },
     android: {

@@ -8,10 +8,14 @@ account yet. This page holds the decisions and steps for the store release. Andr
 - **Where.** The office Mac is Intel with Xcode 26.3. Expo SDK 58 needs Xcode 26.4 or later, and Xcode 27 won't
   run on Intel. So builds run in `.github/workflows/ios-simulator.yml`: by hand only, on the standard `macos-26`
   runner with Xcode 26.6. The output is a universal simulator `.app`, kept 1 day.
-- **Install it on the Mac.**
-  `gh run download <run-id> -n NivasGo-preview-simulator`, unzip, then `xcrun simctl install booted NivasGopreview.app`.
-- **Local stack.** For the local stack, dispatch the workflow with `api_url=http://localhost:8200`. The simulator
-  shares the Mac's network.
+- **Dispatch.** `gh workflow run ios-simulator.yml --ref <branch> -f api=local|qa`.
+  - `local` (the default) talks to `pnpm local:up` on the Mac: API `http://localhost:8200`, web `:3200`. The
+    simulator shares the Mac's network.
+  - `qa` talks to `https://qa.nivasgo.com`.
+  - `app.config.ts` allows plain http (`NSAllowsLocalNetworking`) only when the API is localhost, and the workflow
+    fails a `qa` build that allows it.
+- **Install it on the Mac.** `gh run download <run-id> -n NivasGo-preview-simulator-<api>`, unzip, then
+  `xcrun simctl install <device> NivasGopreview.app`.
 - **Store builds.** Use the same workflow plus an archive step once the Apple account exists (see Signing below).
 - **Upload rule.** Since April 2026, uploads must be built with Xcode 26 or later and the iOS 26 SDK. The runner
   meets this.

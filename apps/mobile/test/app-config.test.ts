@@ -28,3 +28,35 @@ describe("iOS permission texts", () => {
     expect(plist.NSPhotoLibraryUsageDescription).toMatch(/complaint/);
   });
 });
+
+describe("iOS App Transport Security", () => {
+  const ats = (api: string) => {
+    const before = process.env.EXPO_PUBLIC_API_URL;
+    process.env.EXPO_PUBLIC_API_URL = api;
+    try {
+      return appConfig({ config: { name: "NivasGo", slug: "nivasgo" } } as Parameters<
+        typeof appConfig
+      >[0]).ios?.infoPlist?.NSAppTransportSecurity;
+    } finally {
+      if (before === undefined) delete process.env.EXPO_PUBLIC_API_URL;
+      else process.env.EXPO_PUBLIC_API_URL = before;
+    }
+  };
+
+  it("allows http only to localhost, for the local build", () => {
+    expect(ats("http://localhost:8200")).toEqual({
+      NSAllowsArbitraryLoads: false,
+      NSAllowsLocalNetworking: true,
+    });
+  });
+
+  it("is https only for QA and production", () => {
+    for (const api of [
+      "https://qa.nivasgo.com/api",
+      "https://nivasgo.com/api",
+      "http://localhost.evil.com",
+    ]) {
+      expect(ats(api)).toEqual({ NSAllowsArbitraryLoads: false, NSAllowsLocalNetworking: false });
+    }
+  });
+});
