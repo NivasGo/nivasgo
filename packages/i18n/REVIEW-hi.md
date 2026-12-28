@@ -3562,7 +3562,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `upay.wait.n1.booking` | Your bed is booked once {name} confirms. | {name} की पुष्टि के बाद आपका बेड बुक हो जाता है। | draft, needs native review | |
 | `upay.wait.n1.other` | You get a receipt once {name} confirms. | {name} की पुष्टि के बाद आपको रसीद मिलती है। | draft, needs native review | |
 | `upay.receipt` | Receipt {number} | रसीद {number} | draft, needs native review | |
-| `upay.noApp` | No UPI app opened. Use Show QR or Copy UPI ID. | कोई UPI ऐप नहीं खुला। QR दिखाएं या UPI ID कॉपी करें इस्तेमाल करें। | draft, needs native review | |
+| `upay.noApp` | No UPI app opened. Use Show QR or Copy UPI ID. | कोई UPI ऐप नहीं खुला। QR दिखाएं या UPI ID कॉपी करें। | draft, needs native review | |
 | `upay.wait.n2` | You get a message here and on WhatsApp. | आपको यहां और WhatsApp पर संदेश मिलेगा। | draft, needs native review | |
 | `upay.wait.n2.email` | You get a message here and by email. | आपको यहां और ईमेल पर संदेश मिलेगा। | draft, needs native review | |
 | `upay.wait.ref` | UPI reference {ref} | UPI संदर्भ {ref} | draft, needs native review | |

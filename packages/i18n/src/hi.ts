@@ -3794,7 +3794,7 @@ export const hi: Record<MessageKey, string> = {
   "upay.wait.n1.booking": "{name} की पुष्टि के बाद आपका बेड बुक हो जाता है।",
   "upay.wait.n1.other": "{name} की पुष्टि के बाद आपको रसीद मिलती है।",
   "upay.receipt": "रसीद {number}",
-  "upay.noApp": "कोई UPI ऐप नहीं खुला। QR दिखाएं या UPI ID कॉपी करें इस्तेमाल करें।",
+  "upay.noApp": "कोई UPI ऐप नहीं खुला। QR दिखाएं या UPI ID कॉपी करें।",
   "upay.wait.n2": "आपको यहां और WhatsApp पर संदेश मिलेगा।",
   "upay.wait.n2.email": "आपको यहां और ईमेल पर संदेश मिलेगा।",
   "upay.wait.ref": "UPI संदर्भ {ref}",
