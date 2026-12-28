@@ -5,20 +5,18 @@ account yet. This page holds the decisions and steps for the store release. Andr
 
 ## Build
 
-- **Where.** The office Mac is Intel with Xcode 26.3. Expo SDK 58 needs Xcode 26.4 or later, and Xcode 27 won't
-  run on Intel. So builds run in `.github/workflows/ios-simulator.yml`: by hand only, on the standard `macos-26`
-  runner with Xcode 26.6. The output is a universal simulator `.app`, kept 1 day.
-- **Dispatch.** `gh workflow run ios-simulator.yml --ref <branch> -f api=local|qa`.
-  - `local` (the default) talks to `pnpm local:up` on the Mac: API `http://localhost:8200`, web `:3200`. The
-    simulator shares the Mac's network.
-  - `qa` talks to `https://qa.nivasgo.com`.
-  - `app.config.ts` allows plain http (`NSAllowsLocalNetworking`) only when the API is localhost, and the workflow
-    fails a `qa` build that allows it.
-- **Install it on the Mac.** `gh run download <run-id> -n NivasGo-preview-simulator-<api>`, unzip, then
-  `xcrun simctl install <device> NivasGopreview.app`.
-- **Store builds.** Use the same workflow plus an archive step once the Apple account exists (see Signing below).
-- **Upload rule.** Since April 2026, uploads must be built with Xcode 26 or later and the iOS 26 SDK. The runner
-  meets this.
+- **Where.** On the office Mac (Intel) with Xcode 26.6, used through `DEVELOPER_DIR` for our commands only; the
+  default Xcode is left alone. Expo SDK 58 needs Xcode 26.4 or later (26.3 fails in Swift on `expo-modules-jsi`).
+  Xcode 27 needs an Apple silicon Mac. No iOS builds on GitHub Actions.
+- **Day to day.** One Debug simulator build with expo-dev-client (`APP_VARIANT=preview`, this Mac's architecture
+  only), JavaScript from Metro; screen fixes reload without a rebuild. Rebuild only for native, config-plugin or
+  native dependency changes (incremental; the CocoaPods and Xcode caches stay).
+- **API.** `EXPO_PUBLIC_API_URL=http://localhost:8200` for `pnpm local:up` (the simulator shares the Mac's network),
+  or `https://qa.nivasgo.com/api`. `app.config.ts` allows plain http (`NSAllowsLocalNetworking`) only when the API is
+  localhost; QA and store builds are https only.
+- **Final check.** A Release simulator build against the local stack.
+- **Store builds.** Archive on the same Mac once the Apple account exists (see Signing below).
+- **Upload rule.** Since April 2026, uploads must be built with Xcode 26 or later and the iOS 26 SDK.
 
 ## Decisions
 
@@ -88,7 +86,7 @@ account yet. This page holds the decisions and steps for the store release. Andr
   raise it for every upload, as with Android's `versionCode`.
 - **Signing.** Needs the Apple Developer Program (paid; Srini's decision): Team ID, an App ID `com.nivasgo.app`
   with Associated Domains and Push, a distribution certificate, and an App Store provisioning profile.
-  - Keep them as GitHub secrets, used only by a separate `ios-release.yml` (by hand, never on PR).
+  - Keep them in the Mac's keychain, never in the repo.
   - Set `APPLE_TEAM_ID` on the web servers so `/.well-known/apple-app-site-association` stops answering 404.
 - **TestFlight.**
   1. Archive (Release, `APP_VARIANT=production`, `--api=prod`).
