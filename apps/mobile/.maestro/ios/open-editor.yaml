@@ -1,0 +1,13 @@
+# Owner mode: More → Photos → Edit photo (first) → the editor, then one change (Auto-fix) so it has unsaved edits.
+appId: com.nivasgo.app.preview
+---
+- tapOn:
+    id: tab-owner-more
+- scrollUntilVisible:
+    element:
+      id: more-photos
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: more-photos
+- runFlow: edit-first-photo.yaml

@@ -1,0 +1,31 @@
+# iOS login, any language (ids only). No hideKeyboard: on iOS it can tap "Forgot password?" under the keyboard.
+# Params: PHONE (+91…; demo<number>@example.com), DEMO_PASSWORD.
+appId: com.nivasgo.app.preview
+---
+- tapOn:
+    id: tab-account
+- extendedWaitUntil:
+    visible:
+      id: email-input
+    timeout: 30000
+- tapOn:
+    id: email-input
+- inputText: demo${PHONE.slice(3)}@example.com
+- tapOn:
+    id: password-input
+- inputText: ${DEMO_PASSWORD}
+- tapOn:
+    id: login-submit
+- extendedWaitUntil:
+    notVisible:
+      id: email-input
+    timeout: 30000
+# iOS offers to save the password once the field leaves the screen (Password AutoFill), sometimes seconds later:
+# wait for it, then not now.
+- extendedWaitUntil:
+    visible: Not Now
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: Not Now
+    optional: true

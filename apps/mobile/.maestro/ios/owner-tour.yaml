@@ -1,0 +1,94 @@
+# iOS simulator screen tour, owner side (docs/runbooks/ios-release.md). Looks only: opens the photo editor and closes
+# it with Discard. Params: LANG (en|te|hi), SHOT (<device>-<lang>), DEV, DEMO_PASSWORD. Ramesh K. (+919000010001,
+# Sri Sai Hostels) from apps/api/scripts/seed.py.
+appId: com.nivasgo.app.preview
+---
+- runFlow:
+    file: launch.yaml
+    env:
+      CLEAR: "1"
+- runFlow: logout-if-needed.yaml
+- runFlow:
+    when:
+      true: ${LANG != "en"}
+    commands:
+      - tapOn:
+          id: language-selector
+      - tapOn:
+          id: language-${LANG}
+- runFlow:
+    file: login.yaml
+    env:
+      DEMO_PASSWORD: ${MAESTRO_DEMO_PASSWORD} # from the Mac's .local/demo-password.txt, never printed
+      PHONE: "+919000010001"
+- tapOn:
+    id: owner-mode
+    optional: true
+- tapOn:
+    text: Owner mode
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: today-record-rent
+    timeout: 30000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o01-today
+- scroll
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o02-today-scrolled
+
+- tapOn:
+    id: tab-owner-residents
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o03-residents
+- tapOn:
+    id: residents-requests
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o04-requests
+- tapOn:
+    id: tab-owner-residents
+- tapOn:
+    id: residents-beds
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o05-beds
+
+- tapOn:
+    id: tab-owner-money
+- extendedWaitUntil:
+    visible:
+      id: money-profit
+    timeout: 30000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o06-money
+- tapOn:
+    id: money-rent
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o07-rent
+- tapOn:
+    id: tab-owner-money
+- extendedWaitUntil:
+    visible:
+      id: money-profit
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: money-payment-settings
+- tapOn:
+    id: money-payment-settings
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o08-payment-settings
+
+- tapOn:
+    id: tab-owner-more
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o09-more
+- runFlow: owner-photos.yaml

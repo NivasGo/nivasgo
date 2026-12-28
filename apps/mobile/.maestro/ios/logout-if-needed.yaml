@@ -1,0 +1,38 @@
+# iOS keeps the keychain (and so a login) when the app's data is wiped: log out first if someone is logged in.
+# Works in owner mode (owner Account) and tenant mode (Account tab). English labels: run before changing language.
+appId: com.nivasgo.app.preview
+---
+- runFlow:
+    when:
+      visible:
+        id: tab-owner-more
+    commands:
+      - tapOn:
+          id: tab-owner-more
+      - scrollUntilVisible:
+          element: "Account(, ›)?"
+          timeout: 15000
+          optional: true
+      - tapOn:
+          text: "Account(, ›)?"
+          optional: true
+      - scrollUntilVisible:
+          element: Log out
+          timeout: 20000
+      - tapOn: Log out
+- tapOn:
+    id: tab-account
+    optional: true
+- runFlow:
+    when:
+      visible: Logged in as .*
+    commands:
+      - scrollUntilVisible:
+          element: Log out
+          timeout: 30000
+          centerElement: true # iOS reports it "visible" while it is still under the tab bar
+      - tapOn: Log out
+      - extendedWaitUntil: # the page may stay scrolled down, past "Welcome back"
+          visible:
+            id: login-submit
+          timeout: 30000

@@ -1,0 +1,152 @@
+# The agreed short list of screens, for the extra sizes and languages (docs/runbooks/ios-release.md): home, Move-in
+# calendar, search, filters, listing, request to book, UPI pay, owner Today, Pending rent, photo editor. Looks only.
+# Expects tenant mode, logged in as Ramesh K. (owner; an owner can search and fill in a request too).
+# Params: LANG (en|te|hi), SHOT, URL (nivasgo://pay/<token>, a local demo link made with send=false).
+appId: com.nivasgo.app.preview
+env:
+  LISTING: Orchid House
+---
+# Start from tenant Home: leave a pushed screen (pay link) and owner mode if the last run ended there.
+- tapOn:
+    id: screen-back
+    optional: true
+- runFlow:
+    when:
+      visible:
+        id: tab-owner-more
+    file: to-tenant-mode.yaml
+- runFlow:
+    when:
+      true: ${LANG != "en"}
+    commands:
+      - tapOn:
+          id: language-selector
+      - tapOn:
+          id: language-${LANG}
+- tapOn:
+    id: tab-index
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s01-home
+- tapOn:
+    id: home-move-in-field
+- extendedWaitUntil:
+    visible:
+      id: sheet-close
+    timeout: 15000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s02-calendar
+- tapOn:
+    id: sheet-close
+- tapOn:
+    id: tab-search
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s03-search
+- repeat:
+    while:
+      notVisible:
+        id: chip-more
+    times: 6
+    commands:
+      - swipe:
+          from:
+            id: chip-row
+          direction: LEFT
+- swipe: # once more: at large text sizes the button is still half off the edge when it first counts as visible
+    from:
+      id: chip-row
+    direction: LEFT
+- tapOn:
+    id: chip-more
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s04-filters
+- tapOn:
+    id: filters-apply
+- runFlow:
+    file: ../subflows/open-listing.yaml
+    env:
+      LISTING: ${LISTING}
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s05-listing
+- tapOn:
+    id: bar-book
+- tapOn:
+    id: sheet-book
+- extendedWaitUntil:
+    visible:
+      id: payee-owner
+    timeout: 20000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s06-request-to-book
+- openLink: ${URL}
+- tapOn:
+    text: Open
+    optional: true # iOS: 'Open in "NivasGo (preview)"?'
+- extendedWaitUntil:
+    visible:
+      id: pay-link-upi
+    timeout: 30000
+- tapOn:
+    id: pay-link-upi
+- extendedWaitUntil:
+    visible:
+      id: upi-id
+    timeout: 30000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s07-upi-pay
+- tapOn:
+    id: screen-back # the pay screen sits over the tabs
+- tapOn:
+    id: tab-account
+- scrollUntilVisible:
+    element:
+      id: owner-mode
+    direction: UP
+    timeout: 10000
+    optional: true
+- tapOn:
+    id: owner-mode
+- extendedWaitUntil:
+    visible:
+      id: today-record-rent
+    timeout: 30000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s08-owner-today
+- tapOn:
+    id: tab-owner-money
+- tapOn:
+    id: money-rent
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s09-rent
+- tapOn:
+    id: tab-owner-more
+- scrollUntilVisible:
+    element:
+      id: more-photos
+    centerElement: true
+- tapOn:
+    id: more-photos
+- scrollUntilVisible:
+    element:
+      id: photo-edit-.*
+    centerElement: true
+- tapOn:
+    id: photo-edit-.*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: pe-frame
+    timeout: 30000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s10-photo-editor
+- tapOn:
+    id: pe-close

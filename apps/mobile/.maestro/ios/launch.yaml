@@ -1,0 +1,34 @@
+# iOS simulator (docs/runbooks/ios-release.md): start the app. With the Debug dev-client build (DEV=1) it opens the
+# JavaScript from Metro on this Mac; the Release build carries its own. CLEAR=1 wipes the app's data (on iOS the keychain, and so a login, survives that).
+appId: com.nivasgo.app.preview
+---
+- runFlow:
+    when:
+      true: ${CLEAR == "1"}
+    commands:
+      - launchApp:
+          clearState: true
+          permissions:
+            all: allow
+- runFlow:
+    when:
+      true: ${CLEAR != "1"}
+    commands:
+      - launchApp
+# The Debug dev-client build opens Metro on this Mac by itself (app.config.ts defaultLaunchURL). Its first-run note
+# about the developer menu covers the screen: close it.
+- extendedWaitUntil:
+    visible: This is the developer menu.*
+    timeout: 60000
+    optional: true
+- tapOn:
+    text: Continue
+    optional: true
+# Continue opens the developer menu itself: close it, so nothing covers the app.
+- tapOn:
+    id: xmark
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 90000

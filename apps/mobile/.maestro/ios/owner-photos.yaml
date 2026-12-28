@@ -1,0 +1,45 @@
+# Owner More -> Photos -> photo editor -> close. Expects owner mode, logged in.
+appId: com.nivasgo.app.preview
+---
+- tapOn:
+    id: tab-owner-more
+- scrollUntilVisible:
+    element:
+      id: more-photos
+    direction: DOWN
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: more-photos
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o10-photos
+- scrollUntilVisible:
+    element:
+      id: photo-edit-.*
+    direction: DOWN
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: photo-edit-.*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: pe-frame
+    timeout: 30000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o11-photo-editor
+- tapOn:
+    id: pe-tab-adjust
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o12-photo-editor-adjust
+- tapOn:
+    id: pe-close
+- tapOn:
+    id: pe-discard-yes
+    optional: true
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o13-after-close

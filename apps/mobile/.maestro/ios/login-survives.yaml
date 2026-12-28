@@ -1,0 +1,30 @@
+# iOS: the login survives closing and reopening the app (refresh token in the keychain, expo-secure-store).
+# Params: DEV, DEMO_PASSWORD, SHOT.
+appId: com.nivasgo.app.preview
+---
+- runFlow:
+    file: launch.yaml
+    env:
+      CLEAR: "1"
+- runFlow: logout-if-needed.yaml
+- runFlow:
+    file: login.yaml
+    env:
+      DEMO_PASSWORD: ${MAESTRO_DEMO_PASSWORD} # from the Mac's .local/demo-password.txt, never printed
+      PHONE: "+919000019997"
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-p01-logged-in
+- stopApp
+- runFlow:
+    file: launch.yaml
+    env:
+      CLEAR: "0"
+- tapOn:
+    id: tab-account
+- extendedWaitUntil:
+    visible: Logged in as .*
+    timeout: 30000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-p02-reopened-still-logged-in

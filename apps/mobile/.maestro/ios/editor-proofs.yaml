@@ -1,0 +1,97 @@
+# Photo editor guard (iOS): after ✕ → Discard, and after Save, nothing asks again when leaving owner mode or logging
+# out. Expects owner mode, logged in as Ramesh K. English. Params: SHOT, DEMO_PASSWORD.
+appId: com.nivasgo.app.preview
+---
+# A. Edit → ✕ → Discard → leave owner mode: no question.
+- runFlow: open-editor.yaml
+- tapOn:
+    id: pe-close
+- tapOn:
+    id: pe-discard-yes
+- extendedWaitUntil:
+    visible:
+      id: photo-edit-.*
+    timeout: 15000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-e01-discarded-on-photos
+- runFlow: to-tenant-mode.yaml
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 20000
+- assertNotVisible:
+    id: pe-discard-yes
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-e02-left-owner-mode-no-question
+
+# B. Edit → ✕ → Discard → log out: no question.
+- tapOn:
+    id: tab-account
+- tapOn:
+    id: owner-mode
+- extendedWaitUntil:
+    visible:
+      id: today-record-rent
+    timeout: 30000
+- runFlow: open-editor.yaml
+- tapOn:
+    id: pe-close
+- tapOn:
+    id: pe-discard-yes
+- extendedWaitUntil:
+    visible:
+      id: photo-edit-.*
+    timeout: 15000
+- runFlow: logout-if-needed.yaml
+- assertNotVisible:
+    id: pe-discard-yes
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 20000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-e03-logged-out-no-question
+
+# D. Edit → Save → leave owner mode: no question.
+- runFlow:
+    file: login.yaml
+    env:
+      PHONE: "+919000010001"
+      DEMO_PASSWORD: ${MAESTRO_DEMO_PASSWORD}
+- tapOn:
+    id: owner-mode
+- extendedWaitUntil:
+    visible:
+      id: today-record-rent
+    timeout: 30000
+- runFlow: open-editor.yaml
+- tapOn:
+    id: pe-save
+- extendedWaitUntil:
+    notVisible:
+      id: pe-frame
+    timeout: 60000
+    optional: true
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-e04-after-save
+- runFlow:
+    when:
+      visible:
+        id: pe-close
+    commands:
+      - tapOn:
+          id: pe-close
+- runFlow: to-tenant-mode.yaml
+- extendedWaitUntil:
+    visible:
+      id: tab-account
+    timeout: 20000
+- assertNotVisible:
+    id: pe-discard-yes
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-e05-saved-left-no-question
