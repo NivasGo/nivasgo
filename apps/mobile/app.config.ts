@@ -65,8 +65,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   const suffix = production ? "" : `.${variant}`;
   const webUrl = process.env.EXPO_PUBLIC_WEB_URL ?? "";
   const webHost = /^https:\/\/([^/]+)/.exec(webUrl)?.[1] ?? null; // app links only for an https domain
-  // Plain http only to this Mac's own stack (simulator build against pnpm local:up). Any other build, QA and the
-  // store app included, is https only: Expo's template would allow local networking everywhere.
+  // Plain http (local networking) only where a local server is the point: development builds (Metro and the local
+  // stack), and a preview build whose API is localhost (the simulator against pnpm local:up). A preview build for QA
+  // and the production app are https only; Expo's template would allow local networking everywhere.
   const localApi = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(
     process.env.EXPO_PUBLIC_API_URL ?? "",
   );
@@ -99,7 +100,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         RCTAsyncStorageExcludeFromBackup: true,
         NSAppTransportSecurity: {
           NSAllowsArbitraryLoads: false,
-          NSAllowsLocalNetworking: localApi,
+          NSAllowsLocalNetworking: !production && (variant === "development" || localApi),
         },
       },
     },

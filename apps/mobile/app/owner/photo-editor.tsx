@@ -20,7 +20,7 @@ import {
   type Rotation,
   isSmallCrop,
 } from "@nivasgo/photo-edit";
-import { router, useLocalSearchParams, useNavigation, usePreventRemove } from "expo-router";
+import { router, useIsFocused, useLocalSearchParams, usePreventRemove } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BackHandler,
@@ -84,10 +84,9 @@ export default function PhotoEditorScreen() {
   return <PhotoEditor key={open} />;
 }
 
-/** The navigation action a held screen removal would have run (iOS swipe-back). */
-type RemoveAction = Parameters<
-  NonNullable<Parameters<typeof usePreventRemove>[1]>
->[0]["data"]["action"];
+/** Removals the editor holds to ask first: going back (iOS edge swipe, header back). Anything else, such as logout,
+ * a session ending or a redirect, goes through at once. */
+const BACK_ACTIONS = new Set(["GO_BACK", "POP", "POP_TO_TOP"]);
 
 function PhotoEditor() {
   const { mode, start, from } = useLocalSearchParams<{
@@ -112,9 +111,7 @@ function PhotoEditor() {
   const [tab, setTab] = useState<Tab>("crop");
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
-  // What iOS's swipe-back (or another removal of this screen) wanted to do, held while the person decides.
-  const pendingLeave = useRef<RemoveAction | null>(null);
-  const navigation = useNavigation();
+  const focused = useIsFocused(); // a hidden tab stays mounted after it is left
   const loaded = useRef(false);
   const asked = useRef(new Set<string>());
   const uploaded = useRef(new Map<string, string>()); // new photo key -> photo id, so a retry never uploads twice
@@ -172,29 +169,22 @@ function PhotoEditor() {
   const unsaved = !!items && needsDiscardAsk(items);
   const requestClose = useCallback(() => {
     if (busy) return;
-    pendingLeave.current = null;
     if (unsaved) setAsking(true);
     else leave();
   }, [busy, unsaved, leave]);
 
-  // iOS has no back button: the edge swipe (and a parent screen being popped) removes this screen instead, and
-  // BackHandler never fires. Hold the removal and ask the same question. Android and web keep BackHandler only.
-  usePreventRemove(Platform.OS === "ios" && (unsaved || busy), ({ data }) => {
-    if (busy) return; // saving: stay until it finishes
-    pendingLeave.current = data.action;
-    setAsking(true);
+  // iOS has no back button: the edge swipe pops the screens above instead, and BackHandler never fires. While the
+  // editor is on screen with unsaved edits, hold a back/pop and ask the same question as ✕; Discard then goes where
+  // ✕ → Discard goes (never out of owner mode). Other removals pass at once. Android and web keep BackHandler only.
+  usePreventRemove(Platform.OS === "ios" && focused && (unsaved || busy), ({ data, repeat }) => {
+    if (!BACK_ACTIONS.has(data.action.type)) return repeat();
+    if (!busy) setAsking(true); // saving: stay until it finishes
   });
   const discard = () => {
     setAsking(false);
-    const action = pendingLeave.current;
-    pendingLeave.current = null;
-    if (action) navigation.dispatch(action);
-    else leave();
+    leave();
   };
-  const keep = () => {
-    pendingLeave.current = null;
-    setAsking(false);
-  };
+  const keep = () => setAsking(false);
 
   // The phone's back button asks too.
   useEffect(() => {

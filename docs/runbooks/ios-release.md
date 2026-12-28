@@ -1,6 +1,6 @@
 # iOS release runbook
 
-Phase 1 (2026-12-28): the app runs in the iOS simulator. There is no Apple account, signing, TestFlight or Expo
+Phase 1 (2026-12-28): get the app running in the iOS simulator. There is no Apple account, signing, TestFlight or Expo
 account yet. This page holds the decisions and steps for the store release. Android: android-release.md.
 
 ## Build
@@ -12,11 +12,15 @@ account yet. This page holds the decisions and steps for the store release. Andr
   only), JavaScript from Metro; screen fixes reload without a rebuild. Rebuild only for native, config-plugin or
   native dependency changes (incremental; the CocoaPods and Xcode caches stay).
 - **API.** `EXPO_PUBLIC_API_URL=http://localhost:8200` for `pnpm local:up` (the simulator shares the Mac's network),
-  or `https://qa.nivasgo.com/api`. `app.config.ts` allows plain http (`NSAllowsLocalNetworking`) only when the API is
-  localhost; QA and store builds are https only.
+  or `https://qa.nivasgo.com/api`. `app.config.ts` allows plain http (`NSAllowsLocalNetworking`) in development
+  builds, in a preview build only when its API is localhost, and never in production.
 - **Final check.** A Release simulator build against the local stack.
-- **Store builds.** Archive on the same Mac once the Apple account exists (see Signing below).
-- **Upload rule.** Since April 2026, uploads must be built with Xcode 26 or later and the iOS 26 SDK.
+- **Store builds.** For now they also run on this Mac: archive with Xcode 26.6 once the Apple account exists (see
+  Signing below).
+- **Upload rules.**
+  - Since April 2026, uploads must be built with Xcode 26 or later and the iOS 26 SDK.
+  - From April 2027, Apple requires the iOS 27 SDK (Xcode 27), which needs an Apple silicon Mac. Plan that Mac
+    before then.
 
 ## Decisions
 
@@ -37,7 +41,7 @@ account yet. This page holds the decisions and steps for the store release. Andr
   - It uses the adapter pattern we already have.
   - Apple doesn't charge for it.
 - Both ways need the same Apple Developer account and APNs key. Until push exists, iOS shows "not available on this
-  phone" and no Get alerts button (`src/push.tsx`, checked on screen in phase 1).
+  phone" and no Get alerts button (`src/push.tsx`, in code).
 
 **Export compliance.**
 

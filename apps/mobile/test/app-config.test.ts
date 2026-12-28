@@ -30,33 +30,46 @@ describe("iOS permission texts", () => {
 });
 
 describe("iOS App Transport Security", () => {
-  const ats = (api: string) => {
-    const before = process.env.EXPO_PUBLIC_API_URL;
+  const ats = (variant: string, api: string) => {
+    const before = { v: process.env.APP_VARIANT, a: process.env.EXPO_PUBLIC_API_URL };
+    process.env.APP_VARIANT = variant;
     process.env.EXPO_PUBLIC_API_URL = api;
     try {
       return appConfig({ config: { name: "NivasGo", slug: "nivasgo" } } as Parameters<
         typeof appConfig
       >[0]).ios?.infoPlist?.NSAppTransportSecurity;
     } finally {
-      if (before === undefined) delete process.env.EXPO_PUBLIC_API_URL;
-      else process.env.EXPO_PUBLIC_API_URL = before;
+      for (const [k, v] of [
+        ["APP_VARIANT", before.v],
+        ["EXPO_PUBLIC_API_URL", before.a],
+      ] as const) {
+        if (v === undefined) delete process.env[k];
+        else process.env[k] = v;
+      }
     }
   };
+  const local = { NSAllowsArbitraryLoads: false, NSAllowsLocalNetworking: true };
+  const httpsOnly = { NSAllowsArbitraryLoads: false, NSAllowsLocalNetworking: false };
 
-  it("allows http only to localhost, for the local build", () => {
-    expect(ats("http://localhost:8200")).toEqual({
-      NSAllowsArbitraryLoads: false,
-      NSAllowsLocalNetworking: true,
-    });
+  it("allows local networking in development builds", () => {
+    expect(ats("development", "http://localhost:8200")).toEqual(local);
+    expect(ats("development", "https://qa.nivasgo.com/api")).toEqual(local);
   });
 
-  it("is https only for QA and production", () => {
+  it("allows it in a preview build only with a localhost API", () => {
+    expect(ats("preview", "http://localhost:8200")).toEqual(local);
+    expect(ats("preview", "http://127.0.0.1:8200/")).toEqual(local);
     for (const api of [
       "https://qa.nivasgo.com/api",
-      "https://nivasgo.com/api",
       "http://localhost.evil.com",
+      "http://192.168.1.20:8200",
     ]) {
-      expect(ats(api)).toEqual({ NSAllowsArbitraryLoads: false, NSAllowsLocalNetworking: false });
+      expect(ats("preview", api)).toEqual(httpsOnly);
     }
+  });
+
+  it("never allows it in production", () => {
+    expect(ats("production", "https://nivasgo.com/api")).toEqual(httpsOnly);
+    expect(ats("production", "http://localhost:8200")).toEqual(httpsOnly);
   });
 });
