@@ -25,6 +25,8 @@ account yet. This page holds the decisions and steps for the store release. Andr
 /System/Library/AssetsV2/downloadDir/…iOSSimulatorRuntime…/AssetData/Restore/>`.
   - Maestro flows for iOS: `apps/mobile/.maestro/ios/` (password from `.local/demo-password.txt` as
     `MAESTRO_DEMO_PASSWORD`, never printed). iOS has no Maestro `back`: flows tap the on-screen back controls.
+  - Committing screenshots on the Mac: the OCR hook runs tesseract in Docker, and Colima shares only the home
+    folder, so commit with `TMPDIR` under `~/Documents/nivasgo-worktrees/` (and `~/.local/bin` on `PATH`).
   - Fast Refresh did not reach the dev client on the simulator: after a JS change, relaunch the app
     (`xcrun simctl terminate`/`launch`) before checking it.
 - **API.** `EXPO_PUBLIC_API_URL=http://localhost:8200` for `pnpm local:up` (the simulator shares the Mac's network),
