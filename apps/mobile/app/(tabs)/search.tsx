@@ -578,6 +578,8 @@ function MoreFilters({
   const { tr } = useLocale();
   const [verified, setVerified] = useState(!!query.verified_only);
   const [amenities, setAmenities] = useState<string[]>(query.amenities ?? []);
+  // At the largest text sizes the two buttons no longer fit side by side: one under the other, full width.
+  const stack = useWindowDimensions().fontScale > 1.35;
   return (
     <Sheet
       open={open}
@@ -589,11 +591,12 @@ function MoreFilters({
           <Button
             kind="secondary"
             label={tr("filters.clear")}
+            style={stack && s.full}
             onPress={() => (setVerified(false), setAmenities([]))}
           />
           <Button
             label={tr("filters.apply")}
-            style={s.grow}
+            style={stack ? s.full : s.grow}
             onPress={() =>
               onApply({
                 verified_only: verified || undefined,
@@ -672,4 +675,5 @@ const s = StyleSheet.create({
     backgroundColor: color.surface,
   },
   grow: { flex: 1 },
+  full: { width: "100%" },
 });
