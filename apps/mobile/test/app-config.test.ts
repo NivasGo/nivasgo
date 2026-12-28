@@ -73,3 +73,36 @@ describe("iOS App Transport Security", () => {
     expect(ats("production", "http://localhost:8200")).toEqual(httpsOnly);
   });
 });
+
+describe("dev client (iOS simulator)", () => {
+  const build = (variant: string) => {
+    const before = process.env.APP_VARIANT;
+    process.env.APP_VARIANT = variant;
+    try {
+      return appConfig({ config: { name: "NivasGo", slug: "nivasgo" } } as Parameters<
+        typeof appConfig
+      >[0]);
+    } finally {
+      if (before === undefined) delete process.env.APP_VARIANT;
+      else process.env.APP_VARIANT = before;
+    }
+  };
+  const devClient = (cfg: ReturnType<typeof build>) =>
+    (cfg.plugins ?? []).find((p) => (Array.isArray(p) ? p[0] : p) === "expo-dev-client");
+
+  it("opens Metro on iOS and hides the floating developer button in preview builds", () => {
+    const cfg = build("preview");
+    expect(devClient(cfg)).toEqual([
+      "expo-dev-client",
+      { ios: { defaultLaunchURL: "http://localhost:8091" } },
+    ]);
+    expect(cfg.ios?.infoPlist?.EXDevMenuShowFloatingActionButton).toBe(false);
+  });
+
+  it("leaves both out of production", () => {
+    const cfg = build("production");
+    expect(devClient(cfg)).toBeUndefined();
+    expect(cfg.ios?.infoPlist).not.toHaveProperty("EXDevMenuShowFloatingActionButton");
+    expect(cfg.ios?.infoPlist).not.toHaveProperty("EXDevMenuIsOnboardingFinished");
+  });
+});

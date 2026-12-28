@@ -98,6 +98,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         NSPhotoLibraryUsageDescription: PHOTOS_TEXT,
         NSLocationWhenInUseUsageDescription: LOCATION_TEXT,
         RCTAsyncStorageExcludeFromBackup: true,
+        // Dev-client builds only: no floating developer button or first-run note over the app's screens (they
+        // covered the header in simulator screenshots). Production has no dev client.
+        ...(production
+          ? {}
+          : { EXDevMenuShowFloatingActionButton: false, EXDevMenuIsOnboardingFinished: true }),
         NSAppTransportSecurity: {
           NSAllowsArbitraryLoads: false,
           NSAllowsLocalNetworking: !production && (variant === "development" || localApi),
@@ -157,7 +162,16 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         },
       ],
       // The developer menu and launcher stay out of the store app.
-      ...(production ? [] : ["expo-dev-client"]),
+      // iOS simulator: the dev client opens Metro on this Mac directly, even after its data is wiped (Maestro's
+      // openLink to the dev launcher times out there). Android keeps the launcher as before.
+      ...(production
+        ? []
+        : [
+            ["expo-dev-client", { ios: { defaultLaunchURL: "http://localhost:8091" } }] as [
+              string,
+              object,
+            ],
+          ]),
       "./plugins/android-release",
     ],
     extra: {

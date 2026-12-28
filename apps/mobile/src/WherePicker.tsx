@@ -189,6 +189,7 @@ function WhereBody({ onClose, city, onCity, initial, onPickPlace, onSubmitText }
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={tr("where.back")}
+            testID="where-back"
             onPress={onClose}
             style={st.back}
           >
