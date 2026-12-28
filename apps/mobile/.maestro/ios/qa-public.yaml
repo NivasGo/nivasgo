@@ -1,6 +1,8 @@
 # Public screens once against QA (Metro started with EXPO_PUBLIC_API_URL=https://qa.nivasgo.com/api). No login.
-# Params: SHOT.
+# Params: SHOT, LISTING (a QA listing name; default Sunrise Ladies Hostel).
 appId: com.nivasgo.app.preview
+env:
+  LISTING: Sunrise Ladies Hostel
 ---
 - runFlow:
     file: launch.yaml
@@ -20,9 +22,7 @@ appId: com.nivasgo.app.preview
 - waitForAnimationToEnd:
     timeout: 10000
 - takeScreenshot: ${SHOT}-q02-search
-- tapOn:
-    text: ".*per bed.*"
-    index: 0
+- tapOn: ${LISTING}, .*
 - extendedWaitUntil:
     visible:
       id: listing-title

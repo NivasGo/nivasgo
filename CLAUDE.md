@@ -28,9 +28,10 @@ Platform for PGs and hostels in Telangana and Andhra Pradesh (Hyderabad, Vijayaw
   `C:\Users\srini\nivasgo-worktrees\` (no `C:\b`, `C:\w`, home-folder build dirs). Every report lists any
   leftover paths outside these two folders.
   On the Mac (Intel, used for iOS): worktrees go under `~/Documents/nivasgo-worktrees/` with the same limits; there
-  is no `C:\ngb\` equivalent (Xcode's build output stays in the worktree's git-ignored `apps/mobile/ios/`). Node 24,
-  pnpm and Maestro come from nvm, corepack and Homebrew; the system Node is left alone. iOS builds:
-  docs/runbooks/ios-release.md.
+  is no `C:\ngb\` equivalent (Xcode's build output stays in the worktree's git-ignored `apps/mobile/ios/`). Node 24
+  and pnpm come from nvm and corepack; Maestro, Colima/Lima and the Docker CLI are official release binaries in
+  `~/.local` (checksums checked; no Homebrew, nothing in /usr/local); the system Node is left alone. Xcode 26.6 is
+  used through `DEVELOPER_DIR` only. iOS builds: docs/runbooks/ios-release.md.
 - Never delete anything outside the repo, `C:\Users\srini\nivasgo-worktrees\`, `C:\ngb\` and (Mac) `~/Documents/nivasgo-worktrees/`. Outside those:
   list it and ask Srini. Inside them: list contents before deleting. Paths from Git Bash (`/c/...`) must be
   converted with `cygpath`/`path.resolve` before use; scripts refuse a path starting with `C:\c\`.

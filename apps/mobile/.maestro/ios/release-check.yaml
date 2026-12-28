@@ -1,0 +1,38 @@
+# Final check on a Release simulator build (docs/runbooks/ios-release.md): login kept after reopening, a short tenant
+# and owner pass, no Get alerts button, UPI pay with no UPI app. Params: SHOT, URL (nivasgo://pay/<token>, a local demo
+# link made with send=false).
+appId: com.nivasgo.app.preview
+---
+- runFlow:
+    file: launch.yaml
+    env:
+      CLEAR: "1"
+- runFlow: logout-if-needed.yaml
+- runFlow:
+    file: login.yaml
+    env:
+      PHONE: "+919000010001"
+      DEMO_PASSWORD: ${MAESTRO_DEMO_PASSWORD} # never printed
+- stopApp
+- runFlow:
+    file: launch.yaml
+    env:
+      CLEAR: "0"
+- tapOn:
+    id: tab-account
+- assertVisible: Logged in as .*
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: ${SHOT}-r01-reopened-still-logged-in
+- runFlow:
+    file: short-list.yaml
+    env:
+      LANG: en
+- runFlow: no-get-alerts.yaml
+- tapOn:
+    id: screen-back
+    optional: true
+- runFlow:
+    file: upi-pay.yaml
+    env:
+      NOAPP: "No UPI app opened.*"
