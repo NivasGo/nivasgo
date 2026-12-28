@@ -94,7 +94,7 @@ class StepError extends Error {
 }
 
 /** Run a command with a time limit and a silence limit; resolves with its output. */
-function run(name, cmd, args, { limit = left(), quiet = false, env = {} } = {}) {
+function run(name, cmd, args, { limit = left(), quiet = false, env = {}, silence = SILENCE } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(cmd, args, { cwd: ROOT, env: { ...process.env, ...env } });
     let out = "";
@@ -110,8 +110,8 @@ function run(name, cmd, args, { limit = left(), quiet = false, env = {} } = {}) 
     const t0 = Date.now();
     const watch = setInterval(() => {
       if (Date.now() - t0 > limit) stopped = `passed its time limit (${Math.round(limit / 1000)}s)`;
-      else if (Date.now() - last > SILENCE)
-        stopped = `printed nothing for ${SILENCE / MIN} minutes`;
+      else if (Date.now() - last > silence)
+        stopped = `printed nothing for ${Math.round(silence / MIN)} minutes`;
       if (stopped) {
         clearInterval(watch);
         child.kill();
@@ -231,7 +231,13 @@ async function up(phoneMode) {
       ],
       { env },
     );
-    const seed = await docker("seed demo data", ["run", "--rm", "seed"], { env, quiet: true });
+    // The seed prints only when it is done, and pushing every demo photo through the photo pipeline takes longer
+    // than SILENCE on a slower machine (an Intel Mac's Colima VM): only its time limit applies.
+    const seed = await docker("seed demo data", ["run", "--rm", "seed"], {
+      env,
+      quiet: true,
+      silence: left(),
+    });
     process.stdout.write(
       seed
         .split("\n")
