@@ -49,6 +49,16 @@ const BLOCKED_PERMISSIONS = [
   "me.everything.badger.permission.BADGE_COUNT_WRITE",
 ];
 
+// One text per permission, used for the iOS Info.plist and the plugins alike (they write the same keys). Each must
+// cover every real use: camera in compliance.tsx (weekly CCTV check), expense.tsx and book-add.tsx (receipts);
+// photo library in src/photo-pick.ts (listing photos), move-in.tsx (signed consent form) and complaints.tsx.
+const CAMERA_TEXT =
+  "NivasGo uses the camera for the weekly CCTV check photo and for receipt photos of expenses.";
+const PHOTOS_TEXT =
+  "NivasGo uses the photos you choose for property photos, a signed move-in consent form or a complaint.";
+const LOCATION_TEXT =
+  "NivasGo uses your location only to find the area nearest you. It stays on your phone.";
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const variant = process.env.APP_VARIANT ?? "development";
   const production = variant === "production";
@@ -78,10 +88,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...(webHost ? { associatedDomains: [`applinks:${webHost}`] } : {}),
       infoPlist: {
         ...config.ios?.infoPlist,
-        NSCameraUsageDescription:
-          "NivasGo uses the camera for the weekly CCTV check photo and for move-in documents.",
-        NSPhotoLibraryUsageDescription:
-          "NivasGo uses your photos for the weekly CCTV check and move-in documents.",
+        NSCameraUsageDescription: CAMERA_TEXT,
+        NSPhotoLibraryUsageDescription: PHOTOS_TEXT,
+        NSLocationWhenInUseUsageDescription: LOCATION_TEXT,
         RCTAsyncStorageExcludeFromBackup: true,
       },
     },
@@ -122,9 +131,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       [
         "expo-image-picker",
         {
-          cameraPermission:
-            "NivasGo uses the camera for the weekly CCTV check photo and for move-in documents.",
-          photosPermission: "NivasGo uses your photos for the weekly CCTV check.",
+          cameraPermission: CAMERA_TEXT,
+          photosPermission: PHOTOS_TEXT,
           microphonePermission: false,
         },
       ],
@@ -133,8 +141,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       [
         "expo-location",
         {
-          locationWhenInUsePermission:
-            "NivasGo uses your location only to find the area nearest you. It stays on your phone.",
+          locationWhenInUsePermission: LOCATION_TEXT,
           isAndroidBackgroundLocationEnabled: false,
           isIosBackgroundLocationEnabled: false,
         },

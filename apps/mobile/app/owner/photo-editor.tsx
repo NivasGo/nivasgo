@@ -20,7 +20,7 @@ import {
   type Rotation,
   isSmallCrop,
 } from "@nivasgo/photo-edit";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams, useNavigation, usePreventRemove } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BackHandler,
@@ -84,6 +84,11 @@ export default function PhotoEditorScreen() {
   return <PhotoEditor key={open} />;
 }
 
+/** The navigation action a held screen removal would have run (iOS swipe-back). */
+type RemoveAction = Parameters<
+  NonNullable<Parameters<typeof usePreventRemove>[1]>
+>[0]["data"]["action"];
+
 function PhotoEditor() {
   const { mode, start, from } = useLocalSearchParams<{
     mode?: string;
@@ -107,6 +112,9 @@ function PhotoEditor() {
   const [tab, setTab] = useState<Tab>("crop");
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState(false);
+  // What iOS's swipe-back (or another removal of this screen) wanted to do, held while the person decides.
+  const pendingLeave = useRef<RemoveAction | null>(null);
+  const navigation = useNavigation();
   const loaded = useRef(false);
   const asked = useRef(new Set<string>());
   const uploaded = useRef(new Map<string, string>()); // new photo key -> photo id, so a retry never uploads twice
@@ -164,9 +172,29 @@ function PhotoEditor() {
   const unsaved = !!items && needsDiscardAsk(items);
   const requestClose = useCallback(() => {
     if (busy) return;
+    pendingLeave.current = null;
     if (unsaved) setAsking(true);
     else leave();
   }, [busy, unsaved, leave]);
+
+  // iOS has no back button: the edge swipe (and a parent screen being popped) removes this screen instead, and
+  // BackHandler never fires. Hold the removal and ask the same question. Android and web keep BackHandler only.
+  usePreventRemove(Platform.OS === "ios" && (unsaved || busy), ({ data }) => {
+    if (busy) return; // saving: stay until it finishes
+    pendingLeave.current = data.action;
+    setAsking(true);
+  });
+  const discard = () => {
+    setAsking(false);
+    const action = pendingLeave.current;
+    pendingLeave.current = null;
+    if (action) navigation.dispatch(action);
+    else leave();
+  };
+  const keep = () => {
+    pendingLeave.current = null;
+    setAsking(false);
+  };
 
   // The phone's back button asks too.
   useEffect(() => {
@@ -500,12 +528,7 @@ function PhotoEditor() {
         })}
       </View>
 
-      <Modal
-        visible={asking}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setAsking(false)}
-      >
+      <Modal visible={asking} transparent animationType="fade" onRequestClose={keep}>
         <View
           style={{ flex: 1, backgroundColor: color.scrim, justifyContent: "center", padding: 24 }}
         >
@@ -522,15 +545,12 @@ function PhotoEditor() {
             <Txt weight="semibold" accessibilityRole="header">
               {tr("pe.discard")}
             </Txt>
-            <Button testID="pe-keep" label={tr("pe.app.keep")} onPress={() => setAsking(false)} />
+            <Button testID="pe-keep" label={tr("pe.app.keep")} onPress={keep} />
             <Button
               testID="pe-discard-yes"
               kind="secondary"
               label={tr("pe.app.discard")}
-              onPress={() => {
-                setAsking(false);
-                leave();
-              }}
+              onPress={discard}
             />
           </View>
         </View>

@@ -27,7 +27,11 @@ Platform for PGs and hostels in Telangana and Andhra Pradesh (Hyderabad, Vijayaw
   short folder `C:\ngb\`. Delete it at the end of every run. Nothing else goes outside
   `C:\Users\srini\nivasgo-worktrees\` (no `C:\b`, `C:\w`, home-folder build dirs). Every report lists any
   leftover paths outside these two folders.
-- Never delete anything outside the repo, `C:\Users\srini\nivasgo-worktrees\` and `C:\ngb\`. Outside those:
+  On the Mac (Intel, used for iOS): worktrees go under `~/Documents/nivasgo-worktrees/` with the same limits; there
+  is no `C:\ngb\` equivalent (Xcode's build output stays in the worktree's git-ignored `apps/mobile/ios/`). Node 24,
+  pnpm and Maestro come from nvm, corepack and Homebrew; the system Node is left alone. iOS builds:
+  docs/runbooks/ios-release.md.
+- Never delete anything outside the repo, `C:\Users\srini\nivasgo-worktrees\`, `C:\ngb\` and (Mac) `~/Documents/nivasgo-worktrees/`. Outside those:
   list it and ask Srini. Inside them: list contents before deleting. Paths from Git Bash (`/c/...`) must be
   converted with `cygpath`/`path.resolve` before use; scripts refuse a path starting with `C:\c\`.
 - Design freeze: no new or reworked screen is built until its design is approved, with a row (canvas link or
