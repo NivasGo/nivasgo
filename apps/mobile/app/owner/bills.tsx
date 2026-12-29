@@ -12,7 +12,8 @@ import { View } from "react-native";
 import { categoryText, dayText, istDay } from "@/book";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
-import { Field, Note, Screen, s } from "@/screen";
+import { Field, Note, Screen, useScreenStyles } from "@/screen";
+import { useMetrics } from "@/theme";
 import { useSession } from "@/session";
 import { Button, StateView, Txt } from "@/ui";
 
@@ -21,6 +22,8 @@ import { Button, StateView, Txt } from "@/ui";
  * book (MB- reference); "Skip" needs a reason. Needs the network. Recurring items are set up on the web.
  */
 export default function Bills() {
+  const s = useScreenStyles();
+  const m = useMetrics();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property, role } = useOwner();
@@ -85,7 +88,7 @@ export default function Bills() {
       {bills && bills.length === 0 && <StateView state="empty" message={tr("book.bills.none")} />}
       {(bills ?? []).map((d) => (
         <View key={d.id} style={s.panel}>
-          <View style={{ flexDirection: "row", gap: 8 }}>
+          <View style={{ flexDirection: "row", gap: m.sm }}>
             <View style={{ flex: 1 }}>
               <Txt weight="semibold">{categoryText(locale, d.category_key, d.category_name)}</Txt>
               <Txt size="small" tone={d.due_on < today ? "warn" : "muted"}>

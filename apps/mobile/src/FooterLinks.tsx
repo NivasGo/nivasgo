@@ -1,8 +1,8 @@
 import type { MessageKey } from "@nivasgo/i18n";
 import * as Linking from "expo-linking";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useLocale } from "@/locale";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens } from "@/theme";
 import { Txt } from "@/ui";
 
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "http://localhost:3100";
@@ -22,6 +22,7 @@ export const FOOTER_LINKS: { path: string; label: MessageKey }[] = [
  */
 export function FooterLinks() {
   const { tr } = useLocale();
+  const st = useSt();
   // Three links, then two: on a phone the five never wrap as four and a lone "Help".
   const rows = [FOOTER_LINKS.slice(0, 3), FOOTER_LINKS.slice(3)];
   return (
@@ -47,7 +48,7 @@ export function FooterLinks() {
   );
 }
 
-const st = StyleSheet.create({
-  row: { flexDirection: "row", flexWrap: "wrap", columnGap: tokens.layout.gutterMobile },
+const useSt = makeStyles((m) => ({
+  row: { flexDirection: "row", flexWrap: "wrap", columnGap: m.gutter },
   link: { minHeight: tokens.touchTarget, justifyContent: "center" },
-});
+}));

@@ -3,8 +3,9 @@ import { formatPaise, type MessageKey } from "@nivasgo/i18n";
 import { useState } from "react";
 import { View } from "react-native";
 import { useLocale } from "@/locale";
-import { s, Field } from "@/screen";
+import { useScreenStyles, Field } from "@/screen";
 import { Sheet } from "@/Sheet";
+import { useMetrics } from "@/theme";
 import { Button, Chip, Txt } from "@/ui";
 
 type Code = NonNullable<TenantCancelIn["reason_code"]>;
@@ -48,6 +49,8 @@ export function CancelSheet({
   onCancel: (why: { reason_code: Code } | { reason: string }) => void;
 }) {
   const { tr } = useLocale();
+  const s = useScreenStyles();
+  const m = useMetrics();
   const [choice, setChoice] = useState<Code | "other" | null>(null);
   const [own, setOwn] = useState("");
   const [step, setStep] = useState<"reason" | "confirm">("reason");
@@ -111,7 +114,7 @@ export function CancelSheet({
           )}
         </>
       ) : (
-        <View style={{ gap: 8 }} testID="cancel-confirm">
+        <View style={{ gap: m.sm }} testID="cancel-confirm">
           <Txt weight="semibold">{tr("cancel.paid", { amount, property: money!.property })}</Txt>
           <Txt testID="cancel-money">{tr(`cancel.money.${money!.outcome}`, { amount })}</Txt>
           {money!.bed && <Txt>{tr("cancel.bedReleased", { bed: money!.bed })}</Txt>}

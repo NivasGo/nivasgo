@@ -15,6 +15,7 @@ import * as WebBrowser from "expo-web-browser";
 import { publicApi } from "@/data";
 import { useLocale } from "@/locale";
 import { Note, Screen } from "@/screen";
+import { useMetrics } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 import { UpiStateCard, upiStateOf } from "@/upi";
 import { UpiPayPanel } from "@/UpiPayPanel";
@@ -30,6 +31,7 @@ const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "";
 export default function PayLinkScreen() {
   const { token = "" } = useLocalSearchParams<{ token: string }>();
   const { locale, tr } = useLocale();
+  const m = useMetrics();
   const [link, setLink] = useState<PayLink | null>(null);
   const [order, setOrder] = useState<UpiPayment | null>(null);
   const [error, setError] = useState<string | null>(
@@ -109,7 +111,7 @@ export default function PayLinkScreen() {
             {formatPaise(link.amount_paise)}
           </Txt>
           {link.purpose === "rent" && link.pending && link.pending.electricity.length > 0 && (
-            <View style={{ gap: 4 }} testID="pay-parts">
+            <View style={{ gap: m.xs }} testID="pay-parts">
               <Txt tone="muted">
                 {tr("pay.rentPart", { amount: formatPaise(link.pending.rent_paise) })}
               </Txt>
@@ -120,7 +122,7 @@ export default function PayLinkScreen() {
                     flexDirection: "row",
                     flexWrap: "wrap",
                     justifyContent: "space-between",
-                    gap: 8,
+                    gap: m.sm,
                   }}
                 >
                   <Txt tone="muted" style={{ flexShrink: 1 }}>

@@ -2,12 +2,12 @@ import { problemCode, sayUpiPaid, type UpiPayment } from "@nivasgo/api-client";
 import { errorMessage, formatPaise } from "@nivasgo/i18n";
 import * as Clipboard from "expo-clipboard";
 import { useState } from "react";
-import { Linking, StyleSheet, View } from "react-native";
+import { Linking, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { useLocale } from "@/locale";
 import { Field, Note } from "@/screen";
 import { useSession } from "@/session";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens, useMetrics } from "@/theme";
 import { Button, Txt } from "@/ui";
 import { ownerFirstName, whenText } from "@/upi";
 
@@ -25,6 +25,8 @@ export function UpiPayPanel({
   sayPaid?: (upiRef: string | null) => Promise<Result<UpiPayment> | undefined>;
 }) {
   const { locale, tr } = useLocale();
+  const s = useS();
+  const m = useMetrics();
   const { withAuth } = useSession();
   const [showQr, setShowQr] = useState(false);
   const [copied, setCopied] = useState<"note" | "id" | null>(null);
@@ -115,7 +117,7 @@ export function UpiPayPanel({
           <View style={s.qrBox}>
             <QRCode
               value={order.upi_link}
-              size={220}
+              size={m.tx(220)}
               backgroundColor={color.surface}
               color={color.ink}
             />
@@ -158,34 +160,34 @@ export function UpiPayPanel({
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   card: {
     backgroundColor: color.surface,
     borderRadius: tokens.radius.card,
     borderWidth: 1,
     borderColor: color.line,
-    padding: 14,
-    gap: 6,
+    padding: m.sp(14),
+    gap: m.sp(6),
   },
   hint: {
     backgroundColor: color["surface-subtle"],
     borderRadius: tokens.radius.control,
-    padding: 10,
+    padding: m.sp(10),
   },
   note: {
     backgroundColor: color["danger-bg"],
     borderRadius: tokens.radius.card,
-    padding: 12,
-    gap: 8,
+    padding: m.md,
+    gap: m.sm,
   },
   qr: {
     alignItems: "center",
-    gap: 10,
+    gap: m.sp(10),
     backgroundColor: color.surface,
     borderRadius: tokens.radius.card,
     borderWidth: 1,
     borderColor: color.line,
-    padding: 16,
+    padding: m.lg,
   },
-  qrBox: { padding: 8, backgroundColor: color.surface },
-});
+  qrBox: { padding: m.sm, backgroundColor: color.surface },
+}));

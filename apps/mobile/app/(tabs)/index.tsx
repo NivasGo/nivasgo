@@ -14,7 +14,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -23,7 +22,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { SideScroll } from "@/SideScroll";
 import { Calendar } from "@/DatePicker";
 import { FilterChip } from "@/FilterChip";
-import { pagePadding, SHORT_HEIGHT } from "@/layout-core";
+import { SHORT_HEIGHT } from "@/layout-core";
 import { SearchBar, SearchSegment } from "@/SearchBar";
 import { FooterLinks } from "@/FooterLinks";
 import { Icon, type IconName } from "@/Icon";
@@ -33,7 +32,7 @@ import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
 import { BUDGETS, istDatePlus, KINDS, toParams, type Kind } from "@/search-core";
 import { Option, RangeChips, Segmented, Sheet } from "@/Sheet";
-import { color, tokens, useMetrics } from "@/theme";
+import { color, makeStyles, tokens, useMetrics } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
 // docs/design/photos through app/photos.py (apps/api/scripts/site_photos.py). No people.
@@ -64,6 +63,8 @@ export default function Home() {
   // A short phone (360x640) gets a smaller headline, so the Search button is on the first screen in every language.
   const short = useWindowDimensions().height < SHORT_HEIGHT;
   const { locale, tr } = useLocale();
+  const s = useS();
+  const m = useMetrics();
   const { city } = useCity();
   const localities = useApi(
     () => listLocalities({ client: publicApi, path: { city } }),
@@ -105,7 +106,7 @@ export default function Home() {
   return (
     <SafeAreaView style={s.screen} edges={["left", "right"]}>
       <ScrollView
-        contentContainerStyle={{ paddingBottom: 40 }}
+        contentContainerStyle={{ paddingBottom: m.sp(40) }}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
@@ -122,7 +123,7 @@ export default function Home() {
           <View style={s.bandShade} />
           <View style={s.bandBody}>
             <View style={s.row}>
-              <Icon name="shield" size={16} tint={color["accent-on-photo"]} />
+              <Icon name="shield" size={m.tx(16)} tint={color["accent-on-photo"]} />
               <Txt
                 size="small"
                 weight="semibold"
@@ -147,7 +148,7 @@ export default function Home() {
           {TRUST.map((x) => (
             <View key={x.title} style={s.trustItem}>
               <View style={s.iconBox}>
-                <Icon name={x.icon} size={22} tint={color.accent} />
+                <Icon name={x.icon} size={m.tx(22)} tint={color.accent} />
               </View>
               <View style={{ flex: 1 }}>
                 <Txt weight="semibold">{tr(x.title)}</Txt>
@@ -186,7 +187,7 @@ export default function Home() {
                 style={s.shortcut}
               >
                 <View style={[s.iconBox, { backgroundColor: color["surface-subtle"] }]}>
-                  <Icon name={sc.icon} size={22} />
+                  <Icon name={sc.icon} size={m.tx(22)} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Txt weight="semibold">{placeName(locale, sc)}</Txt>
@@ -236,8 +237,8 @@ export default function Home() {
 function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
   const { locale, tr } = useLocale();
   const m = useMetrics();
-  const { width } = useWindowDimensions();
-  const pad = pagePadding(width);
+  const s = useS();
+  const pad = m.pad;
   const [kind, setKind] = useState<Kind | "all">("all");
   const [where, setWhere] = useState("");
   const [picker, setPicker] = useState(false);
@@ -280,7 +281,7 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
             radio
             selected={kind === k}
             label={k === "all" ? tr("kinds.all") : tr(`kind.${k}`)}
-            icon={(tint) => <Icon name={k} size={16} tint={tint} />}
+            icon={(tint) => <Icon name={k} size={m.tx(16)} tint={tint} />}
             onPress={() => setKind(k)}
             testID={`home-kind-${k}`}
           />
@@ -410,6 +411,7 @@ function AvailableNow({
 }) {
   const { locale, tr } = useLocale();
   const m = useMetrics();
+  const s = useS();
   const [active, setActive] = useState(0);
   const panel = panels[Math.min(active, panels.length - 1)];
   return (
@@ -428,7 +430,7 @@ function AvailableNow({
           />
         ))}
       </SideScroll>
-      <View style={{ gap: 16 }}>
+      <View style={{ gap: m.lg }}>
         {panel?.items.map((card) => (
           <ListingCard key={card.id} card={card} />
         ))}
@@ -437,21 +439,21 @@ function AvailableNow({
         kind="secondary"
         label={tr("home.seeAllPlaces")}
         onPress={onSeeAll}
-        style={{ marginTop: 8 }}
+        style={{ marginTop: m.sm }}
       />
     </View>
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   top: {
-    paddingHorizontal: tokens.layout.gutterMobile,
-    paddingVertical: 8,
+    paddingHorizontal: m.gutter,
+    paddingVertical: m.sm,
     backgroundColor: color.surface,
   },
-  footerLinks: { paddingHorizontal: tokens.layout.gutterMobile, paddingTop: 24 },
-  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  footerLinks: { paddingHorizontal: m.gutter, paddingTop: m.xl },
+  row: { flexDirection: "row", alignItems: "center", gap: m.sm },
   band: {},
   bandShade: {
     position: "absolute",
@@ -462,13 +464,13 @@ const s = StyleSheet.create({
     backgroundColor: color["band-mid"],
   },
   bandBody: {
-    paddingHorizontal: tokens.layout.gutterMobile,
-    paddingTop: 12,
-    paddingBottom: 28,
-    gap: 4,
+    paddingHorizontal: m.gutter,
+    paddingTop: m.md,
+    paddingBottom: m.sp(28),
+    gap: m.xs,
   },
   card: {
-    marginTop: -16,
+    marginTop: -m.lg,
     backgroundColor: color.surface,
     borderRadius: tokens.radius.panel,
     borderWidth: 1,
@@ -477,27 +479,27 @@ const s = StyleSheet.create({
   trust: {
     flexDirection: "row",
     flexWrap: "wrap",
-    paddingHorizontal: tokens.layout.gutterMobile,
-    paddingTop: 24,
-    rowGap: 16,
-    columnGap: 12,
+    paddingHorizontal: m.gutter,
+    paddingTop: m.xl,
+    rowGap: m.lg,
+    columnGap: m.md,
   },
-  trustItem: { width: "47%", flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  trustItem: { width: "47%", flexDirection: "row", alignItems: "flex-start", gap: m.sp(10) },
   iconBox: {
-    width: 44,
-    height: 44,
+    width: m.tx(tokens.touchTarget),
+    height: m.tx(tokens.touchTarget),
     borderRadius: tokens.radius.control,
     backgroundColor: color["accent-tint"],
     alignItems: "center",
     justifyContent: "center",
   },
-  section: { paddingHorizontal: tokens.layout.gutterMobile, paddingTop: 40, gap: 12 },
-  white: { backgroundColor: color.surface, marginTop: 40, paddingBottom: 40 },
+  section: { paddingHorizontal: m.gutter, paddingTop: m.sp(40), gap: m.md },
+  white: { backgroundColor: color.surface, marginTop: m.sp(40), paddingBottom: m.sp(40) },
   shortcut: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 12,
-    padding: 16,
+    gap: m.md,
+    padding: m.lg,
     borderRadius: tokens.radius.card,
     borderWidth: 1,
     borderColor: color.line,
@@ -506,13 +508,13 @@ const s = StyleSheet.create({
   tile: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
-    padding: 8,
-    paddingRight: 16,
+    gap: m.lg,
+    padding: m.sm,
+    paddingRight: m.lg,
     borderRadius: tokens.radius.card,
     borderWidth: 1,
     borderColor: color.line,
     backgroundColor: color.surface,
   },
-  tilePhoto: { width: 84, height: 84, borderRadius: tokens.radius.control },
-});
+  tilePhoto: { width: m.tx(84), height: m.tx(84), borderRadius: tokens.radius.control },
+}));

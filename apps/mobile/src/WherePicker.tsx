@@ -8,7 +8,7 @@ import {
 } from "@nivasgo/api-client";
 import * as Location from "expo-location";
 import { useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import { Modal, Pressable, ScrollView, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { publicApi, useApi } from "@/data";
 import { Icon } from "@/Icon";
@@ -18,7 +18,7 @@ import { PlaceRow } from "@/PlaceRow";
 import { cityChoices } from "@/city-core";
 import { isSpot } from "@/place-core";
 import { nearestLocality } from "@/search-core";
-import { color, font, tokens, TEXT_SCALING } from "@/theme";
+import { color, makeStyles, tokens, TEXT_SCALING, useMetrics, useType } from "@/theme";
 import { Txt } from "@/ui";
 
 const RECENT_KEY = "nivasgo.recent-places";
@@ -78,6 +78,9 @@ type Props = {
 
 function WhereBody({ onClose, city, onCity, initial, onPickPlace, onSubmitText }: Props) {
   const { locale, tr } = useLocale();
+  const st = useSt();
+  const m = useMetrics();
+  const type = useType();
   const [text, setText] = useState(initial);
   const [found, setItems] = useState<Place[]>([]);
   const [recent, setRecent] = useState<Place[]>([]);
@@ -194,11 +197,11 @@ function WhereBody({ onClose, city, onCity, initial, onPickPlace, onSubmitText }
             style={st.back}
           >
             <View style={{ transform: [{ rotate: "180deg" }] }}>
-              <Icon name="chevron-right" size={22} />
+              <Icon name="chevron-right" size={m.tx(22)} />
             </View>
           </Pressable>
           <View style={st.inputWrap}>
-            <Icon name="search" size={18} tint={color["ink-muted"]} />
+            <Icon name="search" size={m.tx(18)} tint={color["ink-muted"]} />
             <TextInput
               {...TEXT_SCALING}
               value={text}
@@ -209,7 +212,7 @@ function WhereBody({ onClose, city, onCity, initial, onPickPlace, onSubmitText }
               accessibilityLabel={tr("home.search.where")}
               returnKeyType="search"
               onSubmitEditing={() => onSubmitText(text.trim(), city)}
-              style={[font(locale, "regular", "value"), st.input]}
+              style={[type(locale, "regular", "value"), st.input]}
               testID="where-input"
             />
           </View>
@@ -278,7 +281,7 @@ function WhereBody({ onClose, city, onCity, initial, onPickPlace, onSubmitText }
                 style={st.near}
                 testID="where-near-me"
               >
-                <Icon name="pin" size={20} tint={color["accent-text"]} />
+                <Icon name="pin" size={m.tx(20)} tint={color["accent-text"]} />
                 <View style={{ flex: 1 }}>
                   <Txt weight="semibold">{tr("where.nearMe")}</Txt>
                   <Txt size="small" tone="muted">
@@ -314,14 +317,14 @@ function WhereBody({ onClose, city, onCity, initial, onPickPlace, onSubmitText }
   );
 }
 
-const st = StyleSheet.create({
+const useSt = makeStyles((m) => ({
   screen: { flex: 1, backgroundColor: color.surface },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 8,
+    gap: m.xs,
+    paddingHorizontal: m.sm,
+    paddingVertical: m.sm,
     borderBottomWidth: 1,
     borderBottomColor: color.line,
   },
@@ -335,19 +338,19 @@ const st = StyleSheet.create({
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: m.sm,
     minHeight: tokens.touchTarget,
-    paddingHorizontal: 12,
+    paddingHorizontal: m.md,
     borderWidth: 1,
     borderColor: color["line-input"],
     borderRadius: tokens.radius.control,
   },
   input: { flex: 1, color: color.ink, minHeight: tokens.touchTarget },
-  body: { padding: 16, gap: 4, paddingBottom: 40 },
-  tabs: { gap: 8, paddingBottom: 12 },
+  body: { paddingHorizontal: m.edge, paddingTop: m.lg, gap: m.xs, paddingBottom: m.sp(40) },
+  tabs: { gap: m.sm, paddingBottom: m.md },
   tab: {
     minHeight: tokens.touchTarget,
-    paddingHorizontal: 16,
+    paddingHorizontal: m.lg,
     justifyContent: "center",
     borderRadius: tokens.radius.chip,
     borderWidth: 1,
@@ -357,13 +360,13 @@ const st = StyleSheet.create({
   near: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    minHeight: 56,
-    paddingHorizontal: 16,
+    gap: m.md,
+    minHeight: m.tx(56),
+    paddingHorizontal: m.lg,
     borderWidth: 1,
     borderColor: color.line,
     borderRadius: tokens.radius.control,
-    marginBottom: 4,
+    marginBottom: m.xs,
   },
-  group: { paddingTop: 16, paddingBottom: 4, textTransform: "uppercase" },
-});
+  group: { paddingTop: m.lg, paddingBottom: m.xs, textTransform: "uppercase" },
+}));

@@ -1,17 +1,9 @@
 import type { ReactNode } from "react";
-import {
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "@/Icon";
 import { useLocale } from "@/locale";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens, useMetrics } from "@/theme";
 import { Txt } from "@/ui";
 
 /**
@@ -36,6 +28,7 @@ export function Sheet({
   testID?: string;
 }) {
   const { tr } = useLocale();
+  const s = useS();
   return (
     <Modal
       visible={open}
@@ -100,6 +93,8 @@ export function Option({
   note?: string;
   testID?: string;
 }) {
+  const s = useS();
+  const m = useMetrics();
   return (
     <Pressable
       accessibilityRole={check ? "checkbox" : "radio"}
@@ -111,7 +106,7 @@ export function Option({
     >
       {check && (
         <View style={[s.box, on && s.boxOn]}>
-          {on && <Icon name="check" size={16} tint={color.surface} />}
+          {on && <Icon name="check" size={m.tx(16)} tint={color.surface} />}
         </View>
       )}
       <Txt
@@ -125,7 +120,7 @@ export function Option({
           {note}
         </Txt>
       )}
-      {on && !check && <Icon name="check" size={22} tint={color["accent-text"]} />}
+      {on && !check && <Icon name="check" size={m.tx(22)} tint={color["accent-text"]} />}
     </Pressable>
   );
 }
@@ -145,6 +140,7 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
   testIDPrefix?: string;
 }) {
+  const s = useS();
   return (
     <View style={s.track} accessibilityRole="radiogroup">
       {options.map((o) => {
@@ -185,6 +181,8 @@ export function RangeChips({
   onChange: (i: number) => void;
   testIDPrefix?: string;
 }) {
+  const s = useS();
+  const m = useMetrics();
   return (
     <View style={s.chips} accessibilityRole="radiogroup">
       {options.map((o, i) => {
@@ -198,7 +196,7 @@ export function RangeChips({
             style={[s.rchip, on && s.rchipOn]}
             testID={testIDPrefix ? `${testIDPrefix}-${i}` : undefined}
           >
-            {on && <Icon name="check" size={16} tint={color["accent-text"]} />}
+            {on && <Icon name="check" size={m.tx(16)} tint={color["accent-text"]} />}
             <Txt
               weight={on ? "semibold" : "regular"}
               style={on ? { color: color["accent-text"] } : undefined}
@@ -212,7 +210,7 @@ export function RangeChips({
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   wrap: { flex: 1, justifyContent: "flex-end" },
   scrim: {
     position: "absolute",
@@ -231,13 +229,13 @@ const s = StyleSheet.create({
   head: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingLeft: tokens.layout.gutterMobile,
-    paddingRight: 8,
-    paddingTop: 8,
+    gap: m.sm,
+    paddingLeft: m.gutter,
+    paddingRight: m.sm,
+    paddingTop: m.sm,
     borderBottomWidth: 1,
     borderBottomColor: color.line,
-    minHeight: 56,
+    minHeight: m.tx(56),
   },
   close: {
     width: tokens.touchTarget,
@@ -245,37 +243,37 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  body: { padding: tokens.layout.gutterMobile, gap: 8 },
+  body: { padding: m.gutter, gap: m.sm },
   footer: {
     flexDirection: "row",
     // A footer can put its buttons one under the other (full width) at the largest text sizes.
     flexWrap: "wrap",
-    gap: 12,
-    padding: 12,
-    paddingHorizontal: tokens.layout.gutterMobile,
+    gap: m.md,
+    padding: m.md,
+    paddingHorizontal: m.gutter,
     borderTopWidth: 1,
     borderTopColor: color.line,
   },
   handle: {
     alignSelf: "center",
-    width: 40,
-    height: 4,
+    width: m.tx(40),
+    height: m.tx(4),
     borderRadius: 2,
     backgroundColor: color["line-input"],
-    marginTop: 8,
+    marginTop: m.sm,
   },
   option: {
-    minHeight: 52,
+    minHeight: m.field,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 12,
+    gap: m.md,
+    paddingHorizontal: m.md,
     borderRadius: tokens.radius.control,
   },
   optionOn: { backgroundColor: color["accent-tint"] },
   box: {
-    width: 22,
-    height: 22,
+    width: m.tx(22),
+    height: m.tx(22),
     borderRadius: 6,
     borderWidth: 1,
     borderColor: color["line-input"],
@@ -285,8 +283,8 @@ const s = StyleSheet.create({
   boxOn: { backgroundColor: color["accent-text"], borderColor: color["accent-text"] },
   track: {
     flexDirection: "row",
-    padding: 4,
-    gap: 4,
+    padding: m.xs,
+    gap: m.xs,
     borderRadius: tokens.radius.chip,
     borderWidth: 1,
     borderColor: color["line-input"],
@@ -298,20 +296,20 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderRadius: tokens.radius.chip,
-    paddingHorizontal: 6,
+    paddingHorizontal: m.sp(6),
   },
   segmentOn: { backgroundColor: color.ink },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: m.sm },
   rchip: {
     minHeight: tokens.touchTarget,
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 14,
+    gap: m.sp(6),
+    paddingHorizontal: m.sp(14),
     borderRadius: tokens.radius.chip,
     borderWidth: 1,
     borderColor: color["line-input"],
     backgroundColor: color.surface,
   },
   rchipOn: { backgroundColor: color["accent-tint"], borderColor: color["accent-text"] },
-});
+}));

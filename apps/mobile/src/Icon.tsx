@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
-import { color, tokens } from "@/theme";
+import { color, tokens, useMetrics } from "@/theme";
 
 /**
  * The web's line icons (apps/web/src/components/icons.tsx: 24 px grid, 2 px stroke), drawn with
@@ -225,8 +225,13 @@ const PATHS: Record<IconName, ReactNode> = {
   ),
 };
 
-/** A line icon on the brand's coral tile (owner screens; the web console's IconTile). */
-export function IconTile({ name, size = 40 }: { name: IconName; size?: number }) {
+/**
+ * A line icon on the brand's coral tile (owner screens; the web console's IconTile). `size` is in dp (callers pass
+ * a width-following m.tx() value); without one it is 40dp at 360dp and follows the width.
+ */
+export function IconTile({ name, size: given }: { name: IconName; size?: number }) {
+  const m = useMetrics();
+  const size = given ?? m.tx(40);
   return (
     <View
       style={{
@@ -243,15 +248,18 @@ export function IconTile({ name, size = 40 }: { name: IconName; size?: number })
   );
 }
 
+/** `size` in dp (callers pass a width-following m.tx() value); without one it is 20dp at 360dp and follows the width. */
 export function Icon({
   name,
-  size = 20,
+  size: given,
   tint = color.ink,
 }: {
   name: IconName;
   size?: number;
   tint?: string;
 }) {
+  const m = useMetrics();
+  const size = given ?? m.tx(20);
   return (
     <Svg
       width={size}

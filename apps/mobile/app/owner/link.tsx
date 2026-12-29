@@ -6,7 +6,7 @@ import { ActivityIndicator, Text } from "react-native";
 import { useLocale } from "@/locale";
 import { Screen } from "@/screen";
 import { useSession } from "@/session";
-import { color, font, TEXT_SCALING } from "@/theme";
+import { color, TEXT_SCALING, useType } from "@/theme";
 
 /**
  * The short link of an SMS or push (/r/<code>, src/links.ts): resolves the code for the signed-in owner, then opens
@@ -15,6 +15,7 @@ import { color, font, TEXT_SCALING } from "@/theme";
 export default function OwnerRequestLink() {
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
+  const type = useType();
   const { code } = useLocalSearchParams<{ code?: string }>();
   const [error, setError] = useState<string | null>(null);
 
@@ -39,7 +40,7 @@ export default function OwnerRequestLink() {
       {error ? (
         <Text
           {...TEXT_SCALING}
-          style={[font(locale, "medium"), { color: color.ink }]}
+          style={[type(locale, "medium"), { color: color.ink }]}
           accessibilityRole="alert"
         >
           {error === "request_link_expired"

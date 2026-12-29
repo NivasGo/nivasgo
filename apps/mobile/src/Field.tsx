@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import { useMetrics, color, tokens } from "@/theme";
+import { Pressable, View } from "react-native";
+import { makeStyles, useMetrics, color, tokens } from "@/theme";
 import { Txt } from "@/ui";
 
 /**
@@ -40,6 +40,7 @@ export function FieldBox({
   bare?: boolean;
 }) {
   const m = useMetrics();
+  const s = useS();
   const body = (
     <View style={s.inner}>
       <View style={s.text}>
@@ -83,7 +84,7 @@ export function FieldBox({
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   box: {
     borderWidth: 1,
     borderColor: color["line-input"],
@@ -91,6 +92,6 @@ const s = StyleSheet.create({
     backgroundColor: color.surface,
   },
   center: { justifyContent: "center" },
-  inner: { flexDirection: "row", alignItems: "center", gap: 8 },
+  inner: { flexDirection: "row", alignItems: "center", gap: m.sm },
   text: { flex: 1, minWidth: 0 },
-});
+}));

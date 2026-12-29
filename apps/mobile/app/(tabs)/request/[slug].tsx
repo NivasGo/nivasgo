@@ -24,7 +24,6 @@ import {
   PixelRatio,
   Pressable,
   ScrollView,
-  StyleSheet,
   Switch,
   useWindowDimensions,
   View,
@@ -41,7 +40,7 @@ import { pickPhotoUrl } from "@/photo-core";
 import { firstOpenRoom, roomKey } from "@/search-core";
 import { Sheet } from "@/Sheet";
 import { useSession } from "@/session";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens, useMetrics } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
 const istDay = (iso: string) =>
@@ -57,6 +56,8 @@ export default function RequestScreen() {
     room: roomParam,
   } = useLocalSearchParams<{ slug: string; type?: string; room?: string }>();
   const { locale, tr } = useLocale();
+  const s = useS();
+  const m = useMetrics();
   const { user, withAuth, guestRequest } = useSession();
   const listing = useApi(() => getListing({ client: publicApi, path: { slug } }), `l:${slug}`);
   const slotsQ = useApi(() => visitSlots({ client: publicApi, path: { slug } }), `s:${slug}`);
@@ -129,7 +130,7 @@ export default function RequestScreen() {
                 style={{ width: guestWidth, aspectRatio: 4 / 3 }}
               />
             )}
-            <View style={{ padding: 16 }}>
+            <View style={{ paddingHorizontal: m.edge, paddingVertical: m.lg }}>
               <Txt size="h3" weight="bold">
                 {gl.name}
               </Txt>
@@ -389,7 +390,7 @@ export default function RequestScreen() {
                 onChangeText={setNote}
                 maxLength={300}
                 multiline
-                style={{ minHeight: tokens.layout.grid * 8, textAlignVertical: "top" }}
+                style={{ minHeight: m.tx(tokens.layout.grid * 8), textAlignVertical: "top" }}
               />
               <Txt size="small" tone="muted">
                 {tr("visit.replyInfo", { hours: slotsQ.data?.respond_hours ?? 12 })}
@@ -401,7 +402,7 @@ export default function RequestScreen() {
         ) : (
           <>
             <Txt weight="bold">{tr("rooms.type")}</Txt>
-            <View style={{ gap: 8 }}>
+            <View style={{ gap: m.sm }}>
               {bookable.map((r, i) => (
                 <Chip
                   key={i}
@@ -421,12 +422,12 @@ export default function RequestScreen() {
             />
             <Txt weight="bold">{tr("book.stay")}</Txt>
             <View style={[s.row, { flexWrap: "wrap" }]}>
-              {([1, 3, 6, 12] as const).map((m) => (
+              {([1, 3, 6, 12] as const).map((months) => (
                 <Chip
-                  key={m}
-                  label={tr(`stay.${m}` as MessageKey)}
-                  selected={stay === m}
-                  onPress={() => setStay(m)}
+                  key={months}
+                  label={tr(`stay.${months}` as MessageKey)}
+                  selected={stay === months}
+                  onPress={() => setStay(months)}
                 />
               ))}
             </View>
@@ -508,10 +509,10 @@ export default function RequestScreen() {
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   screen: { flex: 1, backgroundColor: color.surface },
-  pad: { padding: 16, gap: 12 },
-  head: { flexDirection: "row", alignItems: "center", marginLeft: -12 },
+  pad: { paddingHorizontal: m.edge, paddingVertical: m.lg, gap: m.md },
+  head: { flexDirection: "row", alignItems: "center", marginLeft: -m.md },
   back: {
     minWidth: tokens.touchTarget,
     minHeight: tokens.touchTarget,
@@ -520,24 +521,29 @@ const s = StyleSheet.create({
   },
   headTitle: { flex: 1 },
   guestSummary: {
-    gap: 2,
-    padding: 12,
+    gap: m.sp(2),
+    padding: m.md,
     borderRadius: tokens.radius.card,
     backgroundColor: color["surface-subtle"],
   },
-  row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  switchRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44 },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: m.sm },
+  switchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: m.md,
+    minHeight: tokens.touchTarget,
+  },
   summary: {
     backgroundColor: color["surface-subtle"],
     borderRadius: tokens.radius.control,
-    padding: 12,
-    gap: 4,
+    padding: m.md,
+    gap: m.xs,
   },
   guest: {
     borderWidth: 1,
     borderColor: color.line,
     borderRadius: tokens.radius.control,
-    padding: 12,
-    gap: 10,
+    padding: m.md,
+    gap: m.sp(10),
   },
-});
+}));

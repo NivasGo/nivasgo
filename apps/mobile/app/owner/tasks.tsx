@@ -13,7 +13,7 @@ import { View } from "react-native";
 import { PropertyLine } from "@/PropertyLine";
 import { useLocale } from "@/locale";
 import { canSeeResidents, useOwner } from "@/owner";
-import { Note, Screen, s } from "@/screen";
+import { Note, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
@@ -29,6 +29,7 @@ const codeOf = (e: unknown) => (e as { code?: string } | undefined)?.code ?? "ne
  * add tasks; staff see and finish the ones assigned to them.
  */
 export default function OwnerTasks() {
+  const s = useScreenStyles();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property, role } = useOwner();

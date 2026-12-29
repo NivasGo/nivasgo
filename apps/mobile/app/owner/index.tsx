@@ -25,9 +25,9 @@ import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import { useOwner } from "@/owner";
 import { usePush } from "@/push";
-import { Note, QueueBanner, Row, Screen, s } from "@/screen";
+import { Note, QueueBanner, Row, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
-import { color, tokens } from "@/theme";
+import { color, tokens, useMetrics } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
 function greeting(): "morning" | "afternoon" | "evening" {
@@ -79,6 +79,8 @@ export default function OwnerToday() {
   const { properties, property, role, error: propError, reload: reloadProps } = useOwner();
   const { run } = useOffline();
   const push = usePush();
+  const s = useScreenStyles();
+  const m = useMetrics();
   const [d, setD] = useState<Dashboard | null>(null);
   const [waitlist, setWaitlist] = useState<WaitlistCount[]>([]);
   const [day, setDay] = useState<Today | null>(null);
@@ -141,7 +143,7 @@ export default function OwnerToday() {
       {/* The property is one compact line in the header next to the logo (Srini, 2026-12-07; item 5), then the
           three daily actions, one equal-width row that never wraps (Srini, 2026-12-06). */}
       {property && (
-        <View style={{ flexDirection: "row", gap: 8 }} accessibilityLabel={tr("today.actions")}>
+        <View style={{ flexDirection: "row", gap: m.sm }} accessibilityLabel={tr("today.actions")}>
           <BigAction
             label={tr("today.short.recordRent")}
             href="/owner/rent"
@@ -186,9 +188,9 @@ export default function OwnerToday() {
           {/* "We fitted your photos" (photo editor PR 5): while an automatic 4:3 crop is unchecked. */}
           {(day?.photos_to_check ?? 0) > 0 && (
             <View style={s.panel} testID="today-fitted-photos">
-              <View style={{ flexDirection: "row", gap: 12, alignItems: "flex-start" }}>
-                <IconTile name="crop" size={44} />
-                <View style={{ flex: 1, gap: 4 }}>
+              <View style={{ flexDirection: "row", gap: m.md, alignItems: "flex-start" }}>
+                <IconTile name="crop" size={m.tx(44)} />
+                <View style={{ flex: 1, gap: m.xs }}>
                   <Txt weight="semibold">{tr("pe.fit.title")}</Txt>
                   <Txt size="small" tone="muted">
                     {tr("pe.fit.why")}
@@ -293,6 +295,7 @@ function BigAction({
   primary?: boolean;
   testID?: string;
 }) {
+  const m = useMetrics();
   return (
     <Pressable
       testID={testID}
@@ -302,11 +305,11 @@ function BigAction({
       style={({ pressed }) => [
         {
           flex: 1,
-          minHeight: tokens.touchTarget + 28,
+          minHeight: m.tx(tokens.touchTarget + 28),
           borderRadius: tokens.radius.photo,
-          paddingHorizontal: 8,
-          paddingVertical: 10,
-          gap: 4,
+          paddingHorizontal: m.sm,
+          paddingVertical: m.sp(10),
+          gap: m.xs,
           alignItems: "center",
           justifyContent: "center",
         },
@@ -317,7 +320,7 @@ function BigAction({
         pressed && { opacity: 0.7 },
       ]}
     >
-      <Icon name={icon} size={20} tint={primary ? color.surface : color["accent-text"]} />
+      <Icon name={icon} size={m.tx(20)} tint={primary ? color.surface : color["accent-text"]} />
       {/* One line: a long label (Telugu, large fonts) shrinks, never below 13px, instead of wrapping. */}
       <Txt
         weight="semibold"
@@ -336,6 +339,7 @@ function BigAction({
 /** GET /v1/owner/today: a part the caller may not see is not sent and not shown. */
 function TodayFigures({ day, tr, locale }: { day: Today; tr: Tr; locale: Locale }) {
   const { money, rent, beds, claims } = day;
+  const s = useScreenStyles();
   const diff = (p: number) =>
     p === 0
       ? tr("book.diff.zero")
@@ -453,15 +457,17 @@ function Kpi({
   /** A two-line value (money in and out): one step smaller. */
   small?: boolean;
 }) {
+  const s = useScreenStyles();
+  const m = useMetrics();
   return (
     <Pressable
       accessibilityRole={onPress ? "button" : undefined}
       onPress={onPress}
       disabled={!onPress}
-      style={[s.panel, { flexGrow: 1, flexBasis: 150, minHeight: tokens.touchTarget }]}
+      style={[s.panel, { flexGrow: 1, flexBasis: m.tx(150), minHeight: tokens.touchTarget }]}
     >
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <IconTile name={icon} size={28} />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: m.sm }}>
+        <IconTile name={icon} size={m.tx(28)} />
         <Txt size="small" weight="medium" tone="muted" style={{ flexShrink: 1 }}>
           {label}
         </Txt>

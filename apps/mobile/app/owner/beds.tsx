@@ -6,9 +6,9 @@ import { Pressable, View } from "react-native";
 import { istToday } from "@/date-core";
 import { useLocale } from "@/locale";
 import { canSeeResidents, useOwner } from "@/owner";
-import { QueueBanner, Screen, s } from "@/screen";
+import { QueueBanner, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
-import { color, tokens } from "@/theme";
+import { color, tokens, useMetrics } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
 type Bed = BedMap["rooms"][number]["beds"][number];
@@ -34,6 +34,8 @@ export default function OwnerBeds() {
   const { withAuth } = useSession();
   const { property, role } = useOwner();
   const [map, setMap] = useState<BedMap | null>(null);
+  const s = useScreenStyles();
+  const m = useMetrics();
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const ops = canSeeResidents(role);
@@ -78,9 +80,9 @@ export default function OwnerBeds() {
                   })}
                   onPress={() => setOpen(selected ? null : b.bed_id)}
                   style={{
-                    minWidth: 96,
-                    minHeight: 64,
-                    padding: 8,
+                    minWidth: m.tx(96),
+                    minHeight: m.tx(64),
+                    padding: m.sm,
                     borderRadius: tokens.radius.control,
                     backgroundColor: TONE[b.status],
                     borderWidth: selected ? 2 : 1,
@@ -103,7 +105,7 @@ export default function OwnerBeds() {
           {room.beds
             .filter((b) => b.bed_id === open)
             .map((b) => (
-              <View key={b.bed_id} style={{ gap: 8 }}>
+              <View key={b.bed_id} style={{ gap: m.sm }}>
                 {b.pending_rent_paise ? (
                   <Txt size="small" tone="warn">
                     {tr("oc.rentDue")}: {formatPaise(b.pending_rent_paise)}

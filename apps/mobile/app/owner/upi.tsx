@@ -16,7 +16,7 @@ import { UpiPaymentActions } from "@/UpiPaymentActions";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
 import { keepRefs } from "@/refs";
-import { Note, Screen, s } from "@/screen";
+import { Note, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
 import { Button, StateView, Txt } from "@/ui";
 
@@ -34,6 +34,7 @@ type Lists = { confirm: ToConfirm[]; late: LatePayment[]; received: ReceivedPaym
  * refund (owners only). The UPI ID is never shown here. Owners and wardens.
  */
 export default function OwnerUpiPayments() {
+  const s = useScreenStyles();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { role } = useOwner();

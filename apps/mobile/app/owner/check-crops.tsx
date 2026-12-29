@@ -6,9 +6,9 @@ import { Image, View } from "react-native";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
 import { cropProgress, showLooksGood } from "@/photo-editor-core";
-import { Note, Screen, s } from "@/screen";
+import { Note, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
-import { color, tokens } from "@/theme";
+import { color, tokens, useMetrics } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
 /**
@@ -16,6 +16,8 @@ import { Button, StateView, Txt } from "@/ui";
  * crop. A photo that is already checked shows "Checked" and "Adjust" only.
  */
 export default function CheckCrops() {
+  const s = useScreenStyles();
+  const m = useMetrics();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property } = useOwner();
@@ -96,7 +98,7 @@ export default function CheckCrops() {
                 <View
                   style={{
                     minHeight: tokens.touchTarget,
-                    paddingHorizontal: 12,
+                    paddingHorizontal: m.md,
                     borderRadius: tokens.radius.chip,
                     backgroundColor: color["available-bg"],
                     justifyContent: "center",

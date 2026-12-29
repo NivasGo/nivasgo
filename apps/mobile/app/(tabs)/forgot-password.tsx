@@ -13,6 +13,7 @@ import {
 import { AuthShell } from "@/AuthShell";
 import { useLocale } from "@/locale";
 import { useSession, type Failure } from "@/session";
+import { tokens, useMetrics } from "@/theme";
 import { Button, Txt } from "@/ui";
 
 /**
@@ -22,6 +23,7 @@ import { Button, Txt } from "@/ui";
  */
 export default function ForgotPasswordScreen() {
   const { locale, tr } = useLocale();
+  const m = useMetrics();
   const session = useSession();
   const { via } = useLocalSearchParams<{ via?: string }>();
   const [channel, setChannel] = useState<"phone" | "email">(
@@ -125,7 +127,7 @@ export default function ForgotPasswordScreen() {
         {errorView}
         <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" }}>
           <Pressable
-            style={{ minHeight: 44, justifyContent: "center" }}
+            style={{ minHeight: tokens.touchTarget, justifyContent: "center" }}
             accessibilityRole="button"
             onPress={() => {
               setSent(false);
@@ -143,7 +145,7 @@ export default function ForgotPasswordScreen() {
 
   return (
     <AuthShell title="password.reset" back>
-      <View style={{ gap: 12 }}>
+      <View style={{ gap: m.md }}>
         {!sent && session.mobileLogin && (
           <ChannelChoice
             value={channel}

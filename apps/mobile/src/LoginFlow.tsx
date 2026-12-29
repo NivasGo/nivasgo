@@ -14,7 +14,7 @@ import {
 } from "@/auth-fields";
 import { useLocale } from "@/locale";
 import { useSession, type Failure, type Finish } from "@/session";
-import { color } from "@/theme";
+import { color, tokens, useMetrics } from "@/theme";
 import { Button, Txt } from "@/ui";
 
 type Outcome = Failure | { finish: Finish } | null;
@@ -29,6 +29,7 @@ const isFailure = (r: Outcome): r is Failure => !!r && "code" in r;
  */
 export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
   const { locale, tr } = useLocale();
+  const m = useMetrics();
   const session = useSession();
   const [channel, setChannel] = useState<"phone" | "email">("phone");
   const [withCode, setWithCode] = useState(false);
@@ -74,7 +75,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
   if (finish) return <FinishAccountView token={finish.token} shown={`+91 ${phone}`} mode={mode} />;
 
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: m.md }}>
       {session.mobileLogin && step === "id" && (
         <ChannelChoice
           value={channel}
@@ -103,7 +104,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
           />
           {errorView}
           <Pressable
-            style={{ minHeight: 44, justifyContent: "center", alignSelf: "center" }}
+            style={{ minHeight: tokens.touchTarget, justifyContent: "center", alignSelf: "center" }}
             accessibilityRole="link"
             testID="forgot-password"
             onPress={() => router.push("/forgot-password?via=email")}
@@ -130,7 +131,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
           />
           {errorView}
           <Pressable
-            style={{ minHeight: 44, justifyContent: "center", alignSelf: "center" }}
+            style={{ minHeight: tokens.touchTarget, justifyContent: "center", alignSelf: "center" }}
             accessibilityRole="link"
             onPress={() => router.push("/forgot-password?via=mobile")}
           >
@@ -138,7 +139,9 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
               {tr("password.forgot")}
             </Txt>
           </Pressable>
-          <View style={{ gap: 8, paddingTop: 8, borderTopWidth: 1, borderTopColor: color.line }}>
+          <View
+            style={{ gap: m.sm, paddingTop: m.sm, borderTopWidth: 1, borderTopColor: color.line }}
+          >
             <Txt size="small" tone="muted">
               {tr("login.noPasswordYet")}
             </Txt>
@@ -202,7 +205,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
             style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}
           >
             <Pressable
-              style={{ minHeight: 44, justifyContent: "center" }}
+              style={{ minHeight: tokens.touchTarget, justifyContent: "center" }}
               onPress={() => (setStep("id"), setCode(""))}
               accessibilityRole="button"
             >
@@ -236,6 +239,7 @@ function FinishAccountView({
   mode: "tenant" | "owner";
 }) {
   const { locale, tr } = useLocale();
+  const m = useMetrics();
   const session = useSession();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -261,7 +265,7 @@ function FinishAccountView({
   }
 
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: m.md }}>
       <Txt weight="bold" size="lead" accessibilityRole="header">
         {tr("finish.title")}
       </Txt>

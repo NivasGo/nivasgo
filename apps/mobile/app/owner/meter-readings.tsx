@@ -13,9 +13,9 @@ import { formatReading, isUnusual, readingOf } from "@/MeterCard";
 import { PropertyLine } from "@/PropertyLine";
 import { useLocale } from "@/locale";
 import { useOwner, canSeeResidents } from "@/owner";
-import { Note, Screen, s } from "@/screen";
+import { Note, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
-import { color, font, TEXT_SCALING } from "@/theme";
+import { color, TEXT_SCALING, useType } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
 const rowKey = (r: PropertyMeterRow) =>
@@ -27,6 +27,8 @@ const rowKey = (r: PropertyMeterRow) =>
  * Same rules as the web console's list.
  */
 export default function MeterReadingsScreen() {
+  const s = useScreenStyles();
+  const type = useType();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { role, property } = useOwner();
@@ -173,7 +175,7 @@ export default function MeterReadingsScreen() {
                       placeholderTextColor={color["ink-muted"]}
                       keyboardType="number-pad"
                       maxLength={9}
-                      style={[s.input, font(locale, "regular")]}
+                      style={[s.input, type(locale, "regular")]}
                     />
                     {units !== null && units >= 0 && (
                       <Txt size="small" tone="muted">

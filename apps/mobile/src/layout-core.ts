@@ -1,6 +1,6 @@
 import type { Locale } from "@nivasgo/i18n";
 import { tokens } from "@nivasgo/ui-tokens";
-import { scaleAt } from "./type-core";
+import { curveAt } from "./type-core";
 
 /**
  * Sizes that follow the screen (pure, so they are unit-tested): a card's photo from the room the window leaves,
@@ -16,10 +16,10 @@ export const NARROW_WIDTH = 380;
  * line, so the whole first card shows on the first screen. Nothing is left out.
  */
 export const SHORT_HEIGHT = 720;
-/** Page padding as a share of the width, kept between these limits (dp). */
+/** Page padding: 15dp at 360dp, then APP_CURVE.pad (20dp at 440dp, 28dp on a tablet); a share of the width below. */
 const PAD_OF_WIDTH = 0.042;
 const PAD_MIN = 12;
-const PAD_MAX = 24;
+const PAD_REF = 15;
 /** A line may shrink to this share of its size (adjustsFontSizeToFit) before it wraps instead. */
 export const SHRINK_TO = 0.85;
 /** Average glyph width as a share of the font size, per script. */
@@ -29,7 +29,9 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(Math.max(n, lo), h
 
 /** Page padding for a window width. */
 export const pagePadding = (width: number): number =>
-  Math.round(clamp(width * PAD_OF_WIDTH, PAD_MIN, PAD_MAX));
+  width > 0 && width < 360
+    ? Math.round(clamp(width * PAD_OF_WIDTH, PAD_MIN, PAD_REF))
+    : Math.round(PAD_REF * curveAt("pad", width));
 
 /**
  * A card photo's height: always a real photo, never a strip: 4:3 where the window is tall, 16:10 (the flattest
@@ -117,18 +119,44 @@ export function factColumns(width: number, fontScale = 1): number {
 }
 
 /**
- * Spacing steps (xs to xl) and control heights (field, chip, button) in dp for a window width: each is a [min, max]
- * pair in tokens.json that follows the screen like the type does (and like the web's clamp() values). Components take
- * their paddings, gaps and minimum heights from here, never a fixed number.
+ * Spacing steps (xs to xl), control heights (field, chip, button) and page padding in dp for a window width. Each
+ * starts at its tokens.json minimum at 360dp and follows the app's curve (type-core APP_CURVE): spacing the space
+ * curve, control heights the text curve (they hold a line of text), padding the pad curve. Components take their
+ * paddings, gaps, sizes and minimum heights from here (useMetrics / makeStyles), never a fixed number:
+ * `m.sp(n)` scales any other spacing given at 360dp, `m.tx(n)` any size that goes with text (icons, photos, bars).
  */
 export type Metrics = {
   [K in keyof typeof tokens.space | keyof typeof tokens.control]: number;
+} & {
+  /** Page padding (left and right of a screen's content). */
+  pad: number;
+  /** Screen-edge padding that is 16dp at 360dp (the owner and form screens), on the page padding curve. */
+  edge: number;
+  /** The app gutter (tokens.layout.gutterMobile, 20dp at 360dp) on the same curve as the page padding. */
+  gutter: number;
+  /** Spacing given in dp at 360dp, for this width. */
+  sp: (n: number) => number;
+  /** A size that goes with text (icon, photo, bar height) given in dp at 360dp, for this width. */
+  tx: (n: number) => number;
+  /** The window width these were made for. */
+  width: number;
 };
+const cache = new Map<number, Metrics>();
 export function metricsAt(width: number): Metrics {
-  const out: Record<string, number> = {};
-  for (const [k, [min, max]] of Object.entries(tokens.space))
-    out[k] = Math.round(scaleAt(min, max, width));
-  for (const [k, [min, max]] of Object.entries(tokens.control))
-    out[k] = Math.round(scaleAt(min, max, width));
-  return out as Metrics;
+  const hit = cache.get(width);
+  if (hit) return hit;
+  const space = curveAt("space", width);
+  const text = curveAt("text", width);
+  const out: Record<string, unknown> = {};
+  for (const [k, [min]] of Object.entries(tokens.space)) out[k] = Math.round(min * space);
+  for (const [k, [min]] of Object.entries(tokens.control)) out[k] = Math.round(min * text);
+  out.pad = pagePadding(width);
+  out.edge = Math.round(16 * curveAt("pad", width));
+  out.gutter = Math.round(tokens.layout.gutterMobile * curveAt("pad", width));
+  out.sp = (n: number) => Math.round(n * space);
+  out.tx = (n: number) => Math.round(n * text);
+  out.width = width;
+  const m = out as Metrics;
+  cache.set(width, m);
+  return m;
 }

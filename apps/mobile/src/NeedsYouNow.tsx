@@ -29,9 +29,9 @@ import { RemindButton } from "@/RemindButton";
 import { RefundButton } from "@/RefundSheet";
 import { UpiPaymentActions } from "@/UpiPaymentActions";
 import { useLocale } from "@/locale";
-import { s } from "@/screen";
+import { useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
-import { color } from "@/theme";
+import { color, useMetrics } from "@/theme";
 import { Button, Chip, Txt } from "@/ui";
 
 const DECLINE = ["decline.bed_taken", "decline.dates", "decline.visit_first"] as const;
@@ -113,6 +113,8 @@ export function NeedsYouNow({
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const now = useNow();
+  const s = useScreenStyles();
+  const m = useMetrics();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [declining, setDeclining] = useState<string | null>(null);
@@ -210,7 +212,7 @@ export function NeedsYouNow({
           ),
           extra:
             declining === item.id ? (
-              <View style={{ gap: 8 }}>
+              <View style={{ gap: m.sm }}>
                 <Txt size="label" weight="semibold">
                   {tr("owner.declineWhy")}
                 </Txt>
@@ -455,8 +457,8 @@ export function NeedsYouNow({
 
   return (
     <View style={s.panel} testID="today-needs-you-now">
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-        <IconTile name="bell" size={32} />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: m.sp(10) }}>
+        <IconTile name="bell" size={m.tx(32)} />
         <Txt weight="bold" size="h3" accessibilityRole="header">
           {tr("nyn.title")}
         </Txt>
@@ -472,8 +474,8 @@ export function NeedsYouNow({
             key={`${item.kind}-${item.id}`}
             testID={`nyn-${item.kind}-${nth}`}
             style={{
-              gap: 8,
-              paddingTop: i === 0 ? 0 : 10,
+              gap: m.sm,
+              paddingTop: i === 0 ? 0 : m.sp(10),
               borderTopWidth: i === 0 ? 0 : 1,
               borderTopColor: color.line,
             }}

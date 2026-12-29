@@ -7,7 +7,7 @@ import { View } from "react-native";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import { useOwner } from "@/owner";
-import { Field, Note, QueueBanner, Screen, s } from "@/screen";
+import { Field, Note, QueueBanner, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
 import { Button, StateView, Txt } from "@/ui";
 
@@ -18,6 +18,7 @@ import { Button, StateView, Txt } from "@/ui";
  * Documents are uploaded from the web console.
  */
 export default function Compliance() {
+  const s = useScreenStyles();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property } = useOwner();

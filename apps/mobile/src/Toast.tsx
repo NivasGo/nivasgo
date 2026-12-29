@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import { color, tokens } from "@/theme";
+import { Pressable, View } from "react-native";
+import { color, makeStyles, tokens } from "@/theme";
 import { Txt } from "@/ui";
 
 /** One toast: a sentence and, for a while, an action (Undo). */
@@ -26,6 +26,7 @@ export const useToast = () => useContext(ToastContext);
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [msg, setMsg] = useState<ToastMessage | null>(null);
   const [busy, setBusy] = useState(false);
+  const s = useS();
   const show = useCallback((m: ToastMessage | null) => {
     setBusy(false);
     setMsg(m);
@@ -78,19 +79,25 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
-const s = StyleSheet.create({
-  wrap: { position: "absolute", left: 12, right: 12, bottom: 80, alignItems: "center" },
+const useS = makeStyles((m) => ({
+  // Above the owner tab bar (app/owner/_layout.tsx: m.tx(70) tall plus the safe area).
+  wrap: { position: "absolute", left: m.md, right: m.md, bottom: m.tx(80), alignItems: "center" },
   toast: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    maxWidth: 560,
+    gap: m.sm,
+    maxWidth: m.tx(560),
     width: "100%",
-    paddingLeft: 16,
-    paddingRight: 4,
-    paddingVertical: 6,
+    paddingLeft: m.lg,
+    paddingRight: m.xs,
+    paddingVertical: m.sp(6),
     borderRadius: tokens.radius.card,
     backgroundColor: color.ink,
   },
-  action: { minHeight: 44, minWidth: 44, paddingHorizontal: 12, justifyContent: "center" },
-});
+  action: {
+    minHeight: tokens.touchTarget,
+    minWidth: tokens.touchTarget,
+    paddingHorizontal: m.md,
+    justifyContent: "center",
+  },
+}));

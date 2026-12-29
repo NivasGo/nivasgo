@@ -13,9 +13,9 @@ import { Image, Pressable, View } from "react-native";
 import { categoryText, dayText } from "@/book";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
-import { Field, Note, Screen, s } from "@/screen";
+import { Field, Note, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
-import { color, tokens } from "@/theme";
+import { color, tokens, useMetrics } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
 const METHODS = ["cash", "upi", "bank", "card"] as const;
@@ -39,6 +39,8 @@ const PAGE = 20;
  * the thumbnail shows the photo full width.
  */
 export default function Claims() {
+  const s = useScreenStyles();
+  const m = useMetrics();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property, properties } = useOwner();
@@ -199,7 +201,7 @@ export default function Claims() {
       )}
       {(claims ?? []).map((c) => (
         <View key={c.id} style={s.panel} testID={`claim-${c.ref}`}>
-          <View style={{ flexDirection: "row", gap: 12 }}>
+          <View style={{ flexDirection: "row", gap: m.md }}>
             {c.receipt_upload_id && (
               <Pressable
                 accessibilityRole="imagebutton"
@@ -208,8 +210,8 @@ export default function Claims() {
                 disabled={!photos[c.id]}
                 testID={`claim-receipt-${c.ref}`}
                 style={{
-                  width: 64,
-                  height: 80,
+                  width: m.tx(64),
+                  height: m.tx(80),
                   borderRadius: tokens.radius.control,
                   backgroundColor: color.surface,
                   borderWidth: 1,

@@ -14,7 +14,7 @@ describe("layout from the screen", () => {
   it("pads pages by the width, within limits", () => {
     expect(pagePadding(360)).toBe(15);
     expect(pagePadding(200)).toBe(12);
-    expect(pagePadding(1280)).toBe(24);
+    expect(pagePadding(1280)).toBe(29);
   });
   it("keeps a card photo 4:3, or 16:10 on a short window, never a strip", () => {
     const card = 360 - 2 * pagePadding(360);

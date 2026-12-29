@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import { useLocale } from "@/locale";
 import { usePush } from "@/push";
-import { Note, Screen, s } from "@/screen";
+import { Note, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
@@ -23,6 +23,7 @@ const CATEGORIES: Category[] = ["bookings", "payments", "owner_ops", "reviews"];
  */
 export default function NotificationScreen() {
   const { locale, tr } = useLocale();
+  const s = useScreenStyles();
   const { withAuth } = useSession();
   const push = usePush();
   const [n, setN] = useState<NotificationSettings | null>(null);

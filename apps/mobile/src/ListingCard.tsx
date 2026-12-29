@@ -13,18 +13,11 @@ import {
 import { router } from "expo-router";
 import { Image, PixelRatio, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Icon, type IconName } from "@/Icon";
-import {
-  SHORT_HEIGHT,
-  coverHeight,
-  linesFor,
-  pagePadding,
-  priceFitsOneLine,
-  SHRINK_TO,
-} from "@/layout-core";
+import { SHORT_HEIGHT, coverHeight, linesFor, priceFitsOneLine, SHRINK_TO } from "@/layout-core";
 import { acText, transitText, typeWho } from "@/listing-text";
 import { useLocale } from "@/locale";
 import { pickPhotoUrl } from "@/photo-core";
-import { color, font, tokens } from "@/theme";
+import { color, makeStyles, tokens, useMetrics, useType } from "@/theme";
 import { Txt } from "@/ui";
 
 export { typeWho };
@@ -39,10 +32,12 @@ function ratingLine(locale: Locale, card: Pick<Card, "rating" | "review_count">)
 
 function Cover({ card }: { card: Card }) {
   const { locale } = useLocale();
+  const s = useS();
+  const m = useMetrics();
   const photo = card.cover_photo;
   const { width, height } = useWindowDimensions(); // a card photo is about as wide as the screen
   // Lower on a short window, so the whole first card (photo, name, price, facts) shows on a small phone.
-  const cover = coverHeight(width - 2 * pagePadding(width), height);
+  const cover = coverHeight(width - 2 * m.pad, height);
   return (
     <View style={[s.photo, { height: cover }]}>
       {photo ? (
@@ -81,8 +76,10 @@ function cardLabel(locale: Locale, card: Card): string {
  */
 export function ListingCard({ card }: { card: Card }) {
   const { locale } = useLocale();
+  const s = useS();
+  const m = useMetrics();
   const { width } = useWindowDimensions();
-  const pad = bodyPad(width);
+  const pad = bodyPad(m.pad);
   const rating = ratingLine(locale, card);
   return (
     <Pressable
@@ -103,20 +100,21 @@ export function ListingCard({ card }: { card: Card }) {
             </Txt>
           )}
         </View>
-        <CardName locale={locale} name={card.name} room={width - 2 * (pagePadding(width) + pad)} />
+        <CardName locale={locale} name={card.name} room={width - 2 * (m.pad + pad)} />
         {card.transit && <Transit locale={locale} transit={card.transit} />}
-        <Bottom locale={locale} card={card} room={width - 2 * (pagePadding(width) + pad)} />
+        <Bottom locale={locale} card={card} room={width - 2 * (m.pad + pad)} />
       </View>
     </Pressable>
   );
 }
 
-/** Padding inside a card, from the screen width (a share of the page padding). */
-const bodyPad = (width: number) => Math.round(pagePadding(width) * 0.8);
+/** Padding inside a card: a share of the page padding (which follows the screen width). */
+const bodyPad = (pagePad: number) => Math.round(pagePad * 0.8);
 
 /** The property name: one line (shrinking a little) when it fits, else it wraps cleanly; the card opens it in full. */
 function CardName({ locale, name, room }: { locale: Locale; name: string; room: number }) {
-  const size = font(locale, "regular", "h3").fontSize;
+  const type = useType();
+  const size = type(locale, "regular", "h3").fontSize;
   const lines = linesFor(name, locale, size, room, 2);
   return (
     <Txt
@@ -131,9 +129,11 @@ function CardName({ locale, name, room }: { locale: Locale; name: string; room: 
 }
 
 function Transit({ locale, transit }: { locale: Locale; transit: NonNullable<Card["transit"]> }) {
+  const s = useS();
+  const m = useMetrics();
   return (
     <View style={s.line}>
-      <Icon name={transit.mode} size={16} tint={color["ink-muted"]} />
+      <Icon name={transit.mode} size={m.tx(16)} tint={color["ink-muted"]} />
       <Txt size="small" tone="muted" style={{ flexShrink: 1 }}>
         {transitText(locale, transit)}
       </Txt>
@@ -157,6 +157,8 @@ function Bottom({
   tight?: boolean;
 }) {
   const { fontScale } = useWindowDimensions();
+  const s = useS();
+  const type = useType();
   const price =
     card.rent_from_paise != null
       ? from
@@ -171,8 +173,8 @@ function Bottom({
     price,
     note,
     locale,
-    font(locale, "semibold", "lead").fontSize,
-    font(locale, "regular", "label").fontSize,
+    type(locale, "semibold", "lead").fontSize,
+    type(locale, "regular", "label").fontSize,
     room,
     fontScale,
   );
@@ -227,9 +229,11 @@ function Bottom({
 export function ResultCard({ card, fromName }: { card: Card; fromName?: string | null }) {
   const { locale } = useLocale();
   const { width, height } = useWindowDimensions();
+  const s = useS();
+  const m = useMetrics();
   const short = height < SHORT_HEIGHT;
-  const pad = bodyPad(width);
-  const room = width - 2 * (pagePadding(width) + pad);
+  const pad = bodyPad(m.pad);
+  const room = width - 2 * (m.pad + pad);
   const rating = ratingLine(locale, card);
   const facts: { icon: IconName; text: string }[] = [
     ...(card.meals.length
@@ -264,7 +268,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
       accessible
       accessibilityLabel={t(locale, "result.safetyLabel", { score: safety })}
     >
-      <Icon name="shield" size={14} tint={color.available} />
+      <Icon name="shield" size={m.tx(14)} tint={color.available} />
       <Txt size="label" tone="available">
         {t(locale, "result.safety", { score: safety })}
       </Txt>
@@ -291,7 +295,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
           </View>
         )}
         {card.photo_count > 1 && (
-          <View style={[s.count, short && { left: undefined, right: 8 }]}>
+          <View style={[s.count, short && { left: undefined, right: m.sm }]}>
             <Txt size="label" tone="onPrimary" style={s.price}>
               {t(locale, "result.photoCount", { n: card.photo_count })}
             </Txt>
@@ -304,7 +308,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
           gap: Math.round(pad / (short ? 4 : 3)),
         }}
       >
-        <View style={{ gap: 2 }}>
+        <View style={{ gap: m.sp(2) }}>
           {/* Kind and who, the rating and the safety score share a row (they wrap when short of room), so the
               name below gets the full width and a short name never wraps. */}
           {!short && (
@@ -327,7 +331,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
         {transitShown && !short && <Transit locale={locale} transit={transitShown} />}
         {fromName && card.distance_m != null && (
           <View style={s.line}>
-            <Icon name="pin" size={16} />
+            <Icon name="pin" size={m.tx(16)} />
             <Txt size="small" weight="semibold" style={{ flexShrink: 1 }}>
               {t(locale, "card.transit", {
                 distance: formatDistance(locale, card.distance_m),
@@ -348,7 +352,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
           <View style={s.facts}>
             {facts.map((f) => (
               <View key={f.text} style={s.line}>
-                <Icon name={f.icon} size={16} tint={color["ink-muted"]} />
+                <Icon name={f.icon} size={m.tx(16)} tint={color["ink-muted"]} />
                 <Txt size="small">{f.text}</Txt>
               </View>
             ))}
@@ -360,7 +364,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   card: {
     borderRadius: tokens.radius.card,
     borderWidth: 1,
@@ -375,60 +379,60 @@ const s = StyleSheet.create({
   },
   verified: {
     position: "absolute",
-    top: 12,
-    left: 12,
+    top: m.md,
+    left: m.md,
     backgroundColor: color.surface,
     borderRadius: tokens.radius.chip,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingHorizontal: m.sp(10),
+    paddingVertical: m.xs,
   },
   count: {
     position: "absolute",
-    left: 8,
-    bottom: 8,
+    left: m.sm,
+    bottom: m.sm,
     backgroundColor: color["overlay-strong"],
     borderRadius: tokens.radius.chip,
-    paddingHorizontal: 10,
-    paddingVertical: 2,
+    paddingHorizontal: m.sp(10),
+    paddingVertical: m.sp(2),
   },
   between: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    gap: 8,
+    gap: m.sm,
   },
-  line: { flexDirection: "row", alignItems: "center", gap: 6 },
-  facts: { flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 2 },
+  line: { flexDirection: "row", alignItems: "center", gap: m.sp(6) },
+  facts: { flexDirection: "row", flexWrap: "wrap", columnGap: m.md, rowGap: m.sp(2) },
   safety: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: m.xs,
     backgroundColor: color["available-bg"],
     borderRadius: tokens.radius.chip,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingHorizontal: m.sp(10),
+    paddingVertical: m.xs,
   },
   fullRow: { width: "100%" },
-  onPhoto: { position: "absolute", top: 12, right: 12 },
+  onPhoto: { position: "absolute", top: m.md, right: m.md },
   kindOnPhoto: {
     position: "absolute",
-    left: 8,
-    bottom: 8,
+    left: m.sm,
+    bottom: m.sm,
     maxWidth: "75%",
     backgroundColor: color["overlay-strong"],
     borderRadius: tokens.radius.chip,
-    paddingHorizontal: 10,
-    paddingVertical: 2,
+    paddingHorizontal: m.sp(10),
+    paddingVertical: m.sp(2),
   },
   bottom: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "flex-end",
-    columnGap: 12,
-    rowGap: 4,
-    paddingTop: 8,
+    columnGap: m.md,
+    rowGap: m.xs,
+    paddingTop: m.sm,
   },
-  rule: { borderTopWidth: 1, borderTopColor: color.line, paddingTop: 12 },
+  rule: { borderTopWidth: 1, borderTopColor: color.line, paddingTop: m.md },
   price: { fontVariant: ["tabular-nums"] },
-});
+}));

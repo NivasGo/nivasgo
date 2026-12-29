@@ -20,13 +20,13 @@ import {
 } from "@nivasgo/i18n";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { FlatList, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { FlatList, Pressable, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AcceptButton, bedName } from "@/AcceptSheet";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
 import { useSession } from "@/session";
-import { color, font, tokens, TEXT_SCALING } from "@/theme";
+import { color, makeStyles, tokens, TEXT_SCALING, useMetrics, useType } from "@/theme";
 import { Button, Chip, StateView, Txt, styles as ui } from "@/ui";
 
 const when = (locale: Locale, iso: string) =>
@@ -46,6 +46,9 @@ export default function OwnerRequests() {
   const [refs, setRefs] = useState<Record<string, string>>({});
   const isOwner = !!user?.grants.some((g) => g.role === "owner");
   const { refreshWaiting } = useOwner();
+  const s = useS();
+  const m = useMetrics();
+  const type = useType();
   // Accept / Decline in the owner's WhatsApp or email (src/links.ts): that request first, with the Accept sheet
   // open or its decline reasons in view. Nothing is accepted or declined until the owner confirms.
   const params = useLocalSearchParams<{ booking?: string; reply?: string }>();
@@ -150,7 +153,7 @@ export default function OwnerRequests() {
             onChangeText={(v) => setRefs({ ...refs, [item.id]: v })}
             placeholder={tr("owner.paidRef")}
             placeholderTextColor={color["ink-muted"]}
-            style={[font(locale, "regular", "body"), s.input]}
+            style={[type(locale, "regular", "body"), s.input]}
             maxLength={80}
           />
         )}
@@ -298,7 +301,7 @@ export default function OwnerRequests() {
           keyExtractor={(i) => `${i.kind}-${i.id}`}
           renderItem={render}
           contentContainerStyle={s.pad}
-          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+          ItemSeparatorComponent={() => <View style={{ height: m.md }} />}
           ListEmptyComponent={<StateView state="empty" message={tr("owner.noRequests")} />}
           ListHeaderComponent={
             error ? <Txt tone="danger">{errorMessage(locale, error)}</Txt> : undefined
@@ -309,26 +312,31 @@ export default function OwnerRequests() {
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   head: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    padding: 8,
+    gap: m.xs,
+    padding: m.sm,
     backgroundColor: color.surface,
   },
-  back: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  pad: { padding: 16, gap: 12 },
-  card: { padding: 14, gap: 6 },
+  back: {
+    width: m.tx(tokens.touchTarget),
+    height: m.tx(tokens.touchTarget),
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pad: { paddingHorizontal: m.edge, paddingVertical: m.lg, gap: m.md },
+  card: { padding: m.sp(14), gap: m.sp(6) },
   focused: { borderWidth: 2, borderColor: color.ink },
-  row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
+  row: { flexDirection: "row", gap: m.sm, flexWrap: "wrap" },
   input: {
-    minHeight: 48,
+    minHeight: m.tx(48),
     borderWidth: 1,
     borderColor: color["line-input"],
     borderRadius: tokens.radius.control,
-    paddingHorizontal: 12,
+    paddingHorizontal: m.md,
     color: color.ink,
   },
-});
+}));

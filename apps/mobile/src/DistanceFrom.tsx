@@ -11,7 +11,7 @@ import {
 } from "@nivasgo/api-client";
 import * as Location from "expo-location";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from "react-native";
+import { Pressable, TextInput, useWindowDimensions, View } from "react-native";
 import { publicApi, useApi } from "@/data";
 import { FilterChip } from "@/FilterChip";
 import { Icon } from "@/Icon";
@@ -20,7 +20,7 @@ import { useLocale } from "@/locale";
 import { nearestLocality, type SearchQuery } from "@/search-core";
 import { useSession } from "@/session";
 import { Sheet } from "@/Sheet";
-import { color, font, tokens, TEXT_SCALING, useMetrics } from "@/theme";
+import { color, makeStyles, tokens, TEXT_SCALING, useMetrics, useType } from "@/theme";
 import { Txt } from "@/ui";
 
 /** The "Distance from" part of the query: a locality or landmark slug, or a point (3 decimals) with its name. */
@@ -53,6 +53,8 @@ export function DistanceFrom({
   const { locale, tr } = useLocale();
   const { width } = useWindowDimensions();
   const m = useMetrics();
+  const s = useS();
+  const type = useType();
   const { user, withAuth } = useSession();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -167,7 +169,7 @@ export function DistanceFrom({
             onPress={() => setOpen(true)}
             style={s.pillMain}
           >
-            <Icon name="pin" size={14} tint={color.surface} />
+            <Icon name="pin" size={m.tx(14)} tint={color.surface} />
             <Txt
               size="small"
               tone="onPrimary"
@@ -221,7 +223,7 @@ export function DistanceFrom({
           chevron
           label={tr("distFrom.short")}
           accessibilityLabel={tr("distFrom.label")}
-          icon={(tint) => <Icon name="pin" size={14} tint={tint} />}
+          icon={(tint) => <Icon name="pin" size={m.tx(14)} tint={tint} />}
           onPress={() => setOpen(true)}
           testID="distance-from"
         />
@@ -239,7 +241,7 @@ export function DistanceFrom({
           style={s.row}
           testID="use-my-location"
         >
-          <Icon name="pin" size={18} />
+          <Icon name="pin" size={m.tx(18)} />
           <View style={{ flex: 1 }}>
             <Txt weight="semibold">{tr("distFrom.useLocation")}</Txt>
             <Txt size="small" tone="muted">
@@ -248,7 +250,7 @@ export function DistanceFrom({
           </View>
         </Pressable>
         {mine.length > 0 && (
-          <View style={{ gap: 2, marginTop: 8 }}>
+          <View style={{ gap: m.sp(2), marginTop: m.sm }}>
             <Txt size="label">{tr("distFrom.yourPlaces")}</Txt>
             {mine.map((p) => (
               <Pressable
@@ -257,13 +259,13 @@ export function DistanceFrom({
                 onPress={() => chooseSaved(p)}
                 style={s.row}
               >
-                <Icon name={p.kind === "landmark" ? "college" : "pin"} size={18} />
+                <Icon name={p.kind === "landmark" ? "college" : "pin"} size={m.tx(18)} />
                 <Txt weight="semibold">{p.label}</Txt>
               </Pressable>
             ))}
           </View>
         )}
-        <Txt size="label" style={{ marginTop: 12 }}>
+        <Txt size="label" style={{ marginTop: m.md }}>
           {tr("distFrom.label")}
         </Txt>
         <TextInput
@@ -276,7 +278,7 @@ export function DistanceFrom({
           placeholder={tr("distFrom.placeholder")}
           placeholderTextColor={color["ink-subtle"]}
           accessibilityLabel={tr("distFrom.label")}
-          style={[font(locale, "regular", "body"), s.input]}
+          style={[type(locale, "regular", "body"), s.input]}
           testID="distance-from-input"
         />
         {places && places.length === 0 && (
@@ -305,7 +307,7 @@ export function DistanceFrom({
             {note}
           </Txt>
         )}
-        <Txt size="small" tone="muted" style={{ marginTop: 8 }}>
+        <Txt size="small" tone="muted" style={{ marginTop: m.sm }}>
           {tr(user ? "distFrom.noteSignedIn" : "distFrom.note")}
         </Txt>
       </Sheet>
@@ -313,11 +315,11 @@ export function DistanceFrom({
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   pill: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: m.sm,
     borderRadius: tokens.radius.chip,
     borderWidth: 1,
   },
@@ -327,35 +329,35 @@ const s = StyleSheet.create({
     alignSelf: "stretch",
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: m.sm,
   },
   save: {
     minHeight: tokens.touchTarget,
     justifyContent: "center",
-    paddingHorizontal: 6,
-    marginVertical: -8,
+    paddingHorizontal: m.sp(6),
+    marginVertical: -m.sm,
   },
   x: {
     width: tokens.touchTarget,
     height: tokens.touchTarget,
-    marginVertical: -8,
+    marginVertical: -m.sm,
     alignItems: "center",
     justifyContent: "center",
   },
-  row: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 12 },
+  row: { minHeight: m.field, flexDirection: "row", alignItems: "center", gap: m.md },
   input: {
-    minHeight: 48,
+    minHeight: m.tx(48),
     borderWidth: 1,
     borderColor: color["line-input"],
     borderRadius: tokens.radius.field,
-    paddingHorizontal: 14,
+    paddingHorizontal: m.sp(14),
     color: color.ink,
   },
   place: {
-    minHeight: 48,
+    minHeight: m.tx(48),
     justifyContent: "center",
-    paddingVertical: 6,
+    paddingVertical: m.sp(6),
     borderBottomWidth: 1,
     borderBottomColor: color.line,
   },
-});
+}));

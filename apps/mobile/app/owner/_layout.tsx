@@ -8,7 +8,7 @@ import { Screen } from "@/screen";
 import { useSession } from "@/session";
 import { tabIcon } from "@/TabIcon";
 import { ToastProvider } from "@/Toast";
-import { color, font } from "@/theme";
+import { color, useMetrics, useType } from "@/theme";
 
 /**
  * Owner mode (Srini, 2026-12-07; docs/design/README.md "Owner console navigation"): Today · Money · Residents ·
@@ -19,6 +19,8 @@ function OwnerTabs() {
   const { locale, tr } = useLocale();
   const { role, waiting } = useOwner();
   const { bottom } = useSafeAreaInsets();
+  const type = useType();
+  const m = useMetrics();
   const ops = canSeeResidents(role);
   // Screens opened from other screens (no tab button). Not `href: null`: expo-router 58 turns that into a hidden
   // route that redirects to the first tab, so router.navigate("/owner/tasks") would land on Today.
@@ -29,16 +31,16 @@ function OwnerTabs() {
         headerShown: false,
         tabBarActiveTintColor: color.ink,
         tabBarInactiveTintColor: color["ink-muted"],
-        tabBarLabelStyle: { ...font(locale, "medium", "label"), lineHeight: undefined },
+        tabBarLabelStyle: { ...type(locale, "medium", "label"), lineHeight: undefined },
         // Tall enough for Telugu marks below the line, above the phone's gesture bar (moto g31, 2026-12-10: the
         // bar ran through "నివాసులు" and cut the bottom of డబ్బు). Same as the tenant bar.
         tabBarStyle: {
-          height: 70 + bottom,
+          height: m.tx(70) + bottom,
           paddingBottom: bottom,
           borderTopColor: color.line,
-          paddingTop: 6,
+          paddingTop: m.sp(6),
         },
-        tabBarItemStyle: { justifyContent: "center", gap: 2 },
+        tabBarItemStyle: { justifyContent: "center", gap: m.sp(2) },
       }}
     >
       <Tabs.Screen

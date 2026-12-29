@@ -4,7 +4,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   TextInput,
   View,
   type KeyboardTypeOptions,
@@ -15,7 +14,7 @@ import { useScreenEdges } from "@/in-tabs";
 import { Logo } from "@/Logo";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
-import { color, font, tokens, TEXT_SCALING } from "@/theme";
+import { color, makeStyles, tokens, TEXT_SCALING, useMetrics, useType } from "@/theme";
 import { Txt } from "@/ui";
 
 /**
@@ -41,12 +40,14 @@ export function Screen({
   brand?: boolean;
 }) {
   const { tr } = useLocale();
+  const s = useScreenStyles();
+  const m = useMetrics();
   const edges = useScreenEdges(["top", "left", "right"]);
   if (brand)
     return (
       <SafeAreaView style={s.screen} edges={edges}>
         <View style={[s.bar, s.brandBar]}>
-          <Logo height={22} />
+          <Logo height={m.tx(22)} />
           <View style={{ flex: 1, alignItems: "flex-end", minWidth: 0 }}>{right}</View>
         </View>
         <ScrollView
@@ -109,6 +110,8 @@ export function Row({
   testID?: string;
   icon?: IconName;
 }) {
+  const s = useScreenStyles();
+  const m = useMetrics();
   return (
     <Pressable
       accessibilityRole="button"
@@ -116,7 +119,7 @@ export function Row({
       onPress={onPress}
       style={({ pressed }) => [s.row, pressed && { backgroundColor: color["surface-subtle"] }]}
     >
-      {icon ? <IconTile name={icon} size={36} /> : null}
+      {icon ? <IconTile name={icon} size={m.tx(36)} /> : null}
       <View style={{ flex: 1 }}>
         <Txt weight="semibold">{label}</Txt>
         {detail ? (
@@ -154,8 +157,11 @@ export function Field({
   testID?: string;
 }) {
   const { locale } = useLocale();
+  const s = useScreenStyles();
+  const m = useMetrics();
+  const type = useType();
   return (
-    <View style={{ gap: 4 }}>
+    <View style={{ gap: m.xs }}>
       <Txt size="small" weight="medium" tone="secondary">
         {label}
       </Txt>
@@ -172,8 +178,8 @@ export function Field({
         placeholderTextColor={color["ink-muted"]}
         style={[
           s.input,
-          font(locale, "regular"),
-          multiline && { minHeight: 88, textAlignVertical: "top" },
+          type(locale, "regular"),
+          multiline && { minHeight: m.tx(88), textAlignVertical: "top" },
         ]}
       />
       {help ? (
@@ -193,6 +199,7 @@ export function Note({
   tone?: "info" | "warn" | "danger";
   children: string;
 }) {
+  const s = useScreenStyles();
   const bg = { info: color["surface-subtle"], warn: color["warn-bg"], danger: color["warn-bg"] }[
     tone
   ];
@@ -213,6 +220,7 @@ export function Note({
 export function QueueBanner() {
   const { tr } = useLocale();
   const { items, online } = useOffline();
+  const s = useScreenStyles();
   const waiting = items.filter((x) => x.state === "waiting").length;
   const failed = items.filter((x) => x.state === "failed").length;
   if (online && !waiting && !failed) return null;
@@ -234,14 +242,15 @@ export function QueueBanner() {
   );
 }
 
-export const s = StyleSheet.create({
+/** The shared screen styles (bar, rows, cards, panels), sized for the window width. */
+export const useScreenStyles = makeStyles((m) => ({
   screen: { flex: 1, backgroundColor: color.surface },
   bar: {
-    minHeight: 56,
-    paddingHorizontal: 8,
+    minHeight: m.tx(56),
+    paddingHorizontal: m.sm,
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: m.xs,
     borderBottomWidth: 1,
     borderBottomColor: color.line,
   },
@@ -251,50 +260,50 @@ export const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  title: { flex: 1, paddingHorizontal: 8 },
-  brandBar: { paddingHorizontal: 16, gap: 12 },
-  body: { padding: 16, gap: 12, paddingBottom: 40 },
+  title: { flex: 1, paddingHorizontal: m.sm },
+  brandBar: { paddingHorizontal: m.edge, gap: m.md },
+  body: { paddingHorizontal: m.edge, paddingTop: m.lg, gap: m.md, paddingBottom: m.sp(40) },
   row: {
-    minHeight: 56,
+    minHeight: m.tx(56),
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    gap: m.sm,
+    paddingHorizontal: m.md,
+    paddingVertical: m.sm,
     borderBottomWidth: 1,
     borderBottomColor: color.line,
   },
   input: {
     minHeight: tokens.touchTarget,
-    paddingHorizontal: 12,
+    paddingHorizontal: m.md,
     borderWidth: 1,
     borderColor: color["line-input"],
     borderRadius: tokens.radius.control,
     color: color.ink,
   },
-  note: { borderRadius: tokens.radius.control, padding: 12 },
+  note: { borderRadius: tokens.radius.control, padding: m.md },
   card: {
     backgroundColor: color.surface,
     borderWidth: 1,
     borderColor: color.line,
     borderRadius: tokens.radius.control,
-    padding: 12,
-    gap: 8,
+    padding: m.md,
+    gap: m.sm,
   },
-  rowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  rowWrap: { flexDirection: "row", flexWrap: "wrap", gap: m.sm },
   /** Owner screens: a soft panel without a border (the web console's panels). Rows inside keep their dividers. */
   panel: {
     backgroundColor: color["surface-subtle"],
     borderRadius: tokens.radius.panel,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    gap: 8,
+    paddingHorizontal: m.lg,
+    paddingVertical: m.sp(14),
+    gap: m.sm,
   },
   /** A panel holding only menu rows. */
   panelList: {
     backgroundColor: color["surface-subtle"],
     borderRadius: tokens.radius.panel,
-    paddingHorizontal: 4,
-    paddingVertical: 4,
+    paddingHorizontal: m.xs,
+    paddingVertical: m.xs,
   },
-});
+}));

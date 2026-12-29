@@ -3,7 +3,7 @@ import { errorMessage, formatPaise } from "@nivasgo/i18n";
 import { useState } from "react";
 import { View } from "react-native";
 import { useLocale } from "@/locale";
-import { s, Field } from "@/screen";
+import { useScreenStyles, Field } from "@/screen";
 import { useSession } from "@/session";
 import { Sheet } from "@/Sheet";
 import { Button, Chip, Txt } from "@/ui";
@@ -32,6 +32,7 @@ export function UpiPaymentActions({
   saysPaid?: boolean;
 }) {
   const { locale, tr } = useLocale();
+  const s = useScreenStyles();
   const { withAuth } = useSession();
   const amount = formatPaise(amountPaise);
   // Ready reasons go to the API as codes (the tenant reads them in their own language); edited text goes as typed.

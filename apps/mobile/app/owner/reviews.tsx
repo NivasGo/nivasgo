@@ -5,12 +5,13 @@ import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
-import { Field, Note, Screen, s } from "@/screen";
+import { Field, Note, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
 import { Button, StateView, Txt } from "@/ui";
 
 /** Reviews of the chosen PG; the owner replies (never edits or deletes a review). */
 export default function OwnerReviews() {
+  const s = useScreenStyles();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property } = useOwner();

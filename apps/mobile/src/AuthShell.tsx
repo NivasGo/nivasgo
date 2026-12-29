@@ -1,13 +1,13 @@
 import { router } from "expo-router";
 import type { MessageKey } from "@nivasgo/i18n";
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { FooterLinks } from "@/FooterLinks";
 import { LanguageSelector } from "@/LanguageSelector";
 import { Logo } from "@/Logo";
 import { useLocale } from "@/locale";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens } from "@/theme";
 import { Txt } from "@/ui";
 
 /**
@@ -35,6 +35,7 @@ export function AuthShell({
   footer?: ReactNode;
 }) {
   const { tr } = useLocale();
+  const st = useSt();
   const goBack = () => (router.canGoBack() ? router.back() : router.navigate("/"));
   return (
     <SafeAreaView style={st.screen} edges={standalone ? ["top"] : []}>
@@ -85,40 +86,40 @@ export function AuthShell({
   );
 }
 
-const st = StyleSheet.create({
+const useSt = makeStyles((m) => ({
   screen: { flex: 1, backgroundColor: color.ink },
   scroll: { flexGrow: 1, backgroundColor: color.ink },
   header: {
     backgroundColor: color.ink,
-    paddingHorizontal: tokens.layout.gutterMobile,
-    paddingTop: tokens.layout.grid * 2,
-    paddingBottom: tokens.layout.grid * 4,
-    gap: 4,
+    paddingHorizontal: m.gutter,
+    paddingTop: m.lg,
+    paddingBottom: m.sp(32),
+    gap: m.xs,
   },
   topBar: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: tokens.layout.grid,
+    gap: m.sm,
   },
-  titleRow: { flexDirection: "row", alignItems: "center", gap: tokens.layout.grid },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: m.sm },
   backButton: {
     minHeight: tokens.touchTarget,
     minWidth: tokens.touchTarget,
     justifyContent: "center",
     alignItems: "center",
-    marginLeft: -tokens.layout.grid,
+    marginLeft: -m.sm,
   },
   sheet: {
     flexGrow: 1,
-    marginTop: -tokens.layout.grid * 2,
+    marginTop: -m.lg,
     backgroundColor: color.surface,
     borderTopLeftRadius: tokens.radius.hero,
     borderTopRightRadius: tokens.radius.hero,
-    paddingHorizontal: tokens.layout.gutterMobile,
-    paddingTop: tokens.layout.grid * 3,
-    paddingBottom: tokens.layout.grid * 4,
-    gap: tokens.layout.grid * 2,
+    paddingHorizontal: m.gutter,
+    paddingTop: m.xl,
+    paddingBottom: m.sp(32),
+    gap: m.lg,
   },
-  footer: { marginTop: "auto", gap: 12, paddingTop: 8 },
-});
+  footer: { marginTop: "auto", gap: m.md, paddingTop: m.sm },
+}));

@@ -4,7 +4,7 @@ import { Sheet } from "@/Sheet";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
 import { Row } from "@/screen";
-import { color, tokens } from "@/theme";
+import { color, tokens, useMetrics } from "@/theme";
 import { Txt } from "@/ui";
 
 /**
@@ -15,6 +15,7 @@ export function PropertyLine({ compact = false }: { compact?: boolean } = {}) {
   const { tr } = useLocale();
   const { properties, property, choose } = useOwner();
   const [open, setOpen] = useState(false);
+  const m = useMetrics();
   if (!property) return null;
   const many = (properties?.length ?? 0) > 1;
   return (
@@ -29,7 +30,7 @@ export function PropertyLine({ compact = false }: { compact?: boolean } = {}) {
           minHeight: tokens.touchTarget,
           flexDirection: "row",
           alignItems: "center",
-          gap: 6,
+          gap: m.sp(6),
           // In the brand header (compact) it sits at the right end of the bar; otherwise at the start.
           alignSelf: compact ? "flex-end" : "flex-start",
           maxWidth: "100%",

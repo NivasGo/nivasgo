@@ -1,6 +1,13 @@
 import type { Locale } from "@nivasgo/i18n";
 import { tokens, type TextRole } from "@nivasgo/ui-tokens";
-import { Platform, useWindowDimensions } from "react-native";
+import {
+  Platform,
+  StyleSheet,
+  useWindowDimensions,
+  type ImageStyle,
+  type TextStyle,
+  type ViewStyle,
+} from "react-native";
 import { metricsAt, type Metrics } from "./layout-core";
 import { font as fontCore, fontAtWidth as fontAtWidthCore, type Weight } from "./type-core";
 
@@ -34,10 +41,34 @@ export function useType() {
     fontAtWidthCore(width, locale, weight, role, Platform.OS);
 }
 
-/** Spacing and control heights that follow the window width: `const m = useMetrics(); style={{ padding: m.md, minHeight: m.field }}`. */
+/**
+ * Spacing, control heights and page padding that follow the window width:
+ * `const m = useMetrics(); style={{ padding: m.md, minHeight: m.field, paddingHorizontal: m.pad }}`.
+ */
 export function useMetrics(): Metrics {
   const { width } = useWindowDimensions();
   return metricsAt(width);
+}
+
+export type { Metrics };
+
+/**
+ * A stylesheet that follows the window width, in place of a module-level StyleSheet.create with fixed numbers:
+ * `const useS = makeStyles((m) => ({ card: { padding: m.lg, gap: m.sm } }));` then `const s = useS();` in the
+ * component. Made once per width and kept.
+ */
+type Styles = Record<string, ViewStyle | TextStyle | ImageStyle>;
+export function makeStyles<T extends Styles>(build: (m: Metrics) => T): () => T {
+  const made = new Map<number, T>();
+  return function useStyles() {
+    const { width } = useWindowDimensions();
+    let sheet = made.get(width);
+    if (!sheet) {
+      sheet = StyleSheet.create(build(metricsAt(width)));
+      made.set(width, sheet);
+    }
+    return sheet;
+  };
 }
 
 /** The font files app/_layout.tsx loads with expo-font, keyed by the names font() returns. */

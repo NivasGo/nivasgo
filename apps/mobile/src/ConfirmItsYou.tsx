@@ -1,11 +1,11 @@
 import { errorMessage } from "@nivasgo/i18n";
 import { problemCode, type Client } from "@nivasgo/api-client";
 import { useCallback, useState, type ReactNode } from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { Modal, Pressable, View } from "react-native";
 import { CodeInput, PasswordInput } from "@/auth-fields";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens } from "@/theme";
 import { Button, Txt } from "@/ui";
 
 type Call<T> = (client: Client) => Promise<T & { error?: unknown }>;
@@ -77,6 +77,7 @@ function ConfirmItsYou({
   onCancel: () => void;
 }) {
   const { locale, tr } = useLocale();
+  const s = useS();
   const session = useSession();
   const hasPassword = !!session.user?.has_password && !codeOnly;
   const [codeChosen, setUseCode] = useState(!hasPassword);
@@ -190,18 +191,18 @@ function ConfirmItsYou({
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   backdrop: {
     flex: 1,
     justifyContent: "center",
-    padding: 16,
+    padding: m.lg,
     backgroundColor: color.scrim,
   },
   panel: {
-    gap: 12,
-    padding: 20,
+    gap: m.md,
+    padding: m.sp(20),
     borderRadius: tokens.radius.card,
     backgroundColor: color.surface,
   },
-  link: { minHeight: 44, justifyContent: "center" },
-});
+  link: { minHeight: tokens.touchTarget, justifyContent: "center" },
+}));

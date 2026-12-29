@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { FilterChip } from "@/FilterChip";
 import { useLocale } from "@/locale";
-import { color, tokens, type TextRole, TEXT_SCALING, useType } from "@/theme";
+import { color, tokens, type TextRole, TEXT_SCALING, useMetrics, useType } from "@/theme";
 
 type Weight = "regular" | "medium" | "semibold" | "bold";
 
@@ -103,6 +103,7 @@ export function Button({
   /** For device tests (Maestro) where the label alone is ambiguous. */
   testID?: string;
 }) {
+  const m = useMetrics();
   return (
     <Pressable
       testID={testID}
@@ -113,6 +114,7 @@ export function Button({
       disabled={disabled}
       style={({ pressed }) => [
         styles.button,
+        { minHeight: m.tx(tokens.touchTarget), paddingHorizontal: m.sp(20) },
         kind === "primary" ? styles.primary : kind === "brand" ? styles.brand : styles.secondary,
         (pressed || disabled) && { opacity: 0.7 },
         style,
@@ -170,8 +172,9 @@ export function StateView({
   onRetry?: () => void;
 }) {
   const { locale } = useLocale();
+  const m = useMetrics();
   return (
-    <View style={styles.state} accessibilityLiveRegion="polite">
+    <View style={[styles.state, { padding: m.xl, gap: m.md }]} accessibilityLiveRegion="polite">
       {state === "loading" ? (
         <ActivityIndicator color={color.ink} accessibilityLabel={t(locale, "loading")} />
       ) : (
@@ -193,26 +196,18 @@ export const styles = StyleSheet.create({
   button: {
     minHeight: tokens.touchTarget,
     borderRadius: tokens.radius.chip,
-    paddingHorizontal: 20,
     alignItems: "center",
     justifyContent: "center",
   },
   primary: { backgroundColor: color.ink },
   brand: { backgroundColor: color["accent-text"] },
   secondary: { borderWidth: 1, borderColor: color["line-input"], backgroundColor: color.surface },
-  state: { padding: 24, gap: 12, alignItems: "center" },
+  state: { alignItems: "center" },
   card: {
     backgroundColor: color.surface,
     borderWidth: 1,
     borderColor: color.line,
     borderRadius: tokens.radius.card,
     overflow: "hidden",
-  },
-  badge: {
-    alignSelf: "flex-start",
-    backgroundColor: color["surface-subtle"],
-    borderRadius: tokens.radius.chip,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
   },
 });

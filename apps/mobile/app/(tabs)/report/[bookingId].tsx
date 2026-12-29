@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { useLocale } from "@/locale";
-import { Field, Note, Screen, s } from "@/screen";
+import { Field, Note, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
 import { Button, Chip, Txt } from "@/ui";
 
@@ -14,6 +14,7 @@ const KINDS = ["booking_amount", "refund", "listing_mismatch", "conduct", "other
 export default function Report() {
   const { bookingId } = useLocalSearchParams<{ bookingId: string }>();
   const { locale, tr } = useLocale();
+  const s = useScreenStyles();
   const { withAuth } = useSession();
   const [kind, setKind] = useState<(typeof KINDS)[number]>("other");
   const [text, setText] = useState("");

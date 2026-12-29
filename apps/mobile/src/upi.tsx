@@ -20,13 +20,13 @@ import {
 } from "@nivasgo/i18n";
 import { router } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { Icon, type IconName } from "@/Icon";
 import { useLocale } from "@/locale";
 import { keepRefs } from "@/refs";
 import { Field, Note } from "@/screen";
 import { useSession } from "@/session";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens, useMetrics } from "@/theme";
 import { Button, Txt } from "@/ui";
 
 // Pay by UPI, the tenant's side (docs/design/proposals/2026-12-11-payments, screens 1 to 3): the state of one payment
@@ -103,6 +103,7 @@ export function ReportForm({
   onCancel: () => void;
 }) {
   const { locale, tr } = useLocale();
+  const s = useS();
   const { withAuth } = useSession();
   const [text, setText] = useState("");
   const [upiRef, setUpiRef] = useState("");
@@ -186,6 +187,7 @@ const ICON: Record<UpiState, IconName> = {
 /** The problems the tenant reported about this payment, with support's answer next to it. */
 export function Reports({ order, disputes }: { order: UpiPayment; disputes: Dispute[] }) {
   const { locale, tr } = useLocale();
+  const s = useS();
   const mine = disputes.filter((d) => d.kind === "upi_payment" && d.payment_ref === order.ref);
   return (
     <>
@@ -228,6 +230,8 @@ export function UpiStateCard({
   onPayAgain?: () => Promise<void>;
 }) {
   const { locale, tr } = useLocale();
+  const s = useS();
+  const m = useMetrics();
   const startAgain = useStartAgain();
   const [error, setError] = useState<string | null>(null);
   const state = upiStateOf(order);
@@ -272,7 +276,7 @@ export function UpiStateCard({
   return (
     <View style={s.card} testID="upi-state" accessibilityLabel={`${state}`}>
       <View style={[s.badge, { backgroundColor: TONE[state].bg }]}>
-        <Icon name={ICON[state]} size={16} tint={TONE[state].fg} />
+        <Icon name={ICON[state]} size={m.tx(16)} tint={TONE[state].fg} />
         <Txt size="label" weight="semibold" style={{ color: TONE[state].fg }}>
           {tr(
             state === "late" && order.late_because === "cancelled"
@@ -364,42 +368,42 @@ export function UpiStateCard({
   );
 }
 
-export const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   card: {
     backgroundColor: color.surface,
     borderRadius: tokens.radius.card,
     borderWidth: 1,
     borderColor: color.line,
-    padding: 14,
-    gap: 8,
+    padding: m.sp(14),
+    gap: m.sm,
   },
   badge: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: m.sp(6),
     alignSelf: "flex-start",
     borderRadius: tokens.radius.chip,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
+    paddingHorizontal: m.md,
+    paddingVertical: m.xs,
   },
   next: {
     backgroundColor: color["surface-subtle"],
     borderRadius: tokens.radius.card,
-    padding: 12,
-    gap: 4,
+    padding: m.md,
+    gap: m.xs,
   },
-  row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
+  row: { flexDirection: "row", gap: m.sm, flexWrap: "wrap" },
   form: {
-    gap: 10,
+    gap: m.sp(10),
     borderWidth: 1,
     borderColor: color.line,
     borderRadius: tokens.radius.card,
-    padding: 12,
+    padding: m.md,
   },
   report: {
     backgroundColor: color["surface-subtle"],
     borderRadius: tokens.radius.card,
-    padding: 10,
-    gap: 2,
+    padding: m.sp(10),
+    gap: m.sp(2),
   },
-});
+}));

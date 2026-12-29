@@ -6,6 +6,7 @@ import { PasswordInput } from "@/auth-fields";
 import { AuthShell } from "@/AuthShell";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
+import { useMetrics } from "@/theme";
 import { Button, Txt } from "@/ui";
 
 /**
@@ -15,6 +16,7 @@ import { Button, Txt } from "@/ui";
  */
 export default function ResetPasswordScreen() {
   const { locale, tr } = useLocale();
+  const m = useMetrics();
   const session = useSession();
   const params = useLocalSearchParams<{ token?: string }>();
   // Keep the first token seen; then clear it from the route so it isn't left in navigation state.
@@ -33,7 +35,7 @@ export default function ResetPasswordScreen() {
 
   return (
     <AuthShell title="password.reset" back>
-      <View style={{ gap: 12 }}>
+      <View style={{ gap: m.md }}>
         {done ? (
           <>
             <Txt>{tr("password.resetDone")}</Txt>
