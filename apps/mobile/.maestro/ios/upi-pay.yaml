@@ -16,8 +16,8 @@ appId: com.nivasgo.app.preview
 - takeScreenshot: ${SHOT}-u01-pay-link
 - tapOn:
     id: pay-link-upi
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible: # below the fold on a small phone in Telugu
+    element:
       id: upi-open
     timeout: 30000
 - waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
@@ -25,10 +25,12 @@ appId: com.nivasgo.app.preview
 - takeScreenshot: ${SHOT}-u02-upi-panel
 - tapOn:
     id: upi-open
-# The message shows at the bottom of the panel, under "After paying" (below the fold on a phone).
-- scrollUntilVisible:
-    element: ${NOAPP}
+# The message shows directly under the Open UPI app button, no scrolling.
+- extendedWaitUntil:
+    visible: ${NOAPP}
     timeout: 15000
+- assertVisible:
+    id: upi-open
 - waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
     timeout: 10000
 - takeScreenshot: ${SHOT}-u03-no-upi-app

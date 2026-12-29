@@ -1,0 +1,77 @@
+# The tenant screens the #297 review changed, in one language: Request to book (‹ back to the listing, room chips
+# that wrap) and Notifications (no iPhone alerts yet; changed-owner.yaml has the owner ones). Looks only; sends
+# nothing. Params: LANG (en|te|hi), SHOT, DEMO_PASSWORD. Demo data from apps/api/scripts/seed.py.
+appId: com.nivasgo.app.preview
+env:
+  LISTING: Orchid House
+---
+- runFlow:
+    file: launch.yaml
+    env:
+      CLEAR: "1"
+- runFlow: logout-if-needed.yaml
+- runFlow:
+    when:
+      true: ${LANG != "en"}
+    commands:
+      - tapOn:
+          id: language-selector
+      - tapOn:
+          id: language-${LANG}
+- tapOn:
+    id: tab-account
+- runFlow:
+    file: login.yaml
+    env:
+      DEMO_PASSWORD: ${MAESTRO_DEMO_PASSWORD} # from the Mac's .local/demo-password.txt, never printed
+      PHONE: "+919000019997"
+
+# Request to book: the ‹ returns to the listing.
+- tapOn:
+    id: tab-search
+- tapOn:
+    text: Continue
+    optional: true
+- runFlow:
+    file: ../subflows/open-listing.yaml
+    env:
+      LISTING: ${LISTING}
+- tapOn:
+    id: bar-book
+- extendedWaitUntil:
+    visible:
+      id: cost-box
+    timeout: 15000
+- tapOn:
+    id: sheet-book
+- extendedWaitUntil:
+    visible:
+      id: screen-back
+    timeout: 15000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-r01-request-to-book
+- tapOn:
+    id: screen-back
+- extendedWaitUntil:
+    visible:
+      id: bar-book
+    timeout: 15000
+- assertVisible: ${LISTING}
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-r02-back-to-listing
+
+# Notifications: no store, no iPhone alerts yet.
+- tapOn:
+    id: tab-account
+- scrollUntilVisible:
+    element:
+      id: account-notifications
+    timeout: 20000
+- tapOn:
+    id: account-notifications
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- assertNotVisible: .*App Store.*
+- takeScreenshot: ${SHOT}-n02-notifications-iphone

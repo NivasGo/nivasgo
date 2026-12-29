@@ -47,28 +47,40 @@ Demo accounts on the local stack; Debug dev client unless it says Release. Scree
 
 - **Sizes and languages.** iPhone 17 en: every agreed tenant and owner screen. iPhone SE te: the same. iPhone 17
   Pro Max en, iPhone 17 hi, and iPhone SE te at the largest accessibility text size: home, Move-in calendar, search,
-  filters, listing, request to book, UPI pay, owner Today, Pending rent, photo editor. Nothing hidden under the
-  Dynamic Island, home indicator or tab bar; the developer menu covers nothing.
+  filters, listing, request to book, UPI pay, owner Today, Pending rent, photo editor. Nothing sits under the
+  Dynamic Island, home indicator or tab bar, and the developer menu covers nothing. That first pass claimed "nothing
+  hidden", but it missed the Telugu bug below because the shots were judged at small size: zoom into headings.
+- **Telugu clipped at the top on iOS (found in review, fixed here).** Vowel signs above the letter were cut off in
+  headings, buttons, chips, tab labels and body text ("బాకీ అద్దె", "నివాసితులు", "పాస్‌వర్డ్ రీసెట్ చేయండి"); Android
+  drew them. Cause: Hind Guntur's own line is 1.89 em (hhea ascent 1.11 + descent 0.77), but the type scale gave
+  Telugu 1.35 (headings) and 1.6 (body), and iOS cuts off whatever the line height leaves out. Fix, in one place
+  (`src/type-core.ts`, `FONT_LINE`): on iOS a Telugu or Hindi line is never less than the font's own line (Telugu
+  1.888, Noto Sans Devanagari 1.304, which Hindi's ratios already exceed). Text sizes, Android and web are unchanged.
+  `test/type.test.ts` reads the hhea metrics of the font files and checks every role, weight and width.
 - **Release build** (iPhone 17 and iPhone SE, English): opens on home with no dev launcher, login survives closing and
   reopening (keychain via expo-secure-store; needs ad-hoc signing), short tenant and owner pass, no Get alerts
   button, UPI with no UPI app. The Debug build kept the login too.
 - **QA** (`https://qa.nivasgo.com/api`, no login): home, search, a listing and Account load ("API connected").
-- **No "Get alerts on this phone" button** on iOS (tenant Account → Notifications, owner Today). Notifications says
-  alerts need "the NivasGo app from the Play Store or App Store", odd inside the iOS app; reword when push exists.
-- **UPI pay with no UPI app:** Open UPI app shows "No UPI app opened…" (at the bottom of the panel, below the
-  fold), Show QR draws the QR, Copy UPI ID copies it. Never marked paid.
+- **No "Get alerts on this phone" button** on iOS (tenant Account → Notifications, owner Today). Notifications on
+  iPhone says alerts aren't available on iPhone yet (SMS and WhatsApp still come); it never points to a store.
+- **UPI pay with no UPI app:** Open UPI app shows "No UPI app opened…" directly under the button, Show QR draws the
+  QR, Copy UPI ID copies it. Never marked paid.
+- **Owner Money, a month behind:** "So far this month" with "Loss ₹32,489" in red, like the web (`money.loss`);
+  never "Profit" over a loss and never "-₹".
 - **Photo editor guard:** edit → ✕ → Discard, then leave owner mode or log out: no question. Edit → Save → leave
   owner mode: no question. The editor is a hidden tab inside owner mode, so the iOS edge swipe does nothing there,
   with or without edits (nothing is lost); the swipe-back question could not be shown on screen.
 - **Edge swipe and back controls:** listing (‹ visible; the swipe goes back, to Home rather than Search), request
-  to book (**no visible back control**; swipe does nothing; the tab bar is the only way out), UPI pay, resident,
-  Pending rent, Photos (‹ visible; swipe does nothing on the owner screens). Report only; navigation unchanged.
+  to book (the same visible ‹ now, which opens that listing; swipe does nothing), UPI pay, resident, Pending rent,
+  Photos (‹ visible; swipe does nothing on the owner screens).
+- **Later, not in phase 1:** owner screens don't swipe back (the ‹ works); swiping back from a listing goes to Home,
+  not Search (tabs go back to the first tab).
 - **Fixed here:** the filters sheet footer at the largest text size (Show results was squeezed into a clipped
   four-line pill; the two buttons now stack full width only at that size).
-- **Seen, not changed (shared design):** single-line chips and the listing bar end in "…" when long; on the request
-  form the room price itself can be cut ("₹7…", and "₹9,0…" at the largest text size). At the largest text size:
-  "Who's staying" on home becomes "ఎవరు ఉం…", and the Telugu Tuesday label wraps in the calendar. One decline
-  reason chip on owner Requests ends in "…" in Telugu.
+- **Choice chips wrap** (room on Request to book, decline reason on owner Requests): a long label goes onto more
+  lines, so the price or reason is never cut, at every text size and language.
+- **Seen, not changed (shared design):** filter chips and the listing bar end in "…" when long. At the largest text
+  size "Who's staying" on home becomes "ఎవరు ఉం…", and the Telugu Tuesday label wraps in the calendar.
 
 ## Decisions
 

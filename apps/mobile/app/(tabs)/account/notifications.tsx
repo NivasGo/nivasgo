@@ -6,7 +6,7 @@ import {
 } from "@nivasgo/api-client";
 import { errorMessage, type MessageKey } from "@nivasgo/i18n";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { useLocale } from "@/locale";
 import { usePush } from "@/push";
 import { Note, Screen, s } from "@/screen";
@@ -54,7 +54,10 @@ export default function NotificationScreen() {
       <View style={s.card}>
         <Txt weight="semibold">{tr("app.push.title")}</Txt>
         <Txt size="small" tone="muted">
-          {tr(`app.push.state.${push.state}` as MessageKey)}
+          {/* No iPhone alerts yet (phase 1): say so, never send people to a store. */}
+          {push.state === "unsupported" && Platform.OS === "ios"
+            ? tr("app.push.state.iphoneLater")
+            : tr(`app.push.state.${push.state}` as MessageKey)}
         </Txt>
         {(push.state === "off" || push.state === "denied") && (
           <Button

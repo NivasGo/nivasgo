@@ -90,18 +90,33 @@ env:
 - waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
     timeout: 10000
 - takeScreenshot: ${SHOT}-t08-search
+# iOS reports a chip past the edge as visible, so swipe to the end of the row every time.
 - repeat:
-    while:
-      notVisible:
-        id: chip-more
-    times: 6
+    times: 4
     commands:
       - swipe:
           from:
             id: chip-row
           direction: LEFT
+          duration: 250
 - tapOn:
     id: chip-more
+- extendedWaitUntil:
+    visible:
+      id: sheet-close
+    timeout: 10000
+    optional: true
+- runFlow: # a slow Mac can drop the first tap
+    when:
+      notVisible:
+        id: sheet-close
+    commands:
+      - tapOn:
+          id: chip-more
+      - extendedWaitUntil:
+          visible:
+            id: sheet-close
+          timeout: 15000
 - waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
     timeout: 10000
 - takeScreenshot: ${SHOT}-t09-filters
@@ -154,6 +169,22 @@ env:
 - waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
     timeout: 10000
 - takeScreenshot: ${SHOT}-t15-request-bottom
+# The visible ‹ on Request to book returns to that listing.
+- scrollUntilVisible:
+    element:
+      id: screen-back
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: screen-back
+- extendedWaitUntil:
+    visible:
+      id: bar-book
+    timeout: 15000
+- assertVisible: ${LISTING}
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t15b-back-to-listing
 
 # Bookings & visits
 - tapOn:

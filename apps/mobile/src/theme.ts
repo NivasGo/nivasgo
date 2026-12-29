@@ -1,22 +1,26 @@
 import type { Locale } from "@nivasgo/i18n";
 import { tokens, type TextRole } from "@nivasgo/ui-tokens";
-import { useWindowDimensions } from "react-native";
+import { Platform, useWindowDimensions } from "react-native";
 import { metricsAt, type Metrics } from "./layout-core";
-import { fontAtWidth, type Weight } from "./type-core";
+import { font as fontCore, fontAtWidth as fontAtWidthCore, type Weight } from "./type-core";
 
 export { tokens };
 export type { TextRole };
 export const color = tokens.color;
 
-export {
-  font,
-  fontAtWidth,
-  scaledSize,
-  widthFactor,
-  TELUGU_MIN,
-  TEXT_SCALING,
-  type Weight,
-} from "./type-core";
+export { scaledSize, widthFactor, TELUGU_MIN, TEXT_SCALING, type Weight } from "./type-core";
+
+/** `font()` for this platform: on iOS, Telugu and Hindi lines fit their fonts (type-core FONT_LINE). */
+export const font = (locale: Locale, weight: Weight = "regular", role: TextRole = "body") =>
+  fontCore(locale, weight, role, Platform.OS);
+
+/** `fontAtWidth()` for this platform. */
+export const fontAtWidth = (
+  width: number,
+  locale: Locale,
+  weight: Weight = "regular",
+  role: TextRole = "body",
+) => fontAtWidthCore(width, locale, weight, role, Platform.OS);
 
 /**
  * Type that follows the screen: `const type = useType(); style={type(locale, "semibold", "h2")}`. Same
@@ -27,7 +31,7 @@ export {
 export function useType() {
   const { width } = useWindowDimensions();
   return (locale: Locale, weight: Weight = "regular", role: TextRole = "body") =>
-    fontAtWidth(width, locale, weight, role);
+    fontAtWidthCore(width, locale, weight, role, Platform.OS);
 }
 
 /** Spacing and control heights that follow the window width: `const m = useMetrics(); style={{ padding: m.md, minHeight: m.field }}`. */

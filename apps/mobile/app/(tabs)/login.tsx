@@ -129,6 +129,7 @@ export default function LoginScreen() {
             <Row
               label={tr("app.notifications.title")}
               onPress={() => router.push("/account/notifications")}
+              testID="account-notifications"
             />
             <Row label={tr("account.data")} onPress={() => router.push("/account/privacy")} />
           </View>

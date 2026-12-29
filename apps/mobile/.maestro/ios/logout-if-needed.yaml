@@ -23,6 +23,10 @@ appId: com.nivasgo.app.preview
 - tapOn:
     id: tab-account
     optional: true
+- extendedWaitUntil: # a restored login shows a moment after the tab opens on a slow Mac
+    visible: Logged in as .*
+    timeout: 8000
+    optional: true
 - runFlow:
     when:
       visible: Logged in as .*

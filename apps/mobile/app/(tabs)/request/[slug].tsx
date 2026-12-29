@@ -22,6 +22,7 @@ import { useCallback, useMemo, useState } from "react";
 import {
   Image,
   PixelRatio,
+  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -304,9 +305,21 @@ export default function RequestScreen() {
   return (
     <SafeAreaView style={s.screen} edges={["left", "right"]}>
       <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
-        <Txt weight="bold" size="h3" accessibilityRole="header">
-          {l.name}
-        </Txt>
+        <View style={s.head}>
+          {/* The same ‹ as the listing's bar. Tabs go back to Home, so open the listing itself. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr("app.back")}
+            testID="screen-back"
+            onPress={() => router.navigate(`/listing/${slug}`)}
+            style={s.back}
+          >
+            <Txt size="h3">‹</Txt>
+          </Pressable>
+          <Txt weight="bold" size="h3" accessibilityRole="header" style={s.headTitle}>
+            {l.name}
+          </Txt>
+        </View>
         <Txt size="small" tone="muted" testID="payee-owner">
           {tr("payee.owner", { name: l.payee_name })}
         </Txt>
@@ -498,6 +511,14 @@ export default function RequestScreen() {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.surface },
   pad: { padding: 16, gap: 12 },
+  head: { flexDirection: "row", alignItems: "center", marginLeft: -12 },
+  back: {
+    minWidth: tokens.touchTarget,
+    minHeight: tokens.touchTarget,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  headTitle: { flex: 1 },
   guestSummary: {
     gap: 2,
     padding: 12,

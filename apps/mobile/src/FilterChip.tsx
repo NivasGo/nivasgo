@@ -40,6 +40,7 @@ export function FilterChip({
   testID,
   expanded,
   radio = false,
+  wrap = false,
 }: {
   label: string;
   /** How many choices are set: the chip is filled and reads "Label · 2". */
@@ -58,6 +59,8 @@ export function FilterChip({
   expanded?: boolean;
   /** One of a group of choices (the property types on the home card). */
   radio?: boolean;
+  /** Long labels (a room with its price, a decline reason) wrap onto more lines instead of ending in "…". */
+  wrap?: boolean;
 }) {
   const m = useMetrics();
   const on = (count ?? 0) > 0 || !!selected;
@@ -80,7 +83,12 @@ export function FilterChip({
       }}
       style={[
         s.chip,
-        { height: m.chip, paddingHorizontal: m.md },
+        // At least the chip height, taller only when the text needs it (a wrapped label, a tall script at the
+        // largest text size): the text stays centred and nothing is cut.
+        { minHeight: m.chip, paddingHorizontal: m.md },
+        // A wrapped label: rounded corners the size of the one-line pill's ends, so a second line never runs
+        // into a half-circle end. On one line it looks the same as any chip.
+        wrap && [s.wrap, { borderRadius: m.chip / 2 }],
         secondary && !on && s.secondary,
         on && s.on,
       ]}
@@ -88,7 +96,12 @@ export function FilterChip({
     >
       <View style={s.row}>
         {icon?.(on ? color.surface : color["ink-muted"])}
-        <Txt size="small" tone={on ? "onPrimary" : "ink"} numberOfLines={1}>
+        <Txt
+          size="small"
+          tone={on ? "onPrimary" : "ink"}
+          numberOfLines={wrap ? undefined : 1}
+          style={wrap ? s.wrapText : undefined}
+        >
           {count ? `${label} · ${count}` : label}
         </Txt>
         {chevron && <Chevron tint={tint} open={expanded} />}
@@ -109,4 +122,6 @@ const s = StyleSheet.create({
   secondary: { borderColor: "transparent", backgroundColor: color["surface-subtle"] },
   on: { backgroundColor: color.ink, borderColor: color.ink },
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
+  wrap: { maxWidth: "100%", paddingVertical: 6 },
+  wrapText: { flexShrink: 1 },
 });

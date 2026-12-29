@@ -44,22 +44,21 @@ env:
 - waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
     timeout: 10000
 - takeScreenshot: ${SHOT}-s03-search
+# iOS reports a chip past the edge as visible, so swipe to the end of the row every time.
 - repeat:
-    while:
-      notVisible:
-        id: chip-more
-    times: 6
+    times: 5
     commands:
       - swipe:
           from:
             id: chip-row
           direction: LEFT
-- swipe: # once more: at large text sizes the button is still half off the edge when it first counts as visible
-    from:
-      id: chip-row
-    direction: LEFT
+          duration: 250
 - tapOn:
     id: chip-more
+- extendedWaitUntil:
+    visible:
+      id: sheet-close
+    timeout: 15000
 - waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
     timeout: 10000
 - takeScreenshot: ${SHOT}-s04-filters
@@ -93,8 +92,8 @@ env:
     timeout: 30000
 - tapOn:
     id: pay-link-upi
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible: # below the fold on a small phone in Telugu
+    element:
       id: upi-id
     timeout: 30000
 - waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
