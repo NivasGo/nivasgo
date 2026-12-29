@@ -72,6 +72,13 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
     </Txt>
   ) : null;
 
+  const logInWithEmail = () => {
+    if (busy) return;
+    if (!email.includes("@")) setError(tr("auth.need.email"));
+    else if (!password) setError(tr("auth.need.password"));
+    else void run(() => session.passwordLogin({ email }, password));
+  };
+
   if (finish) return <FinishAccountView token={finish.token} shown={`+91 ${phone}`} mode={mode} />;
 
   return (
@@ -89,18 +96,12 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
       {via === "email" ? (
         <>
           <EmailInput value={email} onChange={setEmail} />
-          <PasswordInput value={password} onChange={setPassword} />
+          <PasswordInput value={password} onChange={setPassword} onSubmit={logInWithEmail} />
           <Button
             label={tr("login")}
             testID="login-submit"
             disabled={busy}
-            onPress={() =>
-              !email.includes("@")
-                ? setError(tr("auth.need.email"))
-                : !password
-                  ? setError(tr("auth.need.password"))
-                  : run(() => session.passwordLogin({ email }, password))
-            }
+            onPress={logInWithEmail}
           />
           {errorView}
           <Pressable

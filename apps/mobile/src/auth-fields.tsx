@@ -386,6 +386,8 @@ export function PasswordInput(p: {
   label?: MessageKey;
   isNew?: boolean;
   error?: MessageKey | null;
+  /** The keyboard's Go key does this (log in): the button can sit under the keyboard on a small phone. */
+  onSubmit?: () => void;
 }) {
   const { tr } = useLocale();
   const m = useMetrics();
@@ -409,6 +411,8 @@ export function PasswordInput(p: {
         maxLength={128}
         value={p.value}
         onChangeText={p.onChange}
+        returnKeyType={p.onSubmit ? "go" : undefined}
+        onSubmitEditing={p.onSubmit}
       />
       {p.isNew && (
         <Txt size="small" tone="muted">

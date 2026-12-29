@@ -113,6 +113,7 @@ export function Screen({
           {...scroller}
           contentContainerStyle={s.body}
           keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
           refreshControl={
             onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined
           }
@@ -147,6 +148,8 @@ export function Screen({
         {...scroller}
         contentContainerStyle={s.body}
         keyboardShouldPersistTaps="handled"
+        // iOS: room for the keyboard, so fields and buttons below it can be scrolled into view.
+        automaticallyAdjustKeyboardInsets
         refreshControl={
           onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined
         }

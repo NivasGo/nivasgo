@@ -42,6 +42,8 @@ export function AuthShell({
       <ScrollView
         contentContainerStyle={st.scroll}
         keyboardShouldPersistTaps="handled"
+        // iOS: room for the keyboard, so Log in can scroll above it (it sat under the keyboard in Telugu on a 375pt phone).
+        automaticallyAdjustKeyboardInsets
         style={{ backgroundColor: color.surface }}
       >
         <View style={st.header}>
