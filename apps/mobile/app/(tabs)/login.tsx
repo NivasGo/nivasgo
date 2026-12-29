@@ -115,6 +115,7 @@ export default function LoginScreen() {
               style={[styles.primary]}
               onPress={() => router.replace("/owner")}
               accessibilityRole="button"
+              testID="owner-mode"
             >
               <Text {...TEXT_SCALING} style={[font(locale, "semibold"), { color: color.surface }]}>
                 {tr("app.mode.owner")}
@@ -128,6 +129,7 @@ export default function LoginScreen() {
             <Row
               label={tr("app.notifications.title")}
               onPress={() => router.push("/account/notifications")}
+              testID="account-notifications"
             />
             <Row label={tr("account.data")} onPress={() => router.push("/account/privacy")} />
           </View>

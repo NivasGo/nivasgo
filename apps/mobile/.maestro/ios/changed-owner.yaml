@@ -1,0 +1,51 @@
+# The owner screens the #297 review changed, in one language: Requests (decline reasons wrap, never cut) and Money
+# (a month behind shows "Loss ₹…", never "Profit" or "-₹"). Looks only. Params: LANG (en|te|hi), SHOT,
+# DEMO_PASSWORD. Ramesh K. (+919000010001, Sri Sai Hostels) from apps/api/scripts/seed.py.
+appId: com.nivasgo.app.preview
+---
+- runFlow:
+    file: launch.yaml
+    env:
+      CLEAR: "1"
+- runFlow: logout-if-needed.yaml
+- runFlow:
+    when:
+      true: ${LANG != "en"}
+    commands:
+      - tapOn:
+          id: language-selector
+      - tapOn:
+          id: language-${LANG}
+- runFlow:
+    file: login.yaml
+    env:
+      DEMO_PASSWORD: ${MAESTRO_DEMO_PASSWORD} # from the Mac's .local/demo-password.txt, never printed
+      PHONE: "+919000010001"
+- tapOn:
+    id: owner-mode
+    optional: true
+- tapOn:
+    text: Owner mode
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: today-record-rent
+    timeout: 30000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- tapOn:
+    id: tab-owner-residents
+- tapOn:
+    id: residents-requests
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o04-requests
+- tapOn:
+    id: tab-owner-money
+- extendedWaitUntil:
+    visible:
+      id: money-profit
+    timeout: 30000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-o06-money

@@ -1,0 +1,57 @@
+# Edge swipe (iOS) on owner screens: a resident, Pending rent, Photos. Looks only. Expects tenant mode, logged in as an
+# owner (Ramesh K.). Params: SHOT. A shot before (is a back control visible?) and after the swipe (where did it go?).
+appId: com.nivasgo.app.preview
+---
+- tapOn:
+    id: tab-account
+- tapOn:
+    id: owner-mode
+- extendedWaitUntil:
+    visible:
+      id: today-record-rent
+    timeout: 30000
+- tapOn:
+    id: tab-owner-residents
+- tapOn: Vamsi Kumar.*
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s05-resident
+- swipe:
+    start: 0%, 50%
+    end: 80%, 50%
+    duration: 500
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s06-resident-after-swipe
+- tapOn:
+    id: tab-owner-money
+- tapOn:
+    id: money-rent
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s07-rent
+- swipe:
+    start: 0%, 50%
+    end: 80%, 50%
+    duration: 500
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s08-rent-after-swipe
+- tapOn:
+    id: tab-owner-more
+- scrollUntilVisible:
+    element:
+      id: more-photos
+    centerElement: true
+- tapOn:
+    id: more-photos
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s09-photos
+- swipe:
+    start: 0%, 50%
+    end: 80%, 50%
+    duration: 500
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s10-photos-after-swipe

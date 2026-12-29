@@ -1,0 +1,58 @@
+# UPI pay screen (iOS, no UPI app on the simulator): the "no UPI app" message, the QR and Copy UPI ID work. Never marks
+# it paid. Params: URL (nivasgo://pay/<token>, a local demo link made with send=false), NOAPP (the upay.noApp text, a
+# regex), SHOT.
+appId: com.nivasgo.app.preview
+---
+- openLink: ${URL}
+- tapOn:
+    text: Open
+    optional: true # iOS: 'Open in "NivasGo (preview)"?'
+- extendedWaitUntil:
+    visible:
+      id: pay-link-upi
+    timeout: 30000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-u01-pay-link
+- tapOn:
+    id: pay-link-upi
+- scrollUntilVisible: # below the fold on a small phone in Telugu
+    element:
+      id: upi-open
+    timeout: 30000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-u02-upi-panel
+- tapOn:
+    id: upi-open
+# The message shows directly under the Open UPI app button, no scrolling.
+- extendedWaitUntil:
+    visible: ${NOAPP}
+    timeout: 15000
+- assertVisible:
+    id: upi-open
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-u03-no-upi-app
+- scrollUntilVisible:
+    element:
+      id: upi-show-qr
+    direction: UP
+    centerElement: true
+- tapOn:
+    id: upi-show-qr
+- scrollUntilVisible:
+    element:
+      id: upi-copy-id
+    centerElement: true
+- assertVisible:
+    id: upi-qr
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-u04-qr
+- tapOn:
+    id: upi-copy-id
+# "Copied" shows for 2 s only, often gone before Maestro looks; check the clipboard with `xcrun simctl pbpaste <id>`.
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-u05-copied

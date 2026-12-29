@@ -49,12 +49,28 @@ const BLOCKED_PERMISSIONS = [
   "me.everything.badger.permission.BADGE_COUNT_WRITE",
 ];
 
+// One text per permission, used for the iOS Info.plist and the plugins alike (they write the same keys). Each must
+// cover every real use: camera in compliance.tsx (weekly CCTV check), expense.tsx and book-add.tsx (receipts);
+// photo library in src/photo-pick.ts (listing photos), move-in.tsx (signed consent form) and complaints.tsx.
+const CAMERA_TEXT =
+  "NivasGo uses the camera for the weekly CCTV check photo and for receipt photos of expenses.";
+const PHOTOS_TEXT =
+  "NivasGo uses the photos you choose for property photos, a signed move-in consent form or a complaint.";
+const LOCATION_TEXT =
+  "NivasGo uses your location only to find the area nearest you. It stays on your phone.";
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const variant = process.env.APP_VARIANT ?? "development";
   const production = variant === "production";
   const suffix = production ? "" : `.${variant}`;
   const webUrl = process.env.EXPO_PUBLIC_WEB_URL ?? "";
   const webHost = /^https:\/\/([^/]+)/.exec(webUrl)?.[1] ?? null; // app links only for an https domain
+  // Plain http (local networking) only where a local server is the point: development builds (Metro and the local
+  // stack), and a preview build whose API is localhost (the simulator against pnpm local:up). A preview build for QA
+  // and the production app are https only; Expo's template would allow local networking everywhere.
+  const localApi = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(
+    process.env.EXPO_PUBLIC_API_URL ?? "",
+  );
   // Not /payment: the in-app checkout must stay in the browser; its return page links back (nivasgo://).
   const linkPaths = [
     "/listing",
@@ -78,11 +94,19 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...(webHost ? { associatedDomains: [`applinks:${webHost}`] } : {}),
       infoPlist: {
         ...config.ios?.infoPlist,
-        NSCameraUsageDescription:
-          "NivasGo uses the camera for the weekly CCTV check photo and for move-in documents.",
-        NSPhotoLibraryUsageDescription:
-          "NivasGo uses your photos for the weekly CCTV check and move-in documents.",
+        NSCameraUsageDescription: CAMERA_TEXT,
+        NSPhotoLibraryUsageDescription: PHOTOS_TEXT,
+        NSLocationWhenInUseUsageDescription: LOCATION_TEXT,
         RCTAsyncStorageExcludeFromBackup: true,
+        // Dev-client builds only: no floating developer button or first-run note over the app's screens (they
+        // covered the header in simulator screenshots). Production has no dev client.
+        ...(production
+          ? {}
+          : { EXDevMenuShowFloatingActionButton: false, EXDevMenuIsOnboardingFinished: true }),
+        NSAppTransportSecurity: {
+          NSAllowsArbitraryLoads: false,
+          NSAllowsLocalNetworking: !production && (variant === "development" || localApi),
+        },
       },
     },
     android: {
@@ -122,9 +146,8 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       [
         "expo-image-picker",
         {
-          cameraPermission:
-            "NivasGo uses the camera for the weekly CCTV check photo and for move-in documents.",
-          photosPermission: "NivasGo uses your photos for the weekly CCTV check.",
+          cameraPermission: CAMERA_TEXT,
+          photosPermission: PHOTOS_TEXT,
           microphonePermission: false,
         },
       ],
@@ -133,14 +156,22 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       [
         "expo-location",
         {
-          locationWhenInUsePermission:
-            "NivasGo uses your location only to find the area nearest you. It stays on your phone.",
+          locationWhenInUsePermission: LOCATION_TEXT,
           isAndroidBackgroundLocationEnabled: false,
           isIosBackgroundLocationEnabled: false,
         },
       ],
       // The developer menu and launcher stay out of the store app.
-      ...(production ? [] : ["expo-dev-client"]),
+      // iOS simulator: the dev client opens Metro on this Mac directly, even after its data is wiped (Maestro's
+      // openLink to the dev launcher times out there). Android keeps the launcher as before.
+      ...(production
+        ? []
+        : [
+            ["expo-dev-client", { ios: { defaultLaunchURL: "http://localhost:8091" } }] as [
+              string,
+              object,
+            ],
+          ]),
       "./plugins/android-release",
     ],
     extra: {

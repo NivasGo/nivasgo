@@ -1,0 +1,16 @@
+# iOS has no push yet: tenant Account → Notifications and owner Today show no "Get alerts on this phone" button.
+# Expects owner mode, logged in as an owner. English. Params: SHOT.
+appId: com.nivasgo.app.preview
+---
+- tapOn:
+    id: tab-owner-index
+    optional: true
+- assertNotVisible: Get alerts on this phone
+- runFlow: to-tenant-mode.yaml
+- tapOn:
+    id: tab-account
+- tapOn: Notifications.*
+- assertNotVisible: Get alerts on this phone
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-n01-notifications-no-get-alerts

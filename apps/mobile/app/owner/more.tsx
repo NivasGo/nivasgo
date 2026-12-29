@@ -141,7 +141,12 @@ export default function OwnerMore() {
             onPress={() => void WebBrowser.openBrowserAsync(`${WEB_URL}/owner`)}
           />
         ) : null}
-        <Row icon="home" label={tr("app.mode.tenant")} onPress={() => router.replace("/")} />
+        <Row
+          icon="home"
+          label={tr("app.mode.tenant")}
+          onPress={() => router.replace("/")}
+          testID="more-tenant-mode"
+        />
       </Group>
     </Screen>
   );

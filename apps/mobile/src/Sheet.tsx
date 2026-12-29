@@ -248,6 +248,8 @@ const s = StyleSheet.create({
   body: { padding: tokens.layout.gutterMobile, gap: 8 },
   footer: {
     flexDirection: "row",
+    // A footer can put its buttons one under the other (full width) at the largest text sizes.
+    flexWrap: "wrap",
     gap: 12,
     padding: 12,
     paddingHorizontal: tokens.layout.gutterMobile,

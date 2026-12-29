@@ -1,0 +1,41 @@
+# Photo editor edge swipe (iOS). Owner mode is normally entered with replace, so the edge swipe has nothing to pop;
+# a link opened in tenant mode pushes the owner screens (Today) over the tabs, and then it does. Swipe → Keep stays;
+# swipe → Discard lands on Photos, where ✕ → Discard lands. Expects tenant mode, logged in as Ramesh K.
+appId: com.nivasgo.app.preview
+---
+- openLink: nivasgo://owner/photos
+- tapOn:
+    text: Open
+    optional: true # iOS: 'Open in "NivasGo (preview)"?'
+- extendedWaitUntil:
+    visible:
+      id: tab-owner-more
+    timeout: 30000
+- runFlow: open-editor.yaml # the link lands on owner Today
+- swipe:
+    start: 0%, 50%
+    end: 75%, 50%
+    duration: 600
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-e06-swipe-asks
+- tapOn:
+    id: pe-keep
+- assertVisible:
+    id: pe-frame
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-e07-keep-stays
+- swipe:
+    start: 0%, 50%
+    end: 75%, 50%
+    duration: 600
+- tapOn:
+    id: pe-discard-yes
+- extendedWaitUntil:
+    visible:
+      id: photo-edit-.*
+    timeout: 15000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-e08-swipe-discard-on-photos

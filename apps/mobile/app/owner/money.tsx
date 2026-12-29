@@ -69,12 +69,15 @@ export default function OwnerMoney() {
       {!sum && !error && <StateView state="loading" />}
       {sum && (
         <View style={s.panel} testID="money-profit">
+          {/* Behind: "Loss ₹32,489" in red under "So far this month" (no "Profit"), like the web, with a plain
+              sentence and its reasons, never "-₹" (Srini, 2026-12-07). */}
           <Txt size="small" tone="muted">
-            {tr("money.profitSoFar")}
+            {tr(sum.month_totals.profit_paise < 0 ? "money.soFar" : "money.profitSoFar")}
           </Txt>
-          {/* Behind: the amount in red with a plain sentence and its reasons, never "-₹" (Srini, 2026-12-07). */}
           <Txt size="h2" weight="bold" tone={sum.month_totals.profit_paise < 0 ? "danger" : "ink"}>
-            {formatPaise(Math.abs(sum.month_totals.profit_paise))}
+            {sum.month_totals.profit_paise < 0
+              ? tr("money.loss", { amount: formatPaise(Math.abs(sum.month_totals.profit_paise)) })
+              : formatPaise(sum.month_totals.profit_paise)}
           </Txt>
           {sum.month_totals.profit_paise < 0 && (
             <Txt weight="medium" tone="danger" testID="money-behind">

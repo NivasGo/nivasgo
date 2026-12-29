@@ -91,6 +91,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
           <PasswordInput value={password} onChange={setPassword} />
           <Button
             label={tr("login")}
+            testID="login-submit"
             disabled={busy}
             onPress={() =>
               !email.includes("@")
@@ -104,6 +105,7 @@ export function LoginFlow({ mode }: { mode: "tenant" | "owner" }) {
           <Pressable
             style={{ minHeight: 44, justifyContent: "center", alignSelf: "center" }}
             accessibilityRole="link"
+            testID="forgot-password"
             onPress={() => router.push("/forgot-password?via=email")}
           >
             <Txt weight="semibold" style={{ color: color.ink }}>

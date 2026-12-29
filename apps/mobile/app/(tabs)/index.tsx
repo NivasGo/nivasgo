@@ -324,6 +324,7 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
           label={tr("home.search.moveIn")}
           value={moveIn ? dayLabel(moveIn) : tr("home.search.anyTime")}
           onPress={() => setSheet("move")}
+          testID="home-move-in-field"
         />
         <SearchSegment
           chevron

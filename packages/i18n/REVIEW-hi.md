@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3717 to review
+## UI strings (packages/i18n/src/hi.ts): 3718 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -2264,6 +2264,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `app.push.enable` | Get alerts on this phone | इस फ़ोन पर अलर्ट पाएं | draft, needs native review | |
 | `app.push.ownerHelp` | New visit and booking requests reach you at once, even when the app is closed. | नए विज़िट और बुकिंग अनुरोध आप तक तुरंत पहुंचते हैं, ऐप बंद होने पर भी। | draft, needs native review | |
 | `app.push.state.unsupported` | Alerts need the NivasGo app from the Play Store or App Store. | अलर्ट के लिए Play Store या App Store वाला NivasGo ऐप चाहिए। | draft, needs native review | |
+| `app.push.state.iphoneLater` | Alerts aren't available on iPhone yet. | iPhone पर अलर्ट अभी उपलब्ध नहीं हैं। | draft, needs native review | |
 | `app.push.state.off` | Alerts are off on this phone. You still get SMS and WhatsApp. | इस फ़ोन पर अलर्ट बंद हैं। आपको SMS और WhatsApp फिर भी मिलेंगे। | draft, needs native review | |
 | `app.push.state.asking` | Setting up alerts… | अलर्ट सेट हो रहे हैं… | draft, needs native review | |
 | `app.push.state.on` | Alerts are on for this phone. They stop when you log out. | इस फ़ोन पर अलर्ट चालू हैं। लॉग आउट करने पर ये बंद हो जाते हैं। | draft, needs native review | |
@@ -3562,7 +3563,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `upay.wait.n1.booking` | Your bed is booked once {name} confirms. | {name} की पुष्टि के बाद आपका बेड बुक हो जाता है। | draft, needs native review | |
 | `upay.wait.n1.other` | You get a receipt once {name} confirms. | {name} की पुष्टि के बाद आपको रसीद मिलती है। | draft, needs native review | |
 | `upay.receipt` | Receipt {number} | रसीद {number} | draft, needs native review | |
-| `upay.noApp` | No UPI app opened. Use Show QR or Copy UPI ID. | कोई UPI ऐप नहीं खुला। QR दिखाएं या UPI ID कॉपी करें इस्तेमाल करें। | draft, needs native review | |
+| `upay.noApp` | No UPI app opened. Use Show QR or Copy UPI ID. | कोई UPI ऐप नहीं खुला। QR दिखाएं या UPI ID कॉपी करें। | draft, needs native review | |
 | `upay.wait.n2` | You get a message here and on WhatsApp. | आपको यहां और WhatsApp पर संदेश मिलेगा। | draft, needs native review | |
 | `upay.wait.n2.email` | You get a message here and by email. | आपको यहां और ईमेल पर संदेश मिलेगा। | draft, needs native review | |
 | `upay.wait.ref` | UPI reference {ref} | UPI संदर्भ {ref} | draft, needs native review | |

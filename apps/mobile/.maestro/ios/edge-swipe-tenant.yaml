@@ -1,0 +1,41 @@
+# Edge swipe (iOS) on tenant screens: listing and request to book. Looks only; nothing is sent. Expects tenant mode.
+# Params: SHOT. Each screen: a shot before (is a back control visible?) and after the swipe (where did it go?).
+appId: com.nivasgo.app.preview
+---
+- runFlow:
+    file: ../subflows/open-listing.yaml
+    env:
+      LISTING: Orchid House
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s01-listing
+- swipe:
+    start: 0%, 50%
+    end: 80%, 50%
+    duration: 500
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s02-listing-after-swipe
+- runFlow:
+    file: ../subflows/open-listing.yaml
+    env:
+      LISTING: Orchid House
+- tapOn:
+    id: bar-book
+- tapOn:
+    id: sheet-book
+- extendedWaitUntil:
+    visible:
+      id: request-submit
+    timeout: 20000
+    optional: true
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s03-request
+- swipe:
+    start: 0%, 50%
+    end: 80%, 50%
+    duration: 500
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-s04-request-after-swipe

@@ -1,0 +1,11 @@
+# Owner mode → More → "Switch to finding a place" (router.replace("/")).
+appId: com.nivasgo.app.preview
+---
+- tapOn:
+    id: tab-owner-more
+- scrollUntilVisible:
+    element:
+      id: more-tenant-mode
+    timeout: 20000
+- tapOn:
+    id: more-tenant-mode

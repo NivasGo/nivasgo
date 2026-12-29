@@ -1,0 +1,194 @@
+# iOS simulator screen tour, tenant side (docs/runbooks/ios-release.md). Looks; changes nothing but one request to
+# book, which owner-tour declines afterwards. Params: LANG (en|te|hi), SHOT (file prefix: <device>-<lang>), DEV,
+# DEMO_PASSWORD. Demo data from apps/api/scripts/seed.py: Demo Tenant +919000019997, Orchid House.
+appId: com.nivasgo.app.preview
+env:
+  LISTING: Orchid House
+---
+- runFlow:
+    file: launch.yaml
+    env:
+      CLEAR: "1"
+- runFlow: logout-if-needed.yaml
+- runFlow:
+    when:
+      true: ${LANG != "en"}
+    commands:
+      - tapOn:
+          id: language-selector
+      - tapOn:
+          id: language-${LANG}
+- tapOn:
+    id: tab-index
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t01-home
+- tapOn:
+    id: home-where
+- extendedWaitUntil:
+    visible:
+      id: where-input
+    timeout: 15000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t02-where
+- tapOn:
+    id: where-input
+- inputText: Ameer
+# iOS's one-time keyboard tip ("slide to type") covers the screen on a fresh simulator.
+- tapOn:
+    text: Continue
+    optional: true
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t03-where-keyboard
+- hideKeyboard
+- tapOn:
+    id: where-back
+- tapOn:
+    id: home-move-in-field
+- extendedWaitUntil:
+    visible:
+      id: sheet-close
+    timeout: 15000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t04-calendar
+- tapOn:
+    id: sheet-close
+    optional: true
+
+# Forgot password and the account screen, logged out.
+- tapOn:
+    id: tab-account
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t05-account-logged-out
+- tapOn:
+    id: forgot-password
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t06-forgot-password
+- tapOn:
+    id: auth-back
+
+- runFlow:
+    file: login.yaml
+    env:
+      DEMO_PASSWORD: ${MAESTRO_DEMO_PASSWORD} # from the Mac's .local/demo-password.txt, never printed
+      PHONE: "+919000019997"
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t07-account
+
+# Search, filters
+- tapOn:
+    id: tab-search
+- tapOn:
+    text: Continue
+    optional: true
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t08-search
+# iOS reports a chip past the edge as visible, so swipe to the end of the row every time.
+- repeat:
+    times: 4
+    commands:
+      - swipe:
+          from:
+            id: chip-row
+          direction: LEFT
+          duration: 250
+- tapOn:
+    id: chip-more
+- extendedWaitUntil:
+    visible:
+      id: sheet-close
+    timeout: 10000
+    optional: true
+- runFlow: # a slow Mac can drop the first tap
+    when:
+      notVisible:
+        id: sheet-close
+    commands:
+      - tapOn:
+          id: chip-more
+      - extendedWaitUntil:
+          visible:
+            id: sheet-close
+          timeout: 15000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t09-filters
+- scrollUntilVisible:
+    element:
+      id: filters-apply
+    timeout: 15000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t10-filters-bottom
+- tapOn:
+    id: filters-apply
+
+# Listing and request to book (form only; not sent here)
+- runFlow:
+    file: ../subflows/open-listing.yaml
+    env:
+      LISTING: ${LISTING}
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t11-listing
+- tapOn:
+    id: bar-book
+- extendedWaitUntil:
+    visible:
+      id: cost-box
+    timeout: 15000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t12-cost-sheet
+- tapOn:
+    id: sheet-book
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t13-request-to-book
+- tapOn:
+    id: move-in
+    optional: true
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t14-request-calendar
+- tapOn:
+    id: sheet-close
+    optional: true
+- scrollUntilVisible:
+    element:
+      id: request-submit
+    direction: DOWN
+    timeout: 30000
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t15-request-bottom
+# The visible ‹ on Request to book returns to that listing.
+- scrollUntilVisible:
+    element:
+      id: screen-back
+    direction: UP
+    timeout: 30000
+- tapOn:
+    id: screen-back
+- extendedWaitUntil:
+    visible:
+      id: bar-book
+    timeout: 15000
+- assertVisible: ${LISTING}
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t15b-back-to-listing
+
+# Bookings & visits
+- tapOn:
+    id: tab-bookings
+- waitForAnimationToEnd: # the Intel Mac renders slowly: shoot settled screens
+    timeout: 10000
+- takeScreenshot: ${SHOT}-t16-bookings

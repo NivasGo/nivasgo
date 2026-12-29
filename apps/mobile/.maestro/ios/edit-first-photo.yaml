@@ -1,0 +1,19 @@
+# On Photos: open the first photo in the editor and make one change (Auto-fix), leaving unsaved edits.
+appId: com.nivasgo.app.preview
+---
+- scrollUntilVisible:
+    element:
+      id: photo-edit-.*
+    centerElement: true
+    timeout: 20000
+- tapOn:
+    id: photo-edit-.*
+    index: 0
+- extendedWaitUntil:
+    visible:
+      id: pe-frame
+    timeout: 30000
+- tapOn:
+    id: pe-tab-adjust
+- tapOn:
+    id: pe-autofix

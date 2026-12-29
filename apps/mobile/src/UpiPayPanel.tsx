@@ -30,6 +30,8 @@ export function UpiPayPanel({
   const [copied, setCopied] = useState<"note" | "id" | null>(null);
   const [upiRef, setUpiRef] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // "No UPI app opened" shows right under the Open UPI app button; errors from "I have paid" stay at the bottom.
+  const [noApp, setNoApp] = useState(false);
   const [busy, setBusy] = useState(false);
   const name = ownerFirstName(order.upi_name);
   const amount = formatPaise(order.amount_paise);
@@ -42,11 +44,11 @@ export function UpiPayPanel({
     setTimeout(() => setCopied(null), 2000);
   };
   const openApp = async () => {
-    setError(null);
+    setNoApp(false);
     try {
       await Linking.openURL(order.upi_link);
     } catch {
-      setError(tr("upay.noApp"));
+      setNoApp(true);
     }
   };
   const paid = async () => {
@@ -100,6 +102,7 @@ export function UpiPayPanel({
         </Txt>
       </View>
       <Button label={tr("upay.open")} onPress={() => void openApp()} testID="upi-open" />
+      {noApp && <Note tone="danger">{tr("upay.noApp")}</Note>}
       <Button
         kind="secondary"
         label={tr(showQr ? "upay.hideQr" : "upay.showQr")}

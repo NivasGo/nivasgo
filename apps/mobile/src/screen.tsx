@@ -70,6 +70,7 @@ export function Screen({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={tr("app.back")}
+            testID="screen-back"
             onPress={() => (router.canGoBack() ? router.back() : router.navigate("/"))}
             style={s.back}
           >

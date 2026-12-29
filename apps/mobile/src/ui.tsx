@@ -129,7 +129,10 @@ export function Button({
   );
 }
 
-/** A choice chip (room, stay, time slot): the FilterChip look, stretched to the width its parent gives it. */
+/**
+ * A choice chip (room, stay, time slot, reason): the FilterChip look, stretched to the width its parent gives it.
+ * Long labels wrap; a room's price or a reason is never cut.
+ */
 export function Chip({
   label,
   selected,
@@ -151,6 +154,7 @@ export function Chip({
       onPress={onPress}
       testID={testID}
       accessibilityLabel={accessibilityLabel}
+      wrap
     />
   );
 }
