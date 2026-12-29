@@ -6,7 +6,7 @@ import { useLocale } from "@/locale";
 import { OwnerProvider, canSeeResidents, useOwner } from "@/owner";
 import { Screen } from "@/screen";
 import { useSession } from "@/session";
-import { tabIcon } from "@/TabIcon";
+import { TabLabel, tabIcon } from "@/TabIcon";
 import { ToastProvider } from "@/Toast";
 import { color, useMetrics, useType } from "@/theme";
 
@@ -32,6 +32,9 @@ function OwnerTabs() {
         tabBarActiveTintColor: color.ink,
         tabBarInactiveTintColor: color["ink-muted"],
         tabBarLabelStyle: { ...type(locale, "medium", "label"), lineHeight: undefined },
+        // Every name in full at the phone's largest font, down to 320dp (TabLabel); the bar keeps its size.
+        tabBarLabel: TabLabel,
+        tabBarAllowFontScaling: false,
         // Tall enough for Telugu marks below the line, above the phone's gesture bar (moto g31, 2026-12-10: the
         // bar ran through "నివాసులు" and cut the bottom of డబ్బు). Same as the tenant bar.
         tabBarStyle: {
@@ -74,10 +77,11 @@ function OwnerTabs() {
             ? {
                 title: tr("oc.tab.residents"),
                 tabBarButtonTestID: "tab-owner-residents",
-                tabBarIcon: tabIcon("users"),
-                // Requests waiting for an answer (Requests is the first row inside Residents).
-                tabBarBadge: waiting ? waiting : undefined,
-                tabBarBadgeStyle: { backgroundColor: color["accent-text"], color: color.surface },
+                // Requests waiting for an answer (Requests is the first row inside Residents), on the icon.
+                tabBarIcon: tabIcon("users", waiting),
+                tabBarAccessibilityLabel: waiting
+                  ? `${tr("oc.tab.residents")}, ${waiting}`
+                  : undefined,
               }
             : hidden
         }

@@ -13,14 +13,17 @@ export const TELUGU_MIN = 14;
 
 /**
  * Each script font's own line, in em: hhea ascender + descender (+ line gap) of the files in assets/fonts
- * (test/type.test.ts reads them). iOS cuts off whatever a smaller line height leaves out, at the top: Telugu
- * vowel signs above the letter disappeared at 1.35 and 1.6. Android draws them anyway, so only iOS uses these.
+ * (test/type.test.ts reads them). A smaller line height cuts off what it leaves out: on iOS the Telugu vowel
+ * signs above the letter disappeared at 1.35 and 1.6, and Android clips them too (బాకీ drew as బాకి, ఫోటోలు as
+ * ఫోటొలు). Every platform uses at least these, for every role.
  */
 export const FONT_LINE = { telugu: 1.888, hindi: 1.304 } as const;
 
-/** The line height for a script on a platform: the design ratio, but on iOS never less than the font's own line. */
-const lineRatio = (ratio: number, fontLine: number, os?: string) =>
-  os === "ios" ? Math.max(ratio, fontLine) : ratio;
+/** The line height for a script: the design ratio, but never less than the font's own line. */
+const lineRatio = (ratio: number, fontLine: number) => Math.max(ratio, fontLine);
+
+/** Android puts a taller line's extra room under the text unless told to centre it. */
+const centred = (os?: string) => (os === "android" ? { textAlignVertical: "center" as const } : {});
 
 /**
  * On every Text and TextInput: follow the phone's font-size setting (accessibility), up to 1.3x the type
@@ -37,8 +40,8 @@ export const scaledSize = (role: TextRole, fontScale: number, locale: Locale = "
 
 /**
  * Text style for a type role (tokens.type: display, h1-h3, lead, body, small, label) in the given
- * language. Phone sizes from the type scale; Telugu gets the 1.6 line height so vowel signs never clip.
- * `os` is Platform.OS (theme.ts passes it): on iOS, Telugu and Hindi lines are at least the font's own line.
+ * language. Phone sizes from the type scale. Telugu and Hindi lines are at least the font's own line (FONT_LINE)
+ * on every platform, so vowel signs and matras never clip; `os` is Platform.OS (theme.ts passes it): Android centres them.
  */
 export function font(
   locale: Locale,
@@ -49,27 +52,29 @@ export function font(
   const t = tokens.type[role];
   const size = Math.max(tokens.minFontSize, t.size);
   if (locale === "te") {
-    // Telugu vowel signs need room: never below 14px, body at 16px, line height 1.6 (headings 1.35).
+    // Telugu vowel signs need room: never below 14px, body at 16px, line height the font's own 1.888.
     const teSize = Math.max(TELUGU_MIN, size);
     const w = "weight" in t ? "semibold" : weight;
     return {
       fontFamily: t.heading ? F.teluguHeading[headingWeight(t)] : F.telugu[w],
       fontSize: teSize,
       lineHeight: Math.ceil(
-        teSize * lineRatio(t.heading ? 1.35 : tokens.lineHeight.telugu, FONT_LINE.telugu, os),
+        teSize * lineRatio(t.heading ? 1.35 : tokens.lineHeight.telugu, FONT_LINE.telugu),
       ),
+      ...centred(os),
     };
   }
   if (locale === "hi") {
-    // Devanagari matras need room too: Noto Sans Devanagari for body and headings, line height 1.6.
+    // Devanagari matras need room too: Noto Sans Devanagari, line height 1.6 (headings 1.35), never below the font's 1.304.
     const hiSize = Math.max(TELUGU_MIN, size);
     const w = "weight" in t ? "semibold" : weight;
     return {
       fontFamily: t.heading ? F.hindi[headingWeight(t)] : F.hindi[w],
       fontSize: hiSize,
       lineHeight: Math.ceil(
-        hiSize * lineRatio(t.heading ? 1.35 : tokens.lineHeight.hindi, FONT_LINE.hindi, os),
+        hiSize * lineRatio(t.heading ? 1.35 : tokens.lineHeight.hindi, FONT_LINE.hindi),
       ),
+      ...centred(os),
     };
   }
   if (t.heading) {

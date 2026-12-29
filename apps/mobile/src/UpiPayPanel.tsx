@@ -104,7 +104,11 @@ export function UpiPayPanel({
         </Txt>
       </View>
       <Button label={tr("upay.open")} onPress={() => void openApp()} testID="upi-open" />
-      {noApp && <Note tone="danger">{tr("upay.noApp")}</Note>}
+      {noApp && (
+        <Note tone="danger" reveal>
+          {tr("upay.noApp")}
+        </Note>
+      )}
       <Button
         kind="secondary"
         label={tr(showQr ? "upay.hideQr" : "upay.showQr")}

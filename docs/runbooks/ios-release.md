@@ -55,7 +55,9 @@ Demo accounts on the local stack; Debug dev client unless it says Release. Scree
   drew them. Cause: Hind Guntur's own line is 1.89 em (hhea ascent 1.11 + descent 0.77), but the type scale gave
   Telugu 1.35 (headings) and 1.6 (body), and iOS cuts off whatever the line height leaves out. Fix, in one place
   (`src/type-core.ts`, `FONT_LINE`): on iOS a Telugu or Hindi line is never less than the font's own line (Telugu
-  1.888, Noto Sans Devanagari 1.304, which Hindi's ratios already exceed). Text sizes, Android and web are unchanged.
+  1.888, Noto Sans Devanagari 1.304, which Hindi's ratios already exceed). Text sizes and web are unchanged. Android
+  clipped them too, at normal size ("బాకీ" as "బాకి", "ఫోటోలు" as "ఫోటొలు"; Android check on #297), so since the fluid
+  UI PR Android uses the same lines, text centred.
   `test/type.test.ts` reads the hhea metrics of the font files and checks every role, weight and width.
 - **Release build** (iPhone 17 and iPhone SE, English): opens on home with no dev launcher, login survives closing and
   reopening (keychain via expo-secure-store; needs ad-hoc signing), short tenant and owner pass, no Get alerts

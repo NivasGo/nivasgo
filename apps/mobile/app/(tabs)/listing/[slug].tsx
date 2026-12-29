@@ -149,7 +149,9 @@ export default function ListingScreen() {
       <View style={s.topBar}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={tr("nav.home")}
+          // Back to where the listing was opened from (search, Home, Shortlist): the tabs keep a history.
+          accessibilityLabel={tr("app.back")}
+          testID="listing-back"
           onPress={() => (router.canGoBack() ? router.back() : router.navigate("/"))}
           style={s.square}
         >

@@ -1,5 +1,12 @@
 import { router } from "expo-router";
-import type { ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  type ComponentRef,
+  type ReactNode,
+} from "react";
 import {
   Pressable,
   RefreshControl,
@@ -7,6 +14,9 @@ import {
   TextInput,
   View,
   type KeyboardTypeOptions,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { IconTile, type IconName } from "@/Icon";
@@ -16,6 +26,54 @@ import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
 import { color, makeStyles, tokens, TEXT_SCALING, useMetrics, useType } from "@/theme";
 import { Txt } from "@/ui";
+
+type ViewRef = ComponentRef<typeof View>;
+type Reveal = (view: ViewRef | null) => void;
+const RevealContext = createContext<Reveal>(() => {});
+
+/**
+ * Scrolls the screen so `view` is fully in sight: a message that appears below the fold (at the largest font,
+ * "No UPI app opened" landed under the screen's bottom edge after Open UPI app). Does nothing if it already shows.
+ */
+export const useReveal = () => useContext(RevealContext);
+
+function useScroller(margin: number) {
+  const ref = useRef<ComponentRef<typeof ScrollView>>(null);
+  const viewport = useRef(0);
+  const offset = useRef(0);
+  const reveal = useCallback<Reveal>(
+    (view) => {
+      const scroll = ref.current;
+      const inner = scroll?.getInnerViewRef();
+      if (!view || !scroll || !inner) return;
+      view.measureLayout(
+        inner as never,
+        (_x: number, y: number, _w: number, h: number) => {
+          const top = y - margin;
+          const bottom = y + h + margin;
+          if (bottom > offset.current + viewport.current || top < offset.current)
+            scroll.scrollTo({
+              y: Math.max(0, Math.min(top, bottom - viewport.current)),
+              animated: true,
+            });
+        },
+        () => {},
+      );
+    },
+    [margin],
+  );
+  const props = {
+    ref,
+    onLayout: (e: LayoutChangeEvent) => {
+      viewport.current = e.nativeEvent.layout.height;
+    },
+    onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+      offset.current = e.nativeEvent.contentOffset.y;
+    },
+    scrollEventThrottle: 32,
+  };
+  return { reveal, props };
+}
 
 /**
  * A screen: safe area, a 56px top bar (back + title), scrolling content with pull-to-refresh. `brand` (the owner
@@ -43,6 +101,7 @@ export function Screen({
   const s = useScreenStyles();
   const m = useMetrics();
   const edges = useScreenEdges(["top", "left", "right"]);
+  const { reveal, props: scroller } = useScroller(m.lg);
   if (brand)
     return (
       <SafeAreaView style={s.screen} edges={edges}>
@@ -51,6 +110,7 @@ export function Screen({
           <View style={{ flex: 1, alignItems: "flex-end", minWidth: 0 }}>{right}</View>
         </View>
         <ScrollView
+          {...scroller}
           contentContainerStyle={s.body}
           keyboardShouldPersistTaps="handled"
           refreshControl={
@@ -60,7 +120,7 @@ export function Screen({
           <Txt weight="bold" size="h2" accessibilityRole="header">
             {title}
           </Txt>
-          {children}
+          <RevealContext.Provider value={reveal}>{children}</RevealContext.Provider>
         </ScrollView>
       </SafeAreaView>
     );
@@ -78,19 +138,20 @@ export function Screen({
             <Txt size="h3">‹</Txt>
           </Pressable>
         )}
-        <Txt weight="bold" size="h3" accessibilityRole="header" numberOfLines={1} style={s.title}>
+        <Txt weight="bold" size="h3" accessibilityRole="header" numberOfLines={2} style={s.title}>
           {title}
         </Txt>
         {right}
       </View>
       <ScrollView
+        {...scroller}
         contentContainerStyle={s.body}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           onRefresh ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} /> : undefined
         }
       >
-        {children}
+        <RevealContext.Provider value={reveal}>{children}</RevealContext.Provider>
       </ScrollView>
     </SafeAreaView>
   );
@@ -195,16 +256,26 @@ export function Field({
 export function Note({
   tone = "info",
   children,
+  reveal = false,
 }: {
   tone?: "info" | "warn" | "danger";
   children: string;
+  /** Scroll it into sight when it appears (a message answering a tap further up). */
+  reveal?: boolean;
 }) {
   const s = useScreenStyles();
+  const ref = useRef<ViewRef>(null);
+  const scrollTo = useReveal();
   const bg = { info: color["surface-subtle"], warn: color["warn-bg"], danger: color["warn-bg"] }[
     tone
   ];
   return (
-    <View style={[s.note, { backgroundColor: bg }]} accessibilityLiveRegion="polite">
+    <View
+      ref={ref}
+      style={[s.note, { backgroundColor: bg }]}
+      accessibilityLiveRegion="polite"
+      onLayout={reveal ? () => scrollTo(ref.current) : undefined}
+    >
       <Txt
         size="small"
         tone={tone === "danger" ? "danger" : tone === "warn" ? "warn" : "primary"}

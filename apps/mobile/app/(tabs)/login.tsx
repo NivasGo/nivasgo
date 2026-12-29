@@ -1,6 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
-import { useApiStatus } from "@/api";
+import { useApiStatus } from "@/api-status";
 import { safeReturnPath } from "@/links";
 import { LoginFlow } from "@/LoginFlow";
 import { AuthShell } from "@/AuthShell";

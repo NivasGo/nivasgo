@@ -185,7 +185,11 @@ export default function RequestScreen() {
   const chosen = bookable[roomIndex];
   const activeDay = day ?? days[0];
 
-  const done = () => router.navigate("/bookings");
+  // Sent: this form leaves the tabs' history first, so back from Bookings & visits goes to the listing, not an empty form.
+  const done = () => {
+    if (router.canGoBack()) router.back();
+    router.navigate("/bookings");
+  };
 
   /** Guest: the request waits until they open the link emailed to them. */
   const submitAsGuest = async (request: { visit: VisitIn } | { booking: BookingIn }) => {
@@ -307,12 +311,14 @@ export default function RequestScreen() {
     <SafeAreaView style={s.screen} edges={["left", "right"]}>
       <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
         <View style={s.head}>
-          {/* The same ‹ as the listing's bar. Tabs go back to Home, so open the listing itself. */}
+          {/* The same ‹ as the listing's bar: back to the listing (the tabs keep a history); opened from a link, the listing. */}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={tr("app.back")}
             testID="screen-back"
-            onPress={() => router.navigate(`/listing/${slug}`)}
+            onPress={() =>
+              router.canGoBack() ? router.back() : router.navigate(`/listing/${slug}`)
+            }
             style={s.back}
           >
             <Txt size="h3">‹</Txt>

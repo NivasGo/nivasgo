@@ -44,7 +44,8 @@ export function FieldBox({
   const body = (
     <View style={s.inner}>
       <View style={s.text}>
-        <Txt size="label" tone="muted" numberOfLines={1}>
+        {/* The label wraps rather than ending in "…" (largest font: "Who's stayi…"). */}
+        <Txt size="label" tone="muted">
           {label}
         </Txt>
         {children ?? (
