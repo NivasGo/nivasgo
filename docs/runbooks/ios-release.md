@@ -62,7 +62,7 @@ Demo accounts on the local stack; Debug dev client unless it says Release. Scree
   button, UPI with no UPI app. The Debug build kept the login too.
 - **QA** (`https://qa.nivasgo.com/api`, no login): home, search, a listing and Account load ("API connected").
 - **No "Get alerts on this phone" button** on iOS (tenant Account → Notifications, owner Today). Notifications on
-  iPhone says alerts aren't available on iPhone yet (SMS and WhatsApp still come); it never points to a store.
+  iPhone says only "Alerts aren't available on iPhone yet."; it never points to a store or promises SMS.
 - **UPI pay with no UPI app:** Open UPI app shows "No UPI app opened…" directly under the button, Show QR draws the
   QR, Copy UPI ID copies it. Never marked paid.
 - **Owner Money, a month behind:** "So far this month" with "Loss ₹32,489" in red, like the web (`money.loss`);

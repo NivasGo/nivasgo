@@ -2394,7 +2394,7 @@ export const te: Record<MessageKey, string> = {
   "app.push.enable": "ఈ ఫోన్‌లో అలర్ట్‌లు పొందండి",
   "app.push.ownerHelp": "కొత్త సందర్శన మరియు బుకింగ్ అభ్యర్థనలు యాప్ మూసి ఉన్నా వెంటనే మీకు చేరతాయి.",
   "app.push.state.unsupported": "అలర్ట్‌లకు Play Store లేదా App Store నుంచి NivasGo యాప్ కావాలి.",
-  "app.push.state.iphoneLater": "iPhone లో అలర్ట్‌లు ఇంకా అందుబాటులో లేవు. SMS మరియు WhatsApp వస్తూనే ఉంటాయి.",
+  "app.push.state.iphoneLater": "iPhone లో అలర్ట్‌లు ఇంకా అందుబాటులో లేవు.",
   "app.push.state.off": "ఈ ఫోన్‌లో అలర్ట్‌లు ఆఫ్‌లో ఉన్నాయి. SMS మరియు WhatsApp వస్తూనే ఉంటాయి.",
   "app.push.state.asking": "అలర్ట్‌లు సెట్ చేస్తున్నాం…",
   "app.push.state.on": "ఈ ఫోన్‌కు అలర్ట్‌లు ఆన్‌లో ఉన్నాయి. మీరు లాగ్ అవుట్ చేస్తే ఆగిపోతాయి.",

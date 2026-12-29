@@ -2262,7 +2262,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `app.push.enable` | Get alerts on this phone | ఈ ఫోన్‌లో అలర్ట్‌లు పొందండి | |
 | `app.push.ownerHelp` | New visit and booking requests reach you at once, even when the app is closed. | కొత్త సందర్శన మరియు బుకింగ్ అభ్యర్థనలు యాప్ మూసి ఉన్నా వెంటనే మీకు చేరతాయి. | |
 | `app.push.state.unsupported` | Alerts need the NivasGo app from the Play Store or App Store. | అలర్ట్‌లకు Play Store లేదా App Store నుంచి NivasGo యాప్ కావాలి. | |
-| `app.push.state.iphoneLater` | Alerts aren't available on iPhone yet. You still get SMS and WhatsApp. | iPhone లో అలర్ట్‌లు ఇంకా అందుబాటులో లేవు. SMS మరియు WhatsApp వస్తూనే ఉంటాయి. | |
+| `app.push.state.iphoneLater` | Alerts aren't available on iPhone yet. | iPhone లో అలర్ట్‌లు ఇంకా అందుబాటులో లేవు. | |
 | `app.push.state.off` | Alerts are off on this phone. You still get SMS and WhatsApp. | ఈ ఫోన్‌లో అలర్ట్‌లు ఆఫ్‌లో ఉన్నాయి. SMS మరియు WhatsApp వస్తూనే ఉంటాయి. | |
 | `app.push.state.asking` | Setting up alerts… | అలర్ట్‌లు సెట్ చేస్తున్నాం… | |
 | `app.push.state.on` | Alerts are on for this phone. They stop when you log out. | ఈ ఫోన్‌కు అలర్ట్‌లు ఆన్‌లో ఉన్నాయి. మీరు లాగ్ అవుట్ చేస్తే ఆగిపోతాయి. | |

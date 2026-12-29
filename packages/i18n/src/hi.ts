@@ -2415,7 +2415,7 @@ export const hi: Record<MessageKey, string> = {
   "app.push.enable": "इस फ़ोन पर अलर्ट पाएं",
   "app.push.ownerHelp": "नए विज़िट और बुकिंग अनुरोध आप तक तुरंत पहुंचते हैं, ऐप बंद होने पर भी।",
   "app.push.state.unsupported": "अलर्ट के लिए Play Store या App Store वाला NivasGo ऐप चाहिए।",
-  "app.push.state.iphoneLater": "iPhone पर अलर्ट अभी उपलब्ध नहीं हैं। आपको SMS और WhatsApp फिर भी मिलेंगे।",
+  "app.push.state.iphoneLater": "iPhone पर अलर्ट अभी उपलब्ध नहीं हैं।",
   "app.push.state.off": "इस फ़ोन पर अलर्ट बंद हैं। आपको SMS और WhatsApp फिर भी मिलेंगे।",
   "app.push.state.asking": "अलर्ट सेट हो रहे हैं…",
   "app.push.state.on": "इस फ़ोन पर अलर्ट चालू हैं। लॉग आउट करने पर ये बंद हो जाते हैं।",

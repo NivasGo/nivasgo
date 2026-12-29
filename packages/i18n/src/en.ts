@@ -2508,8 +2508,7 @@ export const en = {
   "app.push.ownerHelp":
     "New visit and booking requests reach you at once, even when the app is closed.",
   "app.push.state.unsupported": "Alerts need the NivasGo app from the Play Store or App Store.",
-  "app.push.state.iphoneLater":
-    "Alerts aren't available on iPhone yet. You still get SMS and WhatsApp.",
+  "app.push.state.iphoneLater": "Alerts aren't available on iPhone yet.",
   "app.push.state.off": "Alerts are off on this phone. You still get SMS and WhatsApp.",
   "app.push.state.asking": "Setting up alerts…",
   "app.push.state.on": "Alerts are on for this phone. They stop when you log out.",
