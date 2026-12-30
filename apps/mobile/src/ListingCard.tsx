@@ -10,6 +10,7 @@ import {
   type Locale,
   type MessageKey,
 } from "@nivasgo/i18n";
+import type { ReactNode } from "react";
 import { router } from "expo-router";
 import { Image, PixelRatio, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Icon, type IconName } from "@/Icon";
@@ -30,7 +31,11 @@ function ratingLine(locale: Locale, card: Pick<Card, "rating" | "review_count">)
   })}`;
 }
 
-function Cover({ card }: { card: Card }) {
+/**
+ * The card photo. Verified (top left) and an optional badge on the right share one wrapping row, so when both
+ * don't fit (Telugu at the largest text on a 320 screen) the right one moves below instead of overlapping.
+ */
+function Cover({ card, topRight }: { card: Card; topRight?: ReactNode }) {
   const { locale } = useLocale();
   const s = useS();
   const m = useMetrics();
@@ -54,9 +59,14 @@ function Cover({ card }: { card: Card }) {
           {t(locale, "card.noPhoto")}
         </Txt>
       )}
-      {card.verified && (
-        <View style={s.verified}>
-          <Txt size="label">{t(locale, "verified")}</Txt>
+      {(card.verified || topRight) && (
+        <View style={s.badges}>
+          {card.verified && (
+            <View style={s.verified}>
+              <Txt size="label">{t(locale, "verified")}</Txt>
+            </View>
+          )}
+          {topRight}
         </View>
       )}
     </View>
@@ -243,7 +253,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
   const safety = card.safety_score != null ? card.safety_score.toFixed(1) : null;
   const safetyPill = safety ? (
     <View
-      style={[s.safety, short ? s.onPhoto : { marginLeft: "auto" }]}
+      style={[s.safety, { marginLeft: "auto" }]}
       accessible
       accessibilityLabel={t(locale, "result.safetyLabel", { score: safety })}
     >
@@ -262,9 +272,8 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
       style={s.card}
     >
       <View>
-        <Cover card={card} />
         {/* On a short screen the safety score sits on the photo, so the text below needs one row less. */}
-        {short && safetyPill}
+        <Cover card={card} topRight={short ? safetyPill : undefined} />
         {/* On a short screen kind, who and the rating sit on the photo too (bottom left; the count moves right). */}
         {short && (
           <View style={s.kindOnPhoto}>
@@ -356,10 +365,17 @@ const useS = makeStyles((m) => ({
     justifyContent: "center",
     alignItems: "center",
   },
-  verified: {
+  badges: {
     position: "absolute",
     top: m.md,
     left: m.md,
+    right: m.md,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "flex-start",
+    gap: m.sm,
+  },
+  verified: {
     backgroundColor: color.surface,
     borderRadius: tokens.radius.chip,
     paddingHorizontal: m.sp(10),
@@ -392,7 +408,6 @@ const useS = makeStyles((m) => ({
     paddingVertical: m.xs,
   },
   fullRow: { width: "100%" },
-  onPhoto: { position: "absolute", top: m.md, right: m.md },
   kindOnPhoto: {
     position: "absolute",
     left: m.sm,

@@ -141,3 +141,13 @@ export function metricsAt(width: number): Metrics {
   cache.set(width, m);
   return m;
 }
+
+/**
+ * Columns for a grid of tiles (an icon `side` wide plus gap, then words): two when the longest word, measured on
+ * the device, fits a half-width tile's text column; else one, so a word is never broken inside. Before the width
+ * or the words are measured it keeps two.
+ */
+export function tileColumns(width: number, gap: number, side: number, longestWord: number): 1 | 2 {
+  if (width <= 0 || longestWord <= 0) return 2;
+  return longestWord <= (width - gap) / 2 - side ? 2 : 1;
+}

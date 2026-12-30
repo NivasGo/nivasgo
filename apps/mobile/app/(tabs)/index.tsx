@@ -8,6 +8,7 @@ import {
 import { formatDate, formatPaise, moveInQuickPicks, type MessageKey } from "@nivasgo/i18n";
 import { router } from "expo-router";
 import { useState } from "react";
+import type { LayoutChangeEvent } from "react-native";
 import {
   Image,
   ImageBackground,
@@ -22,7 +23,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { SideScroll } from "@/SideScroll";
 import { Calendar } from "@/DatePicker";
 import { FilterChip } from "@/FilterChip";
-import { SHORT_HEIGHT } from "@/layout-core";
+import { SHORT_HEIGHT, tileColumns } from "@/layout-core";
 import { SearchBar, SearchSegment } from "@/SearchBar";
 import { FooterLinks } from "@/FooterLinks";
 import { Icon, type IconName } from "@/Icon";
@@ -144,21 +145,7 @@ export default function Home() {
 
         <HomeSearch go={go} />
 
-        <View style={s.trust} accessibilityLabel={tr("trust.label")}>
-          {TRUST.map((x) => (
-            <View key={x.title} style={s.trustItem}>
-              <View style={s.iconBox}>
-                <Icon name={x.icon} size={m.tx(22)} tint={color.accent} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Txt weight="semibold">{tr(x.title)}</Txt>
-                <Txt size="small" tone="muted">
-                  {tr(x.text)}
-                </Txt>
-              </View>
-            </View>
-          ))}
-        </View>
+        <TrustTiles />
 
         {panels.loading && !panels.data ? (
           <StateView state="loading" />
@@ -445,6 +432,81 @@ function AvailableNow({
   );
 }
 
+/**
+ * "Why NivasGo": four icon tiles, two to a row when every word fits half a row, else one to a row, so no word
+ * is ever broken inside (Telugu or Hindi at the largest text on a narrow phone). Each word is measured off screen
+ * in the tile's own font, weight and text size.
+ */
+function TrustTiles() {
+  const { locale, tr } = useLocale();
+  const s = useS();
+  const m = useMetrics();
+  const [inner, setInner] = useState(0);
+  const [words, setWords] = useState<{ key: string; w: Record<string, number> }>({
+    key: "",
+    w: {},
+  });
+  const measureKey = `${locale}:${m.tx(100)}`;
+  const items = TRUST.map((x) => ({
+    ...x,
+    titleWords: tr(x.title).split(/\s+/).filter(Boolean),
+    textWords: tr(x.text).split(/\s+/).filter(Boolean),
+  }));
+  const longest = words.key === measureKey ? Math.max(0, ...Object.values(words.w)) : 0;
+  const side = m.tx(tokens.touchTarget) + m.sp(10);
+  const cols = tileColumns(inner, m.md, side, longest);
+  const tileWidth = inner > 0 ? (cols === 2 ? Math.floor((inner - m.md) / 2) : inner) : "47%";
+  const measured = (id: string) => (e: LayoutChangeEvent) => {
+    const w = Math.ceil(e.nativeEvent.layout.width);
+    setWords((prev) =>
+      prev.key === measureKey && prev.w[id] === w
+        ? prev
+        : { key: measureKey, w: { ...(prev.key === measureKey ? prev.w : {}), [id]: w } },
+    );
+  };
+  return (
+    <View
+      style={s.trust}
+      accessibilityLabel={tr("trust.label")}
+      onLayout={(e) => setInner(Math.floor(e.nativeEvent.layout.width) - 2 * m.gutter)}
+    >
+      <View
+        key={measureKey}
+        style={s.measure}
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        {items.flatMap((x, i) => [
+          ...x.titleWords.map((word, j) => (
+            <View key={`t${i}-${j}`} onLayout={measured(`t${i}-${j}`)}>
+              <Txt weight="semibold">{word}</Txt>
+            </View>
+          )),
+          ...x.textWords.map((word, j) => (
+            <View key={`x${i}-${j}`} onLayout={measured(`x${i}-${j}`)}>
+              <Txt size="small">{word}</Txt>
+            </View>
+          )),
+        ])}
+      </View>
+      {items.map((x) => (
+        <View key={x.title} style={[s.trustItem, { width: tileWidth }]}>
+          <View style={s.iconBox}>
+            <Icon name={x.icon} size={m.tx(22)} tint={color.accent} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt weight="semibold">{tr(x.title)}</Txt>
+            <Txt size="small" tone="muted">
+              {tr(x.text)}
+            </Txt>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 const useS = makeStyles((m) => ({
   screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   top: {
@@ -484,7 +546,9 @@ const useS = makeStyles((m) => ({
     rowGap: m.lg,
     columnGap: m.md,
   },
-  trustItem: { width: "47%", flexDirection: "row", alignItems: "flex-start", gap: m.sp(10) },
+  trustItem: { flexDirection: "row", alignItems: "flex-start", gap: m.sp(10) },
+  // Off screen, for measuring words only: each word on its own row at its natural width.
+  measure: { position: "absolute", left: 0, top: 0, opacity: 0, alignItems: "flex-start" },
   iconBox: {
     width: m.tx(tokens.touchTarget),
     height: m.tx(tokens.touchTarget),

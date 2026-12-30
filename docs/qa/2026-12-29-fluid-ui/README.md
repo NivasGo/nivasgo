@@ -112,3 +112,22 @@ to Default afterwards), plus the 375 simulator for links.
 | `review-320-xl-iphone-tenant-en.png`, `-te` | 320, largest text: tenant main screens                                            |
 | `review-deep-links-release-iphone.png`      | Phone, Release: seven links, app closed (top) and open (bottom), logged in        |
 | `review-deep-links-release-sim-375.png`     | Simulator, Release, `simctl openurl`: the same links (unsigned build, logged out) |
+
+## Second review round (trust tiles, result badges)
+
+Real iPhone SE, Release build. 375 is the phone's own width; 320 is Display Zoom (Larger Text). Largest text
+(Accessibility XXXL).
+
+- **Home trust tiles:** each word is measured on the device in the tile's own font and size. Two columns only
+  when the longest word fits half a row, so no word is broken. Results at the largest text:
+  - en and te at 375 and 320: one column;
+  - hi at 320: two columns (every Hindi word fits);
+  - none breaks inside a word. `test/tile-columns.test.ts` covers the rule.
+- **Result cards:** Verified and the safety score share one wrapping row on the photo. At 320 in te they no
+  longer overlap: the safety score sits below Verified. Where both fit (375, and en at 320) they stay side by
+  side.
+
+| File                                          | Shows                                                        |
+| --------------------------------------------- | ------------------------------------------------------------ |
+| `review2-trust-tiles-xl-375-320-en-te-hi.png` | Trust tiles, largest text: 375 te/en, 320 te/en/hi           |
+| `review2-result-badges-xl-375-320-en-te.png`  | First results, largest text: 375 te/en, 320 te (two), 320 en |
