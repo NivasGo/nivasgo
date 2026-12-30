@@ -9,16 +9,14 @@ overrides:
   # GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f (high): command and argument injection
   # on Windows. Build-time only (@hey-api/openapi-ts via @hey-api/shared). 7.1.2 released 2026-11-29.
   "cross-spawn@>=7.0.0 <7.1.2": "7.1.2"
+  # node-forge < 1.5.0: 40+ advisories, many high (latest GHSA-9qhm-wq3j-j774, GHSA-6jp5-wpxx-g65c; 1.4.5 still has
+  # GHSA-wh4r-fjr5-fj52, GHSA-7v6x-962f-pq9p, GHSA-54mv-5qqw-jjmg). Build tooling only (@expo/cli,
+  # @expo/code-signing-certificates). 1.5.0 (2026-12-27, Digital Bazaar maintainers, no dependencies or install
+  # scripts) is taken before it is two weeks old: a one-time exception Srini approved on 2026-12-30.
+  "node-forge@<1.5.0": "1.5.0"
 
 auditConfig:
   ignoreGhsas:
-    # plist (high, published 2026-12-21): recursion in the binary plist parser. Reached only through Expo's iOS
-    # config tooling (@expo/config-plugins > xcode > simple-plist > plist 3.1.1), which runs for iOS builds too
-    # (prebuild, expo run:ios), on our own app.config and Xcode project files, never on untrusted plists. The
-    # advisory now lists only plist >=5.0.0 <5.0.1 (parseBinary arrived in 5.0); 3.1.1 has no binary parser
-    # (simple-plist reads binary plists with bplist-parser) and pnpm audit no longer flags it. Srini approved
-    # (2026-12-22). REMOVE by 2027-01-21 or as soon as Expo ships a fixed xcode/simple-plist.
-    - GHSA-rwwr-mcmf-whxp
     # domutils <= 4.0.2 (high, published 2026-12-22): CPU blow-up in removeSubsets() on huge HTML/XML documents.
     # Reached only through react-native-svg > css-select (needs domutils ^3; the fix is 4.1.0, a major css-select
     # doesn't accept). The app never parses SVG/XML or CSS from outside (no SvgXml, SvgCss, SvgUri; QR codes are
@@ -28,10 +26,3 @@ auditConfig:
     # path (react-native-svg > css-select) and same fix (4.1.0) as above; the app never parses RSS/Atom feeds.
     # Srini approved 2026-12-23 (Srini approved the domutils exception above on 2026-12-22). REMOVE with it by 2027-01-21.
     - GHSA-67qx-9g9r-35qr
-    # node-forge < 1.5.0 (high): GHSA-9qhm-wq3j-j774 (forge.http host name check ignores
-    # subjectAltName) and GHSA-q5xr-2c22-5qfr (certificates changed without invalidating their signature). Reached
-    # only through Expo's build tooling (@expo/cli for iOS code signing, @expo/code-signing-certificates); not in
-    # the app bundle (checked the Release JS bundle) and the app has no expo-updates. Fixed in 1.5.0 (2026-12-27).
-    # Srini approved 2026-12-29. REMOVE and add an override on or after 2027-01-10.
-    - GHSA-9qhm-wq3j-j774
-    - GHSA-q5xr-2c22-5qfr
