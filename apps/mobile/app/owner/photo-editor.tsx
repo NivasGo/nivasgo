@@ -96,7 +96,8 @@ function PhotoEditor() {
   }>();
   // Tabs go back to the first tab, so return to the screen that opened the editor by name.
   const leave = useCallback(
-    () => router.navigate(from === "check-crops" ? "/owner/check-crops" : "/owner/photos"),
+    // replace: the closed editor leaves the back history.
+    () => router.replace(from === "check-crops" ? "/owner/check-crops" : "/owner/photos"),
     [from],
   );
   const { locale, tr } = useLocale();
