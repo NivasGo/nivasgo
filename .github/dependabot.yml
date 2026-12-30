@@ -18,6 +18,10 @@ updates:
   - package-ecosystem: docker
     directories: [/apps/api, /apps/web, /apps/admin]
     schedule: { interval: weekly, day: monday }
+    ignore:
+      # Python is pinned to 3.12 (CLAUDE.md); only 3.12.x patch images.
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
   - package-ecosystem: terraform
     directories:
       [/infra/terraform/envs/shared, /infra/terraform/envs/qa, /infra/terraform/envs/prod]
