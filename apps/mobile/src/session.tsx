@@ -226,29 +226,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [setMe],
   );
 
-  useEffect(() => {
-    (async () => {
-      const stored = await SecureStore.getItemAsync(REFRESH_KEY);
-      if (stored) {
-        const { data, error } = await refresh({
-          client: anonymous(),
-          body: { refresh_token: stored },
-        });
-        const answer = refreshAnswer(!!data, data ? null : problemCode(error));
-        if (data) await adopt(data);
-        else if (answer === "offline") {
-          const cached = await SecureStore.getItemAsync(ME_KEY);
-          if (cached) {
-            userRef.current = JSON.parse(cached) as Me; // offline start; refreshed on the next call
-            setUser(userRef.current);
-          }
-        } else await refused();
-      }
-      setReady(true);
-    })();
-  }, [adopt, refused]);
-
-  /** A new access token from the stored refresh token; one rotation at a time, shared by all callers. */
+  /**
+   * A new access token from the stored refresh token; one rotation at a time, shared by all callers, the launch
+   * included. A screen opened by a link at launch (an owner's request link) asks for data before the launch
+   * rotation has finished: two rotations of one refresh token look like reuse, the API refuses the second, and the
+   * phone was logged out.
+   */
   const refreshAccess = useCallback((): Promise<string | "offline" | null> => {
     if (!refreshing.current) {
       refreshing.current = (async () => {
@@ -271,6 +254,22 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
     return refreshing.current;
   }, [adopt, refused]);
+
+  useEffect(() => {
+    (async () => {
+      if (await SecureStore.getItemAsync(REFRESH_KEY)) {
+        // Through the shared rotation: never a second rotation beside a screen's first call.
+        if ((await refreshAccess()) === "offline") {
+          const cached = await SecureStore.getItemAsync(ME_KEY);
+          if (cached) {
+            userRef.current = JSON.parse(cached) as Me; // offline start; refreshed on the next call
+            setUser(userRef.current);
+          }
+        }
+      }
+      setReady(true);
+    })();
+  }, [refreshAccess]);
 
   const withAuth = useCallback(
     async <T,>(fn: (client: Client) => Promise<T & { error?: unknown }>): Promise<T | null> => {
