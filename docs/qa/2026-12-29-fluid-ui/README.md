@@ -77,3 +77,38 @@ Chrome at 390: Telugu headings are not cut. Some subscripts reach past the headi
 - Real iPhone re-check of the fluid build, and login after a phone restart: the phone stayed unavailable
   after a restart and needs to be unlocked once.
 - Some sub-pages in Telugu and Hindi, where the tour's taps used English labels.
+
+## Review round (Srini's #302 review)
+
+Checked on the iPhone SE (iOS 26.5, Release build, demo accounts) at 375, and at 320 through Display Zoom (set back
+to Default afterwards), plus the 375 simulator for links.
+
+- **Nothing is cut.** The listing bar's room line wraps at any width, language and text size. Prices, room
+  details, picked values, segment and tile labels, language and city pills, and screen titles show in full.
+  Only names people typed may end in "…" (property names, a picked place). `test/one-line-text.test.ts` fails
+  on any other `numberOfLines`.
+- **Header grows with its title.** The bar has padding above and below, and the right side (property switcher)
+  takes at most half. At 320 with the largest text, "Meter readings" and "మీటర్ రీడింగ్‌లు" wrap between
+  words and don't touch the status bar.
+- **Deep links (Release, no dev client).** All seven open the right screen, app closed and already open:
+  listing, bookings, pay, invite, reset password, payment and owner requests. Fixed along the way: with the app
+  closed, an owner request link logged the owner out (two rotations of one refresh token at launch).
+  Details: `docs/runbooks/ios-release.md`.
+- **Real iPhone:**
+  - login after a phone restart passes;
+  - Log in with the keyboard up passes (en, and te at the largest text): the Go key logs in and the button can
+    be scrolled above the keyboard;
+  - the move-in calendar (and next month), sign-up, "how do you want to pay" (nothing paid) and opening a
+    resident by tapping all pass;
+  - main screens at 320 pass in en and te, normal and largest text.
+- **Not re-shot:** the 440 "after" frames of the before/after images. The Mac ran out of memory (10 GB swap
+  full) and the 440 simulator's test runner kept crashing. The listing bar at 440 wasn't re-checked after this
+  round.
+
+| File                                        | Shows                                                                             |
+| ------------------------------------------- | --------------------------------------------------------------------------------- |
+| `review-listing-bar-375-iphone-en-te.png`   | Listing bar and Request to book at 375, en and te: room line in full              |
+| `review-header-320-xl-iphone-en-te.png`     | 320, largest text: Meter readings header and Today tiles, en and te               |
+| `review-320-xl-iphone-tenant-en.png`, `-te` | 320, largest text: tenant main screens                                            |
+| `review-deep-links-release-iphone.png`      | Phone, Release: seven links, app closed (top) and open (bottom), logged in        |
+| `review-deep-links-release-sim-375.png`     | Simulator, Release, `simctl openurl`: the same links (unsigned build, logged out) |
