@@ -37,6 +37,9 @@ class OutgoingMessage:
     buttons: list[str] = field(default_factory=list)  # WhatsApp quick-reply payloads ("_" variables)
     # Email only: (label, link) buttons for those quick replies; each opens the console, never acts.
     actions: list[tuple[str, str]] = field(default_factory=list)
+    # Push only: the recipient account's verified phone and email, so the QA allowlist can check a push (its `to`
+    # is a device token). Never sent anywhere and never logged.
+    owner_keys: tuple[str, ...] = ()
 
 
 class Adapter(Protocol):
@@ -142,19 +145,30 @@ class SmtpEmailAdapter:
                           branded=True, actions=msg.actions)
 
 
+def _allow_key(value: str) -> str:
+    """One spelling per phone or email: lower case, no spaces."""
+    return value.replace(" ", "").lower()
+
+
 class AllowlistAdapter:
     """QA "log + allowlist" mode (NOTIFY_ALLOWLIST_MODE=on, APP_ENV=staging): the real provider only for recipients
     on the allowlist; everyone else's message is logged (metadata only) and counts as sent, so a tester can never
-    message a real person from QA. Push has no recipient address to check, so it is only ever logged."""
+    message a real person from QA. A push's `to` is a device token, so a push is checked against the account it
+    goes to (`owner_keys`: its verified phone and email) with `push=True`."""
 
-    def __init__(self, inner: Adapter | None, allowed: tuple[str, ...], *, emails: bool = False):
+    def __init__(self, inner: Adapter | None, allowed: tuple[str, ...], *, emails: bool = False, push: bool = False):
         self.inner = inner
-        self.allowed = frozenset(a.lower() for a in allowed)
+        self.allowed = frozenset(_allow_key(a) for a in allowed)
         self.emails = emails
+        self.push = push
+
+    def _is_allowed(self, msg: OutgoingMessage) -> bool:
+        if self.push:
+            return any(_allow_key(k) in self.allowed for k in msg.owner_keys if k)
+        return (msg.to.lower() if self.emails else msg.to.replace(" ", "")) in self.allowed
 
     def send(self, msg: OutgoingMessage) -> str:
-        to = msg.to.lower() if self.emails else msg.to.replace(" ", "")
-        if self.inner is not None and to in self.allowed:
+        if self.inner is not None and self._is_allowed(msg):
             return self.inner.send(msg)
         log.info("notify[allowlist] not sent: not on the allowlist: %s %s to %s", msg.channel, msg.event_key,
                  mask_address(msg.to))
@@ -344,5 +358,5 @@ def build_adapters(s: Settings = settings) -> dict[str, Adapter]:
         sms = AllowlistAdapter(sms, s.notify_allowlist_phones)
         whatsapp = AllowlistAdapter(whatsapp, s.notify_allowlist_phones)
         email = AllowlistAdapter(email, s.notify_allowlist_emails, emails=True)
-        push = AllowlistAdapter(None, ())
+        push = AllowlistAdapter(push, s.notify_allowlist_phones + s.notify_allowlist_emails, push=True)
     return {"sms_dlt": sms, "whatsapp": whatsapp, "email_ses": email, "push_expo": push}

@@ -14,7 +14,7 @@ from app.config import Settings
 from app.notifications import fcm
 from app.notifications.adapters import LogAdapter, OutgoingMessage, PushTokenGone, build_adapters
 from app.notifications.fcm import FcmError, FcmPushAdapter
-from tests.conftest import make_user
+from tests.conftest import TEST_DSN, make_user
 
 TOKEN = "fcmtoken_phone_one:APA91bExampleExampleExampleExampleExample"
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
@@ -156,3 +156,46 @@ def test_the_app_registers_an_fcm_token_and_expo_tokens_are_refused(client, db, 
     gone = client.post("/v1/me/push-tokens/unregister", headers=tenant["h"], json={"token": TOKEN})
     assert gone.status_code == 200 and gone.json() == {"removed": True}
     assert db.execute("SELECT count(*) FROM live_push_tokens WHERE token = %s", (TOKEN,)).fetchone()[0] == 0
+
+
+# --- QA allowlist mode: a push goes out only to an allowlisted account (docs/adr/0033) --------------------------
+
+def test_qa_allowlist_sends_a_push_only_to_an_account_whose_phone_or_email_is_on_the_list(client, db, world, caplog):
+    from dataclasses import replace
+
+    import psycopg
+    from psycopg.rows import dict_row
+
+    from app.notifications.adapters import AllowlistAdapter
+    from app.notifications.service import drain, notify
+
+    class Recorder:
+        def __init__(self):
+            self.sent = []
+
+        def send(self, msg):
+            self.sent.append(msg)
+            return f"id-{len(self.sent)}"
+
+    tester = make_user(db, "+919000300081", "Tester", [("tenant", None)], email="qa.tester@example.com")
+    stranger = make_user(db, "+919000300082", "Stranger", [("tenant", None)])
+    for who, token in ((tester, TOKEN), (stranger, TOKEN + "x")):
+        r = client.post("/v1/me/push-tokens", headers=who["h"], json={"token": token, "platform": "android"})
+        assert r.status_code == 201
+        # A security notice: urgent, so quiet hours never hold it back.
+        with psycopg.connect(TEST_DSN, row_factory=dict_row, autocommit=True) as c:
+            notify(c, event_key="account.password_changed", channels=["push_expo"], language="en", variables={},
+                   user_id=who["id"])
+    fcm = Recorder()
+    s = Settings(app_env="staging", notify_allowlist_mode="on", notify_allowlist_emails=("QA.Tester@example.com",))
+    with caplog.at_level("INFO"), psycopg.connect(TEST_DSN, row_factory=dict_row, autocommit=True) as c:
+        drain(c, {"push_expo": AllowlistAdapter(fcm, s.notify_allowlist_phones + s.notify_allowlist_emails,
+                                                 push=True)})
+    assert [m.to for m in fcm.sent] == [TOKEN]  # the stranger's push was only logged
+    assert "qa.tester@example.com" not in caplog.text and TOKEN not in caplog.text
+    # The phone works as well, with or without spaces.
+    by_phone = AllowlistAdapter(fcm, ("+91 90003 00082",), push=True)
+    msg = fcm.sent[0]
+    assert by_phone.send(msg).startswith("allowlist-skipped-")
+    by_phone.send(replace(msg, owner_keys=("+919000300082",)))
+    assert len(fcm.sent) == 2
