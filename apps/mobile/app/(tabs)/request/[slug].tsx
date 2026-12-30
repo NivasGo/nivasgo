@@ -40,6 +40,7 @@ import { rentUnit, roomTypeText } from "@/listing-text";
 import { pickPhotoUrl } from "@/photo-core";
 import { firstOpenRoom, roomKey } from "@/search-core";
 import { Sheet } from "@/Sheet";
+import { guestSheetOpen } from "@/sheet-core";
 import { useSession } from "@/session";
 import { color, tokens } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
@@ -85,6 +86,13 @@ export default function RequestScreen() {
   const [guestSent, setGuestSent] = useState<string | null>(null);
   // The signed-in account's email isn't verified yet: the reason, with Resend link.
   const [unverified, setUnverified] = useState(false);
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
   // This screen is a tab that stays mounted: each time it is opened it starts afresh for the visit or booking asked for.
   useFocusEffect(
     useCallback(() => {
@@ -137,7 +145,7 @@ export default function RequestScreen() {
           </View>
         )}
         <Sheet
-          open
+          open={guestSheetOpen(focused, !!user, asGuest)}
           onClose={() => router.back()}
           title={tr("guest.sheetTitle")}
           testID="guest-sheet"
