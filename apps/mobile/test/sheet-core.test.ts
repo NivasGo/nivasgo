@@ -9,6 +9,11 @@ describe("sheet swipe", () => {
     expect(dragDismisses(5, 2)).toBe(false);
     expect(dragDismisses(-200, -2)).toBe(false);
   });
+  it("needs less travel on a low sheet (Who's staying sits at the screen's edge)", () => {
+    expect(dragDismisses(60, 0.2, 186)).toBe(true);
+    expect(dragDismisses(30, 0.2, 186)).toBe(false);
+    expect(dragDismisses(60, 0.2, 700)).toBe(false);
+  });
   it("leaves taps, sideways and upward moves alone", () => {
     expect(startsDrag(0, 20)).toBe(true);
     expect(startsDrag(0, 3)).toBe(false);

@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import {
   Animated,
   KeyboardAvoidingView,
+  type LayoutChangeEvent,
   Modal,
   PanResponder,
   Platform,
@@ -21,8 +22,7 @@ import { Txt } from "@/ui";
  * A bottom sheet (filters, a filter chip's choices, the listing's cost breakdown): slides up over a scrim, a
  * title and a Close button on top, the body scrolls, an optional footer stays at the bottom. Tapping the
  * scrim, the back button or swiping the handle or header down closes it (the body only scrolls). It rises above
- * the keyboard, so a text field in it (Distance from) and
- * what appears under it stay visible while typing.
+ * the keyboard, so a text field in it (Distance from) and what appears under it stay visible while typing.
  */
 export function Sheet({
   open,
@@ -40,7 +40,7 @@ export function Sheet({
   testID?: string;
 }) {
   const { tr } = useLocale();
-  const { drag, handlers } = useSwipeDown(open, onClose);
+  const { drag, handlers, onLayout } = useSwipeDown(open, onClose);
   return (
     <Modal
       visible={open}
@@ -56,7 +56,7 @@ export function Sheet({
           accessibilityRole="button"
           accessibilityLabel={tr("sheet.close")}
         />
-        <Animated.View style={[s.sheet, { transform: [{ translateY: drag }] }]}>
+        <Animated.View style={[s.sheet, { transform: [{ translateY: drag }] }]} onLayout={onLayout}>
           <SafeAreaView edges={["bottom"]} style={s.inner} testID={testID}>
             <View {...handlers} collapsable={false} testID="sheet-drag">
               <View style={s.handle} />
@@ -92,35 +92,40 @@ export function Sheet({
  */
 function useSwipeDown(open: boolean, onClose: () => void) {
   const [drag] = useState(() => new Animated.Value(0));
-  // Swipes that asked to close; the effect below answers with the current onClose.
-  const [swipes, setSwipes] = useState(0);
+  const [height, setHeight] = useState(0);
+  // Where the finger was lifted; the effect below answers with the current height and onClose.
+  const [lifted, setLifted] = useState<{ dy: number; vy: number } | null>(null);
   const [responder] = useState(() => {
     const back = () => Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start();
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: (_, g) => startsDrag(g.dx, g.dy),
       onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
-      onPanResponderRelease: (_, g) => {
-        if (dragDismisses(g.dy, g.vy)) setSwipes((n) => n + 1);
-        else back();
-      },
+      onPanResponderRelease: (_, g) => setLifted({ dy: g.dy, vy: g.vy }),
       onPanResponderTerminate: back,
     });
   });
-  const close = useEffectEvent(onClose);
-  const springBackIfOpen = useEffectEvent(() => {
+  const springBack = useEffectEvent(() => {
     if (open) Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start();
   });
+  const release = useEffectEvent(({ dy, vy }: { dy: number; vy: number }) => {
+    if (!dragDismisses(dy, vy, height)) {
+      springBack();
+      return undefined;
+    }
+    onClose();
+    return setTimeout(() => springBack(), 100);
+  });
   useEffect(() => {
-    if (!swipes) return;
-    close();
-    const timer = setTimeout(() => springBackIfOpen(), 100);
+    if (!lifted) return;
+    const timer = release(lifted);
     return () => clearTimeout(timer);
-  }, [swipes]);
+  }, [lifted]);
   useEffect(() => {
     if (open) drag.setValue(0);
   }, [open, drag]);
-  return { drag, handlers: responder.panHandlers };
+  const onLayout = (e: LayoutChangeEvent) => setHeight(e.nativeEvent.layout.height);
+  return { drag, handlers: responder.panHandlers, onLayout };
 }
 
 /**
