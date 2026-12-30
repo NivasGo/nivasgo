@@ -154,10 +154,10 @@ export function Segmented<T extends string>({
             style={[s.segment, on && s.segmentOn]}
             testID={testIDPrefix ? `${testIDPrefix}-${o.value || "any"}` : undefined}
           >
+            {/* Wraps rather than ending in "…": a choice is always shown in full. */}
             <Txt
               weight="semibold"
-              numberOfLines={1}
-              style={{ color: on ? color.surface : color.ink }}
+              style={{ color: on ? color.surface : color.ink, textAlign: "center" }}
             >
               {o.label}
             </Txt>

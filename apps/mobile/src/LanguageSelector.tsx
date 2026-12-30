@@ -38,7 +38,7 @@ export function LanguageSelector({
         testID="language-selector"
       >
         <Icon name="globe" size={m.tx(18)} tint={ink} />
-        <Txt size="small" weight="medium" numberOfLines={1} style={{ color: ink, flexShrink: 1 }}>
+        <Txt size="small" weight="medium" style={{ color: ink, flexShrink: 1 }}>
           {localeNames[locale]}
         </Txt>
         {!compact && <Icon name="chevron-down" size={m.tx(16)} tint={ink} />}

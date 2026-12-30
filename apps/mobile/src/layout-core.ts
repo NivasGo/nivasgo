@@ -52,25 +52,6 @@ export function fitsOneLine(
 }
 
 /**
- * Whether a price (big, bold) followed by its note (small) fits one line `width` wide, allowing both to shrink to
- * SHRINK_TO. Judged on the phone's font setting too: above 1 the line may wrap to a second line.
- */
-export function priceFitsOneLine(
-  price: string,
-  note: string,
-  locale: Locale,
-  priceSize: number,
-  noteSize: number,
-  width: number,
-  fontScale = 1,
-): boolean {
-  if (fontScale > 1) return false;
-  const w = GLYPH[locale] * SHRINK_TO;
-  // The price is bold, so a little wider (1.1), and a space sits between the two.
-  return (price.length * priceSize * 1.1 + (note.length + 1) * noteSize) * w <= width;
-}
-
-/**
  * Lines to give a text: 1 when it fits one line (then it shrinks a little if it must, never wraps), else up to
  * `max`, so on a very narrow screen it wraps cleanly and nothing is dropped.
  */

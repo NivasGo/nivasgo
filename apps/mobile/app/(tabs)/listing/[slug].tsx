@@ -347,7 +347,7 @@ export default function ListingScreen() {
 
       {l.rooms.length > 0 && (
         <View style={s.bar} accessibilityLabel={tr("book.bar")} testID="listing-bar">
-          {/* Price and room: at most two lines, shrinking to fit; a tap opens the full cost sheet. The button never gives up width. */}
+          {/* Price and room: they wrap, never cut (any width, language or text size); a tap opens the full cost sheet. The button never gives up width. */}
           <Pressable
             accessibilityRole={room ? "button" : "text"}
             accessibilityLabel={
@@ -362,16 +362,10 @@ export default function ListingScreen() {
           >
             {room && (
               <>
-                <Txt
-                  weight="semibold"
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.75}
-                  style={s.num}
-                >
+                <Txt weight="semibold" style={s.num}>
                   {tr("book.perMonth", { price: formatPaise(room.rent_paise) })}
                 </Txt>
-                <Txt size="small" tone="muted" numberOfLines={1}>
+                <Txt size="small" tone="muted">
                   {roomTypeText(locale, room)}
                 </Txt>
               </>

@@ -330,7 +330,11 @@ function PhotoEditor() {
         >
           <Txt size="h3">✕</Txt>
         </Pressable>
-        <Txt weight="bold" accessibilityRole="header" numberOfLines={1}>
+        <Txt
+          weight="bold"
+          accessibilityRole="header"
+          style={{ flexShrink: 1, textAlign: "center" }}
+        >
           {tr("pe.count", { n: at + 1, total: items.length })}
         </Txt>
         <Pressable

@@ -7,7 +7,6 @@ import {
   joinPhrases,
   linesFor,
   pagePadding,
-  priceFitsOneLine,
 } from "../src/layout-core";
 
 describe("layout from the screen", () => {
@@ -31,15 +30,6 @@ describe("layout from the screen", () => {
     const line = "₹6,000 per bed / month · Meals included";
     expect(fitsOneLine(line, "en", 15, 390 - 2 * pagePadding(390) - 32)).toBe(true);
     expect(fitsOneLine(line, "en", 15, 240 - 2 * pagePadding(240) - 32)).toBe(false);
-  });
-});
-
-describe("price line", () => {
-  it("fits one line at 360 with the note in small type, and wraps only above font scale 1", () => {
-    const room = 360 - 2 * (pagePadding(360) + 12);
-    const args = ["From ₹6,000", "per bed / month · Meals included", "en", 17, 13, room] as const;
-    expect(priceFitsOneLine(...args)).toBe(true);
-    expect(priceFitsOneLine(...args, 1.3)).toBe(false);
   });
 });
 

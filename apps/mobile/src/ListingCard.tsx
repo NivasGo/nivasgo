@@ -13,7 +13,7 @@ import {
 import { router } from "expo-router";
 import { Image, PixelRatio, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { Icon, type IconName } from "@/Icon";
-import { SHORT_HEIGHT, coverHeight, linesFor, priceFitsOneLine, SHRINK_TO } from "@/layout-core";
+import { SHORT_HEIGHT, coverHeight, linesFor, SHRINK_TO } from "@/layout-core";
 import { acText, transitText, typeWho } from "@/listing-text";
 import { useLocale } from "@/locale";
 import { pickPhotoUrl } from "@/photo-core";
@@ -102,7 +102,7 @@ export function ListingCard({ card }: { card: Card }) {
         </View>
         <CardName locale={locale} name={card.name} room={width - 2 * (m.pad + pad)} />
         {card.transit && <Transit locale={locale} transit={card.transit} />}
-        <Bottom locale={locale} card={card} room={width - 2 * (m.pad + pad)} />
+        <Bottom locale={locale} card={card} />
       </View>
     </Pressable>
   );
@@ -144,51 +144,30 @@ function Transit({ locale, transit }: { locale: Locale; transit: NonNullable<Car
 function Bottom({
   locale,
   card,
-  room,
   from = false,
   tight = false,
 }: {
   locale: Locale;
   card: Card;
-  /** Width the text has, to give the price line one line when it fits. */
-  room: number;
   from?: boolean;
   /** Right under the name on a short screen: no rule above, no extra space. */
   tight?: boolean;
 }) {
-  const { fontScale } = useWindowDimensions();
   const s = useS();
-  const type = useType();
   const price =
     card.rent_from_paise != null
       ? from
         ? t(locale, "result.fromRent", { price: formatPaise(card.rent_from_paise) })
         : formatPaise(card.rent_from_paise)
       : "";
-  // "per bed / month · Meals included": smaller type after the bold price.
+  // "per bed / month · Meals included": smaller type after the bold price. It wraps, never cut.
   const note = `${t(locale, "card.aMonth")}${
     from && card.food_included ? ` · ${t(locale, "result.mealsIncludedCap")}` : ""
   }`;
-  const oneLine = priceFitsOneLine(
-    price,
-    note,
-    locale,
-    type(locale, "semibold", "lead").fontSize,
-    type(locale, "regular", "label").fontSize,
-    room,
-    fontScale,
-  );
   return (
     <View style={[s.bottom, from && !tight && s.rule, tight && { paddingTop: 0 }]}>
       {card.rent_from_paise != null && (
-        <Txt
-          size="label"
-          tone="muted"
-          style={s.fullRow}
-          numberOfLines={oneLine ? 1 : undefined}
-          adjustsFontSizeToFit={oneLine}
-          minimumFontScale={SHRINK_TO}
-        >
+        <Txt size="label" tone="muted" style={s.fullRow}>
           <Txt size="lead" weight="semibold" style={s.price}>
             {price}
           </Txt>
@@ -326,7 +305,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
           )}
           <CardName locale={locale} name={card.name} room={room} />
         </View>
-        {short && <Bottom locale={locale} card={card} room={room} from tight />}
+        {short && <Bottom locale={locale} card={card} from tight />}
         {/* One reference place for every card: then the card's own nearest point is left out. */}
         {transitShown && !short && <Transit locale={locale} transit={transitShown} />}
         {fromName && card.distance_m != null && (
@@ -358,7 +337,7 @@ export function ResultCard({ card, fromName }: { card: Card; fromName?: string |
             ))}
           </View>
         )}
-        {!short && <Bottom locale={locale} card={card} room={room} from />}
+        {!short && <Bottom locale={locale} card={card} from />}
       </View>
     </Pressable>
   );

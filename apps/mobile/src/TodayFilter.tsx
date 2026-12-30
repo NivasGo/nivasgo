@@ -49,7 +49,12 @@ export function TodayFilter({
           backgroundColor: color["surface-subtle"],
         }}
       >
-        <Txt weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>
+        {/* A property name (typed by its owner) may end in "…"; "All properties" is shown in full. */}
+        <Txt
+          weight="semibold"
+          numberOfLines={current === "all" ? undefined : 1}
+          style={{ flexShrink: 1 }}
+        >
           {name}
         </Txt>
         <Txt weight="semibold" style={{ color: color.ink }}>

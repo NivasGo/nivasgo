@@ -44,12 +44,12 @@ export function FieldBox({
   const body = (
     <View style={s.inner}>
       <View style={s.text}>
-        {/* The label wraps rather than ending in "…" (largest font: "Who's stayi…"). */}
+        {/* The label and the picked value wrap rather than ending in "…" (largest font: "Who's stayi…"). */}
         <Txt size="label" tone="muted">
           {label}
         </Txt>
         {children ?? (
-          <Txt size="value" tone={value ? "ink" : "muted"} numberOfLines={1}>
+          <Txt size="value" tone={value ? "ink" : "muted"}>
             {value || placeholder}
           </Txt>
         )}

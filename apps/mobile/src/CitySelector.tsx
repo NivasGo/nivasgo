@@ -39,7 +39,7 @@ export function CitySelector({ compact = false }: { compact?: boolean } = {}) {
         testID="city-selector"
       >
         <Icon name="pin" size={m.tx(18)} />
-        <Txt size="small" weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
+        <Txt size="small" weight="medium" style={{ flexShrink: 1 }}>
           {current ? cityName(locale, current) : tr("city.label")}
         </Txt>
         {!compact && <Icon name="chevron-down" size={m.tx(16)} />}

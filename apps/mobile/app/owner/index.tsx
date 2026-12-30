@@ -321,15 +321,8 @@ function BigAction({
       ]}
     >
       <Icon name={icon} size={m.tx(20)} tint={primary ? color.surface : color["accent-text"]} />
-      {/* One line: a long label (Telugu, large fonts) shrinks, never below 13px, instead of wrapping. */}
-      <Txt
-        weight="semibold"
-        tone={primary ? "onPrimary" : "ink"}
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={13 / 17}
-        style={{ textAlign: "center" }}
-      >
+      {/* A long label (Telugu, large fonts) wraps; it is never cut. */}
+      <Txt weight="semibold" tone={primary ? "onPrimary" : "ink"} style={{ textAlign: "center" }}>
         {label}
       </Txt>
     </Pressable>

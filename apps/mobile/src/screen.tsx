@@ -139,10 +139,12 @@ export function Screen({
             <Txt size="h3">‹</Txt>
           </Pressable>
         )}
-        <Txt weight="bold" size="h3" accessibilityRole="header" numberOfLines={2} style={s.title}>
+        <Txt weight="bold" size="h3" accessibilityRole="header" style={s.title}>
           {title}
         </Txt>
-        {right}
+        {/* At most half the bar, so the title wraps between words (320 wide, largest text); a property name here
+            may end in "…" (its switcher shows it in full). */}
+        {right ? <View style={s.barRight}>{right}</View> : null}
       </View>
       <ScrollView
         {...scroller}
@@ -321,6 +323,8 @@ export const useScreenStyles = makeStyles((m) => ({
   screen: { flex: 1, backgroundColor: color.surface },
   bar: {
     minHeight: m.tx(56),
+    // Room above and below, so a title that wraps (largest text) grows the bar instead of touching the status bar.
+    paddingVertical: m.sp(6),
     paddingHorizontal: m.sm,
     flexDirection: "row",
     alignItems: "center",
@@ -335,6 +339,7 @@ export const useScreenStyles = makeStyles((m) => ({
     justifyContent: "center",
   },
   title: { flex: 1, paddingHorizontal: m.sm },
+  barRight: { flexShrink: 1, maxWidth: "50%", alignItems: "flex-end" },
   brandBar: { paddingHorizontal: m.edge, gap: m.md },
   body: { paddingHorizontal: m.edge, paddingTop: m.lg, gap: m.md, paddingBottom: m.sp(40) },
   row: {
