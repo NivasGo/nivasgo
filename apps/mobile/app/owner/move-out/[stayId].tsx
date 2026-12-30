@@ -11,7 +11,8 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useLocale } from "@/locale";
 import { rupeesToPaise } from "@/money";
-import { Field, Note, Screen, s } from "@/screen";
+import { Field, Note, Screen, useScreenStyles } from "@/screen";
+import { useMetrics } from "@/theme";
 import { useSession } from "@/session";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
@@ -23,6 +24,8 @@ const METHODS = ["upi", "cash", "bank"] as const;
  * Deductions + refund must equal the deposit held (the API checks it too). Needs the network.
  */
 export default function MoveOut() {
+  const s = useScreenStyles();
+  const m = useMetrics();
   const { stayId } = useLocalSearchParams<{ stayId: string }>();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
@@ -104,7 +107,7 @@ export default function MoveOut() {
           {tr("oc.mo.deductionsHelp")}
         </Txt>
         {lines.map((l, i) => (
-          <View key={i} style={{ gap: 8 }}>
+          <View key={i} style={{ gap: m.sm }}>
             <Field
               label={tr("oc.mo.reason")}
               value={l.reason}

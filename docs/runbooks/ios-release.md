@@ -55,7 +55,9 @@ Demo accounts on the local stack; Debug dev client unless it says Release. Scree
   drew them. Cause: Hind Guntur's own line is 1.89 em (hhea ascent 1.11 + descent 0.77), but the type scale gave
   Telugu 1.35 (headings) and 1.6 (body), and iOS cuts off whatever the line height leaves out. Fix, in one place
   (`src/type-core.ts`, `FONT_LINE`): on iOS a Telugu or Hindi line is never less than the font's own line (Telugu
-  1.888, Noto Sans Devanagari 1.304, which Hindi's ratios already exceed). Text sizes, Android and web are unchanged.
+  1.888, Noto Sans Devanagari 1.304, which Hindi's ratios already exceed). Text sizes and web are unchanged. Android
+  clipped them too, at normal size ("బాకీ" as "బాకి", "ఫోటోలు" as "ఫోటొలు"; Android check on #297), so since the fluid
+  UI PR Android uses the same lines, text centred.
   `test/type.test.ts` reads the hhea metrics of the font files and checks every role, weight and width.
 - **Release build** (iPhone 17 and iPhone SE, English): opens on home with no dev launcher, login survives closing and
   reopening (keychain via expo-secure-store; needs ad-hoc signing), short tenant and owner pass, no Get alerts
@@ -158,6 +160,26 @@ Demo accounts on the local stack; Debug dev client unless it says Release. Scree
   3. Answer export compliance.
   4. Add internal testers.
   5. Complete App Privacy, the review notes (demo account, deletion path) and screenshots (6.9" and 6.5" iPhone).
+
+## Deep links in a Release build (checked 29 Dec 2026)
+
+`nivasgo://` links open the right screen in a Release build (no development client), with the app closed and
+with it already open. This was checked on the 375 simulator with `xcrun simctl openurl` and on an iPhone SE
+(iOS 26.5) with demo data, for `listing/<slug>`, `bookings`, `pay/<token>`, `i/<token>`,
+`reset-password?token=`, `payment/<ref>` and `owner/requests`. Nothing was paid.
+
+- Only the paths in `apps/mobile/src/links.ts` open a screen. Any other path opens Home, Account or Today, as
+  designed. These include nested app routes such as `/account/*`, `/request/*`, `/payment/choose` and most owner
+  tabs. The 28 Dec phone check tried those routes and reported them as "nested routes don't open". The
+  development client was not the cause.
+- The first time a simulator gets `simctl openurl`, iOS asks "Open in “NivasGo”?". Tap Open; it doesn't ask
+  again.
+- Found and fixed on the phone: with the app closed, an owner request link logged the owner out. At launch, the
+  session restore and the owner screen's first call each rotated the same refresh token. The API refused the
+  second rotation as reuse, and the app deleted its token. The launch restore now goes through the shared
+  rotation (`src/session.tsx`, `test/session-refresh.test.ts`). After 14 link opens the phone stayed logged in.
+- A simulator build made with `CODE_SIGNING_ALLOWED=NO` can't use the keychain, so it never restores a session.
+  Check logged-in flows on a signed build.
 
 ## What only a real iPhone can verify
 

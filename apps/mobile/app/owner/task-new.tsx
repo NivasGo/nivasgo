@@ -7,7 +7,8 @@ import { DatePicker } from "@/DatePicker";
 import { istToday } from "@/date-core";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
-import { Field, Note, Screen, s } from "@/screen";
+import { Field, Note, Screen, useScreenStyles } from "@/screen";
+import { useMetrics } from "@/theme";
 import { useSession } from "@/session";
 import { Button, Chip, Txt } from "@/ui";
 
@@ -24,6 +25,8 @@ const DUE = [
  * choices or a calendar, never typed (daily-ops follow-ups 2026-12-08).
  */
 export default function NewTask() {
+  const s = useScreenStyles();
+  const m = useMetrics();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property } = useOwner();
@@ -93,7 +96,7 @@ export default function NewTask() {
         quick={DUE}
         testID="task-due"
       />
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: m.sm }}>
         <Txt size="small" weight="medium" tone="secondary">
           {tr("tasks.field.assignee")}
         </Txt>
@@ -116,7 +119,7 @@ export default function NewTask() {
           ))}
         </View>
       </View>
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: m.sm }}>
         <Txt size="small" weight="medium" tone="secondary">
           {tr("tasks.field.repeat")}
         </Txt>

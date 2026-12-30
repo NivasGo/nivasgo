@@ -1,17 +1,44 @@
 import { tokens } from "@nivasgo/ui-tokens";
 import { describe, expect, it } from "vitest";
-import { TELUGU_MIN, font, fontAtWidth, widthFactor } from "../src/type-core";
+import { FONT_LINE, TELUGU_MIN, font, fontAtWidth, widthFactor } from "../src/type-core";
 
 const roles = Object.keys(tokens.type) as (keyof typeof tokens.type)[];
+const PHONES = [320, 360, 375, 402, 440];
 
-describe("type scaled by screen width", () => {
+describe("type scaled by screen width (app curve)", () => {
   it("is exactly the token size at the reference width (360dp)", () => {
     for (const role of roles) {
       expect(fontAtWidth(360, "en", "regular", role)).toEqual(font("en", "regular", role));
     }
   });
 
-  it("shrinks on small screens by at most the token minimum factor, never below 13px (14px Telugu, Hindi)", () => {
+  it("steps up about 8 to 10% by a 440dp phone: body 17 → 18.5", () => {
+    expect(fontAtWidth(440, "en", "regular", "body").fontSize).toBe(18.5);
+    for (const role of roles) {
+      const base = font("en", "regular", role).fontSize;
+      const big = fontAtWidth(440, "en", "regular", role).fontSize;
+      expect(big / base, role).toBeGreaterThanOrEqual(1.06);
+      expect(big / base, role).toBeLessThanOrEqual(1.12);
+    }
+  });
+
+  it("never shrinks as the width grows, phones through tablets, in every language", () => {
+    for (const l of ["en", "te", "hi"] as const)
+      for (const role of roles) {
+        const sizes = [300, ...PHONES, 600, 768, 1024, 1440].map(
+          (w) => fontAtWidth(w, l, "regular", role).fontSize,
+        );
+        expect(sizes, `${l} ${role}`).toEqual([...sizes].sort((a, b) => a - b));
+      }
+  });
+
+  it("body text differs between a 375dp and a 440dp phone", () => {
+    expect(fontAtWidth(440, "en", "regular", "body").fontSize).toBeGreaterThan(
+      fontAtWidth(375, "en", "regular", "body").fontSize,
+    );
+  });
+
+  it("below 360dp shrinks by at most the token minimum factor, never below 13px (14px Telugu, Hindi)", () => {
     expect(widthFactor("h2", 200)).toBe(tokens.appScale.minFactor);
     for (const role of roles) {
       expect(fontAtWidth(300, "en", "regular", role).fontSize, role).toBeGreaterThanOrEqual(13);
@@ -21,29 +48,24 @@ describe("type scaled by screen width", () => {
           `${l} ${role}`,
         ).toBeGreaterThanOrEqual(TELUGU_MIN);
     }
-    expect(fontAtWidth(300, "en", "regular", "h2").fontSize).toBeLessThan(20);
   });
 
-  it("every role is fluid: grows with width up to its maximum at 1440dp, body and label included", () => {
-    for (const role of roles) {
-      const sizes = [360, 412, 600, 800, 1440].map(
-        (w) => fontAtWidth(w, "en", "regular", role).fontSize,
-      );
-      expect(sizes, role).toEqual([...sizes].sort((a, b) => a - b));
-      expect(sizes.at(-1), role).toBe(Math.round(tokens.type[role].maxSize));
-      expect(sizes[0], role).toBe(tokens.type[role].size);
-      expect(sizes.at(-1)!, role).toBeGreaterThan(sizes[0]!);
-    }
+  it("on iOS, Telugu and Hindi lines stay at least the font's own line at every width", () => {
+    for (const w of [300, ...PHONES, 768, 1024])
+      for (const role of roles) {
+        const te = fontAtWidth(w, "te", "regular", role, "ios");
+        const hi = fontAtWidth(w, "hi", "regular", role, "ios");
+        expect(te.lineHeight, `te ${role}@${w}`).toBeGreaterThanOrEqual(
+          te.fontSize * FONT_LINE.telugu,
+        );
+        expect(hi.lineHeight, `hi ${role}@${w}`).toBeGreaterThanOrEqual(
+          hi.fontSize * FONT_LINE.hindi,
+        );
+      }
   });
 
-  it("page headings are small: h1 is 24dp on a phone and never above 32dp", () => {
-    expect(fontAtWidth(360, "en", "regular", "h1").fontSize).toBe(24);
-    expect(fontAtWidth(411, "en", "regular", "h1").fontSize).toBeLessThanOrEqual(26);
-    expect(fontAtWidth(1440, "en", "regular", "h1").fontSize).toBe(32);
-  });
-
-  it("keeps the line height ratio (Telugu and Hindi headroom for vowel signs)", () => {
-    for (const w of [300, 360, 500]) {
+  it("keeps the line height ratio at every width", () => {
+    for (const w of [300, 360, 440, 800]) {
       for (const l of ["en", "te", "hi"] as const) {
         const base = font(l, "regular", "h3");
         const f = fontAtWidth(w, l, "regular", "h3");

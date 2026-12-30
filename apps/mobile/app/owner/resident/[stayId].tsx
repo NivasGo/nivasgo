@@ -24,8 +24,9 @@ import { useOwner, canSeeResidents } from "@/owner";
 import { MeterCard } from "@/MeterCard";
 import { RecordPayment } from "@/RecordPayment";
 import { ResidentInvite } from "@/ResidentInvite";
-import { Field, Note, QueueBanner, Screen, s } from "@/screen";
+import { Field, Note, QueueBanner, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
+import { useMetrics } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
 const POLICE: PoliceStatus[] = ["not_started", "submitted", "verified", "rejected"];
@@ -41,6 +42,7 @@ export default function ResidentScreen() {
   const { withAuth } = useSession();
   const { run } = useOffline();
   const { role, property } = useOwner();
+  const s = useScreenStyles();
   const [d, setD] = useState<ResidentDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -379,9 +381,15 @@ function Line({
   tone?: "warn";
   strong?: boolean;
 }) {
+  const m = useMetrics();
   return (
     <View
-      style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8 }}
+      style={{
+        flexDirection: "row",
+        flexWrap: "wrap",
+        justifyContent: "space-between",
+        gap: m.sm,
+      }}
     >
       <Txt tone={tone} weight={strong ? "semibold" : undefined} style={{ flexShrink: 1 }}>
         {label}

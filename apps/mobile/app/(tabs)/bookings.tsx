@@ -26,12 +26,12 @@ import {
 } from "@nivasgo/i18n";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { FlatList, Linking, StyleSheet, View } from "react-native";
+import { FlatList, Linking, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocale } from "@/locale";
 import { payBooking } from "@/pay";
 import { useSession } from "@/session";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens, useMetrics } from "@/theme";
 import { Button, StateView, Txt, styles as ui } from "@/ui";
 import { CancelSheet, cancelReasonText } from "@/CancelSheet";
 import { UpiStateCard, reasonKey, upiStateOf, type UpiState } from "@/upi";
@@ -64,6 +64,8 @@ const STATUS: Record<string, MessageKey> = {
 // Bookings & visits (docs/design/screens/tenant/MyRequests.dc.html).
 export default function Bookings() {
   const { locale, tr } = useLocale();
+  const s = useS();
+  const m = useMetrics();
   const { user, withAuth } = useSession();
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -253,7 +255,7 @@ export default function Bookings() {
           />
         )}
         {item.contact && (
-          <View style={{ gap: 6 }}>
+          <View style={{ gap: m.sp(6) }}>
             <Txt size="small">{item.contact.address}</Txt>
             <View style={s.row}>
               <Button
@@ -326,7 +328,7 @@ export default function Bookings() {
           keyExtractor={(i) => `${i.kind}-${i.id}`}
           renderItem={render}
           contentContainerStyle={s.pad}
-          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+          ItemSeparatorComponent={() => <View style={{ height: m.md }} />}
           ListEmptyComponent={<StateView state="empty" message={tr("bookings.empty")} />}
           ListHeaderComponent={
             error ? <Txt tone="danger">{errorMessage(locale, error)}</Txt> : undefined
@@ -362,21 +364,22 @@ export default function Bookings() {
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   head: {
-    padding: 16,
+    paddingHorizontal: m.edge,
+    paddingVertical: m.lg,
     backgroundColor: color.surface,
     borderBottomWidth: 1,
     borderBottomColor: color.line,
   },
-  pad: { padding: 16, gap: 12 },
-  card: { padding: 14, gap: 6 },
-  row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
+  pad: { paddingHorizontal: m.edge, paddingVertical: m.lg, gap: m.md },
+  card: { padding: m.sp(14), gap: m.sp(6) },
+  row: { flexDirection: "row", gap: m.sm, flexWrap: "wrap" },
   warn: {
     backgroundColor: color["warn-bg"],
     borderRadius: tokens.radius.control,
-    padding: 10,
-    gap: 4,
+    padding: m.sp(10),
+    gap: m.xs,
   },
-});
+}));

@@ -12,7 +12,7 @@ import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
-import { Field, Note, s } from "@/screen";
+import { Field, Note, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
 import { Button, StateView, Txt } from "@/ui";
 
@@ -44,6 +44,7 @@ export function MeterCard({
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property } = useOwner();
+  const s = useScreenStyles();
   const [meter, setMeter] = useState<StayMeter | "error" | null>(null);
   const [names, setNames] = useState<string[]>([]);
   const [value, setValue] = useState("");

@@ -1,13 +1,13 @@
 import { formatDate, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { addDays, istToday, monthGrid, monthStart, monthTitle, weekdayNames } from "@/date-core";
 import { FieldBox } from "@/Field";
 import { Icon } from "@/Icon";
 import { useLocale } from "@/locale";
-import { s } from "@/screen";
+import { useScreenStyles } from "@/screen";
 import { Sheet } from "@/Sheet";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens, useMetrics } from "@/theme";
 import { Chip, Txt } from "@/ui";
 
 /** "Wed, 30 Dec" for an ISO day (the chosen date everywhere in the pickers). */
@@ -38,13 +38,14 @@ export function DatePicker({
 }) {
   const { locale } = useLocale();
   const [open, setOpen] = useState(false);
+  const m = useMetrics();
   return (
     <>
       <FieldBox
         label={label}
         value={dayText(locale, value)}
         onPress={() => setOpen(true)}
-        trailing={<Icon name="chevron-down" size={18} tint={color["ink-muted"]} />}
+        trailing={<Icon name="chevron-down" size={m.tx(18)} tint={color["ink-muted"]} />}
         testID={testID ? `${testID}-pick` : undefined}
       />
       <Sheet open={open} onClose={() => setOpen(false)} title={label}>
@@ -78,11 +79,14 @@ export function Calendar({
   testID?: string;
 }) {
   const { tr, locale } = useLocale();
+  const s = useScreenStyles();
+  const styles = useStyles();
+  const m = useMetrics();
   const today = istToday();
   const [month, setMonth] = useState(monthStart(value || today));
   const canBack = !min || monthStart(month, -1) >= monthStart(min);
   return (
-    <View style={{ gap: 8 }} testID={testID ? `${testID}-calendar` : undefined}>
+    <View style={{ gap: m.sm }} testID={testID ? `${testID}-calendar` : undefined}>
       <View style={s.rowWrap}>
         {quick.map(([key, days]) => {
           const day = typeof days === "string" ? days : addDays(today, days);
@@ -107,7 +111,7 @@ export function Calendar({
             style={[styles.nav, !canBack && { opacity: 0.4 }]}
           >
             <View style={{ transform: [{ rotate: "180deg" }] }}>
-              <Icon name="chevron-right" size={22} tint={color.ink} />
+              <Icon name="chevron-right" size={m.tx(22)} tint={color.ink} />
             </View>
           </Pressable>
           <Txt weight="semibold" style={{ flex: 1, textAlign: "center" }}>
@@ -120,7 +124,7 @@ export function Calendar({
             style={styles.nav}
             testID={testID ? `${testID}-next-month` : undefined}
           >
-            <Icon name="chevron-right" size={22} tint={color.ink} />
+            <Icon name="chevron-right" size={m.tx(22)} tint={color.ink} />
           </Pressable>
         </View>
         <View style={styles.week}>
@@ -165,21 +169,21 @@ export function Calendar({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((m) => ({
   calendar: {
-    gap: 4,
-    padding: 8,
+    gap: m.xs,
+    padding: m.sm,
     borderRadius: tokens.radius.card,
     backgroundColor: color["surface-subtle"],
   },
-  head: { flexDirection: "row", alignItems: "center", gap: 4 },
+  head: { flexDirection: "row", alignItems: "center", gap: m.xs },
   nav: {
     minWidth: tokens.touchTarget,
     minHeight: tokens.touchTarget,
     alignItems: "center",
     justifyContent: "center",
   },
-  week: { flexDirection: "row", gap: 2 },
+  week: { flexDirection: "row", gap: m.sp(2) },
   weekday: { flex: 1, textAlign: "center" },
   day: {
     flex: 1,
@@ -190,4 +194,4 @@ const styles = StyleSheet.create({
   },
   today: { borderWidth: 2, borderColor: color.ink },
   on: { backgroundColor: color.ink },
-});
+}));

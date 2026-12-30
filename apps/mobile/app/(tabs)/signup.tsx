@@ -2,14 +2,14 @@ import { errorMessage, type MessageKey } from "@nivasgo/i18n";
 import * as Linking from "expo-linking";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AuthShell } from "@/AuthShell";
 import { EmailInput, Field, MobileInput, PasswordInput, TermsSwitch } from "@/auth-fields";
 import { safeReturnPath } from "@/links";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens, useMetrics } from "@/theme";
 import { Button, Txt } from "@/ui";
 
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "http://localhost:3100";
@@ -25,6 +25,8 @@ export default function SignupScreen() {
   const returnTo = safeReturnPath(next);
   const [mode, setMode] = useState<"tenant" | "owner">(rawMode === "owner" ? "owner" : "tenant");
   const { locale, tr } = useLocale();
+  const st = useSt();
+  const m = useMetrics();
   const session = useSession();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -107,7 +109,7 @@ export default function SignupScreen() {
         </View>
       }
     >
-      <View style={{ gap: 8 }}>
+      <View style={{ gap: m.sm }}>
         <Txt weight="semibold">{tr("signup.iAm")}</Txt>
         <View style={st.choices} accessibilityRole="radiogroup">
           {(
@@ -115,14 +117,14 @@ export default function SignupScreen() {
               ["tenant", "signup.tenantShort", "signup.tenantShortText"],
               ["owner", "signup.ownerShort", "signup.ownerShortText"],
             ] as const
-          ).map(([m, title, text]) => (
+          ).map(([k, title, text]) => (
             <Pressable
-              key={m}
+              key={k}
               accessibilityRole="radio"
-              accessibilityState={{ selected: mode === m }}
-              onPress={() => setMode(m)}
-              style={[st.choice, mode === m && st.choiceOn]}
-              testID={`signup-choice-${m}`}
+              accessibilityState={{ selected: mode === k }}
+              onPress={() => setMode(k)}
+              style={[st.choice, mode === k && st.choiceOn]}
+              testID={`signup-choice-${k}`}
             >
               <Txt weight="bold" size="small">
                 {tr(title)}
@@ -142,13 +144,13 @@ export default function SignupScreen() {
         maxLength={80}
         autoComplete="name"
       />
-      <View style={{ gap: 4 }}>
+      <View style={{ gap: m.xs }}>
         <EmailInput value={email} onChange={setEmail} error={shown("email")} />
         <Txt size="small" tone="muted">
           {tr("signup.emailHint")}
         </Txt>
       </View>
-      <View style={{ gap: 4 }}>
+      <View style={{ gap: m.xs }}>
         <MobileInput value={phone} onChange={setPhone} error={shown("phone")} />
         <Txt size="small" tone="muted">
           {tr("signup.mobileHint")}
@@ -156,7 +158,7 @@ export default function SignupScreen() {
       </View>
       <PasswordInput value={password} onChange={setPassword} isNew error={shown("password")} />
       {mode === "owner" && (
-        <View style={{ gap: 4 }}>
+        <View style={{ gap: m.xs }}>
           <Field
             label="signup.businessName"
             error={shown("business")}
@@ -181,21 +183,21 @@ export default function SignupScreen() {
   );
 }
 
-const st = StyleSheet.create({
+const useSt = makeStyles((m) => ({
   screen: { flex: 1, backgroundColor: color.surface },
-  pad: { padding: 16, gap: 12 },
-  row: { flexDirection: "row", alignItems: "center", gap: 4, flexWrap: "wrap" },
-  link: { minHeight: 44, justifyContent: "center" },
-  choices: { flexDirection: "row", gap: 8 },
+  pad: { paddingHorizontal: m.edge, paddingVertical: m.lg, gap: m.md },
+  row: { flexDirection: "row", alignItems: "center", gap: m.xs, flexWrap: "wrap" },
+  link: { minHeight: tokens.touchTarget, justifyContent: "center" },
+  choices: { flexDirection: "row", gap: m.sm },
   choice: {
     flex: 1,
-    minHeight: 72,
-    padding: 12,
-    gap: 2,
+    minHeight: m.tx(72),
+    padding: m.md,
+    gap: m.sp(2),
     justifyContent: "center",
     borderWidth: 1,
     borderColor: color["line-input"],
     borderRadius: tokens.radius.control,
   },
   choiceOn: { borderColor: color.ink, borderWidth: 2, backgroundColor: color["surface-subtle"] },
-});
+}));

@@ -7,14 +7,14 @@ import {
 import { errorMessage } from "@nivasgo/i18n";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { FlatList, StyleSheet, View } from "react-native";
+import { FlatList, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { publicApi } from "@/data";
 import { deviceShortlist } from "@/device-shortlist";
 import { ListingCard } from "@/ListingCard";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
-import { color } from "@/theme";
+import { color, makeStyles, useMetrics } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
 /**
@@ -24,6 +24,8 @@ import { Button, StateView, Txt } from "@/ui";
 export default function Shortlist() {
   const { locale, tr } = useLocale();
   const { user, withAuth } = useSession();
+  const s = useS();
+  const m = useMetrics();
   const [page, setPage] = useState<ShortlistPage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [device, setDevice] = useState<Card[] | null>(null);
@@ -58,9 +60,9 @@ export default function Shortlist() {
           data={device ?? []}
           keyExtractor={(c) => c.id}
           contentContainerStyle={s.pad}
-          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+          ItemSeparatorComponent={() => <View style={{ height: m.md }} />}
           ListHeaderComponent={
-            <View style={{ gap: 8 }}>
+            <View style={{ gap: m.sm }}>
               <Txt>{tr("shortlist.deviceNote")}</Txt>
               <Button label={tr("login")} onPress={() => router.push("/login")} />
             </View>
@@ -83,10 +85,10 @@ export default function Shortlist() {
           data={page.items}
           keyExtractor={(i) => i.property_id}
           contentContainerStyle={s.pad}
-          ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+          ItemSeparatorComponent={() => <View style={{ height: m.md }} />}
           ListEmptyComponent={<StateView state="empty" message={tr("shortlist.empty")} />}
           renderItem={({ item }) => (
-            <View style={{ gap: 4 }}>
+            <View style={{ gap: m.xs }}>
               {(!item.listed || !item.fresh) && (
                 <Txt size="small" tone="warn">
                   {!item.listed ? tr("shortlist.notListed") : tr("listing.stale.title")}
@@ -101,13 +103,14 @@ export default function Shortlist() {
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   head: {
-    padding: 16,
+    paddingHorizontal: m.edge,
+    paddingVertical: m.lg,
     backgroundColor: color.surface,
     borderBottomWidth: 1,
     borderBottomColor: color.line,
   },
-  pad: { padding: 16, gap: 12 },
-});
+  pad: { paddingHorizontal: m.edge, paddingVertical: m.lg, gap: m.md },
+}));

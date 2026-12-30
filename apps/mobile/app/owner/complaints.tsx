@@ -13,7 +13,8 @@ import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 import { useLocale } from "@/locale";
 import { canSeeResidents, useOwner } from "@/owner";
-import { Field, Note, Row, Screen, s } from "@/screen";
+import { Field, Note, Row, Screen, useScreenStyles } from "@/screen";
+import { useMetrics } from "@/theme";
 import { useSession } from "@/session";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
@@ -28,6 +29,8 @@ const codeOf = (e: unknown) => (e as { code?: string } | undefined)?.code ?? "ne
  * and mark them in progress or resolved.
  */
 export default function OwnerComplaints() {
+  const s = useScreenStyles();
+  const m = useMetrics();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property, role } = useOwner();
@@ -183,7 +186,7 @@ export default function OwnerComplaints() {
           </Txt>
           <Txt weight="semibold">{tr("cp.timeline")}</Txt>
           {(open.events ?? []).map((e, i) => (
-            <View key={i} style={{ gap: 2 }}>
+            <View key={i} style={{ gap: m.sp(2) }}>
               <Txt weight="medium">{tr(`cp.status.${e.status}`)}</Txt>
               <Txt size="small" tone="muted">
                 {e.by_name

@@ -1,6 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import { useApiStatus } from "@/api";
+import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
+import { useApiStatus } from "@/api-status";
 import { safeReturnPath } from "@/links";
 import { LoginFlow } from "@/LoginFlow";
 import { AuthShell } from "@/AuthShell";
@@ -11,7 +11,7 @@ import { PasswordSettings } from "@/PasswordSettings";
 import { VerifyEmailBanner } from "@/VerifyBanner";
 import { Row } from "@/screen";
 import { useSession } from "@/session";
-import { color, font, tokens, TEXT_SCALING } from "@/theme";
+import { color, makeStyles, tokens, TEXT_SCALING, useType } from "@/theme";
 import { Button, Txt } from "@/ui";
 
 const OPERATOR_ROLES = ["owner", "warden", "staff"];
@@ -20,6 +20,8 @@ const OPERATOR_ROLES = ["owner", "warden", "staff"];
 // find a bed, owners run their PG.
 export default function LoginScreen() {
   const { locale, tr } = useLocale();
+  const styles = useStyles();
+  const type = useType();
   const session = useSession();
   const api = useApiStatus();
   // The API badge is for developers; people see it only when the server can't be reached.
@@ -95,19 +97,19 @@ export default function LoginScreen() {
         <>
           <Text
             {...TEXT_SCALING}
-            style={[font(locale, "bold", "h3"), styles.ink]}
+            style={[type(locale, "bold", "h3"), styles.ink]}
             testID="logged-in-as"
           >
             {tr("login.loggedInAs", { name: user.name ?? user.phone })}
           </Text>
           <VerifyEmailBanner owner={isOperator} />
-          <Text {...TEXT_SCALING} style={[font(locale, "medium", "small"), styles.muted]}>
+          <Text {...TEXT_SCALING} style={[type(locale, "medium", "small"), styles.muted]}>
             {tr("login.yourRoles")}
           </Text>
-          <Text {...TEXT_SCALING} style={[font(locale), styles.ink]}>
+          <Text {...TEXT_SCALING} style={[type(locale), styles.ink]}>
             {user.grants.map((g) => tr(`role.${g.role}`)).join(", ")}
           </Text>
-          <Text {...TEXT_SCALING} style={[font(locale, "semibold"), styles.ink]}>
+          <Text {...TEXT_SCALING} style={[type(locale, "semibold"), styles.ink]}>
             {tr(isOperator ? "mode.owner" : "mode.tenant")}
           </Text>
           {isOperator && (
@@ -117,7 +119,7 @@ export default function LoginScreen() {
               accessibilityRole="button"
               testID="owner-mode"
             >
-              <Text {...TEXT_SCALING} style={[font(locale, "semibold"), { color: color.surface }]}>
+              <Text {...TEXT_SCALING} style={[type(locale, "semibold"), { color: color.surface }]}>
                 {tr("app.mode.owner")}
               </Text>
             </Pressable>
@@ -136,7 +138,7 @@ export default function LoginScreen() {
           <PasswordSettings />
           <AuthenticatorSettings />
           <Pressable style={[styles.secondary]} onPress={logout} accessibilityRole="button">
-            <Text {...TEXT_SCALING} style={[font(locale, "semibold"), styles.ink]}>
+            <Text {...TEXT_SCALING} style={[type(locale, "semibold"), styles.ink]}>
               {tr("logout")}
             </Text>
           </Pressable>
@@ -150,6 +152,8 @@ export default function LoginScreen() {
 /** Shows whether the server can be reached (developers always; people only when it cannot). */
 function ApiBadge() {
   const { locale, tr } = useLocale();
+  const styles = useStyles();
+  const type = useType();
   const api = useApiStatus();
   return (
     <View
@@ -173,7 +177,7 @@ function ApiBadge() {
       <Text
         {...TEXT_SCALING}
         style={[
-          font(locale, "medium", "small"),
+          type(locale, "medium", "small"),
           {
             color:
               api?.state === "connected"
@@ -196,28 +200,28 @@ function ApiBadge() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((m) => ({
   screen: { flex: 1, backgroundColor: color.surface },
   topBar: {
-    height: 56,
-    paddingHorizontal: 16,
+    height: m.tx(56),
+    paddingHorizontal: m.lg,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     borderBottomWidth: 1,
     borderBottomColor: color.line,
   },
-  brand: { flexDirection: "row", alignItems: "center", gap: 8 },
+  brand: { flexDirection: "row", alignItems: "center", gap: m.sm },
   langButton: {
     minHeight: tokens.touchTarget,
     minWidth: tokens.touchTarget,
     justifyContent: "center",
-    paddingHorizontal: 8,
+    paddingHorizontal: m.sm,
   },
   ink: { color: color.ink },
   muted: { color: color["ink-muted"] },
-  body: { padding: 20, gap: 12 },
-  tabs: { flexDirection: "row", gap: 8, marginVertical: 4 },
+  body: { padding: m.sp(20), gap: m.md },
+  tabs: { flexDirection: "row", gap: m.sm, marginVertical: m.xs },
   tab: {
     flex: 1,
     minHeight: tokens.touchTarget,
@@ -230,24 +234,29 @@ const styles = StyleSheet.create({
   inputRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    height: tokens.touchTarget,
-    paddingHorizontal: 12,
+    gap: m.sm,
+    height: m.tx(tokens.touchTarget),
+    paddingHorizontal: m.md,
     borderWidth: 1,
     borderColor: color["line-input"],
     borderRadius: tokens.radius.control,
   },
   input: { flex: 1, color: color.ink },
-  termsRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: tokens.touchTarget },
+  termsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: m.sm,
+    minHeight: tokens.touchTarget,
+  },
   primary: {
-    height: tokens.touchTarget,
+    height: m.tx(tokens.touchTarget),
     borderRadius: tokens.radius.control,
     backgroundColor: color.ink,
     alignItems: "center",
     justifyContent: "center",
   },
   secondary: {
-    height: tokens.touchTarget,
+    height: m.tx(tokens.touchTarget),
     borderRadius: tokens.radius.control,
     borderWidth: 1,
     borderColor: color["line-input"],
@@ -265,22 +274,22 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 4,
+    gap: m.xs,
     flexWrap: "wrap",
   },
   disabled: { opacity: 0.6 },
   status: {
-    marginTop: 8,
+    marginTop: m.sm,
     alignSelf: "flex-start",
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    gap: m.sm,
+    paddingHorizontal: m.md,
+    paddingVertical: m.sp(6),
     borderRadius: tokens.radius.chip,
     borderWidth: 1,
   },
   statusOk: { backgroundColor: color["surface-subtle"], borderColor: color["surface-subtle"] },
   statusOff: { backgroundColor: color.surface, borderColor: color.line },
-  dot: { width: 8, height: 8, borderRadius: tokens.radius.control },
-});
+  dot: { width: m.tx(8), height: m.tx(8), borderRadius: tokens.radius.control },
+}));

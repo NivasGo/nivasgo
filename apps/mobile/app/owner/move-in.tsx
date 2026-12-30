@@ -21,7 +21,7 @@ import { View } from "react-native";
 import { useLocale } from "@/locale";
 import { rupeesToPaise } from "@/money";
 import { canSeeResidents, useOwner } from "@/owner";
-import { Field, Note, Screen, s } from "@/screen";
+import { Field, Note, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
@@ -56,6 +56,7 @@ const MASKED = /^X{4}-X{4}-\d{4}$|^[A-Z0-9-]{4,20}$/;
  * network.
  */
 export default function MoveIn() {
+  const s = useScreenStyles();
   // `deposit` (rupees): the room's deposit from the bed map, prefilled so a received deposit is never ₹0.
   const { bedId: paramBed, bookingId: paramBooking } = useLocalSearchParams<{
     bedId?: string;

@@ -5,14 +5,17 @@ import { View } from "react-native";
 import { useLocale } from "@/locale";
 import { canSeeResidents, useOwner } from "@/owner";
 import { PropertyLine } from "@/PropertyLine";
-import { Row, Screen, s } from "@/screen";
+import { Row, Screen, useScreenStyles } from "@/screen";
+import { useMetrics } from "@/theme";
 import { Txt } from "@/ui";
 
 const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? "";
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
+  const s = useScreenStyles();
+  const m = useMetrics();
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: m.sp(6) }}>
       <Txt size="small" weight="semibold" tone="muted" accessibilityRole="header">
         {title}
       </Txt>

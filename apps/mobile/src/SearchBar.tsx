@@ -1,8 +1,8 @@
 import { Children, Fragment, type ReactNode } from "react";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Pressable, useWindowDimensions, View } from "react-native";
 import { FieldBox } from "@/Field";
 import { Icon } from "@/Icon";
-import { useMetrics, color, tokens } from "@/theme";
+import { makeStyles, useMetrics, color, tokens } from "@/theme";
 import { Txt } from "@/ui";
 
 /** From this window width (dp) the segments sit in one row (a tablet); below, they stack (a phone). */
@@ -31,6 +31,7 @@ export function SearchBar({
 }) {
   const { width } = useWindowDimensions();
   const m = useMetrics();
+  const s = useS();
   const row = width >= SEARCH_ROW_FROM;
   const items = Children.toArray(children);
   const button = onSearch && (
@@ -46,7 +47,7 @@ export function SearchBar({
           : { minHeight: m.button, borderRadius: tokens.radius.field, marginTop: m.md },
       ]}
     >
-      <Icon name="search" size={18} tint={color.surface} />
+      <Icon name="search" size={m.tx(18)} tint={color.surface} />
       <Txt size="value" weight="semibold" tone="onPrimary">
         {searchLabel}
       </Txt>
@@ -101,7 +102,6 @@ export function SearchSegment({
   children,
   chevron = false,
   testID,
-  wrap,
 }: {
   label: string;
   value?: string;
@@ -111,8 +111,6 @@ export function SearchSegment({
   /** A small chevron at the end: the segment opens a sheet. */
   chevron?: boolean;
   testID?: string;
-  /** The value may take two lines (the Move-in date). */
-  wrap?: boolean;
 }) {
   return (
     <FieldBox
@@ -122,7 +120,6 @@ export function SearchSegment({
       placeholder={placeholder}
       onPress={onPress}
       testID={testID}
-      wrap={wrap}
       trailing={chevron ? <Txt tone="muted">▾</Txt> : undefined}
     >
       {children}
@@ -130,7 +127,7 @@ export function SearchSegment({
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   bar: {
     borderWidth: 1,
     borderColor: color["line-input"],
@@ -141,14 +138,15 @@ const s = StyleSheet.create({
   segmentsStack: { flexDirection: "column" },
   pair: { flexDirection: "row", alignItems: "stretch" },
   half: { flex: 1, minWidth: 0 },
-  vDividerFull: { width: 1, backgroundColor: color.line },
-  hDivider: { height: 1, backgroundColor: color.line },
-  vDivider: { width: 1, backgroundColor: color.line, marginVertical: 8 },
+  // Dividers are 1dp borders (a hairline never scales).
+  vDividerFull: { borderLeftWidth: 1, borderLeftColor: color.line },
+  hDivider: { borderTopWidth: 1, borderTopColor: color.line },
+  vDivider: { borderLeftWidth: 1, borderLeftColor: color.line, marginVertical: m.sm },
   button: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
+    gap: m.sm,
     backgroundColor: color.ink,
   },
-});
+}));

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { PanResponder, View } from "react-native";
-import { color, tokens } from "@/theme";
+import { color, tokens, useMetrics } from "@/theme";
 import { Txt } from "@/ui";
 
+/** The thumb's size at 360dp (it scales with the screen). */
 const THUMB = 28;
 
 /**
@@ -28,20 +29,22 @@ export function Slider({
   onChange: (n: number) => void;
   testID?: string;
 }) {
+  const m = useMetrics();
+  const thumb = m.tx(THUMB);
   const [width, setWidth] = useState(0);
   // The responder is made once, so it reads the latest props through a ref (set after each render).
-  const [live] = useState(() => ({ current: { width, min, max, step, onChange } }));
+  const [live] = useState(() => ({ current: { width, thumb, min, max, step, onChange } }));
   useEffect(() => {
     // The pan responder is created once and must see the latest props (it is not read while rendering).
     // eslint-disable-next-line react-hooks/immutability
-    live.current = { width, min, max, step, onChange };
+    live.current = { width, thumb, min, max, step, onChange };
   });
-  const span = Math.max(1, width - THUMB);
+  const span = Math.max(1, width - thumb);
 
   const [pan] = useState(() => {
     const at = (x: number) => {
-      const { width: w, min: lo, max: hi, step: st, onChange: change } = live.current;
-      const k = Math.min(1, Math.max(0, (x - THUMB / 2) / Math.max(1, w - THUMB)));
+      const { width: w, thumb: th, min: lo, max: hi, step: st, onChange: change } = live.current;
+      const k = Math.min(1, Math.max(0, (x - th / 2) / Math.max(1, w - th)));
       const snapped = Math.round((lo + k * (hi - lo)) / st) * st;
       change(Math.min(hi, Math.max(lo, Number(snapped.toFixed(4)))));
     };
@@ -56,7 +59,7 @@ export function Slider({
 
   const k = (value - min) / (max - min);
   return (
-    <View style={{ gap: 2 }}>
+    <View style={{ gap: m.sp(2) }}>
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
         <Txt weight="semibold" size="small">
           {label}
@@ -82,16 +85,16 @@ export function Slider({
       >
         <View
           pointerEvents="none"
-          style={{ height: 4, borderRadius: 2, backgroundColor: color["line-input"] }}
+          style={{ height: m.tx(4), borderRadius: 2, backgroundColor: color["line-input"] }}
         />
         <View
           pointerEvents="none"
           style={{
             position: "absolute",
             left: Math.min(span, Math.max(0, k * span)),
-            width: THUMB,
-            height: THUMB,
-            borderRadius: THUMB / 2,
+            width: thumb,
+            height: thumb,
+            borderRadius: thumb / 2,
             backgroundColor: color.surface,
             borderWidth: 2,
             borderColor: color.ink,

@@ -127,7 +127,7 @@ function fontLine(file: string): number {
   return (b.readInt16BE(hhea + 4) - b.readInt16BE(hhea + 6) + b.readInt16BE(hhea + 8)) / upm;
 }
 
-describe("iOS script line heights fit the font (iOS cuts off what does not fit)", () => {
+describe("Telugu and Hindi line heights fit the font on every platform (a shorter line cuts vowel signs off)", () => {
   const weights: Weight[] = ["regular", "medium", "semibold", "bold"];
   const scripts = [
     { locale: "te", line: FONT_LINE.telugu, prefix: "HindGuntur-" },
@@ -142,37 +142,43 @@ describe("iOS script line heights fit the font (iOS cuts off what does not fit)"
         expect(Math.abs(fontLine(f) - line), f).toBeLessThan(0.002);
   });
 
-  it("every role and weight, at every width, has a line at least the font's own line on iOS", () => {
+  it("every role and weight, at every width, on iOS, Android and web, has a line at least the font's own line", () => {
     for (const { locale, line } of scripts)
       for (const role of roles)
-        for (const w of weights) {
-          const st = font(locale, w, role, "ios");
-          expect(st.lineHeight, `${locale} ${role} ${w}`).toBeGreaterThanOrEqual(
-            st.fontSize * line,
-          );
-          for (const width of [320, 360, 390, 430, 768, 1024]) {
-            const at = fontAtWidth(width, locale, w, role, "ios");
-            expect(at.lineHeight, `${locale} ${role} ${w} @${width}`).toBeGreaterThanOrEqual(
-              at.fontSize * line,
+        for (const w of weights)
+          for (const os of ["ios", "android", "web", undefined]) {
+            const st = font(locale, w, role, os);
+            expect(st.lineHeight, `${locale} ${role} ${w} ${os}`).toBeGreaterThanOrEqual(
+              st.fontSize * line,
             );
+            for (const width of [320, 360, 390, 430, 768, 1024]) {
+              const at = fontAtWidth(width, locale, w, role, os);
+              expect(
+                at.lineHeight,
+                `${locale} ${role} ${w} ${os} @${width}`,
+              ).toBeGreaterThanOrEqual(at.fontSize * line);
+            }
           }
-        }
   });
 
-  it("Android and web keep the design ratios; text sizes are the same on iOS", () => {
+  it("Telugu uses the font's own line (1.888) on Android too, headings included, centred; sizes match iOS", () => {
     for (const { locale } of scripts)
       for (const role of roles)
         for (const w of weights) {
           const ios = font(locale, w, role, "ios");
-          for (const os of ["android", "web", undefined])
-            expect(font(locale, w, role, os).fontSize).toBe(ios.fontSize);
-          expect(font(locale, w, role, "android")).toEqual(font(locale, w, role));
-          expect(font(locale, w, role, "web")).toEqual(font(locale, w, role));
+          const android = font(locale, w, role, "android");
+          expect(android.fontSize).toBe(ios.fontSize);
+          expect(android.lineHeight).toBe(ios.lineHeight);
+          expect(android).toMatchObject({ textAlignVertical: "center" });
+          expect(ios).not.toHaveProperty("textAlignVertical");
         }
     const te = font("te", "regular", "body", "android");
-    expect(te.lineHeight).toBe(Math.ceil(te.fontSize * tokens.lineHeight.telugu));
+    expect(te.lineHeight).toBe(Math.ceil(te.fontSize * FONT_LINE.telugu));
     const h2 = font("te", "regular", "h2", "android");
-    expect(h2.lineHeight).toBe(Math.ceil(h2.fontSize * 1.35));
+    expect(h2.lineHeight).toBe(Math.ceil(h2.fontSize * FONT_LINE.telugu));
+    const hi = font("hi", "regular", "h2", "android");
+    expect(hi.lineHeight).toBeGreaterThanOrEqual(Math.ceil(hi.fontSize * FONT_LINE.hindi));
+    expect(font("en", "regular", "body", "android")).toEqual(font("en", "regular", "body"));
     expect(font("en", "regular", "body", "ios")).toEqual(font("en", "regular", "body"));
   });
 });
