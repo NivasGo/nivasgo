@@ -5,6 +5,7 @@ import { useLocale } from "@/locale";
 import { rupeesToPaise } from "@/money";
 import { useOffline } from "@/offline";
 import { Field } from "@/screen";
+import { useMetrics } from "@/theme";
 import { Button, Chip, Txt } from "@/ui";
 
 const METHODS = ["cash", "upi", "bank"] as const;
@@ -26,6 +27,7 @@ export function RecordPayment({
 }) {
   const { locale, tr } = useLocale();
   const { run } = useOffline();
+  const mt = useMetrics();
   const [amount, setAmount] = useState(suggestedPaise ? String(suggestedPaise / 100) : "");
   const [method, setMethod] = useState<(typeof METHODS)[number]>("cash");
   const [ref, setRef] = useState("");
@@ -46,7 +48,7 @@ export function RecordPayment({
   };
 
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: mt.sm }}>
       <Field
         label={tr("oc.mo.amount")}
         value={amount}
@@ -56,7 +58,7 @@ export function RecordPayment({
       <Txt size="small" weight="medium" tone="secondary">
         {tr("oc.mi.method")}
       </Txt>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: mt.sm }}>
         {METHODS.map((m) => (
           <Chip
             key={m}

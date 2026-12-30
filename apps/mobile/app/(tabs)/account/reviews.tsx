@@ -11,7 +11,8 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { useLocale } from "@/locale";
-import { Field, Note, Screen, s } from "@/screen";
+import { Field, Note, Screen, useScreenStyles } from "@/screen";
+import { useMetrics } from "@/theme";
 import { useSession } from "@/session";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
@@ -33,6 +34,8 @@ const ASPECTS = [
 /** Review a verified stay (30+ days, or moved out within 12 months) and see the reviews you wrote. */
 export default function MyReviews() {
   const { locale, tr } = useLocale();
+  const s = useScreenStyles();
+  const m = useMetrics();
   const { withAuth } = useSession();
   const [stays, setStays] = useState<ReviewableStay[] | null>(null);
   const [mine, setMine] = useState<MyReview[] | null>(null);
@@ -111,7 +114,7 @@ export default function MyReviews() {
           <Txt weight="semibold">{tr("review.toWrite")}</Txt>
           {stays.length === 0 && <Txt tone="muted">{tr("review.noStays")}</Txt>}
           {stays.map((st) => (
-            <View key={st.stay_id} style={{ gap: 8 }}>
+            <View key={st.stay_id} style={{ gap: m.sm }}>
               <Txt>{st.property}</Txt>
               <Txt size="small" tone="muted">
                 {tr("review.youStayed", {
@@ -122,7 +125,7 @@ export default function MyReviews() {
               {open?.stay_id === st.stay_id ? (
                 <>
                   {ASPECTS.filter(([k]) => k !== "food" || st.food_included).map(([k, label]) => (
-                    <View key={k} style={{ gap: 4 }}>
+                    <View key={k} style={{ gap: m.xs }}>
                       <Txt size="small" weight="medium">
                         {tr(label)}
                       </Txt>
@@ -176,7 +179,7 @@ export default function MyReviews() {
           <Txt weight="semibold">{tr("review.written")}</Txt>
           {mine.length === 0 && <Txt tone="muted">{tr("review.noneWritten")}</Txt>}
           {mine.map((r) => (
-            <View key={r.id} style={{ gap: 4 }}>
+            <View key={r.id} style={{ gap: m.xs }}>
               <Txt>
                 {r.property} · {tr(`review.status.${r.status}`)}
               </Txt>

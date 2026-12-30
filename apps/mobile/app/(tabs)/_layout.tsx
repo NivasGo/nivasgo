@@ -1,11 +1,10 @@
 import { Tabs } from "expo-router";
-import { Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocale } from "@/locale";
-import { tabIcon } from "@/TabIcon";
+import { TabLabel, tabIcon } from "@/TabIcon";
 import { InTabs, OWN_BAR_SCREENS } from "@/in-tabs";
 import { TenantHeader } from "@/TenantHeader";
-import { color, tokens, TEXT_SCALING, useType } from "@/theme";
+import { color, tokens, useMetrics, useType } from "@/theme";
 
 /**
  * Tenant mode: Home · Search · Bookings · Shortlist · Account, icon over name like the owner bar (current tab on a coral-tint pill). The tab test ids
@@ -22,31 +21,16 @@ export default function TabsLayout() {
   const { locale, tr } = useLocale();
   const { bottom } = useSafeAreaInsets();
   const type = useType();
+  const m = useMetrics();
   const labelStyle = { ...type(locale, "medium", "label"), lineHeight: undefined };
-  // Every name stays on one line, in Telugu too (Srini, 2026-12-10): the names are short enough at 360dp,
-  // checked on the emulator (docs/qa/2026-12-10-followups/C-tabbar/).
-  const label = ({ focused, children }: { focused: boolean; children: string }) => (
-    <Text
-      {...TEXT_SCALING}
-      numberOfLines={1}
-      // At the largest font a long Telugu name shrinks to fit its fifth of the width instead of ending in "…".
-      adjustsFontSizeToFit
-      minimumFontScale={0.7}
-      style={[
-        type(locale, focused ? "semibold" : "medium", "label"),
-        {
-          textAlign: "center",
-          lineHeight: undefined,
-          color: focused ? color.ink : color["ink-muted"],
-        },
-      ]}
-    >
-      {children}
-    </Text>
-  );
+  // Every name stays on one line, in full, in Telugu and Hindi too (Srini, 2026-12-10; TabLabel).
+  const label = TabLabel;
   return (
     <InTabs.Provider value>
       <Tabs
+        // Back (Android's back button, the ‹ bars) retraces the screens opened: Request to book → the listing → the
+        // search, Home or Shortlist it was opened from. The default went to Home from every hidden tab.
+        backBehavior="history"
         screenOptions={{
           headerShown: true,
           header: () => <TenantHeader />,
@@ -60,15 +44,12 @@ export default function TabsLayout() {
           tabBarStyle: {
             // Icon, label and breathing room, from the touch target and the label's own line height.
             height:
-              tokens.touchTarget +
-              type(locale, "medium", "label").lineHeight +
-              tokens.layout.grid +
-              bottom,
+              m.tx(tokens.touchTarget) + type(locale, "medium", "label").lineHeight + m.sm + bottom,
             paddingBottom: bottom,
             borderTopColor: color.line,
-            paddingTop: tokens.layout.grid / 2,
+            paddingTop: m.xs,
           },
-          tabBarItemStyle: { justifyContent: "center", gap: 2 },
+          tabBarItemStyle: { justifyContent: "center", gap: m.sp(2) },
         }}
       >
         <Tabs.Screen

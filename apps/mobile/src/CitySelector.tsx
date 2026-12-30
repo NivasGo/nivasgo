@@ -1,12 +1,12 @@
 import { listCities } from "@nivasgo/api-client";
 import { useState } from "react";
-import { Pressable, StyleSheet, TextInput } from "react-native";
+import { Pressable, TextInput } from "react-native";
 import { cityChoices, cityName, filterCities, showCitySearch } from "@/city-core";
 import { publicApi, useApi, useCity } from "@/data";
 import { Icon } from "@/Icon";
 import { useLocale } from "@/locale";
 import { Option, Sheet } from "@/Sheet";
-import { color, font, tokens, TEXT_SCALING } from "@/theme";
+import { color, makeStyles, tokens, TEXT_SCALING, useMetrics, useType } from "@/theme";
 import { Txt } from "@/ui";
 
 /**
@@ -15,6 +15,9 @@ import { Txt } from "@/ui";
  */
 export function CitySelector({ compact = false }: { compact?: boolean } = {}) {
   const { locale, tr } = useLocale();
+  const st = useSt();
+  const m = useMetrics();
+  const type = useType();
   const { city, setCity } = useCity();
   const cities = useApi(() => listCities({ client: publicApi }), "cities");
   const [open, setOpen] = useState(false);
@@ -35,11 +38,11 @@ export function CitySelector({ compact = false }: { compact?: boolean } = {}) {
         style={[st.pill, compact && st.compact]}
         testID="city-selector"
       >
-        <Icon name="pin" size={18} />
-        <Txt size="small" weight="medium" numberOfLines={1} style={{ flexShrink: 1 }}>
+        <Icon name="pin" size={m.tx(18)} />
+        <Txt size="small" weight="medium" style={{ flexShrink: 1 }}>
           {current ? cityName(locale, current) : tr("city.label")}
         </Txt>
-        {!compact && <Icon name="chevron-down" size={16} />}
+        {!compact && <Icon name="chevron-down" size={m.tx(16)} />}
       </Pressable>
       <Sheet open={open} onClose={close} title={tr("city.label")}>
         {showCitySearch(all.length) && (
@@ -50,7 +53,7 @@ export function CitySelector({ compact = false }: { compact?: boolean } = {}) {
             placeholder={tr("city.search")}
             placeholderTextColor={color["ink-muted"]}
             accessibilityLabel={tr("city.search")}
-            style={[font(locale), st.search]}
+            style={[type(locale), st.search]}
           />
         )}
         {cityChoices(shown, city).map(({ city: c, live }) => (
@@ -73,15 +76,15 @@ export function CitySelector({ compact = false }: { compact?: boolean } = {}) {
   );
 }
 
-const st = StyleSheet.create({
+const useSt = makeStyles((m) => ({
   pill: {
     minHeight: tokens.touchTarget,
     alignSelf: "flex-start",
     maxWidth: "100%",
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
+    gap: m.sp(6),
+    paddingHorizontal: m.md,
     borderRadius: tokens.radius.chip,
     borderWidth: 1,
     borderColor: color["line-input"],
@@ -93,14 +96,14 @@ const st = StyleSheet.create({
     maxWidth: undefined,
     flexShrink: 1,
     minWidth: 0,
-    paddingHorizontal: 10,
+    paddingHorizontal: m.sp(10),
   },
   search: {
     minHeight: tokens.touchTarget,
-    paddingHorizontal: 12,
+    paddingHorizontal: m.md,
     borderWidth: 1,
     borderColor: color["line-input"],
     borderRadius: tokens.radius.control,
     color: color.ink,
   },
-});
+}));

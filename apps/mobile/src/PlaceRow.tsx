@@ -1,11 +1,11 @@
 import type { Place } from "@nivasgo/api-client";
 import type { MessageKey } from "@nivasgo/i18n";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Icon, type IconName } from "@/Icon";
 import { placeName } from "@/listing-text";
 import { useLocale } from "@/locale";
 import { placeKind, splitTyped } from "@/place-core";
-import { color } from "@/theme";
+import { color, makeStyles, useMetrics } from "@/theme";
 import { Txt } from "@/ui";
 
 const ICONS: Record<string, IconName> = {
@@ -31,6 +31,8 @@ export function PlaceRow({
   onPick: (p: Place) => void;
 }) {
   const { locale, tr } = useLocale();
+  const st = useSt();
+  const m = useMetrics();
   const kind = placeKind(place);
   const meta: string[] = [tr(`where.kind.${kind}` as MessageKey)];
   if (place.secondary) meta.push(place.secondary);
@@ -51,7 +53,11 @@ export function PlaceRow({
       style={({ pressed }) => [st.row, pressed && { backgroundColor: color["surface-subtle"] }]}
       testID={`place-row-${place.slug ?? place.name}`}
     >
-      <Icon name={ICONS[kind] ?? "pin"} size={20} tint={area ? color["accent-text"] : color.ink} />
+      <Icon
+        name={ICONS[kind] ?? "pin"}
+        size={m.tx(20)}
+        tint={area ? color["accent-text"] : color.ink}
+      />
       <View style={st.text}>
         <Txt>
           {before}
@@ -66,13 +72,13 @@ export function PlaceRow({
   );
 }
 
-const st = StyleSheet.create({
+const useSt = makeStyles((m) => ({
   row: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 12,
-    minHeight: 56,
-    paddingVertical: 10,
+    gap: m.md,
+    minHeight: m.tx(56),
+    paddingVertical: m.sp(10),
   },
-  text: { flex: 1, gap: 2 },
-});
+  text: { flex: 1, gap: m.sp(2) },
+}));

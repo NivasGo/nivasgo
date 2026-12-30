@@ -8,9 +8,9 @@ import { RecordPayment } from "@/RecordPayment";
 import { RemindButton } from "@/RemindButton";
 import { useLocale } from "@/locale";
 import { canSeeResidents, useOwner } from "@/owner";
-import { Note, Row, Screen, s } from "@/screen";
+import { Note, Row, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
-import { color, font, TEXT_SCALING } from "@/theme";
+import { color, TEXT_SCALING, useMetrics, useType } from "@/theme";
 import { Button, StateView } from "@/ui";
 
 /** Lower case, no spaces or dashes: "A-101 b" and "a101B" match each other. */
@@ -36,6 +36,9 @@ export default function OwnerResidents() {
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property, role, waiting, refreshWaiting } = useOwner();
+  const s = useScreenStyles();
+  const m = useMetrics();
+  const type = useType();
   const [rows, setRows] = useState<ResidentRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -104,7 +107,7 @@ export default function OwnerResidents() {
           placeholder={tr("oc.res.search")}
           placeholderTextColor={color["ink-muted"]}
           autoCorrect={false}
-          style={[s.input, font(locale, "regular")]}
+          style={[s.input, type(locale, "regular")]}
         />
       )}
       {msg && <Note>{msg}</Note>}
@@ -128,7 +131,7 @@ export default function OwnerResidents() {
               }`}
               onPress={() => router.push(`/owner/resident/${r.stay_id}`)}
             />
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: m.sm }}>
               <Button
                 label={tr("oc.res.call")}
                 kind="secondary"

@@ -2,7 +2,7 @@ import { errorMessage, formatDate, formatTime } from "@nivasgo/i18n";
 import { View } from "react-native";
 import { useLocale } from "@/locale";
 import { useOffline } from "@/offline";
-import { Note, Screen, s } from "@/screen";
+import { Note, Screen, useScreenStyles } from "@/screen";
 import { Button, StateView, Txt } from "@/ui";
 
 /**
@@ -10,6 +10,7 @@ import { Button, StateView, Txt } from "@/ui";
  * (or with "Send now"); ones the API refused stay here with the reason until dismissed.
  */
 export default function Queue() {
+  const s = useScreenStyles();
   const { locale, tr } = useLocale();
   const { items, online, sending, sendNow, dismiss } = useOffline();
   const when = (iso: string) =>

@@ -8,14 +8,7 @@ import {
 import { errorMessage, formatPaise, searchSummaryLine, type MessageKey } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  TextInput,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { FlatList, Pressable, TextInput, useWindowDimensions, View } from "react-native";
 import { Calendar } from "@/DatePicker";
 import { istToday, moveInQuickPicks } from "@/date-core";
 import { PlaceRow } from "@/PlaceRow";
@@ -26,7 +19,7 @@ import { SideScroll } from "@/SideScroll";
 import { FilterChip } from "@/FilterChip";
 import { Icon } from "@/Icon";
 import { SearchBar, SearchSegment } from "@/SearchBar";
-import { joinPhrases, pagePadding } from "@/layout-core";
+import { joinPhrases } from "@/layout-core";
 import { placeName } from "@/listing-text";
 import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
@@ -43,7 +36,7 @@ import {
   type SearchQuery,
 } from "@/search-core";
 import { Option, RangeChips, Sheet } from "@/Sheet";
-import { color, tokens, TEXT_SCALING, useMetrics, useType } from "@/theme";
+import { color, makeStyles, tokens, TEXT_SCALING, useMetrics, useType } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
 type Sort = NonNullable<SearchQuery["sort"]>;
@@ -61,9 +54,9 @@ type ChipSheet = "kind" | "who" | "budget" | "room" | "food" | "move" | "sort" |
  */
 export default function Search() {
   const { locale, tr } = useLocale();
-  const { width } = useWindowDimensions();
-  const pad = pagePadding(width);
   const m = useMetrics();
+  const s = useS();
+  const pad = m.pad;
   const type = useType();
   const params = useLocalSearchParams<Params>();
   const cityCtx = useCity();
@@ -277,7 +270,7 @@ export default function Search() {
             style={[s.summary, { minHeight: m.field, paddingHorizontal: m.md, gap: m.sm }]}
             testID="search-summary"
           >
-            <Icon name="search" size={18} />
+            <Icon name="search" size={m.tx(18)} />
             {/* The folded bar is the page heading: what is searched, then the count (and any set filters). */}
             <View style={s.grow}>
               <Txt size="small" weight="semibold" testID="search-heading">
@@ -352,7 +345,7 @@ export default function Search() {
             label={tr("chip.more")}
             count={more}
             onPress={() => setSheet("more")}
-            icon={(tint) => <Icon name="sliders" size={14} tint={tint} />}
+            icon={(tint) => <Icon name="sliders" size={m.tx(14)} tint={tint} />}
             testID="chip-more"
           />
         </SideScroll>
@@ -576,6 +569,7 @@ function MoreFilters({
   onApply: (over: Partial<SearchQuery>) => void;
 }) {
   const { tr } = useLocale();
+  const s = useS();
   const [verified, setVerified] = useState(!!query.verified_only);
   const [amenities, setAmenities] = useState<string[]>(query.amenities ?? []);
   // At the largest text sizes the two buttons no longer fit side by side: one under the other, full width.
@@ -634,15 +628,16 @@ function MoreFilters({
 }
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
+  const m = useMetrics();
   return (
-    <View style={{ paddingTop: 8 }}>
+    <View style={{ paddingTop: m.sm }}>
       <Txt weight="semibold">{title}</Txt>
       {children}
     </View>
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   header: {
     backgroundColor: color.surface,
@@ -657,7 +652,7 @@ const s = StyleSheet.create({
     borderRadius: tokens.radius.search,
     backgroundColor: color.surface,
   },
-  input: { color: color.ink, padding: 0, minHeight: tokens.layout.grid * 3 },
+  input: { color: color.ink, padding: 0, minHeight: m.tx(24) },
   suggestions: {
     borderWidth: 1,
     borderColor: color.line,
@@ -665,10 +660,10 @@ const s = StyleSheet.create({
     backgroundColor: color.surface,
   },
   list: {},
-  listHead: { gap: 2, marginBottom: 8 },
+  listHead: { gap: m.sp(2), marginBottom: m.sm },
   empty: {
-    gap: 4,
-    padding: 24,
+    gap: m.xs,
+    padding: m.xl,
     borderRadius: tokens.radius.card,
     borderWidth: 1,
     borderColor: color.line,
@@ -676,4 +671,4 @@ const s = StyleSheet.create({
   },
   grow: { flex: 1 },
   full: { width: "100%" },
-});
+}));

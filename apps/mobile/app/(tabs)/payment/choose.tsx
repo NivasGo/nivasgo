@@ -2,13 +2,13 @@ import { myBookings, payBookingAmountByUpi, payOptions, problemCode } from "@niv
 import { errorMessage, formatPaise, type MessageKey } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Icon, IconTile } from "@/Icon";
 import { useLocale } from "@/locale";
 import { payBooking } from "@/pay";
 import { Note, Screen } from "@/screen";
 import { useSession } from "@/session";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens, useMetrics } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 import { reasonKey } from "@/upi";
 
@@ -18,6 +18,8 @@ type Opts = Awaited<ReturnType<typeof payOptions>>["data"];
 export default function Choose() {
   const { booking: ref } = useLocalSearchParams<{ booking: string }>();
   const { locale, tr } = useLocale();
+  const s = useS();
+  const m = useMetrics();
   const { withAuth } = useSession();
   const [bookingId, setBookingId] = useState<string | null>(null);
   const [place, setPlace] = useState("");
@@ -143,8 +145,8 @@ export default function Choose() {
                   })}
                 </Txt>
               )}
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <Icon name="check" size={18} tint={color.available} />
+              <View style={{ flexDirection: "row", alignItems: "center", gap: m.sp(6) }}>
+                <Icon name="check" size={m.tx(18)} tint={color.available} />
                 <Txt weight="semibold" tone="available">
                   {tr("upay.nofee")}
                 </Txt>
@@ -177,6 +179,8 @@ function Method({
   disabled: boolean;
   testID: string;
 }) {
+  const s = useS();
+  const m = useMetrics();
   return (
     <Pressable
       testID={testID}
@@ -186,7 +190,7 @@ function Method({
       onPress={onPress}
       style={({ pressed }) => [s.method, (pressed || disabled) && { opacity: 0.7 }]}
     >
-      <IconTile name={icon} size={44} />
+      <IconTile name={icon} size={m.tx(44)} />
       <View style={{ flex: 1 }}>
         <Txt weight="bold">{title}</Txt>
         <Txt size="small" tone="muted">
@@ -198,24 +202,24 @@ function Method({
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   card: {
     backgroundColor: color.surface,
     borderRadius: tokens.radius.card,
     borderWidth: 1,
     borderColor: color.line,
-    padding: 14,
-    gap: 4,
+    padding: m.sp(14),
+    gap: m.xs,
   },
   method: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
-    minHeight: 72,
+    gap: m.sp(14),
+    minHeight: m.tx(72),
     backgroundColor: color.surface,
     borderRadius: tokens.radius.card,
     borderWidth: 1,
     borderColor: color["line-input"],
-    padding: 14,
+    padding: m.sp(14),
   },
-});
+}));

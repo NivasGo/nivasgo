@@ -14,7 +14,8 @@ import { useLocale } from "@/locale";
 import { rupeesToPaise } from "@/money";
 import { useOffline } from "@/offline";
 import { useOwner } from "@/owner";
-import { Field, Note, QueueBanner, Screen, s } from "@/screen";
+import { Field, Note, QueueBanner, Screen, useScreenStyles } from "@/screen";
+import { useMetrics } from "@/theme";
 import { useSession } from "@/session";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
@@ -24,6 +25,8 @@ import { Button, Chip, StateView, Txt } from "@/ui";
  * my expenses and what happened to them (approved with the MB- reference, or rejected with the owner's reason).
  */
 export default function SubmitExpense() {
+  const s = useScreenStyles();
+  const m = useMetrics();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property } = useOwner();
@@ -184,7 +187,7 @@ export default function SubmitExpense() {
       {mine && mine.length === 0 && <StateView state="empty" message={tr("claims.mine.none")} />}
       {(mine ?? []).map((c) => (
         <View key={c.id} style={s.panel}>
-          <View style={{ flexDirection: "row", gap: 8 }}>
+          <View style={{ flexDirection: "row", gap: m.sm }}>
             <View style={{ flex: 1 }}>
               <Txt weight="semibold">{categoryText(locale, c.category_key, c.category_name)}</Txt>
               <Txt size="small" tone="muted">

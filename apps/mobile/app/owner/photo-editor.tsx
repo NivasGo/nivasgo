@@ -56,10 +56,10 @@ import {
   type Master,
 } from "@/photo-editor-core";
 import { clearPhotoDraft, getPhotoDraft } from "@/photo-pick";
-import { Note, s } from "@/screen";
+import { Note, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
 import { Slider } from "@/Slider";
-import { color, tokens } from "@/theme";
+import { color, tokens, useMetrics } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
 type Tab = "crop" | "adjust" | "tag";
@@ -89,6 +89,8 @@ export default function PhotoEditorScreen() {
 const BACK_ACTIONS = new Set(["GO_BACK", "POP", "POP_TO_TOP"]);
 
 function PhotoEditor() {
+  const s = useScreenStyles();
+  const mt = useMetrics();
   const { mode, start, from } = useLocalSearchParams<{
     mode?: string;
     start?: string;
@@ -284,7 +286,7 @@ function PhotoEditor() {
             {tr("pe.title")}
           </Txt>
         </View>
-        <View style={{ padding: 16 }}>
+        <View style={{ padding: mt.lg }}>
           <StateView
             state={failed ? "error" : "loading"}
             message={errorMessage(locale, "network_error")}
@@ -328,7 +330,11 @@ function PhotoEditor() {
         >
           <Txt size="h3">✕</Txt>
         </Pressable>
-        <Txt weight="bold" accessibilityRole="header" numberOfLines={1}>
+        <Txt
+          weight="bold"
+          accessibilityRole="header"
+          style={{ flexShrink: 1, textAlign: "center" }}
+        >
           {tr("pe.count", { n: at + 1, total: items.length })}
         </Txt>
         <Pressable
@@ -340,8 +346,8 @@ function PhotoEditor() {
           onPress={() => void save()}
           style={{
             minHeight: tokens.touchTarget,
-            minWidth: 72,
-            paddingHorizontal: 16,
+            minWidth: mt.tx(72),
+            paddingHorizontal: mt.lg,
             borderRadius: tokens.radius.chip,
             backgroundColor: color.ink,
             alignItems: "center",
@@ -355,14 +361,20 @@ function PhotoEditor() {
         </Pressable>
       </View>
 
-      <View style={{ backgroundColor: color.ink, alignItems: "center", paddingVertical: 12 }}>
+      <View style={{ backgroundColor: color.ink, alignItems: "center", paddingVertical: mt.md }}>
         {m && cur ? (
-          <Stage key={cur.key} m={m} edits={cur.edits} maxW={screenW - 32} onEdits={setEdits} />
+          <Stage
+            key={cur.key}
+            m={m}
+            edits={cur.edits}
+            maxW={screenW - 2 * mt.lg}
+            onEdits={setEdits}
+          />
         ) : (
           <View
             style={{
-              width: screenW - 32,
-              height: (screenW - 32) / PHOTO_RATIO,
+              width: screenW - 2 * mt.lg,
+              height: (screenW - 2 * mt.lg) / PHOTO_RATIO,
               justifyContent: "center",
             }}
           >
@@ -384,7 +396,7 @@ function PhotoEditor() {
         horizontal
         showsHorizontalScrollIndicator={false}
         style={{ flexGrow: 0 }}
-        contentContainerStyle={{ gap: 8, padding: 12 }}
+        contentContainerStyle={{ gap: mt.sm, padding: mt.md }}
       >
         {items.map((it, i) => (
           <Pressable
@@ -395,8 +407,8 @@ function PhotoEditor() {
             accessibilityState={{ selected: i === at }}
             onPress={() => setAt(i)}
             style={{
-              width: 64,
-              height: 48,
+              width: mt.tx(64),
+              height: mt.tx(48),
               borderRadius: tokens.radius.control,
               overflow: "hidden",
               borderWidth: 2,
@@ -416,8 +428,8 @@ function PhotoEditor() {
                   position: "absolute",
                   right: 0,
                   bottom: 0,
-                  width: 14,
-                  height: 14,
+                  width: mt.tx(14),
+                  height: mt.tx(14),
                   borderTopLeftRadius: 6,
                   backgroundColor: it.saved ? color.available : color.accent,
                 }}
@@ -429,7 +441,7 @@ function PhotoEditor() {
 
       <ScrollView
         style={{ flex: 1, borderTopWidth: 1, borderTopColor: color.line }}
-        contentContainerStyle={{ padding: 16, gap: 12 }}
+        contentContainerStyle={{ padding: mt.lg, gap: mt.md }}
         keyboardShouldPersistTaps="handled"
       >
         {notice?.kind === "waiting" && <Note>{tr("pe.waiting")}</Note>}
@@ -475,16 +487,16 @@ function PhotoEditor() {
               onPress={() => setTab(x.id)}
               style={{
                 flex: 1,
-                minHeight: 64,
+                minHeight: mt.tx(64),
                 alignItems: "center",
                 justifyContent: "center",
-                gap: 2,
+                gap: mt.sp(2),
               }}
             >
               <View
                 style={{
-                  width: 56,
-                  height: 30,
+                  width: mt.tx(56),
+                  height: mt.tx(30),
                   borderRadius: tokens.radius.chip,
                   alignItems: "center",
                   justifyContent: "center",
@@ -493,18 +505,18 @@ function PhotoEditor() {
               >
                 <Icon
                   name={x.icon}
-                  size={22}
+                  size={mt.tx(22)}
                   tint={on ? color["accent-text"] : color["ink-muted"]}
                 />
                 {warn && (
                   <View
                     style={{
                       position: "absolute",
-                      top: 2,
-                      right: 8,
-                      width: 10,
-                      height: 10,
-                      borderRadius: 5,
+                      top: mt.sp(2),
+                      right: mt.sm,
+                      width: mt.tx(10),
+                      height: mt.tx(10),
+                      borderRadius: mt.tx(10) / 2,
                       backgroundColor: color.warn,
                     }}
                   />
@@ -520,7 +532,12 @@ function PhotoEditor() {
 
       <Modal visible={asking} transparent animationType="fade" onRequestClose={keep}>
         <View
-          style={{ flex: 1, backgroundColor: color.scrim, justifyContent: "center", padding: 24 }}
+          style={{
+            flex: 1,
+            backgroundColor: color.scrim,
+            justifyContent: "center",
+            padding: mt.xl,
+          }}
         >
           <View
             testID="pe-discard"
@@ -528,8 +545,8 @@ function PhotoEditor() {
             style={{
               backgroundColor: color.surface,
               borderRadius: tokens.radius.panel,
-              padding: 20,
-              gap: 12,
+              padding: mt.sp(20),
+              gap: mt.md,
             }}
           >
             <Txt weight="semibold" accessibilityRole="header">
@@ -630,8 +647,8 @@ function Stage({
               left: `${k * 100}%`,
               top: 0,
               bottom: 0,
-              width: 1,
-              backgroundColor: color["on-ink-border"],
+              borderLeftWidth: 1,
+              borderLeftColor: color["on-ink-border"],
             }}
           />
         ))}
@@ -644,8 +661,8 @@ function Stage({
               top: `${k * 100}%`,
               left: 0,
               right: 0,
-              height: 1,
-              backgroundColor: color["on-ink-border"],
+              borderTopWidth: 1,
+              borderTopColor: color["on-ink-border"],
             }}
           />
         ))}
@@ -672,6 +689,8 @@ function Panel({
   isCover: boolean;
 }) {
   const { tr } = useLocale();
+  const s = useScreenStyles();
+  const mt = useMetrics();
   const e = item.edits;
   const work = workingSize(master, e.rotation, e.straighten);
   const crop = cropAt(work, e.zoom, e.cx, e.cy);
@@ -722,7 +741,7 @@ function Panel({
             style={{
               minHeight: tokens.touchTarget,
               justifyContent: "center",
-              paddingHorizontal: 12,
+              paddingHorizontal: mt.md,
             }}
           >
             <Txt weight="semibold" style={{ textDecorationLine: "underline" }}>
@@ -746,8 +765,8 @@ function Panel({
               borderWidth: 1,
               borderColor: color.warn,
               borderRadius: tokens.radius.control,
-              padding: 12,
-              gap: 6,
+              padding: mt.md,
+              gap: mt.sp(6),
             }}
           >
             {warnings.map((w) => (
@@ -819,7 +838,7 @@ function Panel({
             minHeight: tokens.touchTarget,
             borderRadius: tokens.radius.control,
             backgroundColor: color["accent-tint"],
-            paddingHorizontal: 16,
+            paddingHorizontal: mt.lg,
             justifyContent: "center",
           }}
         >

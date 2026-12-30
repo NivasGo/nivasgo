@@ -1,10 +1,10 @@
 import type { MessageKey } from "@nivasgo/i18n";
 import { useEffect, useState } from "react";
 import * as Linking from "expo-linking";
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { Pressable, Text, TextInput, View, type TextInputProps } from "react-native";
 import { FieldBox } from "@/Field";
 import { useLocale } from "@/locale";
-import { color, tokens, TEXT_SCALING, useMetrics, useType } from "@/theme";
+import { color, makeStyles, tokens, TEXT_SCALING, useMetrics, useType } from "@/theme";
 import { Txt } from "@/ui";
 
 /**
@@ -18,12 +18,14 @@ export function Field({
   ...input
 }: { label: MessageKey; prefix?: string; error?: MessageKey | null } & TextInputProps) {
   const { locale, tr } = useLocale();
+  const s = useS();
+  const m = useMetrics();
   const type = useType();
   const secure = input.secureTextEntry === true;
   const [shown, setShown] = useState(false);
   const [focused, setFocused] = useState(false);
   return (
-    <View style={{ gap: 4 }}>
+    <View style={{ gap: m.xs }}>
       <FieldBox
         label={tr(label)}
         focused={focused}
@@ -137,10 +139,11 @@ export function EmailInput(p: {
  */
 export function CodeInput(p: { value: string; onChange: (v: string) => void }) {
   const { tr } = useLocale();
+  const s = useS();
   const m = useMetrics();
   const [focused, setFocused] = useState(false);
   return (
-    <View style={{ gap: 6 }}>
+    <View style={{ gap: m.sp(6) }}>
       <Txt size="label">{tr("login.code")}</Txt>
       <View>
         <View style={s.boxes} importantForAccessibility="no-hide-descendants">
@@ -190,7 +193,7 @@ export function ResendCode(p: { sentAt: number; onResend: () => void; disabled?:
   const left = Math.max(0, 30 - Math.floor((now - p.sentAt) / 1000));
   if (left > 0) {
     return (
-      <View style={{ minHeight: 44, justifyContent: "center" }}>
+      <View style={{ minHeight: tokens.touchTarget, justifyContent: "center" }}>
         <Txt size="small" tone="muted">
           {tr("login.resendIn", { seconds: left })}
         </Txt>
@@ -199,7 +202,7 @@ export function ResendCode(p: { sentAt: number; onResend: () => void; disabled?:
   }
   return (
     <Pressable
-      style={{ minHeight: 44, justifyContent: "center" }}
+      style={{ minHeight: tokens.touchTarget, justifyContent: "center" }}
       onPress={p.onResend}
       disabled={p.disabled}
       accessibilityRole="button"
@@ -225,6 +228,8 @@ export function TermsSwitch(p: {
   error?: MessageKey | null;
 }) {
   const { locale, tr } = useLocale();
+  const s = useS();
+  const m = useMetrics();
   const type = useType();
   const sentence = tr("auth.consent", { terms: MARK_TERMS, privacy: MARK_PRIVACY });
   const open = (path: string) => () => void Linking.openURL(`${WEB_URL}${path}`);
@@ -242,7 +247,7 @@ export function TermsSwitch(p: {
   // Split the sentence at the two markers, whichever comes first in this language.
   const parts = sentence.split(new RegExp(`(${MARK_TERMS}|${MARK_PRIVACY})`));
   return (
-    <View style={{ gap: 4 }}>
+    <View style={{ gap: m.xs }}>
       <View style={s.termsRow}>
         <Pressable
           accessibilityRole="checkbox"
@@ -290,6 +295,7 @@ export function ChannelChoice(p: {
   onChange: (v: "phone" | "email") => void;
 }) {
   const { locale, tr } = useLocale();
+  const s = useS();
   const type = useType();
   return (
     <View style={s.tabs} accessibilityRole="radiogroup" accessibilityLabel={tr("auth.via")}>
@@ -315,8 +321,8 @@ export function ChannelChoice(p: {
   );
 }
 
-export const s = StyleSheet.create({
-  boxes: { flexDirection: "row", gap: 8 },
+const useS = makeStyles((m) => ({
+  boxes: { flexDirection: "row", gap: m.sm },
   box: {
     flex: 1,
     borderRadius: tokens.radius.field,
@@ -335,8 +341,8 @@ export const s = StyleSheet.create({
     opacity: 0.02,
     color: color.surface,
   },
-  valueRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  input: { flex: 1, color: color.ink, padding: 0, minHeight: tokens.layout.grid * 3 },
+  valueRow: { flexDirection: "row", alignItems: "center", gap: m.sm },
+  input: { flex: 1, color: color.ink, padding: 0, minHeight: m.tx(tokens.layout.grid * 3) },
   termsRow: { flexDirection: "row", alignItems: "center", minHeight: tokens.touchTarget },
   checkHit: {
     minWidth: tokens.touchTarget,
@@ -345,8 +351,8 @@ export const s = StyleSheet.create({
     justifyContent: "center",
   },
   check: {
-    width: tokens.layout.grid * 3,
-    height: tokens.layout.grid * 3,
+    width: m.tx(tokens.layout.grid * 3),
+    height: m.tx(tokens.layout.grid * 3),
     borderRadius: tokens.radius.control / 4,
     borderWidth: 2,
     borderColor: color["line-input"],
@@ -360,7 +366,7 @@ export const s = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  tabs: { flexDirection: "row", gap: 8, marginVertical: 4 },
+  tabs: { flexDirection: "row", gap: m.sm, marginVertical: m.xs },
   tab: {
     flex: 1,
     minHeight: tokens.touchTarget,
@@ -371,7 +377,7 @@ export const s = StyleSheet.create({
   },
   // Selected: ink fill with white text (docs/design/README.md: selected ink, others surface-subtle).
   tabSelected: { backgroundColor: color.ink },
-});
+}));
 
 /** Password (hidden). With `isNew`, a hint about length (never a blocking meter). */
 export function PasswordInput(p: {
@@ -380,8 +386,11 @@ export function PasswordInput(p: {
   label?: MessageKey;
   isNew?: boolean;
   error?: MessageKey | null;
+  /** The keyboard's Go key does this (log in): the button can sit under the keyboard on a small phone. */
+  onSubmit?: () => void;
 }) {
   const { tr } = useLocale();
+  const m = useMetrics();
   const hint: MessageKey = !p.value
     ? "password.rules"
     : p.value.length < 8
@@ -390,7 +399,7 @@ export function PasswordInput(p: {
         ? "password.hintLonger"
         : "password.hintGood";
   return (
-    <View style={{ gap: 4 }}>
+    <View style={{ gap: m.xs }}>
       <Field
         error={p.error}
         label={p.label ?? "password"}
@@ -402,6 +411,8 @@ export function PasswordInput(p: {
         maxLength={128}
         value={p.value}
         onChangeText={p.onChange}
+        returnKeyType={p.onSubmit ? "go" : undefined}
+        onSubmitEditing={p.onSubmit}
       />
       {p.isNew && (
         <Txt size="small" tone="muted">

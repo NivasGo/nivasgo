@@ -15,10 +15,10 @@ import { useCallback, useState } from "react";
 import { View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { useLocale } from "@/locale";
-import { Note, s } from "@/screen";
+import { Note, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
 import { Sheet } from "@/Sheet";
-import { color } from "@/theme";
+import { color, useMetrics } from "@/theme";
 import { Button, Chip, Txt } from "@/ui";
 
 /**
@@ -40,6 +40,8 @@ export function ResidentInvite({
 }) {
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
+  const s = useScreenStyles();
+  const m = useMetrics();
   const [state, setState] = useState<InviteState | null>(null);
   const [link, setLink] = useState<InviteCreated | null>(null);
   const [lang, setLang] = useState<Locale>(locale);
@@ -163,11 +165,11 @@ export function ResidentInvite({
             <View
               accessible
               accessibilityLabel={tr("invite.qrAlt")}
-              style={{ alignItems: "center", padding: 12, backgroundColor: color.surface }}
+              style={{ alignItems: "center", padding: m.md, backgroundColor: color.surface }}
             >
               <QRCode
                 value={link.url}
-                size={200}
+                size={m.tx(200)}
                 backgroundColor={color.surface}
                 color={color.ink}
               />

@@ -6,6 +6,7 @@ import { PasswordInput } from "@/auth-fields";
 import { useReauth } from "@/ConfirmItsYou";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
+import { useMetrics } from "@/theme";
 import { Button, Txt } from "@/ui";
 
 /**
@@ -15,6 +16,7 @@ import { Button, Txt } from "@/ui";
  */
 export function PasswordSettings() {
   const { locale, tr } = useLocale();
+  const m = useMetrics();
   const session = useSession();
   const reauth = useReauth();
   const hasPassword = !!session.user?.has_password;
@@ -41,7 +43,7 @@ export function PasswordSettings() {
   };
 
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: m.sm }}>
       <Txt size="h3" weight="bold" accessibilityRole="header">
         {tr("password")}
       </Txt>

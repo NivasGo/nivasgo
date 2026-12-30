@@ -10,10 +10,10 @@ import {
 } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { fadeEdges } from "@/layout-core";
-import { color, tokens } from "@/theme";
+import { color, useMetrics } from "@/theme";
 
-/** Width of the fade hint at a row's edge: a grid step and a half. */
-const FADE = tokens.layout.grid * 4;
+/** Width of the fade hint at a row's edge: four grid steps (32dp at 360dp). */
+const FADE = 32;
 
 /**
  * A row that scrolls sideways when it doesn't fit (chips, filters): nothing is wrapped away or cut off, and a fade
@@ -22,7 +22,7 @@ const FADE = tokens.layout.grid * 4;
 export function SideScroll({
   children,
   bg = color.surface,
-  gap = tokens.layout.grid,
+  gap,
   contentStyle,
   testID,
   accessibilityLabel,
@@ -34,6 +34,7 @@ export function SideScroll({
   testID?: string;
   accessibilityLabel?: string;
 }) {
+  const m = useMetrics();
   const [x, setX] = useState(0);
   const [content, setContent] = useState(0);
   const [view, setView] = useState(0);
@@ -53,7 +54,7 @@ export function SideScroll({
         onScroll={onScroll}
         scrollEventThrottle={32}
         onContentSizeChange={(w) => setContent(w)}
-        contentContainerStyle={[{ alignItems: "center", gap }, contentStyle]}
+        contentContainerStyle={[{ alignItems: "center", gap: gap ?? m.sm }, contentStyle]}
       >
         {children}
       </ScrollView>
@@ -64,6 +65,7 @@ export function SideScroll({
 }
 
 function Fade({ side, bg }: { side: "start" | "end"; bg: string }) {
+  const m = useMetrics();
   return (
     <View
       pointerEvents="none"
@@ -71,7 +73,7 @@ function Fade({ side, bg }: { side: "start" | "end"; bg: string }) {
         position: "absolute",
         top: 0,
         bottom: 0,
-        width: FADE,
+        width: m.sp(FADE),
         [side === "end" ? "right" : "left"]: 0,
       }}
     >

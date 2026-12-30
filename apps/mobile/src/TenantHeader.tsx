@@ -1,12 +1,12 @@
 import { router, usePathname } from "expo-router";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Pressable, useWindowDimensions, View } from "react-native";
 import { NARROW_WIDTH } from "@/layout-core";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CitySelector } from "@/CitySelector";
 import { LanguageSelector } from "@/LanguageSelector";
 import { Logo } from "@/Logo";
 import { useLocale } from "@/locale";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens, useMetrics } from "@/theme";
 
 /**
  * The header of every tenant screen (the five tabs, log in, sign up, Forgot password): the NivasGo logo (back
@@ -18,6 +18,8 @@ export function TenantHeader() {
   const { top } = useSafeAreaInsets();
   const onHome = usePathname() === "/";
   const { width } = useWindowDimensions();
+  const st = useSt();
+  const m = useMetrics();
   return (
     <View style={[st.bar, { paddingTop: top }]} testID="tenant-header">
       <Pressable
@@ -27,7 +29,7 @@ export function TenantHeader() {
         style={st.logo}
         testID="header-logo"
       >
-        <Logo height={onHome && width < NARROW_WIDTH ? 20 : undefined} />
+        <Logo height={m.tx(onHome && width < NARROW_WIDTH ? 20 : 26)} />
       </Pressable>
       {onHome ? (
         <View style={st.right}>
@@ -42,15 +44,15 @@ export function TenantHeader() {
   );
 }
 
-const st = StyleSheet.create({
+const useSt = makeStyles((m) => ({
   bar: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: tokens.layout.grid,
-    paddingHorizontal: tokens.layout.gutterMobile,
-    paddingBottom: tokens.layout.grid / 2,
+    gap: m.sm,
+    paddingHorizontal: m.gutter,
+    paddingBottom: m.xs,
     backgroundColor: color.surface,
     borderBottomWidth: 1,
     borderBottomColor: color.line,
@@ -60,7 +62,7 @@ const st = StyleSheet.create({
     marginLeft: "auto",
     flexDirection: "row",
     alignItems: "center",
-    gap: tokens.layout.grid / 2,
+    gap: m.xs,
   },
   logo: { flexShrink: 0, minHeight: tokens.touchTarget, justifyContent: "center" },
-});
+}));

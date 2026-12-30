@@ -1,14 +1,15 @@
 import { errorMessage } from "@nivasgo/i18n";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens } from "@/theme";
 import { Txt } from "@/ui";
 
 /** "Resend link": a new verify link to the signed-in account's email (docs/adr/0036 §5). */
 export function ResendLink() {
   const { locale, tr } = useLocale();
+  const s = useS();
   const { resendVerifyLink } = useSession();
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -43,6 +44,7 @@ export function ResendLink() {
 /** Signed in with an email that isn't verified yet: what waits on it, and Resend link. */
 export function VerifyEmailBanner({ owner = false }: { owner?: boolean }) {
   const { tr } = useLocale();
+  const s = useS();
   const { user } = useSession();
   if (!user?.email || user.email_verified) return null;
   return (
@@ -56,13 +58,13 @@ export function VerifyEmailBanner({ owner = false }: { owner?: boolean }) {
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   banner: {
     backgroundColor: color["warn-bg"],
     borderRadius: tokens.radius.card,
-    padding: 16,
-    gap: 6,
+    padding: m.lg,
+    gap: m.sp(6),
   },
-  resend: { gap: 4 },
-  link: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
-});
+  resend: { gap: m.xs },
+  link: { minHeight: tokens.touchTarget, justifyContent: "center", alignSelf: "flex-start" },
+}));

@@ -6,6 +6,7 @@ import { View } from "react-native";
 import { CodeInput, Field } from "@/auth-fields";
 import { useLocale } from "@/locale";
 import { useSession } from "@/session";
+import { useMetrics } from "@/theme";
 import { Button, Txt } from "@/ui";
 
 /**
@@ -15,6 +16,7 @@ import { Button, Txt } from "@/ui";
  */
 export function AuthenticatorSettings() {
   const { locale, tr } = useLocale();
+  const m = useMetrics();
   const session = useSession();
   const mfa = session.user?.mfa;
   const [enrolment, setEnrolment] = useState<{ uri: string; secret: string } | null>(null);
@@ -66,7 +68,7 @@ export function AuthenticatorSettings() {
     });
 
   return (
-    <View style={{ gap: 8 }} testID="authenticator">
+    <View style={{ gap: m.sm }} testID="authenticator">
       <Txt size="h3" weight="bold" accessibilityRole="header">
         {tr("account.mfa.title")}
       </Txt>
@@ -154,6 +156,7 @@ export function AuthenticatorSettings() {
 /** Owner mode after logging in, for people who added an authenticator app: its code (or a recovery code). */
 export function VerifyAuthenticator() {
   const { locale, tr } = useLocale();
+  const m = useMetrics();
   const session = useSession();
   const [recovery, setRecovery] = useState(false);
   const [code, setCode] = useState("");
@@ -172,7 +175,7 @@ export function VerifyAuthenticator() {
   };
 
   return (
-    <View style={{ gap: 12 }}>
+    <View style={{ gap: m.md }}>
       <Txt size="h3" weight="bold" accessibilityRole="header">
         {tr("mfa.verifyTitle")}
       </Txt>

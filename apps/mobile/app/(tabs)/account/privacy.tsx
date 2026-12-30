@@ -11,7 +11,7 @@ import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 import { useReauth } from "@/ConfirmItsYou";
 import { useLocale } from "@/locale";
-import { Field, Note, Screen, s } from "@/screen";
+import { Field, Note, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
 import { Button, Txt } from "@/ui";
 
@@ -21,6 +21,7 @@ import { Button, Txt } from "@/ui";
  */
 export default function Privacy() {
   const { locale, tr } = useLocale();
+  const s = useScreenStyles();
   const { withAuth } = useSession();
   const reauth = useReauth();
   const [requests, setRequests] = useState<DataRequest[]>([]);

@@ -6,8 +6,9 @@ import { View } from "react-native";
 import { PropertyLine } from "@/PropertyLine";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
-import { Row, Screen, s } from "@/screen";
+import { Row, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
+import { useMetrics } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
 /**
@@ -18,6 +19,8 @@ export default function OwnerMoney() {
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property, role } = useOwner();
+  const s = useScreenStyles();
+  const m = useMetrics();
   const [sum, setSum] = useState<BookSummary | null>(null);
   const [pending, setPending] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,7 +50,7 @@ export default function OwnerMoney() {
       right={<PropertyLine compact />}
       onRefresh={load}
     >
-      <View style={{ flexDirection: "row", gap: 8 }}>
+      <View style={{ flexDirection: "row", gap: m.sm }}>
         <Button
           label={tr("today.short.recordRent")}
           kind="brand"

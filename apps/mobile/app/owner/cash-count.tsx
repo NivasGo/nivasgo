@@ -14,7 +14,8 @@ import { dayText, differenceText } from "@/book";
 import { useLocale } from "@/locale";
 import { rupeesToPaise } from "@/money";
 import { useOwner } from "@/owner";
-import { Field, Note, Screen, s } from "@/screen";
+import { Field, Note, Screen, useScreenStyles } from "@/screen";
+import { useMetrics } from "@/theme";
 import { useSession } from "@/session";
 import { Button, StateView, Txt } from "@/ui";
 
@@ -23,6 +24,8 @@ import { Button, StateView, Txt } from "@/ui";
  * shown, never corrected. Needs the network (the expected figure is the book's at that moment).
  */
 export default function CashCountScreen() {
+  const s = useScreenStyles();
+  const m = useMetrics();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property } = useOwner();
@@ -117,7 +120,7 @@ export default function CashCountScreen() {
           <Txt weight="semibold">{tr("book.counts.title")}</Txt>
           {counts.length === 0 && <Txt tone="muted">{tr("book.counts.none")}</Txt>}
           {counts.slice(0, 10).map((c) => (
-            <View key={c.id} style={{ paddingVertical: 4 }}>
+            <View key={c.id} style={{ paddingVertical: m.xs }}>
               <Txt>
                 {tr("book.counts.line", {
                   date: dayText(locale, c.counted_on),

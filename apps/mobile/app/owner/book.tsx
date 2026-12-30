@@ -6,7 +6,8 @@ import { View } from "react-native";
 import { categoryText, dayText, differenceText, signed } from "@/book";
 import { useLocale } from "@/locale";
 import { canSeeResidents, useOwner } from "@/owner";
-import { QueueBanner, Row, Screen, s } from "@/screen";
+import { QueueBanner, Row, Screen, useScreenStyles } from "@/screen";
+import { useMetrics } from "@/theme";
 import { useSession } from "@/session";
 import { Button, StateView, Txt } from "@/ui";
 
@@ -16,6 +17,8 @@ import { Button, StateView, Txt } from "@/ui";
  * month (rent from the ledger included, never copied). Reversals, categories and reports are on the web.
  */
 export default function Book() {
+  const s = useScreenStyles();
+  const m = useMetrics();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property, role } = useOwner();
@@ -76,7 +79,7 @@ export default function Book() {
       {sum && (
         <View style={s.panel}>
           <View style={s.rowWrap}>
-            <View style={{ flex: 1, minWidth: 140 }}>
+            <View style={{ flex: 1, minWidth: m.tx(140) }}>
               <Txt size="small" tone="muted">
                 {tr("book.cash")}
               </Txt>
@@ -84,7 +87,7 @@ export default function Book() {
                 {formatPaise(sum.cash.balance_paise)}
               </Txt>
             </View>
-            <View style={{ flex: 1, minWidth: 140 }}>
+            <View style={{ flex: 1, minWidth: m.tx(140) }}>
               <Txt size="small" tone="muted">
                 {tr("book.bank")}
               </Txt>
@@ -162,7 +165,7 @@ export default function Book() {
           {rows.map((r) => (
             <View
               key={`${r.source}:${r.source_id}`}
-              style={{ flexDirection: "row", gap: 8, paddingVertical: 6 }}
+              style={{ flexDirection: "row", gap: m.sm, paddingVertical: m.sp(6) }}
             >
               <View style={{ flex: 1 }}>
                 <Txt>{categoryText(locale, r.category_key, r.category_name)}</Txt>

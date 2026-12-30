@@ -7,7 +7,7 @@ import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
 import { hasUncheckedCrops } from "@/photo-editor-core";
 import { pickPhotos, setPhotoDraft } from "@/photo-pick";
-import { Note, Screen, s } from "@/screen";
+import { Note, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
 import { color, tokens } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
@@ -26,6 +26,7 @@ export function photoStatus(photo: Photo, tr: ReturnType<typeof useLocale>["tr"]
  * the "Check crops" entry while some automatic crops are unchecked, and an Edit button on each photo.
  */
 export default function OwnerPhotos() {
+  const s = useScreenStyles();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property } = useOwner();

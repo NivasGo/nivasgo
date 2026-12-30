@@ -9,7 +9,7 @@ import { useLocale } from "@/locale";
 import { rupeesToPaise } from "@/money";
 import { useOffline } from "@/offline";
 import { useOwner } from "@/owner";
-import { Field, Note, QueueBanner, Screen, s } from "@/screen";
+import { Field, Note, QueueBanner, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
@@ -22,6 +22,7 @@ type Method = (typeof METHODS)[number];
  * with its Idempotency-Key, when the network is back. Categories need one load while online.
  */
 export default function BookAdd() {
+  const s = useScreenStyles();
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property } = useOwner();

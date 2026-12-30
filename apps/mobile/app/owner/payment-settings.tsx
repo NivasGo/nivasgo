@@ -26,9 +26,9 @@ import { Linking, Pressable, View } from "react-native";
 import { useReauth } from "@/ConfirmItsYou";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
-import { Field, Note, Screen, s } from "@/screen";
+import { Field, Note, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
-import { color } from "@/theme";
+import { color, tokens, useMetrics } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
 type Purpose = "booking_amount" | "rent" | "deposit";
@@ -45,6 +45,8 @@ export default function OwnerPaymentSettings() {
   const { withAuth, mobileLogin } = useSession();
   const { role, properties } = useOwner();
   const reauth = useReauth();
+  const s = useScreenStyles();
+  const m = useMetrics();
   const [data, setData] = useState<PaymentSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -153,7 +155,7 @@ export default function OwnerPaymentSettings() {
                 .filter((u) => u.status !== "active")
                 .sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
               return (
-                <View key={scope ?? "all"} style={{ gap: 6 }}>
+                <View key={scope ?? "all"} style={{ gap: m.sp(6) }}>
                   {scope ? <Txt weight="bold">{propertyName(scope)}</Txt> : null}
                   {active ? (
                     <View>
@@ -224,7 +226,7 @@ export default function OwnerPaymentSettings() {
               />
             )}
             {adding && (
-              <View style={{ gap: 10 }} testID="add-upi-form">
+              <View style={{ gap: m.sp(10) }} testID="add-upi-form">
                 <Txt weight="bold" accessibilityRole="header">
                   {tr("uo.add.title")}
                 </Txt>
@@ -253,7 +255,7 @@ export default function OwnerPaymentSettings() {
                 ) : (
                   <>
                     {adding.choose && (
-                      <View style={{ gap: 4 }}>
+                      <View style={{ gap: m.xs }}>
                         <Txt size="small" weight="medium" tone="secondary">
                           {tr("uo.add.for")}
                         </Txt>
@@ -323,7 +325,7 @@ export default function OwnerPaymentSettings() {
             </Txt>
             {data.online_change && (
               <View
-                style={[s.note, { backgroundColor: color["warn-bg"], gap: 8 }]}
+                style={[s.note, { backgroundColor: color["warn-bg"], gap: m.sm }]}
                 testID="ps-online-change"
               >
                 <Txt weight="bold" tone="warn">
@@ -401,7 +403,7 @@ export default function OwnerPaymentSettings() {
                   ? null
                   : note(ty.online, ty.online_enabled);
               return (
-                <View key={ty.purpose} style={{ gap: 6 }}>
+                <View key={ty.purpose} style={{ gap: m.sp(6) }}>
                   <Txt weight="semibold">{tr(`uo.purpose.${ty.purpose}` as MessageKey)}</Txt>
                   <Toggle
                     label={tr("uo.ps.byUpi")}
@@ -571,6 +573,7 @@ function Toggle({
   onPress: () => void;
 }) {
   const { tr } = useLocale();
+  const m = useMetrics();
   return (
     <View>
       <Pressable
@@ -579,11 +582,11 @@ function Toggle({
         disabled={disabled}
         onPress={onPress}
         style={{
-          minHeight: 44,
+          minHeight: tokens.touchTarget,
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 12,
+          gap: m.md,
           opacity: disabled && !paused ? 0.6 : 1, // paused stays full strength (contrast)
         }}
       >

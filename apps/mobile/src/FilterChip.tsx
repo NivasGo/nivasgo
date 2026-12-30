@@ -1,14 +1,15 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { useMetrics, color, tokens } from "@/theme";
+import { makeStyles, useMetrics, color, tokens } from "@/theme";
 import { Txt } from "@/ui";
 
 /** A small down chevron: only on chips that open a sheet. */
 export function Chevron({ tint = color.ink, open = false }: { tint?: string; open?: boolean }) {
+  const m = useMetrics();
   return (
     <Svg
-      width={tokens.layout.grid * 1.5}
-      height={tokens.layout.grid * 1.5}
+      width={m.tx(12)}
+      height={m.tx(12)}
       viewBox="0 0 24 24"
       fill="none"
       stroke={tint}
@@ -63,6 +64,7 @@ export function FilterChip({
   wrap?: boolean;
 }) {
   const m = useMetrics();
+  const s = useS();
   const on = (count ?? 0) > 0 || !!selected;
   const tint = on ? color.surface : color.ink;
   const slop = Math.max(0, (tokens.touchTarget - m.chip) / 2);
@@ -78,8 +80,8 @@ export function FilterChip({
       hitSlop={{
         top: slop,
         bottom: slop,
-        left: tokens.layout.grid / 2,
-        right: tokens.layout.grid / 2,
+        left: m.xs,
+        right: m.xs,
       }}
       style={[
         s.chip,
@@ -110,7 +112,7 @@ export function FilterChip({
   );
 }
 
-const s = StyleSheet.create({
+const useS = makeStyles((m) => ({
   chip: {
     borderRadius: tokens.radius.chip,
     borderWidth: 1,
@@ -121,7 +123,7 @@ const s = StyleSheet.create({
   },
   secondary: { borderColor: "transparent", backgroundColor: color["surface-subtle"] },
   on: { backgroundColor: color.ink, borderColor: color.ink },
-  row: { flexDirection: "row", alignItems: "center", gap: 6 },
-  wrap: { maxWidth: "100%", paddingVertical: 6 },
+  row: { flexDirection: "row", alignItems: "center", gap: m.sp(6) },
+  wrap: { maxWidth: "100%", paddingVertical: m.sp(6) },
   wrapText: { flexShrink: 1 },
-});
+}));

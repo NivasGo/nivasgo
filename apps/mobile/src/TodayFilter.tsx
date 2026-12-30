@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { Sheet } from "@/Sheet";
 import { Row } from "@/screen";
-import { color, tokens } from "@/theme";
+import { color, tokens, useMetrics } from "@/theme";
 import { Txt } from "@/ui";
 
 /**
@@ -24,6 +24,7 @@ export function TodayFilter({
   onPick: (id: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const m = useMetrics();
   const name = properties.find((p) => p.id === current)?.name ?? allLabel;
   const pick = (id: string) => {
     onPick(id);
@@ -41,14 +42,19 @@ export function TodayFilter({
           flexDirection: "row",
           alignItems: "center",
           alignSelf: "flex-start",
-          gap: 8,
+          gap: m.sm,
           maxWidth: "100%",
-          paddingHorizontal: 12,
+          paddingHorizontal: m.md,
           borderRadius: tokens.radius.control,
           backgroundColor: color["surface-subtle"],
         }}
       >
-        <Txt weight="semibold" numberOfLines={1} style={{ flexShrink: 1 }}>
+        {/* A property name (typed by its owner) may end in "…"; "All properties" is shown in full. */}
+        <Txt
+          weight="semibold"
+          numberOfLines={current === "all" ? undefined : 1}
+          style={{ flexShrink: 1 }}
+        >
           {name}
         </Txt>
         <Txt weight="semibold" style={{ color: color.ink }}>

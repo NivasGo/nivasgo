@@ -1,10 +1,10 @@
 import { localeNames, locales } from "@nivasgo/i18n";
 import { useState } from "react";
-import { Pressable, StyleSheet } from "react-native";
+import { Pressable } from "react-native";
 import { Icon } from "@/Icon";
 import { useLocale } from "@/locale";
 import { Option, Sheet } from "@/Sheet";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens, useMetrics } from "@/theme";
 import { Txt } from "@/ui";
 
 /**
@@ -20,6 +20,8 @@ export function LanguageSelector({
   compact?: boolean;
 }) {
   const { locale, setLocale, tr } = useLocale();
+  const st = useSt();
+  const m = useMetrics();
   const [open, setOpen] = useState(false);
   const ink = onDark ? color.surface : color.ink;
   return (
@@ -35,11 +37,11 @@ export function LanguageSelector({
         ]}
         testID="language-selector"
       >
-        <Icon name="globe" size={18} tint={ink} />
-        <Txt size="small" weight="medium" numberOfLines={1} style={{ color: ink, flexShrink: 1 }}>
+        <Icon name="globe" size={m.tx(18)} tint={ink} />
+        <Txt size="small" weight="medium" style={{ color: ink, flexShrink: 1 }}>
           {localeNames[locale]}
         </Txt>
-        {!compact && <Icon name="chevron-down" size={16} tint={ink} />}
+        {!compact && <Icon name="chevron-down" size={m.tx(16)} tint={ink} />}
       </Pressable>
       <Sheet open={open} onClose={() => setOpen(false)} title={tr("language.switch")}>
         {locales.map((l) => (
@@ -59,17 +61,17 @@ export function LanguageSelector({
   );
 }
 
-const st = StyleSheet.create({
-  pillCompact: { maxWidth: undefined, flexShrink: 0, paddingHorizontal: 8, gap: 4 },
+const useSt = makeStyles((m) => ({
+  pillCompact: { maxWidth: undefined, flexShrink: 0, paddingHorizontal: m.sm, gap: m.xs },
   pill: {
     minHeight: tokens.touchTarget,
     maxWidth: "60%",
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
+    gap: m.sp(6),
+    paddingHorizontal: m.md,
     borderRadius: tokens.radius.chip,
     borderWidth: 1,
     borderColor: color["line-input"],
   },
-});
+}));

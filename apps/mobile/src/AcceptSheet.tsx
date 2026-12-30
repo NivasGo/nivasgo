@@ -6,12 +6,12 @@ import {
 } from "@nivasgo/api-client";
 import { errorMessage, formatDayMonth, formatPaise, type MessageKey } from "@nivasgo/i18n";
 import { useEffect, useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { roomTypeText } from "@/listing-text";
 import { useLocale } from "@/locale";
 import { Sheet } from "@/Sheet";
 import { useSession } from "@/session";
-import { color, tokens } from "@/theme";
+import { color, makeStyles, tokens } from "@/theme";
 import { UNDO_MS, useToast } from "@/Toast";
 import { Button, Txt } from "@/ui";
 
@@ -54,6 +54,7 @@ export function AcceptButton({
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const toast = useToast();
+  const s = useS();
   const [open, setOpen] = useState(false);
   const [beds, setBeds] = useState<CandidateBed[] | null>(null);
   const [bed, setBed] = useState<string | undefined>();
@@ -163,7 +164,7 @@ export function AcceptButton({
         title={tr("accept.title")}
         testID="accept-sheet"
         footer={
-          <View style={{ gap: 8 }}>
+          <View style={s.footer}>
             {error && <Txt tone="danger">{error}</Txt>}
             <Button
               label={tr("owner.acceptHold", { bed: chosen ? bedName(chosen) : "" }).trim()}
@@ -174,12 +175,12 @@ export function AcceptButton({
           </View>
         }
       >
-        <View style={{ gap: 6 }}>
+        <View style={s.rows}>
           {rows
             .filter(([, v]) => v)
             .map(([k, v]) => (
-              <View key={k} style={{ flexDirection: "row", gap: 12 }}>
-                <Txt tone="muted" style={{ minWidth: 96 }}>
+              <View key={k} style={s.row}>
+                <Txt tone="muted" style={s.rowKey}>
                   {tr(k)}
                 </Txt>
                 <Txt weight={k === "accept.who" ? "semibold" : "regular"} style={{ flex: 1 }}>
@@ -229,21 +230,25 @@ export function AcceptButton({
   );
 }
 
-const s = StyleSheet.create({
-  beds: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+const useS = makeStyles((m) => ({
+  footer: { gap: m.sm },
+  rows: { gap: m.sp(6) },
+  row: { flexDirection: "row", gap: m.md },
+  rowKey: { minWidth: m.tx(96) },
+  beds: { flexDirection: "row", flexWrap: "wrap", gap: m.sm },
   bed: {
-    minHeight: 44,
+    minHeight: m.tx(tokens.touchTarget),
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 14,
+    gap: m.sp(6),
+    paddingHorizontal: m.sp(14),
     borderRadius: tokens.radius.chip,
     backgroundColor: color["surface-subtle"],
   },
   bedOn: { backgroundColor: color.ink },
   info: {
-    padding: 12,
+    padding: m.md,
     borderRadius: tokens.radius.card,
     backgroundColor: color["surface-subtle"],
   },
-});
+}));

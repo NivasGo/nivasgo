@@ -14,7 +14,8 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { useLocale } from "@/locale";
-import { Field, Note, Row, Screen, s } from "@/screen";
+import { Field, Note, Row, Screen, useScreenStyles } from "@/screen";
+import { useMetrics } from "@/theme";
 import { useSession } from "@/session";
 import { Button, Chip, StateView, Txt } from "@/ui";
 
@@ -39,6 +40,8 @@ const codeOf = (e: unknown) => (e as { code?: string } | undefined)?.code ?? "ne
  */
 export default function MyComplaintsScreen() {
   const { locale, tr } = useLocale();
+  const s = useScreenStyles();
+  const m = useMetrics();
   const { withAuth } = useSession();
   const [data, setData] = useState<MyComplaints | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -162,7 +165,7 @@ export default function MyComplaintsScreen() {
           <Txt>{open.description}</Txt>
           <Txt weight="semibold">{tr("cp.timeline")}</Txt>
           {(open.events ?? []).map((e, i) => (
-            <View key={i} style={{ gap: 2 }}>
+            <View key={i} style={{ gap: m.sp(2) }}>
               <Txt weight="medium">{tr(`cp.status.${e.status}`)}</Txt>
               <Txt size="small" tone="muted">
                 {e.by_role === "resident" ? tr("cp.by.resident") : tr(`cp.by.${e.by_role}`)} ·{" "}

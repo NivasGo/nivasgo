@@ -72,7 +72,10 @@ The tests in `packages/ui-tokens/test` check every text pairing for 4.5:1 and in
   letter-spacing -0.01em. Telugu headings: web Baloo Tammudu 2 (same weights); app Hind Guntur SemiBold/Bold, because
   Android drops the virama (్) when drawing Baloo Tammudu 2 ("లాగిన" for "లాగిన్"). Only fonts checked on the
   emulator may draw Telugu in the app (`ANDROID_TELUGU_FONTS`, apps/mobile/src/type-core.ts).
-- **Body and UI:** Hind 400/500/600 (700 only for `<strong>`). Telugu body: Hind Guntur (line height 1.6).
+- **Body and UI:** Hind 400/500/600 (700 only for `<strong>`). Telugu body: Hind Guntur (line height 1.6 on the web).
+  App: a Telugu or Hindi line is never shorter than the font's own line (Hind Guntur 1.888, Noto Sans Devanagari
+  1.304; `FONT_LINE` in apps/mobile/src/type-core.ts), on iOS and Android, for every role, text centred on Android:
+  a shorter line cut the vowel signs off (iOS; Android drew బాకీ as బాకి and ఫోటోలు as ఫోటొలు).
 - **Hindi** (headings and body): Noto Sans Devanagari, 400-700 (line height 1.6; headings 1.35). Web: one variable
   file that downloads only when a page has Devanagari text; app: static files per weight. Draft, needs native review.
 - Families are tokens (`fontFamily` in `packages/ui-tokens/src/tokens.json` → `font-heading`, `font-body`;

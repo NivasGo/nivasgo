@@ -8,13 +8,13 @@ import {
 import { formatDate, formatPaise, moveInQuickPicks, type MessageKey } from "@nivasgo/i18n";
 import { router } from "expo-router";
 import { useState } from "react";
+import type { LayoutChangeEvent } from "react-native";
 import {
   Image,
   ImageBackground,
   Pressable,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -23,7 +23,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { SideScroll } from "@/SideScroll";
 import { Calendar } from "@/DatePicker";
 import { FilterChip } from "@/FilterChip";
-import { pagePadding, SHORT_HEIGHT } from "@/layout-core";
+import { SHORT_HEIGHT, tileColumns } from "@/layout-core";
 import { SearchBar, SearchSegment } from "@/SearchBar";
 import { FooterLinks } from "@/FooterLinks";
 import { Icon, type IconName } from "@/Icon";
@@ -33,7 +33,7 @@ import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
 import { BUDGETS, istDatePlus, KINDS, toParams, type Kind } from "@/search-core";
 import { Option, RangeChips, Segmented, Sheet } from "@/Sheet";
-import { color, tokens, useMetrics } from "@/theme";
+import { color, makeStyles, tokens, useMetrics } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
 // docs/design/photos through app/photos.py (apps/api/scripts/site_photos.py). No people.
@@ -64,6 +64,8 @@ export default function Home() {
   // A short phone (360x640) gets a smaller headline, so the Search button is on the first screen in every language.
   const short = useWindowDimensions().height < SHORT_HEIGHT;
   const { locale, tr } = useLocale();
+  const s = useS();
+  const m = useMetrics();
   const { city } = useCity();
   const localities = useApi(
     () => listLocalities({ client: publicApi, path: { city } }),
@@ -105,7 +107,7 @@ export default function Home() {
   return (
     <SafeAreaView style={s.screen} edges={["left", "right"]}>
       <ScrollView
-        contentContainerStyle={{ paddingBottom: 40 }}
+        contentContainerStyle={{ paddingBottom: m.sp(40) }}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
@@ -122,7 +124,7 @@ export default function Home() {
           <View style={s.bandShade} />
           <View style={s.bandBody}>
             <View style={s.row}>
-              <Icon name="shield" size={16} tint={color["accent-on-photo"]} />
+              <Icon name="shield" size={m.tx(16)} tint={color["accent-on-photo"]} />
               <Txt
                 size="small"
                 weight="semibold"
@@ -143,21 +145,7 @@ export default function Home() {
 
         <HomeSearch go={go} />
 
-        <View style={s.trust} accessibilityLabel={tr("trust.label")}>
-          {TRUST.map((x) => (
-            <View key={x.title} style={s.trustItem}>
-              <View style={s.iconBox}>
-                <Icon name={x.icon} size={22} tint={color.accent} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Txt weight="semibold">{tr(x.title)}</Txt>
-                <Txt size="small" tone="muted">
-                  {tr(x.text)}
-                </Txt>
-              </View>
-            </View>
-          ))}
-        </View>
+        <TrustTiles />
 
         {panels.loading && !panels.data ? (
           <StateView state="loading" />
@@ -186,7 +174,7 @@ export default function Home() {
                 style={s.shortcut}
               >
                 <View style={[s.iconBox, { backgroundColor: color["surface-subtle"] }]}>
-                  <Icon name={sc.icon} size={22} />
+                  <Icon name={sc.icon} size={m.tx(22)} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Txt weight="semibold">{placeName(locale, sc)}</Txt>
@@ -236,8 +224,8 @@ export default function Home() {
 function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
   const { locale, tr } = useLocale();
   const m = useMetrics();
-  const { width } = useWindowDimensions();
-  const pad = pagePadding(width);
+  const s = useS();
+  const pad = m.pad;
   const [kind, setKind] = useState<Kind | "all">("all");
   const [where, setWhere] = useState("");
   const [picker, setPicker] = useState(false);
@@ -280,7 +268,7 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
             radio
             selected={kind === k}
             label={k === "all" ? tr("kinds.all") : tr(`kind.${k}`)}
-            icon={(tint) => <Icon name={k} size={16} tint={tint} />}
+            icon={(tint) => <Icon name={k} size={m.tx(16)} tint={tint} />}
             onPress={() => setKind(k)}
             testID={`home-kind-${k}`}
           />
@@ -410,6 +398,7 @@ function AvailableNow({
 }) {
   const { locale, tr } = useLocale();
   const m = useMetrics();
+  const s = useS();
   const [active, setActive] = useState(0);
   const panel = panels[Math.min(active, panels.length - 1)];
   return (
@@ -428,7 +417,7 @@ function AvailableNow({
           />
         ))}
       </SideScroll>
-      <View style={{ gap: 16 }}>
+      <View style={{ gap: m.lg }}>
         {panel?.items.map((card) => (
           <ListingCard key={card.id} card={card} />
         ))}
@@ -437,21 +426,96 @@ function AvailableNow({
         kind="secondary"
         label={tr("home.seeAllPlaces")}
         onPress={onSeeAll}
-        style={{ marginTop: 8 }}
+        style={{ marginTop: m.sm }}
       />
     </View>
   );
 }
 
-const s = StyleSheet.create({
+/**
+ * "Why NivasGo": four icon tiles, two to a row when every word fits half a row, else one to a row, so no word
+ * is ever broken inside (Telugu or Hindi at the largest text on a narrow phone). Each word is measured off screen
+ * in the tile's own font, weight and text size.
+ */
+function TrustTiles() {
+  const { locale, tr } = useLocale();
+  const s = useS();
+  const m = useMetrics();
+  const [inner, setInner] = useState(0);
+  const [words, setWords] = useState<{ key: string; w: Record<string, number> }>({
+    key: "",
+    w: {},
+  });
+  const measureKey = `${locale}:${m.tx(100)}`;
+  const items = TRUST.map((x) => ({
+    ...x,
+    titleWords: tr(x.title).split(/\s+/).filter(Boolean),
+    textWords: tr(x.text).split(/\s+/).filter(Boolean),
+  }));
+  const longest = words.key === measureKey ? Math.max(0, ...Object.values(words.w)) : 0;
+  const side = m.tx(tokens.touchTarget) + m.sp(10);
+  const cols = tileColumns(inner, m.md, side, longest);
+  const tileWidth = inner > 0 ? (cols === 2 ? Math.floor((inner - m.md) / 2) : inner) : "47%";
+  const measured = (id: string) => (e: LayoutChangeEvent) => {
+    const w = Math.ceil(e.nativeEvent.layout.width);
+    setWords((prev) =>
+      prev.key === measureKey && prev.w[id] === w
+        ? prev
+        : { key: measureKey, w: { ...(prev.key === measureKey ? prev.w : {}), [id]: w } },
+    );
+  };
+  return (
+    <View
+      style={s.trust}
+      accessibilityLabel={tr("trust.label")}
+      onLayout={(e) => setInner(Math.floor(e.nativeEvent.layout.width) - 2 * m.gutter)}
+    >
+      <View
+        key={measureKey}
+        style={s.measure}
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        {items.flatMap((x, i) => [
+          ...x.titleWords.map((word, j) => (
+            <View key={`t${i}-${j}`} onLayout={measured(`t${i}-${j}`)}>
+              <Txt weight="semibold">{word}</Txt>
+            </View>
+          )),
+          ...x.textWords.map((word, j) => (
+            <View key={`x${i}-${j}`} onLayout={measured(`x${i}-${j}`)}>
+              <Txt size="small">{word}</Txt>
+            </View>
+          )),
+        ])}
+      </View>
+      {items.map((x) => (
+        <View key={x.title} style={[s.trustItem, { width: tileWidth }]}>
+          <View style={s.iconBox}>
+            <Icon name={x.icon} size={m.tx(22)} tint={color.accent} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Txt weight="semibold">{tr(x.title)}</Txt>
+            <Txt size="small" tone="muted">
+              {tr(x.text)}
+            </Txt>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const useS = makeStyles((m) => ({
   screen: { flex: 1, backgroundColor: color["surface-subtle"] },
   top: {
-    paddingHorizontal: tokens.layout.gutterMobile,
-    paddingVertical: 8,
+    paddingHorizontal: m.gutter,
+    paddingVertical: m.sm,
     backgroundColor: color.surface,
   },
-  footerLinks: { paddingHorizontal: tokens.layout.gutterMobile, paddingTop: 24 },
-  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  footerLinks: { paddingHorizontal: m.gutter, paddingTop: m.xl },
+  row: { flexDirection: "row", alignItems: "center", gap: m.sm },
   band: {},
   bandShade: {
     position: "absolute",
@@ -462,13 +526,13 @@ const s = StyleSheet.create({
     backgroundColor: color["band-mid"],
   },
   bandBody: {
-    paddingHorizontal: tokens.layout.gutterMobile,
-    paddingTop: 12,
-    paddingBottom: 28,
-    gap: 4,
+    paddingHorizontal: m.gutter,
+    paddingTop: m.md,
+    paddingBottom: m.sp(28),
+    gap: m.xs,
   },
   card: {
-    marginTop: -16,
+    marginTop: -m.lg,
     backgroundColor: color.surface,
     borderRadius: tokens.radius.panel,
     borderWidth: 1,
@@ -477,27 +541,29 @@ const s = StyleSheet.create({
   trust: {
     flexDirection: "row",
     flexWrap: "wrap",
-    paddingHorizontal: tokens.layout.gutterMobile,
-    paddingTop: 24,
-    rowGap: 16,
-    columnGap: 12,
+    paddingHorizontal: m.gutter,
+    paddingTop: m.xl,
+    rowGap: m.lg,
+    columnGap: m.md,
   },
-  trustItem: { width: "47%", flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  trustItem: { flexDirection: "row", alignItems: "flex-start", gap: m.sp(10) },
+  // Off screen, for measuring words only: each word on its own row at its natural width.
+  measure: { position: "absolute", left: 0, top: 0, opacity: 0, alignItems: "flex-start" },
   iconBox: {
-    width: 44,
-    height: 44,
+    width: m.tx(tokens.touchTarget),
+    height: m.tx(tokens.touchTarget),
     borderRadius: tokens.radius.control,
     backgroundColor: color["accent-tint"],
     alignItems: "center",
     justifyContent: "center",
   },
-  section: { paddingHorizontal: tokens.layout.gutterMobile, paddingTop: 40, gap: 12 },
-  white: { backgroundColor: color.surface, marginTop: 40, paddingBottom: 40 },
+  section: { paddingHorizontal: m.gutter, paddingTop: m.sp(40), gap: m.md },
+  white: { backgroundColor: color.surface, marginTop: m.sp(40), paddingBottom: m.sp(40) },
   shortcut: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 12,
-    padding: 16,
+    gap: m.md,
+    padding: m.lg,
     borderRadius: tokens.radius.card,
     borderWidth: 1,
     borderColor: color.line,
@@ -506,13 +572,13 @@ const s = StyleSheet.create({
   tile: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 16,
-    padding: 8,
-    paddingRight: 16,
+    gap: m.lg,
+    padding: m.sm,
+    paddingRight: m.lg,
     borderRadius: tokens.radius.card,
     borderWidth: 1,
     borderColor: color.line,
     backgroundColor: color.surface,
   },
-  tilePhoto: { width: 84, height: 84, borderRadius: tokens.radius.control },
-});
+  tilePhoto: { width: m.tx(84), height: m.tx(84), borderRadius: tokens.radius.control },
+}));

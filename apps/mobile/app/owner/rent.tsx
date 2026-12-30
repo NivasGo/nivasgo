@@ -11,7 +11,7 @@ import { View } from "react-native";
 import { RecordPayment } from "@/RecordPayment";
 import { useLocale } from "@/locale";
 import { useOwner } from "@/owner";
-import { Note, QueueBanner, Row, Screen, s } from "@/screen";
+import { Note, QueueBanner, Row, Screen, useScreenStyles } from "@/screen";
 import { useSession } from "@/session";
 import { Button, StateView, Txt } from "@/ui";
 
@@ -20,6 +20,7 @@ export default function OwnerRent() {
   const { locale, tr } = useLocale();
   const { withAuth } = useSession();
   const { property } = useOwner();
+  const s = useScreenStyles();
   const [rows, setRows] = useState<PendingRentRow[] | null>(null);
   const [total, setTotal] = useState(0); // from the API: every page, never a client-side sum
   const [error, setError] = useState<string | null>(null);
