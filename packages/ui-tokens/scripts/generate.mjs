@@ -114,6 +114,9 @@ for (const [k, v] of Object.entries(t.type)) {
     `  letter-spacing: ${v.tracking ?? t.headingTracking};`,
     `  font-size: var(--nv-${k}-size);`,
     `  line-height: ${v.lineHeight};`,
+    // Telugu and Devanagari vowel signs reach above and below the letters: the Latin line height makes two lines
+    // touch. Here, not in base.css, because a utility beats the base layer.
+    `  &:lang(te), &:lang(hi) { line-height: ${v.indicLineHeight}; letter-spacing: 0; }`,
     "}",
   );
 }

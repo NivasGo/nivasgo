@@ -200,6 +200,7 @@
   letter-spacing: -0.01em;
   font-size: var(--nv-display-size);
   line-height: 1.1;
+  &:lang(te), &:lang(hi) { line-height: 1.45; letter-spacing: 0; }
 }
 @utility type-band {
   font-family: var(--font-heading);
@@ -207,6 +208,7 @@
   letter-spacing: -0.01em;
   font-size: var(--nv-band-size);
   line-height: 1.1;
+  &:lang(te), &:lang(hi) { line-height: 1.45; letter-spacing: 0; }
 }
 @utility type-h1 {
   font-family: var(--font-heading);
@@ -214,6 +216,7 @@
   letter-spacing: -0.01em;
   font-size: var(--nv-h1-size);
   line-height: 1.2;
+  &:lang(te), &:lang(hi) { line-height: 1.45; letter-spacing: 0; }
 }
 @utility type-h2 {
   font-family: var(--font-heading);
@@ -221,6 +224,7 @@
   letter-spacing: -0.01em;
   font-size: var(--nv-h2-size);
   line-height: 1.25;
+  &:lang(te), &:lang(hi) { line-height: 1.45; letter-spacing: 0; }
 }
 @utility type-h3 {
   font-family: var(--font-heading);
@@ -228,6 +232,7 @@
   letter-spacing: -0.01em;
   font-size: var(--nv-h3-size);
   line-height: 1.3;
+  &:lang(te), &:lang(hi) { line-height: 1.45; letter-spacing: 0; }
 }
 @utility page {
   width: 100%;

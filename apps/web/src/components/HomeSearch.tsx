@@ -120,6 +120,7 @@ export function HomeSearch({
         </SearchSegment>
         <SearchSegment label={tr("home.search.moveIn")} htmlFor={`${id}-move`}>
           <MoveInPicker
+            periods
             ariaLabel={tr("home.search.moveIn")}
             locale={locale}
             id={`${id}-move`}

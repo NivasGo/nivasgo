@@ -31,7 +31,7 @@
   }
   :lang(te) :is(h1, h2, h3, .type-display, .type-h1, .type-h2, .type-h3),
   :lang(hi) :is(h1, h2, h3, .type-display, .type-h1, .type-h2, .type-h3) {
-    line-height: 1.35;
+    line-height: 1.45;
     letter-spacing: 0;
   }
   a {

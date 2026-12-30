@@ -181,7 +181,7 @@ describe("formats", () => {
   });
   it("formats dates and times in IST", () => {
     const d = new Date("2026-12-02T12:30:00Z"); // 6:00 PM IST
-    expect(formatDate("en", d)).toBe("Wed, 2 Dec");
+    expect(formatDate("en", d, d)).toBe("Wed, 2 Dec");
     expect(formatTime(d)).toBe("6:00 PM");
   });
   it("formats Indian mobile numbers as +91 XXXXX XXXXX", () => {
@@ -410,13 +410,13 @@ describe("written dates follow the screen language", () => {
   });
 
   it("English output is unchanged", () => {
-    expect(formatDate("en", new Date("2026-12-02T12:30:00Z"))).toBe("Wed, 2 Dec");
+    expect(formatDate("en", new Date("2026-12-02T12:30:00Z"), NOW)).toBe("Wed, 2 Dec");
     expect(formatDayMonth("en", "2026-12-15", NOW)).toBe("15 Dec");
     expect(formatDayMonth("en", "2027-12-15", NOW)).toBe("15 Dec 2027");
     expect(formatMonth("en", "2026-11-01")).toBe("Nov 2026");
     expect(formatFullDate("en", "2026-12-02")).toBe("2 Dec 2026");
     expect(formatFullDate("en", null)).toBe("—");
-    expect(formatDateTime("en", "2026-12-02T12:30:00Z")).toBe("Wed, 2 Dec, 6:00 PM");
+    expect(formatDateTime("en", "2026-12-02T12:30:00Z", NOW)).toBe("Wed, 2 Dec, 6:00 PM");
     expect(formatDateTime("en", undefined)).toBe("—");
   });
 

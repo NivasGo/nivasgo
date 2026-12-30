@@ -1,4 +1,4 @@
-import { formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { formatDate, formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 
 /** Helpers for the Income & expenses pages (the money book, docs/adr/0032). */
 
@@ -18,14 +18,9 @@ export function dayText(locale: Locale, iso: string | null | undefined): string 
   }).format(new Date(`${iso.slice(0, 10)}T12:00:00+05:30`));
 }
 
-/** "Sat, 5 Dec" for an ISO date. */
+/** "Sat, 5 Dec" for an ISO date (with the year when it isn't this year). */
 export function shortDay(locale: Locale, iso: string): string {
-  return new Intl.DateTimeFormat(`${locale}-IN`, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    timeZone: "Asia/Kolkata",
-  }).format(new Date(`${iso.slice(0, 10)}T12:00:00+05:30`));
+  return formatDate(locale, new Date(`${iso.slice(0, 10)}T12:00:00+05:30`));
 }
 
 export type Period = "today" | "month" | "last" | "range";

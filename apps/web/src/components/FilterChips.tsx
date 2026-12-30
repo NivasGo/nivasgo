@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { FilterChip } from "@/components/FilterChip";
 import { ScrollFade } from "@/components/ScrollFade";
+import { SheetHeader } from "@/components/ui/Overlay";
 import { KINDS } from "@/lib/kinds";
 import { BUDGETS, searchHref, type SearchQuery } from "@/lib/search";
 import { MoveInPicker } from "@/components/MoveInPicker";
@@ -16,7 +17,7 @@ type Props = {
   locale: Locale;
   near?: string;
   view?: "map";
-  /** Secondary chips at the end of the row ("More filters", "Show map"), in the same scrolling row. */
+  /** Secondary chips at the end of the row ("Sort", "More filters", "Show map"), in the same row. */
   trailing?: ReactNode;
 };
 
@@ -25,7 +26,7 @@ type ChipDef = { id: string; label: string; count: number; content: ReactNode };
 /**
  * The search filter chips: Type, Who, Budget, Room, Food and Move in, each opening a menu (a sheet from the bottom
  * on phones). A chip with something chosen is filled and counts it ("Budget · 1"). One row that scrolls sideways
- * with a fade on phones, wrapping from sm up. Every choice starts again at the first page.
+ * with a fade on phones, wrapping from md up. Every choice starts again at the first page.
  */
 export function FilterChips({ query, locale, near, view, trailing }: Props) {
   const tr = (k: MessageKey, v?: Record<string, string | number>) => t(locale, k, v);
@@ -214,7 +215,10 @@ export function FilterChips({ query, locale, near, view, trailing }: Props) {
 
   return (
     <div ref={ref} role="group" aria-label={tr("chip.label")} className="relative min-w-0">
-      <ScrollFade className="flex flex-nowrap items-center gap-sp-sm [&>*]:shrink-0">
+      <ScrollFade
+        phoneOnly="md"
+        className="flex flex-nowrap items-center gap-sp-sm md:flex-wrap [&>*]:shrink-0"
+      >
         {chips.map((c) => (
           <FilterChip
             key={c.id}
@@ -238,12 +242,17 @@ export function FilterChips({ query, locale, near, view, trailing }: Props) {
             role="group"
             aria-label={current.label}
             style={{ ["--left" as string]: `${open.left}px` }}
-            className="fixed inset-x-0 bottom-0 z-40 flex max-h-[75dvh] flex-col gap-1 overflow-y-auto rounded-t-panel bg-surface p-sp-md pb-sp-xl shadow-float md:absolute md:inset-x-auto md:bottom-auto md:left-[var(--left)] md:top-full md:mt-2 md:w-max md:min-w-[15rem] md:max-w-[min(24rem,90vw)] md:rounded-card md:border md:border-line md:p-sp-sm md:pb-sp-sm"
+            className="fixed inset-x-0 bottom-0 z-40 flex max-h-[75dvh] flex-col gap-1 overflow-y-auto rounded-t-panel bg-surface p-sp-md pb-sp-xl shadow-float md:absolute md:inset-x-auto md:bottom-auto md:left-[max(0rem,min(var(--left),calc(100%-15rem)))] md:top-full md:mt-2 md:w-max md:min-w-[15rem] md:max-w-[min(24rem,90vw)] md:rounded-card md:border md:border-line md:p-sp-sm md:pb-sp-sm"
             onClick={(e) => {
               if ((e.target as HTMLElement).closest("a")) setOpen(null);
             }}
           >
-            <p className="field-label px-3 pb-1 md:hidden">{current.label}</p>
+            <SheetHeader
+              title={current.label}
+              locale={locale}
+              onClose={() => setOpen(null)}
+              className="px-3 pb-1 md:hidden"
+            />
             {current.content}
           </div>
         </>
@@ -311,6 +320,7 @@ function MoveIn({
       <label className="field-box">
         <span className="field-label">{t(locale, "filters.moveIn")}</span>
         <MoveInPicker
+          periods
           locale={locale}
           value={date}
           onChange={(v) => setDate(v)}

@@ -15,7 +15,7 @@ import { PhoneCollapse } from "@/components/PhoneCollapse";
 import { MapView, type MapCircle, type MapPin } from "@/components/MapView";
 import { SortSelect } from "@/components/SortSelect";
 import { publicClient } from "@/lib/api";
-import { activeFilterCount, searchHref, type SearchQuery } from "@/lib/search";
+import { activeFilterCount, apiQuery, searchHref, type SearchQuery } from "@/lib/search";
 import { savedPlaces } from "@/lib/saved-places";
 import { savedIds } from "@/lib/shortlist";
 
@@ -47,7 +47,10 @@ export async function SearchResults({
 }) {
   const client = publicClient();
   const [{ data, error }, saved, places] = await Promise.all([
-    searchListings({ client, query: view === "map" ? { ...query, limit: 100 } : query }),
+    searchListings({
+      client,
+      query: apiQuery(view === "map" ? { ...query, limit: 100 } : query),
+    }),
     savedIds(),
     savedPlaces(),
   ]);
@@ -107,22 +110,25 @@ export async function SearchResults({
                   fromName={fromName}
                   saved={places}
                 />
-                <SortSelect query={query} locale={locale} near={near} view={view} />
-                <FiltersButton
-                  query={query}
-                  locale={locale}
-                  near={near}
-                  activeCount={activeFilterCount(query)}
-                  label={t(locale, "chip.more")}
-                />
-                <FilterChip
-                  href={mapHref}
-                  label={
-                    view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")
-                  }
-                  secondary
-                  icon={<Icon name="pin" size={14} />}
-                />
+                {/* From md up the row wraps; these stay together at its right end. */}
+                <span className="contents md:ml-auto md:flex md:items-center md:gap-sp-sm">
+                  <SortSelect query={query} locale={locale} near={near} view={view} />
+                  <FiltersButton
+                    query={query}
+                    locale={locale}
+                    near={near}
+                    activeCount={activeFilterCount(query)}
+                    label={t(locale, "chip.more")}
+                  />
+                  <FilterChip
+                    href={mapHref}
+                    label={
+                      view === "map" ? t(locale, "search.showList") : t(locale, "search.showMap")
+                    }
+                    secondary
+                    icon={<Icon name="pin" size={14} />}
+                  />
+                </span>
               </>
             }
           />

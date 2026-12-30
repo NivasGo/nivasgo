@@ -65,15 +65,22 @@ export async function SiteHeader({
       <span className="truncate max-sm:hidden">{t(locale, "header.hi", { name: firstName })}</span>
     </Link>
   );
-  const auth = (marker: boolean) =>
-    user ? (
-      <form action={logoutAction} className="flex items-center gap-1">
+  // In the phone menu the links line up with the sheet's other items: no side padding.
+  const auth = (marker: boolean) => {
+    const linkClass = `${navLink} whitespace-nowrap ${marker ? "px-2" : ""}`;
+    return user ? (
+      // In the header it is one row; in the phone menu sheet (marker off) a column, so long Telugu words keep the
+      // sheet's padding.
+      <form
+        action={logoutAction}
+        className={marker ? "flex items-center gap-1" : "flex flex-col gap-1"}
+      >
         {marker && <ShortlistSync />}
         {marker && hiChip}
-        <Link href="/bookings" className={`${navLink} whitespace-nowrap px-2`}>
+        <Link href="/bookings" className={linkClass}>
           {t(locale, "bookingsAndVisits")}
         </Link>
-        <Link href="/account" className={`${navLink} whitespace-nowrap px-2`}>
+        <Link href="/account" className={linkClass}>
           {t(locale, "account.title")}
         </Link>
         {marker && (
@@ -101,6 +108,7 @@ export async function SiteHeader({
         </Link>
       </div>
     );
+  };
 
   return (
     <>
@@ -114,7 +122,7 @@ export async function SiteHeader({
         <div className="page flex h-header items-center gap-3 2xl:gap-4">
           <Link
             href="/"
-            className="flex min-h-11 min-w-11 shrink-0 items-center no-underline"
+            className="flex min-h-11 min-w-11 shrink-0 items-center rounded-control no-underline"
             aria-label="NivasGo"
           >
             <HeaderLogo />

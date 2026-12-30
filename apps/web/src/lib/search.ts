@@ -4,6 +4,7 @@
  */
 import { isKind } from "@/lib/kinds";
 import type { SearchListingsData } from "@nivasgo/api-client";
+import { isMoveInPeriod, istToday, moveInSearchDate } from "@nivasgo/i18n";
 
 export type SearchQuery = SearchListingsData["query"];
 export type Audience = "girls" | "boys" | "coed";
@@ -41,6 +42,13 @@ const num = (v: string | undefined) => {
 };
 const slug = (v: string | undefined) => (v && /^[a-z0-9-]{1,80}$/.test(v) ? v : undefined);
 const flag = (v: string | undefined) => v === "1" || v === "true";
+const moveInValue = (v: string | undefined) =>
+  v && (isMoveInPeriod(v) || /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : undefined;
+
+/** The query as the API takes it: a move-in period becomes its last day (IST), "available by the end of it". */
+export function apiQuery(q: SearchQuery): SearchQuery {
+  return q.move_in ? { ...q, move_in: moveInSearchDate(q.move_in, istToday()) } : q;
+}
 
 /** Page URL params -> API query. Unknown or malformed values are dropped, never sent. */
 export function toApiQuery(params: Params, fixed: Partial<SearchQuery> = {}): SearchQuery {
@@ -84,9 +92,8 @@ export function toApiQuery(params: Params, fixed: Partial<SearchQuery> = {}): Se
       (AMENITY_FILTERS as readonly string[]).includes(a),
     ) as SearchQuery["amenities"],
     verified_only: flag(one(params.verified)) || undefined,
-    move_in: /^\d{4}-\d{2}-\d{2}$/.test(one(params.move_in) ?? "")
-      ? one(params.move_in)
-      : undefined,
+    // A day, or a period ("this-week") kept as such in URLs; apiQuery() turns it into a day.
+    move_in: moveInValue(one(params.move_in)),
     sort:
       sort === "rent" ||
       sort === "distance" ||
