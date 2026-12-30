@@ -22,6 +22,7 @@ export function FieldBox({
   testID,
   accessibilityLabel,
   bare = false,
+  wrap = false,
 }: {
   label: string;
   /** What a pressable box shows (the chosen value). */
@@ -38,6 +39,8 @@ export function FieldBox({
   accessibilityLabel?: string;
   /** Without its own border and radius (a segment inside a search bar). */
   bare?: boolean;
+  /** A value that must show whole (a date) takes a second line instead of ending in "…". */
+  wrap?: boolean;
 }) {
   const m = useMetrics();
   const body = (
@@ -47,7 +50,7 @@ export function FieldBox({
           {label}
         </Txt>
         {children ?? (
-          <Txt size="value" tone={value ? "ink" : "muted"} numberOfLines={1}>
+          <Txt size="value" tone={value ? "ink" : "muted"} numberOfLines={wrap ? 2 : 1}>
             {value || placeholder}
           </Txt>
         )}

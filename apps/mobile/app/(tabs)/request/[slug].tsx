@@ -497,13 +497,17 @@ export default function RequestScreen() {
           </Txt>
         )}
         {unverified && <ResendLink />}
+        {tab === "visit" && slot && (
+          // The chosen day and time, above the button: with them in it the button wrapped on a narrow phone.
+          <Txt weight="semibold" testID="visit-chosen">
+            {`${formatDate(locale, new Date(slot))}, ${formatTime(new Date(slot))}`}
+          </Txt>
+        )}
         <Button
           label={
             tab === "visit"
               ? slot
-                ? tr("visit.submit", {
-                    when: `${formatDate(locale, new Date(slot))}, ${formatTime(new Date(slot))}`,
-                  })
+                ? tr("scheduleVisit")
                 : tr("visit.pickTime")
               : tr("requestToBook")
           }

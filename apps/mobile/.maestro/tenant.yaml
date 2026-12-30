@@ -61,7 +61,14 @@ env:
     below: Owner's visiting hours
     index: 0
 - takeScreenshot: ${output.shot}-tenant-3-schedule-visit
-- tapOn: Schedule visit · .*
+# The chosen day and time stand above the button, which says only Schedule visit (a chip says it too: by id).
+- scrollUntilVisible:
+    element:
+      id: request-submit
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: request-submit
 - extendedWaitUntil:
     visible: Bookings & visits
     timeout: 30000

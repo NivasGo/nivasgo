@@ -101,6 +101,7 @@ export function SearchSegment({
   children,
   chevron = false,
   testID,
+  wrap,
 }: {
   label: string;
   value?: string;
@@ -110,6 +111,8 @@ export function SearchSegment({
   /** A small chevron at the end: the segment opens a sheet. */
   chevron?: boolean;
   testID?: string;
+  /** The value may take two lines (the Move-in date). */
+  wrap?: boolean;
 }) {
   return (
     <FieldBox
@@ -119,6 +122,7 @@ export function SearchSegment({
       placeholder={placeholder}
       onPress={onPress}
       testID={testID}
+      wrap={wrap}
       trailing={chevron ? <Txt tone="muted">▾</Txt> : undefined}
     >
       {children}
