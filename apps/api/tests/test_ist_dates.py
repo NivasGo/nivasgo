@@ -3,7 +3,7 @@
 across a month end, a rent due date at month end, and check that statements, reports, the dashboard, reminders and
 "Updated today" use India's calendar day.
 """
-from datetime import date, datetime
+from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 import psycopg
@@ -103,12 +103,22 @@ def test_pending_rent_reminder_is_dated_by_india_day(client, db, world, pg, monk
     assert key.endswith(":2027-01-01")  # India's day, so "one reminder a day" resets at India's midnight
 
 
-@pytest.mark.parametrize(("when", "week"), [
-    (datetime(2027, 1, 3, 23, 50, tzinfo=IST), "2026-53"),  # Sunday night in India
-    (datetime(2027, 1, 4, 0, 10, tzinfo=IST), "2027-01"),  # Monday 00:10 IST (still Sunday 18:40 in UTC)
-])
-def test_availability_reminders_use_india_week(db, pg, when, week):  # noqa: F811
+def _week_turn(monday: bool) -> datetime:
+    """Sunday 23:50 or Monday 00:10 IST, three or more weeks from today: the fixture confirms availability today,
+    so a fixed date stops being "weeks after the last confirmation" once the calendar reaches it."""
+    d = datetime.now(IST).date() + timedelta(days=21)
+    sunday = d + timedelta(days=6 - d.weekday())
+    return datetime.combine(sunday + timedelta(days=1), time(0, 10), IST) if monday \
+        else datetime.combine(sunday, time(23, 50), IST)
+
+
+@pytest.mark.parametrize("monday", [False, True])  # Sunday night in India; Monday 00:10 IST (Sunday 18:40 UTC)
+def test_availability_reminders_use_india_week(db, pg, monday):  # noqa: F811
     """One reminder per property, person and ISO week: the week turns at Monday 00:00 IST."""
+    when = _week_turn(monday)
+    iso = when.date().isocalendar()
+    week = f"{iso.year}-{iso.week:02d}"
+    assert (when.astimezone(UTC).weekday() == 6) and (when.weekday() == (0 if monday else 6))
     db.execute("UPDATE properties SET listed = true WHERE id = %s", (pg["id"],))
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as conn:
         assert vacancy_ping.remind(conn, now=when) > 0  # weeks after the last confirmation
