@@ -1,4 +1,4 @@
-import { formatDate, formatPaise, t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { formatPaise, moveInLabel, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import { amenityLabel } from "@/components/listing-text";
 import { searchHref, type SearchQuery } from "@/lib/search";
@@ -79,7 +79,7 @@ export function ActiveFilters({
     chips.push({ label: tr("filters.verifiedOnly"), href: without({ verified_only: undefined }) });
   if (query.move_in)
     chips.push({
-      label: `${tr("filters.moveIn")}: ${formatDate(locale, new Date(`${query.move_in}T00:00:00+05:30`))}`,
+      label: `${tr("filters.moveIn")}: ${moveInLabel(locale, query.move_in)}`,
       href: without({ move_in: undefined }),
     });
 

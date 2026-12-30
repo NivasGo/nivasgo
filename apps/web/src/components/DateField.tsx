@@ -1,6 +1,6 @@
 "use client";
 
-import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { formatDate, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icons";
 import { PickerPanel, STRETCH } from "@/components/ui/Overlay";
@@ -27,17 +27,8 @@ const addMonths = (iso: string, n: number) => {
 const clamp = (iso: string, min?: string, max?: string) =>
   min && iso < min ? min : max && iso > max ? max : iso;
 
-/** "Wed, 30 Dec", with the year when it isn't this year ("Thu, 4 Feb 2027"). */
-export function dateLabel(locale: Locale, iso: string): string {
-  const sameYear = iso.slice(0, 4) === todayIso().slice(0, 4);
-  return new Intl.DateTimeFormat(intl(locale), {
-    timeZone: IST,
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    ...(sameYear ? {} : { year: "numeric" }),
-  }).format(at(iso));
-}
+/** A chosen day ("YYYY-MM-DD"), as against a period value such as "this-week". */
+const isDay = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 /**
  * A date picked from our calendar (docs/design/README.md "Pickers"), never typed and never the browser's own
@@ -80,7 +71,8 @@ export function DateField({
   ariaLabel?: string;
   /** Shown while no date is chosen (e.g. "Any time"); default "Pick a date". */
   placeholder?: string;
-  /** Chips above the month grid: a label key and its ISO day. */
+  /** Chips above the month grid: a label key and its value, an ISO day or a period name (the field then shows the
+   * label). */
   quickPicks?: readonly (readonly [MessageKey, string])[];
   /** Offer Clear in the calendar (default: when not required). */
   clearable?: boolean;
@@ -94,7 +86,7 @@ export function DateField({
   const iso = value ?? inner;
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"days" | "months">("days");
-  const [focus, setFocus] = useState(() => clamp(iso || todayIso(), min, max));
+  const [focus, setFocus] = useState(() => clamp(isDay(iso) ? iso : todayIso(), min, max));
   const [keyed, setKeyed] = useState(false);
   const [touched, setTouched] = useState(false);
   const problem = required && !iso ? t(locale, "date.required") : "";
@@ -113,7 +105,7 @@ export function DateField({
 
   const show = () => {
     if (disabled) return;
-    setFocus(clamp(iso || today, min, max));
+    setFocus(clamp(isDay(iso) ? iso : today, min, max));
     setView("days");
     setKeyed(false);
     setOpen(true);
@@ -129,6 +121,8 @@ export function DateField({
     close(true);
   };
   const blocked = (day: string) => (!!min && day < min) || (!!max && day > max);
+  const period = isDay(iso) ? undefined : quickPicks?.find(([, v]) => v === iso)?.[0];
+  const shown = period ? t(locale, period) : isDay(iso) ? formatDate(locale, at(iso)) : "";
 
   const [fy, fm, fd] = parts(focus);
   const fmt = (o: Intl.DateTimeFormatOptions, iso: string) =>
@@ -191,7 +185,7 @@ export function DateField({
         className={`flex min-w-0 cursor-pointer items-center gap-2 text-left ${STRETCH} disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
       >
         <span className={`min-w-0 flex-1 truncate ${iso ? "" : "text-ink-subtle"}`}>
-          {iso ? dateLabel(locale, iso) : (placeholder ?? t(locale, "date.pick"))}
+          {shown || (placeholder ?? t(locale, "date.pick"))}
         </span>
         <Icon name="calendar" size={18} className="shrink-0 text-ink-muted" />
       </button>
@@ -229,7 +223,7 @@ export function DateField({
           {quickPicks && quickPicks.length > 0 && (
             <div className="flex flex-wrap gap-sp-sm px-1 pt-1">
               {quickPicks
-                .filter(([, day]) => !blocked(day))
+                .filter(([, day]) => !isDay(day) || !blocked(day))
                 .map(([key, day]) => (
                   <button
                     key={key}

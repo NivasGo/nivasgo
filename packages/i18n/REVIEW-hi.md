@@ -442,7 +442,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `home.search.where` | Where | कहाँ | draft, needs native review | |
 | `home.search.wherePlaceholder` | Area, college or office | इलाका, लैंडमार्क, कॉलेज या ऑफ़िस | draft, needs native review | |
 | `home.search.who` | Who's staying | कौन रहेगा | draft, needs native review | |
-| `home.search.moveIn` | Move in | मूव-इन | draft, needs native review | |
+| `home.search.moveIn` | Move-in | मूव-इन | draft, needs native review | |
 | `home.search.anyTime` | Any time | कभी भी | draft, needs native review | |
 | `home.search.budget` | Budget | बजट | draft, needs native review | |
 | `home.search.kind` | Kind of place | जगह का प्रकार | draft, needs native review | |
@@ -641,7 +641,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `sort.updated` | Recently updated | हाल में अपडेट | draft, needs native review | |
 | `chip.who` | Who | कौन | draft, needs native review | |
 | `chip.budget` | Budget | बजट | draft, needs native review | |
-| `chip.moveIn` | Move in | मूव-इन | draft, needs native review | |
+| `chip.moveIn` | Move-in | मूव-इन | draft, needs native review | |
 | `chip.more` | More filters | और फ़िल्टर | draft, needs native review | |
 | `chip.apply` | Apply | लागू करें | draft, needs native review | |
 | `chip.anyType` | Any type | कोई भी प्रकार | draft, needs native review | |

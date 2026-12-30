@@ -38,7 +38,7 @@ test("home search: Who's staying, Move in and Budget by keyboard and pointer", a
   await expect(list).toBeHidden();
   await expect(who).toBeFocused();
 
-  // Move in: a calendar dialog; yesterday is disabled; a quick pick fills the field as "Wed, 30 Dec".
+  // Move-in: a calendar dialog; yesterday is disabled; a quick pick fills the field with the period's name.
   const move = card.getByRole("button", { name: en("home.search.moveIn") });
   await move.click();
   const cal = page.getByRole("dialog", { name: en("home.search.moveIn") });
@@ -52,13 +52,9 @@ test("home search: Who's staying, Move in and Budget by keyboard and pointer", a
   if (yesterday.slice(0, 7) === today.slice(0, 7))
     await expect(cal.locator(`[data-day="${yesterday}"]`)).toBeDisabled();
   await expect(cal.locator(`[data-day="${today}"]`)).toBeEnabled();
-  await cal
-    .getByRole("button", { name: en("date.thisMonth") })
-    .or(cal.getByRole("button", { name: en("date.nextWeek") }))
-    .first()
-    .click();
+  await cal.getByRole("button", { name: en("date.nextWeek") }).click();
   await expect(cal).toBeHidden();
-  await expect(move).toHaveText(/^[A-Z][a-z]{2}, \d{1,2} [A-Z][a-z]{2}/);
+  await expect(move).toHaveText(en("date.nextWeek"));
   await expect(move).toBeFocused();
 
   // Budget: a chip applies at once; the custom range refuses min >= max.
@@ -76,7 +72,13 @@ test("home search: Who's staying, Move in and Budget by keyboard and pointer", a
   await expect(page).toHaveURL(/\/search\?.*gender=girls/);
   await expect(page).toHaveURL(/rent_min=6000/);
   await expect(page).toHaveURL(/rent_max=9000/);
-  await expect(page).toHaveURL(/move_in=\d{4}-\d{2}-\d{2}/);
+  await expect(page).toHaveURL(/move_in=next-week/);
+  // The period stays a period on the results: the active filter names it, and it isn't turned into a date.
+  await expect(
+    page.getByRole("link", {
+      name: en("filters.remove", { filter: `${en("filters.moveIn")}: ${en("date.nextWeek")}` }),
+    }),
+  ).toBeVisible();
 });
 
 test("phones: dropdowns open as a bottom sheet with a check on the chosen row", async ({

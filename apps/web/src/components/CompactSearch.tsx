@@ -102,6 +102,7 @@ export function CompactSearch({
       </SearchSegment>
       <SearchSegment label={t(locale, "home.search.moveIn")} htmlFor={`${id}-move`}>
         <MoveInPicker
+          periods
           ariaLabel={t(locale, "home.search.moveIn")}
           locale={locale}
           id={`${id}-move`}

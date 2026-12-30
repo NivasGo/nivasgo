@@ -15,8 +15,9 @@ export function ScrollFade({
 }: {
   children: ReactNode;
   className?: string;
-  /** Scroll sideways only below the sm breakpoint (wider windows lay the row out normally, popups stay unclipped). */
-  phoneOnly?: boolean;
+  /** Scroll sideways only below the sm (true) or md ("md") breakpoint: wider windows lay the row out normally, and
+   * popups stay unclipped. */
+  phoneOnly?: boolean | "md";
   role?: string;
   "aria-label"?: string;
 }) {
@@ -40,15 +41,24 @@ export function ScrollFade({
   const fade = `linear-gradient(to right, transparent 0, black ${edge.start ? "2rem" : "0"}, black calc(100% - ${edge.end ? "2rem" : "0px"}), transparent 100%)`;
   // The mask clips and stacks everything inside it, so with phoneOnly it applies only below sm: wider windows keep
   // Distance from's popup unclipped and clickable.
-  const mask = phoneOnly
-    ? "max-sm:[mask-image:var(--fade)] max-sm:[-webkit-mask-image:var(--fade)]"
-    : "[mask-image:var(--fade)] [-webkit-mask-image:var(--fade)]";
+  const [scroll, mask] =
+    phoneOnly === "md"
+      ? [
+          "max-md:overflow-x-auto",
+          "max-md:[mask-image:var(--fade)] max-md:[-webkit-mask-image:var(--fade)]",
+        ]
+      : phoneOnly
+        ? [
+            "max-sm:overflow-x-auto",
+            "max-sm:[mask-image:var(--fade)] max-sm:[-webkit-mask-image:var(--fade)]",
+          ]
+        : ["overflow-x-auto", "[mask-image:var(--fade)] [-webkit-mask-image:var(--fade)]"];
   return (
     <div
       ref={ref}
       onScroll={measure}
       {...aria}
-      className={`${phoneOnly ? "max-sm:overflow-x-auto" : "overflow-x-auto"} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${mask} ${className}`}
+      className={`${scroll} [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${mask} ${className}`}
       style={{ ["--fade" as string]: fade }}
     >
       {children}

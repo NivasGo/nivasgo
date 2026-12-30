@@ -440,7 +440,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `home.search.where` | Where | ఎక్కడ | |
 | `home.search.wherePlaceholder` | Area, college or office | ప్రాంతం, కాలేజీ లేదా ఆఫీసు | |
 | `home.search.who` | Who's staying | ఎవరు ఉంటారు | |
-| `home.search.moveIn` | Move in | చేరిక | |
+| `home.search.moveIn` | Move-in | చేరిక | |
 | `home.search.anyTime` | Any time | ఎప్పుడైనా | |
 | `home.search.budget` | Budget | బడ్జెట్ | |
 | `home.search.kind` | Kind of place | వసతి రకం | |
@@ -639,7 +639,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `sort.updated` | Recently updated | ఇటీవల నవీకరించినవి | |
 | `chip.who` | Who | ఎవరికి | |
 | `chip.budget` | Budget | బడ్జెట్ | |
-| `chip.moveIn` | Move in | చేరిక | |
+| `chip.moveIn` | Move-in | చేరిక | |
 | `chip.more` | More filters | మరిన్ని ఫిల్టర్లు | |
 | `chip.apply` | Apply | వర్తింపజేయండి | |
 | `chip.anyType` | Any type | ఏ రకమైనా | |

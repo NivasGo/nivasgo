@@ -377,9 +377,9 @@ function FilterForm({
       <label className="flex flex-col gap-1.5">
         <b className="font-semibold">{t(locale, "filters.moveIn")}</b>
         <MoveInPicker
+          periods
           locale={locale}
           value={q.move_in ?? ""}
-          min={new Date().toISOString().slice(0, 10)}
           onChange={(v) => change({ move_in: v || undefined })}
           className="h-11 rounded-control border border-line-input px-2 lg:h-[2.125rem]"
         />

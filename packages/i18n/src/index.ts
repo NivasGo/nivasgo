@@ -89,14 +89,25 @@ function intlLocale(locale: Locale): string {
   return `${locale}-IN`;
 }
 
-/** "Wed, 2 Dec" in IST. */
-export function formatDate(locale: Locale, d: Date): string {
-  return new Intl.DateTimeFormat(intlLocale(locale), {
+const istYear = (d: Date): string =>
+  new Intl.DateTimeFormat("en-IN", { timeZone: IST, year: "numeric" }).format(d);
+
+/** "Wed, 2 Dec" in IST, with the year when it isn't this year: "Sun, 10 Jan 2027". No comma before the year (Intl
+ * adds one), so the year is put after the day and month by hand. */
+export function formatDate(locale: Locale, d: Date, now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: IST,
     weekday: "short",
     day: "numeric",
     month: "short",
-  }).format(d);
+  }).formatToParts(d);
+  if (istYear(d) !== istYear(now)) {
+    const last = Math.max(
+      ...parts.map((p, i) => (p.type === "day" || p.type === "month" ? i : -1)),
+    );
+    parts.splice(last + 1, 0, { type: "literal", value: ` ${istYear(d)}` });
+  }
+  return parts.map((p) => p.value).join("");
 }
 
 /** "6:00 PM" in IST. */
@@ -319,10 +330,14 @@ export function formatFullDate(locale: Locale, iso: string | null | undefined): 
 }
 
 /** "Wed, 2 Dec, 6:00 PM" in IST for an ISO timestamp; "—" when missing. The time stays "6:00 PM" in Telugu. */
-export function formatDateTime(locale: Locale, iso: string | null | undefined): string {
+export function formatDateTime(
+  locale: Locale,
+  iso: string | null | undefined,
+  now: Date = new Date(),
+): string {
   if (!iso) return "—";
   const d = new Date(iso);
-  return `${formatDate(locale, d)}, ${formatTime(d)}`;
+  return `${formatDate(locale, d, now)}, ${formatTime(d)}`;
 }
 
 /** "Nov 2026" from a "YYYY-MM-DD" month start (same en-IN style as formatDayMonth). */
@@ -584,6 +599,48 @@ const plusDays = (iso: string, days: number): string => {
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 };
 
+/** A move-in period chosen in search: kept as a period in the URL and on screen, turned into dates only to search. */
+export const MOVE_IN_PERIODS = ["this-week", "next-week", "this-month"] as const;
+export type MoveInPeriod = (typeof MOVE_IN_PERIODS)[number];
+
+const PERIOD_KEYS = {
+  "this-week": "date.thisWeek",
+  "next-week": "date.nextWeek",
+  "this-month": "date.thisMonth",
+} as const;
+
+export function isMoveInPeriod(value: string | null | undefined): value is MoveInPeriod {
+  return (MOVE_IN_PERIODS as readonly string[]).includes(value ?? "");
+}
+
+/** The days a period covers from `today` (IST "YYYY-MM-DD"), never before today. Weeks run Monday to Sunday. */
+export function moveInPeriodRange(
+  period: MoveInPeriod,
+  today: string,
+): { start: string; end: string } {
+  const [y, m, d] = today.split("-").map(Number) as [number, number, number];
+  const weekday = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7; // Monday = 0
+  const sunday = plusDays(today, 6 - weekday);
+  if (period === "this-week") return { start: today, end: sunday };
+  if (period === "next-week") return { start: plusDays(sunday, 1), end: plusDays(sunday, 7) };
+  return { start: today, end: new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10) };
+}
+
+/** The day to search by for a chosen move-in value: a period's last day (beds available by then), else the day. */
+export function moveInSearchDate(value: string, today: string): string {
+  return isMoveInPeriod(value) ? moveInPeriodRange(value, today).end : value;
+}
+
+/** The quick picks of the search calendar: each value is the period itself. */
+export const moveInPeriodPicks = MOVE_IN_PERIODS.map((p) => [PERIOD_KEYS[p], p] as const);
+
+/** A chosen move-in value as people read it: "This week", or the day ("Wed, 2 Dec"). */
+export function moveInLabel(locale: Locale, value: string, now: Date = new Date()): string {
+  return isMoveInPeriod(value)
+    ? t(locale, PERIOD_KEYS[value])
+    : formatDate(locale, new Date(`${value}T12:00:00+05:30`), now);
+}
+
 /**
  * Move-in quick picks from `today` (an IST "YYYY-MM-DD"), for the search filter and the request form on web and
  * in the app: the last day of this week (Sunday), of next week, and of this month. The filter means "beds
@@ -635,7 +692,11 @@ export function searchSummaryLine(
   return [
     s.place,
     s.gender ? t(locale, `audience.${s.gender}` as MessageKey) : null,
-    s.moveIn ? formatDayMonth(locale, s.moveIn) : null,
+    s.moveIn
+      ? isMoveInPeriod(s.moveIn)
+        ? moveInLabel(locale, s.moveIn)
+        : formatDayMonth(locale, s.moveIn)
+      : null,
     budget,
   ]
     .filter(Boolean)

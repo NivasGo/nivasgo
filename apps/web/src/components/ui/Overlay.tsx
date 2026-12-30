@@ -186,16 +186,12 @@ export function PickerPanel({
           className={`relative flex max-h-[85dvh] flex-col rounded-t-panel bg-surface pb-[max(env(safe-area-inset-bottom),0.75rem)] shadow-float ${className}`}
         >
           <div aria-hidden="true" className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-chip bg-line" />
-          <div className="flex shrink-0 items-center justify-between gap-sp-sm px-sp-md pb-1 pt-1">
-            <p className="text-value font-semibold text-ink">{label}</p>
-            <button
-              type="button"
-              onClick={() => onClose(true)}
-              className="-mr-2 flex min-h-11 items-center rounded-chip px-3 text-small font-semibold text-ink hover:bg-surface-subtle"
-            >
-              {t(locale, "sheet.close")}
-            </button>
-          </div>
+          <SheetHeader
+            title={label}
+            locale={locale}
+            onClose={() => onClose(true)}
+            className="px-sp-md pb-1 pt-1"
+          />
           <div className="min-h-0 overflow-y-auto px-1.5 pb-1">{children}</div>
         </div>
       </div>,
@@ -217,6 +213,32 @@ export function PickerPanel({
       {children}
     </div>,
     document.body,
+  );
+}
+
+/** A bottom sheet's first row: its title and Close. */
+export function SheetHeader({
+  title,
+  locale,
+  onClose,
+  className = "",
+}: {
+  title: string;
+  locale: Locale;
+  onClose: () => void;
+  className?: string;
+}) {
+  return (
+    <div className={`flex shrink-0 items-center justify-between gap-sp-sm ${className}`}>
+      <p className="text-value font-semibold text-ink">{title}</p>
+      <button
+        type="button"
+        onClick={onClose}
+        className="-mr-2 flex min-h-11 items-center rounded-chip px-3 text-small font-semibold text-ink hover:bg-surface-subtle"
+      >
+        {t(locale, "sheet.close")}
+      </button>
+    </div>
   );
 }
 
