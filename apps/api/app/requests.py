@@ -600,8 +600,8 @@ def undo_accept(conn, actor_id: UUID, booking: dict) -> dict:
     # Lock the waiting message so the worker cannot send it while we cancel it (it skips locked rows).
     dedupe = _accepted_dedupe(booking)
     queued = conn.execute(
-        """SELECT id, status FROM notifications_outbox WHERE dedupe_key = %s OR dedupe_key = %s FOR UPDATE""",
-        (dedupe, f"{dedupe}:push")).fetchall()
+        """SELECT id, status FROM notifications_outbox WHERE dedupe_key = %s OR starts_with(dedupe_key, %s)
+           FOR UPDATE""", (dedupe, f"{dedupe}:push:")).fetchall()  # one push per phone (service._per_phone)
     if any(m["status"] == "sent" for m in queued):
         raise ApiError(409, "undo_window_passed")
     set_actor(conn, actor_id)

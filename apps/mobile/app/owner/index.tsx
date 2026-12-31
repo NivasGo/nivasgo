@@ -262,11 +262,11 @@ export default function OwnerToday() {
           </View>
         </>
       )}
-      {push.state === "off" && (
+      {(push.state === "off" || push.state === "denied") && (
         <View style={s.panel}>
           <Txt weight="semibold">{tr("app.push.title")}</Txt>
           <Txt size="small" tone="muted">
-            {tr("app.push.ownerHelp")}
+            {tr(push.state === "denied" ? "app.push.state.denied" : "app.push.ownerHelp")}
           </Txt>
           <Button
             label={tr("app.push.enable")}

@@ -70,6 +70,27 @@ def test_unregister_stops_pushes_and_only_for_your_own_token(client, db, world):
     assert client.post("/v1/me/push-tokens/unregister", json={"token": TOKEN}).status_code == 401
 
 
+def test_every_signed_in_phone_gets_the_push_once(client, db, world, pg):  # noqa: F811
+    """An owner signed in on two phones gets a new request to book on both (v8 re-test, 2026-12-31: only one
+    phone did, because both phones' outbox rows shared one dedupe key and the second was dropped)."""
+    owner, phone_two = world["owner"], "fcmtoken_phone_two:APA91bExampleExampleExample"
+    register(client, owner)
+    register(client, owner, token=phone_two)
+    b = client.post("/v1/bookings", headers=pg["tenant"]["h"], json=booking_body(pg)).json()
+    sent = db.execute("""SELECT to_address, dedupe_key FROM notifications_outbox
+                         WHERE channel = 'push_expo' AND recipient_user_id = %s""", (owner["id"],)).fetchall()
+    assert sorted(r[0] for r in sent) == sorted([TOKEN, phone_two])
+    assert all(r[1] and TOKEN not in r[1] and phone_two not in r[1] for r in sent)  # no token in the key
+    # Still deduplicated per phone: the same event again adds nothing.
+    from app.notifications import notify
+    with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
+        for _ in range(2):
+            notify(c, event_key="booking.declined", channels=["push_expo"], language="en",
+                   variables={"link": "https://example.test"}, user_id=owner["id"],
+                   dedupe_key=f"test:{b['id']}:push")
+    assert len(pushes(db, "booking.declined")) == 2
+
+
 def test_booking_events_push_to_live_phones_with_a_link(client, db, world, pg):  # noqa: F811
     t, h = pg["tenant"], world["owner"]["h"]
     b = client.post("/v1/bookings", headers=t["h"], json=booking_body(pg)).json()
