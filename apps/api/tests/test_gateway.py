@@ -114,11 +114,70 @@ def test_a_failed_transfer_keeps_its_amount_and_is_looked_up_before_a_retry(clie
 
     asked = []
     monkeypatch.setattr(gw.SimulatedPayments, "find_transfer", lambda self, **kw: asked.append(kw) or None)
+    due_now()
     assert settle()["transfers_sent"] == 1
     assert len(asked) == 1  # the earlier attempt may have reached the gateway: looked up by its reference first
     assert transfer(order)["status"] == "sent"
     with pytest.raises(psycopg.errors.CheckViolation):  # a sent transfer never changes
         db.execute("UPDATE gateway_transfers SET failure_code = 'x' WHERE payment_order_id = %s", (order["id"],))
+
+
+REAL_TRANSFER = gw.SimulatedPayments.transfer
+
+
+def due_now() -> None:
+    """Tests: every backoff after a failed send is over (migration 091)."""
+    with psycopg.connect(TEST_DSN) as c:
+        c.execute("UPDATE gateway_transfers SET next_try_at = NULL WHERE next_try_at IS NOT NULL")
+
+
+def test_the_wait_after_a_failed_transfer_doubles_up_to_six_hours():
+    assert [pay.transfer_backoff(n) for n in (1, 2, 3, 8)] == \
+        [timedelta(minutes=2), timedelta(minutes=4), timedelta(minutes=8), timedelta(minutes=256)]
+    assert pay.transfer_backoff(9) == pay.transfer_backoff(500) == timedelta(hours=6)
+
+
+def test_a_refused_transfer_backs_off_then_stops_with_an_alert_until_support_resumes_it(
+        client, db, world, pg, monkeypatch, caplog):  # noqa: F811
+    """QA, Dec 2026: a transfer the gateway refused (http_400) was retried every minute for 8 days."""
+    from app import ops
+    ops.reset()
+    calls = []
+
+    def refused(self, **kw):
+        calls.append(kw)
+        raise gw.PaymentProviderError("http_400")
+    monkeypatch.setattr(gw.SimulatedPayments, "transfer", refused)
+    monkeypatch.setattr(gw.SimulatedPayments, "find_transfer", lambda self, **kw: None)
+    order = paid_link(client, world, moved_in(client, world, pg))
+    settle()
+    t = transfer(order)
+    assert (t["failures"], t["failure_code"], t["stopped_at"]) == (1, "http_400", None)
+    assert timedelta(minutes=1) < t["next_try_at"] - datetime.now(UTC) <= timedelta(minutes=2)
+    settle()  # still waiting: the gateway is not asked again
+    assert len(calls) == 1
+    for _ in range(pay.TRANSFER_MAX_FAILURES - 1):
+        due_now()
+        settle()
+    t = transfer(order)
+    assert len(calls) == pay.TRANSFER_MAX_FAILURES
+    assert (t["status"], t["failures"], t["next_try_at"]) == ("due", pay.TRANSFER_MAX_FAILURES, None)
+    assert t["stopped_at"] is not None
+    assert any("gateway_transfer_stopped" in r.getMessage() and "http_400" in r.getMessage() for r in caplog.records)
+    due_now()
+    settle()  # stopped: never asked again by the worker
+    assert len(calls) == pay.TRANSFER_MAX_FAILURES
+    summary = client.get("/v1/admin/finance/summary", headers=world["admin"]["h"]).json()
+    assert (summary["transfers_stopped"], summary["transfers_retrying"]) == (1, 0)
+    # Only finance staff resume them, and the action is audited.
+    assert client.post("/v1/admin/finance/transfers/retry-stopped", headers=world["owner"]["h"]).status_code == 403
+    r = client.post("/v1/admin/finance/transfers/retry-stopped", headers=world["admin"]["h"])
+    assert r.status_code == 200, r.text
+    assert r.json() == {"resumed": 1}
+    assert db.execute("SELECT count(*) FROM audit_log WHERE action = 'payments.transfers_resumed'").fetchone()[0] == 1
+    monkeypatch.setattr(gw.SimulatedPayments, "transfer", REAL_TRANSFER)
+    assert settle()["transfers_sent"] == 1
+    assert transfer(order)["status"] == "sent"
 
 
 def test_an_earlier_transfer_found_at_the_gateway_is_not_sent_again(client, db, world, pg, monkeypatch):  # noqa: F811
@@ -128,6 +187,7 @@ def test_an_earlier_transfer_found_at_the_gateway_is_not_sent_again(client, db, 
     order = paid_link(client, world, moved_in(client, world, pg))
     settle()  # the call reached the gateway, but its answer was lost
     monkeypatch.setattr(gw.SimulatedPayments, "find_transfer", lambda self, **kw: "sim_trf_found")
+    due_now()
     settle()
     assert len(sent) == 1 and transfer(order)["provider_transfer_id"] == "sim_trf_found"
 
@@ -597,5 +657,6 @@ def test_a_transfer_goes_to_the_account_the_order_was_made_for(client, db, world
     real = gw.SimulatedPayments.transfer
     monkeypatch.setattr(gw.SimulatedPayments, "transfer", lambda self, **kw: sent.append(kw) or real(self, **kw))
     monkeypatch.setattr(gw.SimulatedPayments, "find_transfer", lambda self, **kw: None)
+    due_now()
     assert settle()["transfers_sent"] == 1
     assert [kw["account_id"] for kw in sent] == [first]

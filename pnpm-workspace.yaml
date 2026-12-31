@@ -31,3 +31,9 @@ auditConfig:
     # path (react-native-svg > css-select) and same fix (4.1.0) as above; the app never parses RSS/Atom feeds.
     # Srini approved 2026-12-23 (Srini approved the domutils exception above on 2026-12-22). REMOVE with it by 2027-01-21.
     - GHSA-67qx-9g9r-35qr
+    # ws >=8 <8.23.4 and >=7 <7.5.16 (high, 2026-12): DoS via unaborted decompression and event-loop blocking on
+    # frames. Dev/build tooling only (Metro, Expo CLI, React Native dev server). Fixed 8.23.4 / 7.5.16 (2026-12-18),
+    # taken once two weeks old; no exception (Srini, 2026-12-31). REMOVE on 2027-01-01 (after 23:00 IST) with the
+    # ws overrides bumped.
+    - GHSA-8862-65x6-997w
+    - GHSA-25qv-j4h4-x525

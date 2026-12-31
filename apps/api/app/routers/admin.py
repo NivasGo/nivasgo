@@ -397,6 +397,9 @@ class FinanceSummary(BaseModel):
     accounts_pending: int
     accounts_active: int
     accounts_suspended: int
+    transfers_retrying: int = Field(default=0, description="Owner transfers the gateway refused, waiting to be retried")
+    transfers_stopped: int = Field(default=0, description="Owner transfers stopped after repeated refusals; support "
+                                   "fixes the cause, then resumes them (retry_stopped_transfers)")
     provider: str = Field(description="PAYMENTS_PROVIDER for new orders")
 
 
@@ -424,7 +427,11 @@ def finance_summary(user: CurrentUser = Depends(require("finance.read")),
              (SELECT count(*) FROM refund_attempts WHERE resolved_at IS NULL) AS refund_attempts_open,
              (SELECT count(*) FROM payment_accounts WHERE status = 'pending') AS accounts_pending,
              (SELECT count(*) FROM payment_accounts WHERE status = 'active') AS accounts_active,
-             (SELECT count(*) FROM payment_accounts WHERE status = 'suspended') AS accounts_suspended""").fetchone()
+             (SELECT count(*) FROM payment_accounts WHERE status = 'suspended') AS accounts_suspended,
+             (SELECT count(*) FROM gateway_transfers WHERE status = 'due' AND stopped_at IS NULL
+                  AND failures > 0) AS transfers_retrying,
+             (SELECT count(*) FROM gateway_transfers WHERE status = 'due'
+                  AND stopped_at IS NOT NULL) AS transfers_stopped""").fetchone()
     return row | {"provider": settings.payments_provider}
 
 
@@ -444,6 +451,22 @@ def run_reconciliation(user: CurrentUser = Depends(require("finance.reconcile"))
     counts = pay.reconcile(conn)
     audit(conn, user.id, "payments.reconcile", "payment_order", None, counts)
     return counts
+
+
+class RetryStoppedResult(BaseModel):
+    resumed: int = Field(description="Stopped owner transfers handed back to the worker (sent within a minute)")
+
+
+@router.post("/finance/transfers/retry-stopped", response_model=RetryStoppedResult)
+def retry_stopped_transfers(user: CurrentUser = Depends(require("finance.reconcile")),
+                            conn: psycopg.Connection = Depends(get_conn, scope="function")):
+    """Resumes owner transfers the worker stopped after repeated gateway refusals (migration 091), once support has
+    fixed the cause (for example the owner's linked account). Resumes all of them; each gets a fresh set of tries, so
+    one whose cause is still there stops (and alarms) again after about 4 hours."""
+    resumed = conn.execute("""UPDATE gateway_transfers SET stopped_at = NULL, next_try_at = NULL, failures = 0
+                              WHERE status = 'due' AND stopped_at IS NOT NULL""").rowcount
+    audit(conn, user.id, "payments.transfers_resumed", "gateway_transfer", None, {"resumed": resumed})
+    return {"resumed": resumed}
 
 
 class AdminPayment(BaseModel):

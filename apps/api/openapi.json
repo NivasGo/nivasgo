@@ -23989,6 +23989,124 @@
         }
       }
     },
+    "/v1/admin/finance/transfers/retry-stopped": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Retry Stopped Transfers",
+        "description": "Resumes owner transfers the worker stopped after repeated gateway refusals (migration 091), once support has\nfixed the cause (for example the owner's linked account). Resumes all of them; each gets a fresh set of tries, so\none whose cause is still there stops (and alarms) again after about 4 hours.",
+        "operationId": "retry_stopped_transfers",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "x-operator-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Active operator, when the user works for more than one",
+              "title": "X-Operator-Id"
+            },
+            "description": "Active operator, when the user works for more than one"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetryStoppedResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/admin/payments": {
       "get": {
         "tags": [
@@ -53375,6 +53493,18 @@
             "type": "integer",
             "title": "Accounts Suspended"
           },
+          "transfers_retrying": {
+            "type": "integer",
+            "title": "Transfers Retrying",
+            "description": "Owner transfers the gateway refused, waiting to be retried",
+            "default": 0
+          },
+          "transfers_stopped": {
+            "type": "integer",
+            "title": "Transfers Stopped",
+            "description": "Owner transfers stopped after repeated refusals; support fixes the cause, then resumes them (retry_stopped_transfers)",
+            "default": 0
+          },
           "provider": {
             "type": "string",
             "title": "Provider",
@@ -67084,6 +67214,20 @@
           "resolution"
         ],
         "title": "ResolutionIn"
+      },
+      "RetryStoppedResult": {
+        "properties": {
+          "resumed": {
+            "type": "integer",
+            "title": "Resumed",
+            "description": "Stopped owner transfers handed back to the worker (sent within a minute)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "resumed"
+        ],
+        "title": "RetryStoppedResult"
       },
       "Reversal": {
         "properties": {
