@@ -56,6 +56,11 @@ describe("Telugu screens", () => {
   it("show no English month or weekday names", () => {
     expect(weekdayNames("en")).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
     for (const w of weekdayNames("te")) expect(w).not.toMatch(english);
+    // A 360 dp phone: Telugu's narrow names (the short "మంగళ" broke mid-word there); wider phones keep the short ones.
+    expect(weekdayNames("te", 360)).toEqual(["సో", "మ", "బు", "గు", "శు", "శ", "ఆ"]);
+    expect(weekdayNames("te", 411)[1]).toBe("మంగళ");
+    expect(weekdayNames("en", 360)).toEqual(weekdayNames("en"));
+    expect(weekdayNames("hi", 360)).toEqual(weekdayNames("hi"));
     for (let m = 1; m <= 12; m++) {
       const first = `2026-${String(m).padStart(2, "0")}-01`;
       expect(monthTitle("te", first)).not.toMatch(english);

@@ -39,9 +39,18 @@ export function monthTitle(locale: Locale, first: string): string {
 }
 
 /** Monday-first short weekday names ("Mon" … "Sun"; Telugu names on Telugu screens). */
-export function weekdayNames(locale: Locale): string[] {
+/**
+ * Below this window width a calendar column is narrower than Telugu's longest short name ("మంగళ", about 46 dp at the
+ * 14px label), which then broke mid-word on a 360 dp phone (v9 on the Samsung S21); Telugu uses its narrow names
+ * there (సో మ బు గు శు శ ఆ). English and Hindi short names fit at 320 dp.
+ */
+export const TELUGU_SHORT_WEEKDAYS_FROM = 390;
+
+/** Monday-first weekday names for the calendar header; `windowWidth` picks Telugu's narrow names on small phones. */
+export function weekdayNames(locale: Locale, windowWidth = Infinity): string[] {
+  const narrow = locale === "te" && windowWidth < TELUGU_SHORT_WEEKDAYS_FROM;
   const f = new Intl.DateTimeFormat(`${locale}-IN`, {
-    weekday: "short",
+    weekday: narrow ? "narrow" : "short",
     timeZone: "UTC",
   });
   // 2024-01-01 was a Monday.

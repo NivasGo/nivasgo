@@ -128,20 +128,11 @@ export function Calendar({
           </Pressable>
         </View>
         <View style={styles.week}>
-          {weekdayNames(locale).map((w) => (
+          {weekdayNames(locale, m.width).map((w) => (
             // A seventh of the width: at the largest font Telugu "మంగళ" broke mid-word (v8 on phones), and on the
-            // Samsung S21 (360 dp wide) even unscaled (v9): one line, shrunk to fit down to 13px. The day numbers
-            // below still scale.
-            <Txt
-              key={w}
-              size="label"
-              tone="muted"
-              style={styles.weekday}
-              maxFontScale={1}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              minimumFontScale={tokens.minFontSize / tokens.type.label.size}
-            >
+            // 360 dp Samsung S21 even unscaled (v9), so the name stays unscaled and narrow phones get Telugu's narrow
+            // names (weekdayNames). The day numbers below still scale.
+            <Txt key={w} size="label" tone="muted" style={styles.weekday} maxFontScale={1}>
               {w}
             </Txt>
           ))}
