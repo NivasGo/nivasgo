@@ -47,6 +47,7 @@ function Choices({ value, onPick }: { value: Budget; onPick: (b: Budget) => void
   const chips: Budget[] = [{}, ...BUDGETS];
   const [draft, setDraft] = useState(() => customDraft(value));
   const { budget, invalid, canApply } = parseCustomBudget(draft.min, draft.max);
+  const typing = draft.min !== "" || draft.max !== "";
   const apply = () => {
     if (canApply) onPick(budget);
   };
@@ -68,7 +69,16 @@ function Choices({ value, onPick }: { value: Budget; onPick: (b: Budget) => void
       <RangeChips
         testIDPrefix="budget"
         options={chips.map((b) => ({ label: budgetLabel(locale, b) }))}
-        selected={isAnyBudget(value) ? 0 : budgetIndex(value) < 0 ? -1 : budgetIndex(value) + 1}
+        selected={
+          // Typing a custom range takes the tint off the chips: Apply picks the range, not the chip.
+          typing
+            ? -1
+            : isAnyBudget(value)
+              ? 0
+              : budgetIndex(value) < 0
+                ? -1
+                : budgetIndex(value) + 1
+        }
         onChange={(i) => onPick(chips[i]!)}
       />
       <View style={s.custom}>
