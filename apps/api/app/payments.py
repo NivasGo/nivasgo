@@ -35,8 +35,10 @@ from app.resident_accounts import email_resident
 
 log = logging.getLogger(__name__)
 
-# A transfer the gateway refuses is retried after 2, 4, 8 ... minutes (at most 6 hours), then stopped after this many
-# failed sends (about 4 hours in all) until support resumes it (migration 091).
+# A transfer the gateway refuses is retried after 2, 4, 8 ... 128 minutes, then stopped after this many failed calls
+# (about 4 hours in all) until support resumes it (migration 091). Fee look-ups and transfer calls both count. A stopped
+# transfer is never looked up again, so one whose last call timed out may be at the gateway: support checks its
+# transfer ref there before resuming (docs/runbooks/razorpay-test-mode.md).
 TRANSFER_MAX_FAILURES = 8
 TRANSFER_MAX_BACKOFF = timedelta(hours=6)
 

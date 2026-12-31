@@ -2338,7 +2338,8 @@ export const runReconciliation = <ThrowOnError extends boolean = false>(options?
  * Retry Stopped Transfers
  *
  * Resumes owner transfers the worker stopped after repeated gateway refusals (migration 091), once support has
- * fixed the cause (for example the owner's linked account). Each gets a fresh set of tries.
+ * fixed the cause (for example the owner's linked account). Resumes all of them; each gets a fresh set of tries, so
+ * one whose cause is still there stops (and alarms) again after about 4 hours.
  */
 export const retryStoppedTransfers = <ThrowOnError extends boolean = false>(options?: Options<RetryStoppedTransfersData, ThrowOnError>): RequestResult<RetryStoppedTransfersResponses, RetryStoppedTransfersErrors, ThrowOnError> => (options?.client ?? client).post<RetryStoppedTransfersResponses, RetryStoppedTransfersErrors, ThrowOnError>({
     security: [{ scheme: 'bearer', type: 'http' }],

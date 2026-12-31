@@ -23995,7 +23995,7 @@
           "admin"
         ],
         "summary": "Retry Stopped Transfers",
-        "description": "Resumes owner transfers the worker stopped after repeated gateway refusals (migration 091), once support has\nfixed the cause (for example the owner's linked account). Each gets a fresh set of tries.",
+        "description": "Resumes owner transfers the worker stopped after repeated gateway refusals (migration 091), once support has\nfixed the cause (for example the owner's linked account). Resumes all of them; each gets a fresh set of tries, so\none whose cause is still there stops (and alarms) again after about 4 hours.",
         "operationId": "retry_stopped_transfers",
         "security": [
           {

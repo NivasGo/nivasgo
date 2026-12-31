@@ -461,7 +461,8 @@ class RetryStoppedResult(BaseModel):
 def retry_stopped_transfers(user: CurrentUser = Depends(require("finance.reconcile")),
                             conn: psycopg.Connection = Depends(get_conn, scope="function")):
     """Resumes owner transfers the worker stopped after repeated gateway refusals (migration 091), once support has
-    fixed the cause (for example the owner's linked account). Each gets a fresh set of tries."""
+    fixed the cause (for example the owner's linked account). Resumes all of them; each gets a fresh set of tries, so
+    one whose cause is still there stops (and alarms) again after about 4 hours."""
     resumed = conn.execute("""UPDATE gateway_transfers SET stopped_at = NULL, next_try_at = NULL, failures = 0
                               WHERE status = 'due' AND stopped_at IS NOT NULL""").rowcount
     audit(conn, user.id, "payments.transfers_resumed", "gateway_transfer", None, {"resumed": resumed})

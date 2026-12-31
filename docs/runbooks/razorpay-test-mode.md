@@ -58,9 +58,11 @@ Route transfer with `on_hold`) is proved only when `route_account` is given.
 ## Owner transfers the gateway refuses
 
 The worker sends due owner transfers every minute. A refused send (for example `http_400` for a Route account that
-isn't linked or activated) is retried after 2, 4, 8 … minutes (at most 6 hours); after 8 failures the transfer is
+isn't linked or activated) is retried after 2, 4, 8 … 128 minutes; after 8 failed calls (fee look-ups count too) the transfer is
 stopped (migration 091), the worker logs `ops_event gateway_transfer_stopped` and the CloudWatch alarm
 `nivasgo-<env>-gateway-transfer-stopped` emails the alerts topic. Admin finance summary shows `transfers_retrying` and
 `transfers_stopped`. Fix the cause, then `POST /v1/admin/finance/transfers/retry-stopped` (permission
 `finance.reconcile`, audited) gives each stopped transfer a fresh set of tries. `infra.yml` task `qa-diagnose` lists
 the last 24 hours of gateway failures by call and code.
+A stopped transfer is never looked up again: if its last call timed out it may have reached the gateway, so check
+the dashboard for its transfer ref (`tr_…`) before resuming. Resume restarts every stopped transfer at once.

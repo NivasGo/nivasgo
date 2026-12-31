@@ -294,6 +294,22 @@ def test_a_refund_stops_waiting_for_a_transfer_that_keeps_failing(client, db, wo
     assert owed(order)[0]["amount_paise"] == order["amount_paise"]  # if the transfer went after all, it comes back
 
 
+def test_a_refund_does_not_wait_for_a_stopped_transfer(client, db, world, pg, monkeypatch):  # noqa: F811
+    """A transfer stopped after repeated refusals (migration 091) is not being sent: the refund goes ahead at once."""
+    def down(self, **kw):
+        raise gw.PaymentProviderError("http_400")
+    monkeypatch.setattr(gw.SimulatedPayments, "transfer", down)
+    b, order = paid_booking(client, world, pg)
+    settle()
+    assert transfer(order)["attempts"] == 1  # would make a refund wait (0 < attempts < TRANSFER_WAIT_TRIES)
+    db.execute("UPDATE gateway_transfers SET stopped_at = now() WHERE payment_order_id = %s", (order["id"],))
+    db.commit()
+    client.post(f"/v1/owner/bookings/{b['id']}/cancel", headers=world["owner"]["h"],
+                json={"reason": "Water tank repair, rooms closed"})
+    refund = one("SELECT * FROM refunds WHERE payment_order_id = %s", order["id"])
+    assert (refund["status"], refund["transfer_reversed_paise"]) == ("processed", 0)
+
+
 def test_a_held_transfer_stays_held_while_a_chargeback_is_open(client, db, world, pg, test_clock):  # noqa: F811
     _, order = paid_booking(client, world, pg)
     settle()

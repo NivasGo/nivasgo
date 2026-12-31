@@ -1,6 +1,6 @@
 -- Owner transfers that the gateway keeps refusing are retried with backoff and then stopped, instead of every minute
 -- forever (QA, Dec 2026: three transfers to a placeholder Route account got http_400 from Razorpay about 3 times a
--- minute for 8 days). After each failed send the worker waits 2, 4, 8 ... minutes (at most 6 hours); after
+-- minute for 8 days). After each failed gateway call the worker waits 2, 4, 8 ... minutes; after
 -- TRANSFER_MAX_FAILURES failures the transfer is stopped, an ops_event alarms, and NivasGo support resumes it from the
 -- admin console once the cause is fixed (POST /v1/admin/finance/transfers/retry-stopped). Additive: existing transfers
 -- start with no failures counted. The guard trigger (migration 074) is unchanged: these columns are not part of a
