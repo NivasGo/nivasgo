@@ -129,9 +129,19 @@ export function Calendar({
         </View>
         <View style={styles.week}>
           {weekdayNames(locale).map((w) => (
-            // A seventh of the width: at the largest font Telugu "మంగళ" broke mid-word (v8 on phones). The day numbers
+            // A seventh of the width: at the largest font Telugu "మంగళ" broke mid-word (v8 on phones), and on the
+            // Samsung S21 (360 dp wide) even unscaled (v9): one line, shrunk to fit down to 13px. The day numbers
             // below still scale.
-            <Txt key={w} size="label" tone="muted" style={styles.weekday} maxFontScale={1}>
+            <Txt
+              key={w}
+              size="label"
+              tone="muted"
+              style={styles.weekday}
+              maxFontScale={1}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={tokens.minFontSize / tokens.type.label.size}
+            >
               {w}
             </Txt>
           ))}
