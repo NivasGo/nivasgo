@@ -173,6 +173,9 @@ def notify(conn: psycopg.Connection, *, event_key: str, channels: Sequence[str],
 
     ids = []
     for address in _addresses(conn, first["channel"], to_phone, to_email, user_id):
+        # A push goes to every live phone of the account, each once: one dedupe key per phone (a hash, never
+        # the token). One shared key dropped every phone but the first (v8 re-test, 2026-12-31).
+        key = _per_phone(dedupe_key, address) if first["channel"] == "push_expo" else dedupe_key
         status = "pending"
         if first["channel"] == "email_ses" and conn.execute(
                 "SELECT 1 FROM email_suppressions WHERE address_hash = %s", (email_hash(address),)).fetchone():
@@ -185,10 +188,14 @@ def notify(conn: psycopg.Connection, *, event_key: str, channels: Sequence[str],
                ON CONFLICT (dedupe_key) DO NOTHING RETURNING id""",
             (event_key, first["channel"], language, first["id"], user_id, address, Jsonb(dict(variables)),
              first["priority"], status, not_before, 2 if first["priority"] == "urgent" else 5,
-             [t["channel"] for t in chain[1:]], dedupe_key)).fetchone()
+             [t["channel"] for t in chain[1:]], key)).fetchone()
         if row:
             ids.append(row["id"])
     return ids
+
+
+def _per_phone(dedupe_key: str | None, token: str) -> str | None:
+    return f"{dedupe_key}:{hashlib.sha256(token.encode()).hexdigest()[:16]}" if dedupe_key else None
 
 
 def _addresses(conn, channel: str, to_phone, to_email, user_id) -> list[str]:

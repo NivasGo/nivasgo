@@ -11,7 +11,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Platform } from "react-native";
+import { AppState, Linking, Platform } from "react-native";
 import { appPathFor, webHostOf } from "@/links";
 import { fcmTokenOf, rotatedToken } from "@/push-core";
 import { useSession } from "@/session";
@@ -20,7 +20,9 @@ import { useSession } from "@/session";
  * Push notifications (docs/adr/0024).
  *
  * - The phone asks for permission only when the person taps "Get alerts on this phone" (Account and the
- *   owner's Today screen); if it was already granted, the token is registered silently after login.
+ *   owner's Today screen, also after a "no"); if Android no longer shows its prompt, the tap opens NivasGo's
+ *   phone settings. If permission was already granted, the token is registered silently after login, at every
+ *   start and whenever the app comes back to the front without alerts on (e.g. from those settings).
  * - The native FCM token (Firebase Cloud Messaging, no Expo push service) is sent to POST /v1/me/push-tokens with
  *   the session: the API pushes only while that session lives. Logout unregisters it (and the API stops anyway
  *   once the session ends). A rotated token is registered again.
@@ -53,7 +55,12 @@ async function deviceToken(ask: boolean): Promise<string | "denied" | null> {
     importance: Notifications.AndroidImportance.HIGH,
   });
   let { status } = await Notifications.getPermissionsAsync();
-  if (status !== "granted" && ask) status = (await Notifications.requestPermissionsAsync()).status;
+  if (status !== "granted" && ask) {
+    const answer = await Notifications.requestPermissionsAsync();
+    status = answer.status;
+    // After a "no" (twice) Android stops showing the prompt: the phone's settings are the only way left.
+    if (status !== "granted" && !answer.canAskAgain) await Linking.openSettings();
+  }
   if (status !== "granted") return status === "denied" ? "denied" : null;
   return fcmTokenOf(await Notifications.getDevicePushTokenAsync()); // throws without google-services.json
 }
@@ -114,6 +121,21 @@ export function PushProvider({ children }: { children: ReactNode }) {
     });
     return () => sub.remove();
   }, [user, send]);
+
+  // Back to the front without alerts on (e.g. from the phone's settings): register if permission is there now.
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+  useEffect(() => {
+    if (!user || Platform.OS !== "android") return;
+    const sub = AppState.addEventListener("change", (next) => {
+      if (next === "active" && (stateRef.current === "off" || stateRef.current === "denied")) {
+        void register(false);
+      }
+    });
+    return () => sub.remove();
+  }, [user, register]);
 
   useEffect(() => {
     sent.current = null; // a new login registers its token again
