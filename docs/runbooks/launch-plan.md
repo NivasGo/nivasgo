@@ -320,6 +320,6 @@ owner onboarded.
 - **Production:** at L+3 months, check the sizes against the alarms and the CloudWatch metrics. Then consider
   a 1-year Compute Savings Plan or an RDS reservation (`aws-cost-estimate.md`).
 - **App dark mode** (Srini, 2026-12-31: post-launch): the app is fixed to light (`app.json` `userInterfaceStyle:
-  "light"`) and stays readable when the phone is dark. Plan: a dark palette in `packages/ui-tokens` (contrast-checked)
+"light"`) and stays readable when the phone is dark. Plan: a dark palette in `packages/ui-tokens` (contrast-checked)
   approved on a canvas (`docs/design/APPROVED.md`), styles keyed by colour scheme in `apps/mobile/src/theme.ts`, the
   ~49 files that use colour tokens moved over, then Maestro shots in light and dark. About 5–6 hours.
