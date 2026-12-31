@@ -3,6 +3,7 @@
  * rupees) to the API's search query (integer paise), and back. Pure, unit-tested (test/search-core.test.ts).
  */
 import type { SearchListingsData } from "@nivasgo/api-client";
+import { formatPaise, t, type Locale } from "@nivasgo/i18n";
 
 export type SearchQuery = SearchListingsData["query"];
 export type Kind = "pg" | "hostel" | "coliving" | "student_housing";
@@ -19,8 +20,11 @@ export const AMENITY_FILTERS = [
   "gym",
   "lift",
 ] as const;
+/** Rent per bed per month in rupees; either end may be open. `{}` is "Any budget". */
+export type Budget = { min?: number; max?: number };
+
 /** The budget choices (rupees a month), as on the web's home search and filter chips. */
-export const BUDGETS: { min?: number; max?: number }[] = [
+export const BUDGETS: Budget[] = [
   { max: 6000 },
   { min: 6000, max: 9000 },
   { min: 9000, max: 12000 },
@@ -172,7 +176,7 @@ export function moreFilterCount(q: Partial<SearchQuery>): number {
 /** How many filters are set, for the collapsed "Filters · N" button (type, who, budget, room, food, move in, more). */
 export function activeFilterCount(q: Partial<SearchQuery>): number {
   const room = (q.sharing?.length ?? 0) + (q.ac ? 1 : 0) + (q.attached_bath ? 1 : 0) > 0;
-  const budget = !!(q.rent_min_paise || q.rent_max_paise);
+  const budget = !isAnyBudget(queryBudget(q));
   const food = !!(q.food || q.veg_only);
   return (
     [!!q.kind, !!q.gender, budget, room, food, !!q.move_in].filter(Boolean).length +
@@ -180,13 +184,64 @@ export function activeFilterCount(q: Partial<SearchQuery>): number {
   );
 }
 
-/** The budget choice the query matches, if any. */
-export function currentBudget(q: Partial<SearchQuery>): number {
-  return BUDGETS.findIndex(
-    (b) =>
-      (b.min ?? undefined) === (q.rent_min_paise != null ? q.rent_min_paise / 100 : undefined) &&
-      (b.max ?? undefined) === (q.rent_max_paise != null ? q.rent_max_paise / 100 : undefined),
-  );
+/** The preset chip a budget is, or -1 (a custom range, or "Any budget"). */
+export function budgetIndex(b: Budget): number {
+  return BUDGETS.findIndex((x) => x.min === b.min && x.max === b.max);
+}
+
+export const isAnyBudget = (b: Budget): boolean => b.min === undefined && b.max === undefined;
+
+/** A range the user typed: set, and not one of the chips. */
+export const isCustomBudget = (b: Budget): boolean => !isAnyBudget(b) && budgetIndex(b) < 0;
+
+/** The query's paise as a budget in rupees. */
+export function queryBudget(q: Partial<SearchQuery>): Budget {
+  const out: Budget = {};
+  if (q.rent_min_paise != null) out.min = q.rent_min_paise / 100;
+  if (q.rent_max_paise != null) out.max = q.rent_max_paise / 100;
+  return out;
+}
+
+/** A budget as the query's paise; both keys are always there, so spreading it clears the old ones. */
+export function budgetQuery(b: Budget): Pick<SearchQuery, "rent_min_paise" | "rent_max_paise"> {
+  return {
+    rent_min_paise: b.min !== undefined ? b.min * 100 : undefined,
+    rent_max_paise: b.max !== undefined ? b.max * 100 : undefined,
+  };
+}
+
+/** "Under ₹6,000", "₹6,000 – ₹9,000", "Above ₹12,000" or "Any budget" (as the web). */
+export function budgetLabel(locale: Locale, b: Budget): string {
+  const rupees = (r: number) => formatPaise(r * 100);
+  if (isAnyBudget(b)) return t(locale, "budget.any");
+  if (b.min !== undefined && b.max !== undefined)
+    return t(locale, "budget.range", { min: rupees(b.min), max: rupees(b.max) });
+  if (b.max !== undefined) return t(locale, "budget.under", { max: rupees(b.max) });
+  return t(locale, "budget.over", { min: rupees(b.min ?? 0) });
+}
+
+/** What a custom Min / Max field keeps: digits only, at most six (as the web). */
+export const rupeeDigits = (s: string): string => s.replace(/\D/g, "").slice(0, 6);
+
+/** The custom fields when the sheet opens: filled only for a custom range, so a chip clears them. */
+export function customDraft(b: Budget): { min: string; max: string } {
+  const custom = isCustomBudget(b);
+  return {
+    min: custom && b.min !== undefined ? String(b.min) : "",
+    max: custom && b.max !== undefined ? String(b.max) : "",
+  };
+}
+
+/** The typed Min / Max, with the web's rules: max above 0, min below max, either end may be left empty. */
+export function parseCustomBudget(minText: string, maxText: string) {
+  const min = rupeeDigits(minText) ? Number(rupeeDigits(minText)) : undefined;
+  const max = rupeeDigits(maxText) ? Number(rupeeDigits(maxText)) : undefined;
+  const invalid =
+    (max !== undefined && max <= 0) || (min !== undefined && max !== undefined && min >= max);
+  const budget: Budget = {};
+  if (min !== undefined) budget.min = min;
+  if (max !== undefined) budget.max = max;
+  return { budget, invalid, canApply: !invalid && !isAnyBudget(budget) };
 }
 
 export type LocalityPoint = { slug: string; lat: number; lng: number };

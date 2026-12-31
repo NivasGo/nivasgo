@@ -4,13 +4,17 @@
 #
 # Login codes: the flows type the codes they read from Mailpit, and Maestro echoes typed text. Every 6-digit
 # number in Maestro's console output and saved files is replaced with [code] before anything is kept, so no
-# code reaches the job log or the artifact (CLAUDE.md: never log OTP codes).
+# code reaches the job log or the artifact (CLAUDE.md: never log OTP codes). The demo password (-e DEMO_PASSWORD)
+# is replaced with [password] the same way, and Maestro's own run folders (they keep typed text and -e values) are
+# deleted when the run ends, passed or failed.
 set -euo pipefail
 
 APK="${APK:-apps/mobile/android/app/build/outputs/apk/release/app-release.apk}"
 OUT="${MAESTRO_OUT:-maestro-output}"
 PREFIX="${SHOT_PREFIX:-local-fresh}"
-redact() { sed -E 's/\b[0-9]{6}\b/[code]/g'; }
+# The password as a literal sed pattern (its regex characters and the | delimiter escaped).
+password_re=$(printf '%s' "${SEED_DEMO_PASSWORD:?SEED_DEMO_PASSWORD is not set}" | sed -e 's/[][\.*^$|(){}?+]/\\&/g')
+redact() { sed -E -e 's/\b[0-9]{6}\b/[code]/g' -e "s|$password_re|[password]|g"; }
 
 mkdir -p "$OUT"
 # The emulator has booted and the flows begin: from here on a failure is the flows' own, and CI never retries it
@@ -30,6 +34,18 @@ for f in tall-portrait big-landscape; do
 done
 # Listing photos are served from MinIO at localhost:9100 (MEDIA_PUBLIC_BASE_URL); let the emulator reach it.
 adb reverse tcp:9100 tcp:9100
+
+# Every run folder Maestro makes after this marker is ours: removed on exit, once the screenshots are collected.
+marker=$(mktemp)
+cleanup() {
+  if [ -d "$HOME/.maestro/tests" ]; then
+    find "$HOME/.maestro/tests" -mindepth 1 -maxdepth 1 -type d -newer "$marker" -exec rm -rf {} +
+  fi
+  rm -f "$marker"
+  find "$OUT" -type f \( -name '*.json' -o -name '*.log' -o -name '*.txt' -o -name '*.xml' -o -name '*.yaml' \) \
+    -exec sed -E -i -e 's/\b[0-9]{6}\b/[code]/g' -e "s|$password_re|[password]|g" {} +
+}
+trap cleanup EXIT
 
 status=0
 # The exit status is kept (not hidden) and returned after the output is redacted.
@@ -51,7 +67,4 @@ adb shell settings put system font_scale 1.0
 if [ -d "$HOME/.maestro/tests" ]; then
   find "$HOME/.maestro/tests" -name "$PREFIX-*.png" -exec cp {} "$OUT/" \;
 fi
-find "$OUT" -type f \( -name '*.json' -o -name '*.log' -o -name '*.txt' -o -name '*.xml' -o -name '*.yaml' \) \
-  -exec sed -E -i 's/\b[0-9]{6}\b/[code]/g' {} +
-
 exit "$status"

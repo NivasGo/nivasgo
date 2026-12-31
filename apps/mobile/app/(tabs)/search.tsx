@@ -5,7 +5,7 @@ import {
   type ListingCard as Card,
   type Place,
 } from "@nivasgo/api-client";
-import { errorMessage, formatPaise, searchSummaryLine, type MessageKey } from "@nivasgo/i18n";
+import { errorMessage, searchSummaryLine, type MessageKey } from "@nivasgo/i18n";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { FlatList, Pressable, TextInput, useWindowDimensions, View } from "react-native";
@@ -25,17 +25,21 @@ import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
 import {
   AMENITY_FILTERS,
-  BUDGETS,
-  currentBudget,
+  budgetLabel,
+  budgetQuery,
+  isAnyBudget,
+  isCustomBudget,
   hasDistanceFrom,
   KINDS,
   moreFilterCount,
+  queryBudget,
   replaceParams,
   toApiQuery,
   type Params,
   type SearchQuery,
 } from "@/search-core";
-import { Option, RangeChips, Sheet } from "@/Sheet";
+import { BudgetSheet } from "@/BudgetSheet";
+import { Option, Sheet } from "@/Sheet";
 import { color, makeStyles, tokens, TEXT_SCALING, useMetrics, useType } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
@@ -167,14 +171,8 @@ export default function Search() {
     else apply({ q: p.name, locality: undefined, landmark: undefined });
   };
 
-  const rupees = (r: number) => formatPaise(r * 100);
-  const budgetLabel = (x: { min?: number; max?: number }) =>
-    x.min && x.max
-      ? tr("budget.range", { min: rupees(x.min), max: rupees(x.max) })
-      : x.max
-        ? tr("budget.under", { max: rupees(x.max) })
-        : tr("budget.over", { min: rupees(x.min ?? 0) });
-  const budget = currentBudget(query);
+  const budget = queryBudget(query);
+  const customBudget = isCustomBudget(budget);
   const sharing = query.sharing ?? [];
   const roomCount = sharing.length + (query.ac ? 1 : 0) + (query.attached_bath ? 1 : 0);
   const anchored = !!(query.locality || query.landmark) || hasDistanceFrom(query);
@@ -311,8 +309,10 @@ export default function Search() {
           />
           <FilterChip
             chevron
-            label={tr("chip.budget")}
-            count={query.rent_min_paise || query.rent_max_paise ? 1 : 0}
+            label={customBudget ? budgetLabel(locale, budget) : tr("chip.budget")}
+            selected={customBudget}
+            count={customBudget || isAnyBudget(budget) ? 0 : 1}
+            testID="chip-budget"
             onPress={() => setSheet("budget")}
           />
           <FilterChip
@@ -432,29 +432,16 @@ export default function Search() {
           />
         ))}
       </Sheet>
-      <Sheet open={sheet === "budget"} onClose={() => setSheet(null)} title={tr("chip.budget")}>
-        <RangeChips
-          testIDPrefix="budget"
-          options={BUDGETS.map((b) => ({ label: budgetLabel(b) }))}
-          selected={budget}
-          onChange={(i) => {
-            const b = BUDGETS[i]!;
-            setSheet(null);
-            apply({
-              rent_min_paise: b.min !== undefined ? b.min * 100 : undefined,
-              rent_max_paise: b.max !== undefined ? b.max * 100 : undefined,
-            });
-          }}
-        />
-        <Option
-          label={tr("chip.anyBudget")}
-          on={!query.rent_min_paise && !query.rent_max_paise}
-          onPress={() => (
-            setSheet(null),
-            apply({ rent_min_paise: undefined, rent_max_paise: undefined })
-          )}
-        />
-      </Sheet>
+      <BudgetSheet
+        open={sheet === "budget"}
+        onClose={() => setSheet(null)}
+        title={tr("chip.budget")}
+        value={budget}
+        onPick={(next) => {
+          setSheet(null);
+          apply(budgetQuery(next));
+        }}
+      />
       <Sheet
         open={sheet === "room"}
         onClose={() => setSheet(null)}

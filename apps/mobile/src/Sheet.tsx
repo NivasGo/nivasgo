@@ -342,6 +342,7 @@ const useS = makeStyles((m) => ({
   boxOn: { backgroundColor: color["accent-text"], borderColor: color["accent-text"] },
   track: {
     flexDirection: "row",
+    flexWrap: "wrap",
     padding: m.xs,
     gap: m.xs,
     borderRadius: tokens.radius.chip,
@@ -349,8 +350,12 @@ const useS = makeStyles((m) => ({
     borderColor: color["line-input"],
     backgroundColor: color["surface-subtle"],
   },
+  // Each choice is at least as wide as its word and the track wraps to a second row when they don't fit, so a word
+  // never breaks (Telugu "పురుషులు" at the largest font, v8 on phones).
   segment: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 0,
+    flexBasis: "auto",
     minHeight: tokens.touchTarget,
     alignItems: "center",
     justifyContent: "center",
