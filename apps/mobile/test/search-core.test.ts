@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   activeFilterCount,
-  currentBudget,
+  budgetIndex,
+  budgetLabel,
+  budgetQuery,
+  customDraft,
+  isCustomBudget,
+  parseCustomBudget,
+  queryBudget,
+  rupeeDigits,
   daysSince,
   firstOpenRoom,
   isFullRoom,
@@ -85,9 +92,9 @@ describe("search params", () => {
   });
 
   it("know the budget chip", () => {
-    expect(currentBudget({ rent_min_paise: 600000, rent_max_paise: 900000 })).toBe(1);
-    expect(currentBudget({ rent_max_paise: 600000 })).toBe(0);
-    expect(currentBudget({})).toBe(-1);
+    expect(budgetIndex(queryBudget({ rent_min_paise: 600000, rent_max_paise: 900000 }))).toBe(1);
+    expect(budgetIndex(queryBudget({ rent_max_paise: 600000 }))).toBe(0);
+    expect(budgetIndex(queryBudget({}))).toBe(-1);
   });
 });
 
@@ -159,5 +166,46 @@ describe("activeFilterCount", () => {
     ).toBe(4); // room counts once, whatever is picked in it
     expect(activeFilterCount({ verified_only: true, amenities: ["wifi", "lift"] })).toBe(3);
     expect(activeFilterCount({ rent_max_paise: 600000, move_in: "2026-12-20" })).toBe(2);
+  });
+});
+
+describe("custom budget range", () => {
+  it("keeps digits only and validates as the web does", () => {
+    expect(rupeeDigits("7,000.5 rs")).toBe("70005");
+    expect(rupeeDigits("12345678")).toBe("123456");
+    expect(parseCustomBudget("7000", "10000")).toEqual({
+      budget: { min: 7000, max: 10000 },
+      invalid: false,
+      canApply: true,
+    });
+    expect(parseCustomBudget("", "8000")).toMatchObject({ budget: { max: 8000 }, canApply: true });
+    expect(parseCustomBudget("8000", "")).toMatchObject({ budget: { min: 8000 }, canApply: true });
+    expect(parseCustomBudget("", "")).toMatchObject({ invalid: false, canApply: false });
+    for (const [min, max] of [
+      ["9000", "7000"],
+      ["9000", "9000"],
+      ["", "0"],
+    ] as const)
+      expect(parseCustomBudget(min, max)).toMatchObject({ invalid: true, canApply: false });
+  });
+  it("labels the range with Indian grouping and sends paise", () => {
+    const b = { min: 7000, max: 110000 };
+    expect(budgetLabel("en", b)).toBe("₹7,000 – ₹1,10,000");
+    expect(budgetLabel("en", {})).toBe("Any budget");
+    expect(budgetQuery(b)).toEqual({ rent_min_paise: 700000, rent_max_paise: 11000000 });
+    expect(queryBudget(budgetQuery(b))).toEqual(b);
+  });
+  it("a chip clears the custom values, and a custom range selects no chip", () => {
+    const custom = { min: 7000, max: 10000 };
+    expect(isCustomBudget(custom)).toBe(true);
+    expect(budgetIndex(custom)).toBe(-1);
+    expect(customDraft(custom)).toEqual({ min: "7000", max: "10000" });
+    for (const chip of [{}, { max: 6000 }, { min: 6000, max: 9000 }, { min: 12000 }])
+      expect(customDraft(chip)).toEqual({ min: "", max: "" });
+    // A chip's query replaces both ends of the custom range.
+    expect({ ...budgetQuery(custom), ...budgetQuery({ max: 6000 }) }).toEqual({
+      rent_min_paise: undefined,
+      rent_max_paise: 600000,
+    });
   });
 });

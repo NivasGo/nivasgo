@@ -46,7 +46,10 @@ create requests.
 4. Run all flows: `APK=.local/emulator-check/NivasGo-<version>-preview.apk bash scripts/ci/maestro-device.sh`
    (installs the APK, then `maestro test apps/mobile/.maestro`).
    One flow: `maestro test -e SHOT_PREFIX=local-fresh apps/mobile/.maestro/tenant.yaml`.
-   Screenshots are named `local-fresh-*` and land in `maestro-output/` (or `~/.maestro/tests/<run>/`).
+   Screenshots are named `local-fresh-*` and land in `maestro-output/`. Maestro's run folders under
+   `~/.maestro/tests/` hold typed text and `-e` values, so `maestro-device.sh` deletes the ones its run made (and
+   replaces the demo password with `[password]` in the kept text files). After a bare `maestro test`, delete its
+   run folder yourself.
 
 The scripts use `http://localhost:8000` (API) and `http://localhost:8125` (Mailpit). With other ports, pass
 `-e API_URL=… -e MAILPIT_URL=…` to `maestro test`.

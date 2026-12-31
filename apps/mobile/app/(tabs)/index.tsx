@@ -5,7 +5,7 @@ import {
   type ListingCard as Card,
   type LocalitySummary,
 } from "@nivasgo/api-client";
-import { formatDate, formatPaise, moveInQuickPicks, type MessageKey } from "@nivasgo/i18n";
+import { formatDate, moveInQuickPicks, type MessageKey } from "@nivasgo/i18n";
 import { router } from "expo-router";
 import { useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
@@ -31,8 +31,17 @@ import { ListingCard } from "@/ListingCard";
 import { placeName } from "@/listing-text";
 import { publicApi, useApi, useCity } from "@/data";
 import { useLocale } from "@/locale";
-import { BUDGETS, istDatePlus, KINDS, toParams, type Kind } from "@/search-core";
-import { Option, RangeChips, Segmented, Sheet } from "@/Sheet";
+import {
+  budgetLabel,
+  budgetQuery,
+  istDatePlus,
+  KINDS,
+  toParams,
+  type Budget,
+  type Kind,
+} from "@/search-core";
+import { BudgetSheet } from "@/BudgetSheet";
+import { Option, Segmented, Sheet } from "@/Sheet";
 import { color, makeStyles, tokens, useMetrics } from "@/theme";
 import { Button, StateView, Txt } from "@/ui";
 
@@ -232,27 +241,18 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
   const { city, setCity } = useCity();
   const [who, setWho] = useState<"" | "girls" | "boys">("");
   const [moveIn, setMoveIn] = useState("");
-  const [budget, setBudget] = useState(-1);
+  const [budget, setBudget] = useState<Budget>({});
   const [sheet, setSheet] = useState<"who" | "move" | "budget" | null>(null);
   const [now] = useState(() => new Date());
-  const rupees = (r: number) => formatPaise(r * 100);
-  const budgetLabel = (x: { min?: number; max?: number }) =>
-    x.min && x.max
-      ? tr("budget.range", { min: rupees(x.min), max: rupees(x.max) })
-      : x.max
-        ? tr("budget.under", { max: rupees(x.max) })
-        : tr("budget.over", { min: rupees(x.min ?? 0) });
   const dayLabel = (d: string) => formatDate(locale, new Date(`${d}T12:00:00+05:30`));
   const submit = () => {
-    const b = BUDGETS[budget];
     go(
       toParams({
         q: where.trim().slice(0, 80) || undefined,
         kind: kind === "all" ? undefined : kind,
         gender: who || undefined,
         move_in: moveIn || undefined,
-        rent_min_paise: b?.min !== undefined ? b.min * 100 : undefined,
-        rent_max_paise: b?.max !== undefined ? b.max * 100 : undefined,
+        ...budgetQuery(budget),
       }),
     );
   };
@@ -317,8 +317,9 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
         <SearchSegment
           chevron
           label={tr("home.search.budget")}
-          value={budget >= 0 ? budgetLabel(BUDGETS[budget]!) : tr("budget.any")}
+          value={budgetLabel(locale, budget)}
           onPress={() => setSheet("budget")}
+          testID="home-budget"
         />
       </SearchBar>
 
@@ -361,29 +362,16 @@ function HomeSearch({ go }: { go: (params: Record<string, string>) => void }) {
           testID="home-move-in"
         />
       </Sheet>
-      <Sheet
+      <BudgetSheet
         open={sheet === "budget"}
         onClose={() => setSheet(null)}
         title={tr("home.search.budget")}
-      >
-        <Option
-          label={tr("budget.any")}
-          on={budget < 0}
-          onPress={() => {
-            setBudget(-1);
-            setSheet(null);
-          }}
-        />
-        <RangeChips
-          testIDPrefix="budget"
-          options={BUDGETS.map((b) => ({ label: budgetLabel(b) }))}
-          selected={budget}
-          onChange={(i) => {
-            setBudget(i);
-            setSheet(null);
-          }}
-        />
-      </Sheet>
+        value={budget}
+        onPick={(next) => {
+          setBudget(next);
+          setSheet(null);
+        }}
+      />
     </View>
   );
 }
