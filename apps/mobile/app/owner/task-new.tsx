@@ -70,7 +70,8 @@ export default function NewTask() {
       setAssignee(null);
       setRepeat("none");
       setMsg(null);
-      router.navigate("/owner/tasks");
+      // replace: the sent form leaves the back history.
+      router.replace("/owner/tasks");
     } else
       setMsg(
         errorMessage(locale, (r?.error as { code?: string } | undefined)?.code ?? "network_error"),

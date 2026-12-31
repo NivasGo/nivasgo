@@ -32,7 +32,10 @@ const RULES: { name: string; re: RegExp }[] = [
   // The static, width-blind font(): use useType() or <Txt>.
   { name: "static font()", re: /(?<![\w.])font\(\s*locale/ },
   // A style size straight from a fixed token (`padding: tokens.layout.grid * 2`): use m.sp() / m.tx() around it.
-  { name: "fixed token size", re: new RegExp(`\\b(${STYLE_PROPS})\\s*:\\s*-?tokens\\.(layout\\.grid|space|control)`) },
+  {
+    name: "fixed token size",
+    re: new RegExp(`\\b(${STYLE_PROPS})\\s*:\\s*-?tokens\\.(layout\\.grid|space|control)`),
+  },
   // A fixed page gutter: use useMetrics().pad / .gutter.
   { name: "fixed gutter", re: /tokens\.layout\.gutterMobile/ },
 ];

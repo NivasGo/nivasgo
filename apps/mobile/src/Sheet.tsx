@@ -1,16 +1,27 @@
-import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from "react-native";
+import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
+import {
+  Animated,
+  KeyboardAvoidingView,
+  type LayoutChangeEvent,
+  Modal,
+  PanResponder,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "@/Icon";
 import { useLocale } from "@/locale";
+import { dragDismisses, startsDrag } from "@/sheet-core";
 import { color, makeStyles, tokens, useMetrics } from "@/theme";
 import { Txt } from "@/ui";
 
 /**
  * A bottom sheet (filters, a filter chip's choices, the listing's cost breakdown): slides up over a scrim, a
  * title and a Close button on top, the body scrolls, an optional footer stays at the bottom. Tapping the
- * scrim or the back button closes it. It rises above the keyboard, so a text field in it (Distance from) and
- * what appears under it stay visible while typing.
+ * scrim, the back button or swiping the handle or header down closes it (the body only scrolls). It rises above
+ * the keyboard, so a text field in it (Distance from) and what appears under it stay visible while typing.
  */
 export function Sheet({
   open,
@@ -28,6 +39,7 @@ export function Sheet({
   testID?: string;
 }) {
   const { tr } = useLocale();
+  const { drag, handlers, onLayout } = useSwipeDown(open, onClose);
   const s = useS();
   return (
     <Modal
@@ -44,30 +56,76 @@ export function Sheet({
           accessibilityRole="button"
           accessibilityLabel={tr("sheet.close")}
         />
-        <SafeAreaView edges={["bottom"]} style={s.sheet} testID={testID}>
-          <View style={s.handle} />
-          <View style={s.head}>
-            <Txt size="h3" accessibilityRole="header" style={{ flex: 1 }}>
-              {title}
-            </Txt>
-            <Pressable
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel={tr("sheet.close")}
-              style={s.close}
-              testID="sheet-close"
-            >
-              <Txt weight="semibold">✕</Txt>
-            </Pressable>
-          </View>
-          <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
-            {children}
-          </ScrollView>
-          {footer && <View style={s.footer}>{footer}</View>}
-        </SafeAreaView>
+        <Animated.View style={[s.sheet, { transform: [{ translateY: drag }] }]} onLayout={onLayout}>
+          <SafeAreaView edges={["bottom"]} style={s.inner} testID={testID}>
+            <View {...handlers} collapsable={false} testID="sheet-drag">
+              <View style={s.handle} />
+              <View style={s.head}>
+                <Txt size="h3" accessibilityRole="header" style={{ flex: 1 }}>
+                  {title}
+                </Txt>
+                <Pressable
+                  onPress={onClose}
+                  accessibilityRole="button"
+                  accessibilityLabel={tr("sheet.close")}
+                  style={s.close}
+                  testID="sheet-close"
+                >
+                  <Txt weight="semibold">✕</Txt>
+                </Pressable>
+              </View>
+            </View>
+            <ScrollView contentContainerStyle={s.body} keyboardShouldPersistTaps="handled">
+              {children}
+            </ScrollView>
+            {footer && <View style={s.footer}>{footer}</View>}
+          </SafeAreaView>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
+}
+
+/**
+ * Swiping the handle or header down closes the sheet, the same as ✕ and back: past a distance or with a fling.
+ * A shorter drag, or a sheet that stays open after onClose, springs back.
+ */
+function useSwipeDown(open: boolean, onClose: () => void) {
+  const [drag] = useState(() => new Animated.Value(0));
+  const [height, setHeight] = useState(0);
+  // Where the finger was lifted; the effect below answers with the current height and onClose.
+  const [lifted, setLifted] = useState<{ dy: number; vy: number } | null>(null);
+  const [responder] = useState(() => {
+    const back = () => Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start();
+    return PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_, g) => startsDrag(g.dx, g.dy),
+      onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
+      onPanResponderRelease: (_, g) => setLifted({ dy: g.dy, vy: g.vy }),
+      onPanResponderTerminate: back,
+    });
+  });
+  const springBack = useEffectEvent(() => {
+    if (open) Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start();
+  });
+  const release = useEffectEvent(({ dy, vy }: { dy: number; vy: number }) => {
+    if (!dragDismisses(dy, vy, height)) {
+      springBack();
+      return undefined;
+    }
+    onClose();
+    return setTimeout(() => springBack(), 100);
+  });
+  useEffect(() => {
+    if (!lifted) return;
+    const timer = release(lifted);
+    return () => clearTimeout(timer);
+  }, [lifted]);
+  useEffect(() => {
+    if (open) drag.setValue(0);
+  }, [open, drag]);
+  const onLayout = (e: LayoutChangeEvent) => setHeight(e.nativeEvent.layout.height);
+  return { drag, handlers: responder.panHandlers, onLayout };
 }
 
 /**
@@ -226,6 +284,7 @@ const useS = makeStyles((m) => ({
     borderTopLeftRadius: tokens.radius.panel,
     borderTopRightRadius: tokens.radius.panel,
   },
+  inner: { flexShrink: 1 },
   head: {
     flexDirection: "row",
     alignItems: "center",

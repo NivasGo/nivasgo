@@ -39,6 +39,7 @@ import { rentUnit, roomTypeText } from "@/listing-text";
 import { pickPhotoUrl } from "@/photo-core";
 import { firstOpenRoom, roomKey } from "@/search-core";
 import { Sheet } from "@/Sheet";
+import { guestSheetOpen } from "@/sheet-core";
 import { useSession } from "@/session";
 import { color, makeStyles, tokens, useMetrics } from "@/theme";
 import { Button, Chip, StateView, Txt } from "@/ui";
@@ -86,6 +87,13 @@ export default function RequestScreen() {
   const [guestSent, setGuestSent] = useState<string | null>(null);
   // The signed-in account's email isn't verified yet: the reason, with Resend link.
   const [unverified, setUnverified] = useState(false);
+  const [focused, setFocused] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      setFocused(true);
+      return () => setFocused(false);
+    }, []),
+  );
   // This screen is a tab that stays mounted: each time it is opened it starts afresh for the visit or booking asked for.
   useFocusEffect(
     useCallback(() => {
@@ -138,7 +146,7 @@ export default function RequestScreen() {
           </View>
         )}
         <Sheet
-          open
+          open={guestSheetOpen(focused, !!user, asGuest)}
           onClose={() => router.back()}
           title={tr("guest.sheetTitle")}
           testID="guest-sheet"
@@ -496,13 +504,17 @@ export default function RequestScreen() {
           </Txt>
         )}
         {unverified && <ResendLink />}
+        {tab === "visit" && slot && (
+          // The chosen day and time, above the button: with them in it the button wrapped on a narrow phone.
+          <Txt weight="semibold" testID="visit-chosen">
+            {`${formatDate(locale, new Date(slot))}, ${formatTime(new Date(slot))}`}
+          </Txt>
+        )}
         <Button
           label={
             tab === "visit"
               ? slot
-                ? tr("visit.submit", {
-                    when: `${formatDate(locale, new Date(slot))}, ${formatTime(new Date(slot))}`,
-                  })
+                ? tr("scheduleVisit")
                 : tr("visit.pickTime")
               : tr("requestToBook")
           }

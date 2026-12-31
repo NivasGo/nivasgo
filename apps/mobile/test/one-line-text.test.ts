@@ -64,7 +64,11 @@ walk(join(ROOT, "src"));
 const hits = files.flatMap((p) =>
   readFileSync(p, "utf8")
     .split("\n")
-    .map((text, i) => ({ file: relative(ROOT, p), line: i + 1, text: text.trim() }))
+    .map((text, i) => ({
+      file: relative(ROOT, p).replaceAll("\\", "/"),
+      line: i + 1,
+      text: text.trim(),
+    }))
     .filter(
       (h) => /\bnumberOfLines\b/.test(h.text) && !h.text.startsWith("/") && !h.text.startsWith("*"),
     ),

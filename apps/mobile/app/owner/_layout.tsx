@@ -27,6 +27,9 @@ function OwnerTabs() {
   const hidden = { tabBarButton: () => null, tabBarItemStyle: { display: "none" } } as const;
   return (
     <Tabs
+      // Android back retraces the screens opened (a resident → Residents, Payment settings → Payments); the
+      // default went to Today from every screen.
+      backBehavior="history"
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: color.ink,

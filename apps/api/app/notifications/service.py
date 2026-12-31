@@ -219,6 +219,16 @@ def _first_name(conn: psycopg.Connection, user_id) -> str | None:
     return row["first"] if row and row["first"] else None
 
 
+def _owner_keys(conn: psycopg.Connection, user_id) -> tuple[str, ...]:
+    """The verified phone and email of a push's account: only the QA allowlist reads them (AllowlistAdapter)."""
+    if user_id is None:
+        return ()
+    row = conn.execute("""SELECT CASE WHEN phone_verified_at IS NOT NULL THEN phone END AS phone,
+                                 CASE WHEN email_verified_at IS NOT NULL THEN email END AS email
+                          FROM users WHERE id = %s""", (user_id,)).fetchone()
+    return tuple(v for v in (row["phone"], row["email"]) if v) if row else ()
+
+
 def drain(conn: psycopg.Connection, adapters: Mapping[str, Adapter], batch: int = 50) -> int:
     """Deliver due messages. SKIP LOCKED lets several workers run in parallel. Returns sent count."""
     rows = conn.execute(
@@ -245,7 +255,8 @@ def drain(conn: psycopg.Connection, adapters: Mapping[str, Adapter], batch: int 
             subject=render(r["subject"], r["variables"]) if r["subject"] else None,
             text=text, values=values, variables=dict(r["variables"]),
             sensitive=r["sensitive"], buttons=buttons,
-            actions=email_actions(r["language"], buttons) if r["channel"] == "email_ses" and buttons else [])
+            actions=email_actions(r["language"], buttons) if r["channel"] == "email_ses" and buttons else [],
+            owner_keys=_owner_keys(conn, r["recipient_user_id"]) if r["channel"] == "push_expo" else ())
         try:
             provider_id = adapters[r["channel"]].send(msg)
         except PushTokenGone:  # the app was removed from that phone: forget the token, no retry
