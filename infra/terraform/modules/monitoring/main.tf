@@ -128,3 +128,31 @@ resource "aws_cloudwatch_metric_alarm" "wal_archive_failed" {
   alarm_actions       = [aws_sns_topic.alerts.arn]
   ok_actions          = [aws_sns_topic.alerts.arn]
 }
+
+# An owner transfer the gateway kept refusing was stopped (app/payments.py, migration 091): the owner is not paid until
+# support fixes the cause and resumes it. The worker logs `ops_event {"event": "gateway_transfer_stopped", ...}`.
+resource "aws_cloudwatch_log_metric_filter" "gateway_transfer_stopped" {
+  name           = "${local.name}-gateway-transfer-stopped"
+  log_group_name = var.log_group_name
+  pattern        = "\"gateway_transfer_stopped\""
+  metric_transformation {
+    name          = "GatewayTransferStopped"
+    namespace     = "NivasGo/${var.env}"
+    value         = "1"
+    default_value = "0"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "gateway_transfer_stopped" {
+  alarm_name          = "${local.name}-gateway-transfer-stopped"
+  alarm_description   = "An owner transfer was stopped after repeated gateway refusals; fix the cause, then Admin > Finance > retry stopped transfers."
+  namespace           = "NivasGo/${var.env}"
+  metric_name         = "GatewayTransferStopped"
+  statistic           = "Sum"
+  period              = 900
+  evaluation_periods  = 1
+  comparison_operator = "GreaterThanThreshold"
+  threshold           = 0
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+}
