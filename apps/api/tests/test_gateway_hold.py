@@ -15,7 +15,7 @@ from app import payments as pay
 from app.config import Settings, check_startup_settings, settings
 from app.integrations import payments as gw
 from tests.conftest import TEST_DSN, resident
-from tests.test_gateway import admin_refund, dispute, one, owed, paid_link, settle, transfer
+from tests.test_gateway import admin_refund, dispute, due_now, one, owed, paid_link, settle, transfer
 from tests.test_payments import accepted_booking, complete, moved_in, pg  # noqa: F401  (pg is a fixture)
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -129,6 +129,7 @@ def test_a_refund_waits_while_its_held_transfer_is_being_sent(client, db, world,
     assert one("SELECT count(*) AS n FROM simulated_gateway_refunds WHERE provider_payment_id = %s",
                order["provider_payment_id"])["n"] == 0  # nothing refunded from NivasGo's balance meanwhile
     monkeypatch.undo()
+    due_now()
     assert settle()["transfers_sent"] == 1  # the transfer is resolved first (looked up, then sent on hold)
     with psycopg.connect(TEST_DSN, row_factory=dict_row) as c:
         assert pay.reconcile(c, older_than=timedelta(0))["refunds_retried"] == 1
@@ -283,6 +284,7 @@ def test_a_refund_stops_waiting_for_a_transfer_that_keeps_failing(client, db, wo
     monkeypatch.setattr(gw.SimulatedPayments, "transfer", down)
     b, order = paid_booking(client, world, pg)
     for _ in range(pay.TRANSFER_WAIT_TRIES):
+        due_now()
         settle()
     assert transfer(order)["attempts"] == pay.TRANSFER_WAIT_TRIES
     client.post(f"/v1/owner/bookings/{b['id']}/cancel", headers=world["owner"]["h"],

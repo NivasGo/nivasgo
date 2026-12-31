@@ -3775,6 +3775,18 @@ export type FinanceSummary = {
      */
     accounts_suspended: number;
     /**
+     * Transfers Retrying
+     *
+     * Owner transfers the gateway refused, waiting to be retried
+     */
+    transfers_retrying?: number;
+    /**
+     * Transfers Stopped
+     *
+     * Owner transfers stopped after repeated refusals; support fixes the cause, then resumes them (retry_stopped_transfers)
+     */
+    transfers_stopped?: number;
+    /**
      * Provider
      *
      * PAYMENTS_PROVIDER for new orders
@@ -11200,6 +11212,18 @@ export type ResolutionIn = {
      * What was done; shown to the tenant
      */
     resolution: string;
+};
+
+/**
+ * RetryStoppedResult
+ */
+export type RetryStoppedResult = {
+    /**
+     * Resumed
+     *
+     * Stopped owner transfers handed back to the worker (sent within a minute)
+     */
+    resumed: number;
 };
 
 /**
@@ -26640,6 +26664,63 @@ export type RunReconciliationResponses = {
 };
 
 export type RunReconciliationResponse = RunReconciliationResponses[keyof RunReconciliationResponses];
+
+export type RetryStoppedTransfersData = {
+    body?: never;
+    headers?: {
+        /**
+         * X-Operator-Id
+         *
+         * Active operator, when the user works for more than one
+         */
+        'x-operator-id'?: string | null;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/admin/finance/transfers/retry-stopped';
+};
+
+export type RetryStoppedTransfersErrors = {
+    /**
+     * Bad Request
+     */
+    400: Problem;
+    /**
+     * Unauthorized
+     */
+    401: Problem;
+    /**
+     * Forbidden
+     */
+    403: Problem;
+    /**
+     * Not Found
+     */
+    404: Problem;
+    /**
+     * Conflict
+     */
+    409: Problem;
+    /**
+     * Unprocessable Entity
+     */
+    422: Problem;
+    /**
+     * Too Many Requests
+     */
+    429: Problem;
+};
+
+export type RetryStoppedTransfersError = RetryStoppedTransfersErrors[keyof RetryStoppedTransfersErrors];
+
+export type RetryStoppedTransfersResponses = {
+    /**
+     * Successful Response
+     */
+    200: RetryStoppedResult;
+};
+
+export type RetryStoppedTransfersResponse = RetryStoppedTransfersResponses[keyof RetryStoppedTransfersResponses];
 
 export type AdminPaymentsData = {
     body?: never;

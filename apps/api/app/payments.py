@@ -23,7 +23,7 @@ from uuid import UUID
 import psycopg
 from psycopg.types.json import Json
 
-from app import clock, datefmt
+from app import clock, datefmt, ops
 from app import requests as rq
 from app.config import settings
 from app.errors import ApiError
@@ -34,6 +34,16 @@ from app.notifications.service import notify
 from app.resident_accounts import email_resident
 
 log = logging.getLogger(__name__)
+
+# A transfer the gateway refuses is retried after 2, 4, 8 ... minutes (at most 6 hours), then stopped after this many
+# failed sends (about 4 hours in all) until support resumes it (migration 091).
+TRANSFER_MAX_FAILURES = 8
+TRANSFER_MAX_BACKOFF = timedelta(hours=6)
+
+
+def transfer_backoff(failures: int) -> timedelta:
+    """How long the worker waits after the given number of failed sends of one transfer."""
+    return min(timedelta(minutes=2 ** min(failures, 20)), TRANSFER_MAX_BACKOFF)
 Purpose = Literal["booking_amount", "rent", "deposit"]
 LEDGER_METHOD = {"upi": "upi", "card": "card", "netbanking": "netbanking", "wallet": "wallet", "other": "other"}
 
@@ -296,6 +306,9 @@ def send_transfer(conn: psycopg.Connection, transfer_id: UUID) -> str:
         return "due"
     try:
         t = conn.execute("SELECT * FROM gateway_transfers WHERE id = %s FOR UPDATE", (transfer_id,)).fetchone()
+        if t["status"] == "due" and t["stopped_at"] is not None:
+            conn.commit()
+            return "stopped"
         if t["status"] != "due":
             conn.commit()
             return t["status"]
@@ -341,7 +354,17 @@ def send_transfer(conn: psycopg.Connection, transfer_id: UUID) -> str:
         except gw.PaymentProviderError as e:
             conn.rollback()
             log.warning("transfer %s not sent: %s", transfer_id, e.code)
-            conn.execute("UPDATE gateway_transfers SET failure_code = %s WHERE id = %s", (e.code, transfer_id))
+            t = conn.execute("UPDATE gateway_transfers SET failure_code = %s, failures = failures + 1 WHERE id = %s "
+                             "RETURNING failures", (e.code, transfer_id)).fetchone()
+            if t["failures"] >= TRANSFER_MAX_FAILURES:
+                conn.execute("UPDATE gateway_transfers SET stopped_at = now(), next_try_at = NULL WHERE id = %s",
+                             (transfer_id,))
+                log.error("transfer %s stopped after %s failed sends: %s (support resumes it)", transfer_id,
+                          t["failures"], e.code)
+                ops.ops_event("gateway_transfer_stopped", reason=e.code, failures=t["failures"])
+            else:
+                conn.execute("UPDATE gateway_transfers SET next_try_at = now() + %s WHERE id = %s",
+                             (transfer_backoff(t["failures"]), transfer_id))
             conn.commit()
             return "due"
         # A hold that ended before the transfer went (or a transfer of nothing) needs no release.
@@ -516,8 +539,10 @@ def settle(conn: psycopg.Connection) -> dict:
         conn.commit()
         return counts
     try:
-        for t in conn.execute("SELECT id FROM gateway_transfers WHERE status = 'due' ORDER BY created_at LIMIT 100"
-                              ).fetchall():
+        # Not a stopped one, nor one waiting out its backoff after a failed send (migration 091).
+        for t in conn.execute("""SELECT id FROM gateway_transfers WHERE status = 'due' AND stopped_at IS NULL
+                                   AND (next_try_at IS NULL OR next_try_at <= now())
+                                 ORDER BY created_at LIMIT 100""").fetchall():
             counts["transfers_sent"] += _safely(conn, send_transfer, t["id"]) == "sent"
         for t in conn.execute(_RELEASABLE + " ORDER BY t.release_tried_at NULLS FIRST, t.hold_until LIMIT 100",
                               (clock.now(conn),)).fetchall():
@@ -722,7 +747,8 @@ def _held_transfer_back(conn, order: dict, refund: dict) -> int | None:
     if t["status"] == "due":
         # Sent or not: only the transfer's next look-up can tell. If sending keeps failing, the refund stops waiting:
         # it is paid from NivasGo's balance, and if the transfer turns out to have gone, it is taken back (owed).
-        return None if 0 < t["attempts"] < TRANSFER_WAIT_TRIES else 0
+        # A stopped transfer (migration 091) is not being sent: the refund doesn't wait for it either.
+        return None if 0 < t["attempts"] < TRANSFER_WAIT_TRIES and t["stopped_at"] is None else 0
     if refund["amount_paise"] < order["amount_paise"]:
         return 0  # only a full refund takes a transfer back with it (Razorpay refuses reverse_all on a part)
     return max(0, t["reversible"])
