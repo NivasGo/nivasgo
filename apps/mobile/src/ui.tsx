@@ -30,6 +30,7 @@ export function Txt({
   accessibilityRole,
   testID,
   textBreakStrategy,
+  maxFontScale,
 }: {
   children: ReactNode;
   weight?: Weight;
@@ -53,6 +54,9 @@ export function Txt({
   /** For device tests (Maestro). */
   testID?: string;
   textBreakStrategy?: TextProps["textBreakStrategy"];
+  /** A lower cap on the phone's font setting than tokens.maxFontScale, for a short label in a fixed-width cell that
+   * would otherwise break mid-word (the calendar's weekday row). The content next to it still scales. */
+  maxFontScale?: number;
 }) {
   const { locale } = useLocale();
   const type = useType();
@@ -76,6 +80,7 @@ export function Txt({
       accessibilityRole={accessibilityRole}
       testID={testID}
       textBreakStrategy={textBreakStrategy}
+      {...(maxFontScale !== undefined && { maxFontSizeMultiplier: maxFontScale })}
       style={[type(locale, weight, size), { color: tones[tone] }, style]}
     >
       {children}
