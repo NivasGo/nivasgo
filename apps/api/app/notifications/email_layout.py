@@ -21,7 +21,9 @@ apps ignore it and invert colours, so the parts that must keep their colours use
 """
 import html
 import re
+from datetime import datetime
 from email.message import EmailMessage
+from zoneinfo import ZoneInfo
 
 from app.config import Settings, settings
 from app.notifications import catalog as c
@@ -47,6 +49,12 @@ _PREFIX = re.compile(r"^NivasGo(?: admin| అడ్మిన్)?:\s*")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=\S)")
 # "Label: https://…" alone on a line: the button (compose writes it last).
 _BUTTON_LINE = re.compile(r"^([^:\n]{1,60}): (https?://\S+)$")
+
+
+def _copyright(labels: dict) -> str:
+    """"© <year> NivasGo. Operated by <company>." with the year in India."""
+    year = datetime.now(ZoneInfo("Asia/Kolkata")).year
+    return labels["copyright"].format(year=year, company=c.COMPANY_NAME)
 
 
 def _labels(language: str) -> dict:
@@ -128,7 +136,7 @@ def plain_text(text: str, language: str, s: Settings = settings,
     if actions:
         out += "\n\n" + "\n".join(f"{label}: {url}" for label, url in actions)
     base = s.web_base_url.rstrip("/")
-    return f"{out}\n\n--\n{labels['why']}\n{labels['help']}: {base}/contact\n"
+    return f"{out}\n\n--\n{labels['why']}\n{labels['help']}: {base}/contact\n{_copyright(labels)}\n"
 
 
 def render_html(subject: str, text: str, language: str, s: Settings = settings,
@@ -174,7 +182,7 @@ def render_html(subject: str, text: str, language: str, s: Settings = settings,
         f'<tr><td style="padding:28px 32px 8px">{_logo(base)}</td></tr>'
         f'<tr><td style="padding:16px 32px 8px">{"".join(blocks)}</td></tr>'
         f'<tr><td style="padding:16px 32px 28px;border-top:1px solid {LINE};font-size:13px;line-height:20px;'
-        f'color:{INK_MUTED}">{html.escape(labels["why"])}<br>{help_link}<br>{footer_links}<br>© NivasGo</td></tr>'
+        f'color:{INK_MUTED}">{html.escape(labels["why"])}<br>{help_link}<br>{footer_links}<br>{html.escape(_copyright(labels))}</td></tr>'
         f'</table></td></tr></table></body></html>')
 
 

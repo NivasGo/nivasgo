@@ -1011,15 +1011,19 @@ EMAIL_OPEN_TE = "NivasGoలో తెరవండి"
 EMAIL_FALLBACK_TE = "బటన్ పని చేయకపోతే, ఈ లింక్ తెరవండి:"
 EMAIL_WHY_TE = "మీ NivasGo ఖాతా లేదా NivasGoలో మీరు చేసిన అభ్యర్థన వల్ల ఈ ఇమెయిల్ వచ్చింది. ఈ చిరునామాకు జవాబులు చేరవు."
 EMAIL_HELP_TE = "సహాయం కావాలా? మమ్మల్ని సంప్రదించండి"
+# Who runs NivasGo (the same as packages/i18n/src/company.ts), for the email footer.
+COMPANY_NAME = "DeepTrics Software Solutions Pvt Ltd"
+
 EMAIL_LABELS = {
     "en": {"hi": "Hi,", "hi_name": "Hi {name},", "open": "Open in NivasGo",
            "fallback": "If the button doesn't work, open this link:",
            "why": "You got this email because of your NivasGo account or a request you made on NivasGo. "
                   "Replies to this address are not read.",
-           "help": "Need help? Contact us", "terms": "Terms", "privacy": "Privacy", "grievance": "Grievance officer"},
+           "help": "Need help? Contact us", "terms": "Terms", "privacy": "Privacy", "grievance": "Grievance officer",
+           "copyright": "© {year} NivasGo. Operated by {company}."},
     "te": {"hi": EMAIL_HI_TE, "hi_name": EMAIL_HI_NAME_TE, "open": EMAIL_OPEN_TE, "fallback": EMAIL_FALLBACK_TE,
            "why": EMAIL_WHY_TE, "help": EMAIL_HELP_TE, "terms": "నిబంధనలు", "privacy": "గోప్యత",
-           "grievance": "ఫిర్యాదుల అధికారి"},
+           "grievance": "ఫిర్యాదుల అధికారి", "copyright": "© {year} NivasGo. నిర్వహణ: {company}."},
 }
 BUTTON_VERIFY_EMAIL_TE = "ఇమెయిల్ ధృవీకరించండి"
 BUTTON_RESET_PASSWORD_TE = "పాస్‌వర్డ్ రీసెట్ చేయండి"

@@ -154,6 +154,7 @@ HI_EMAIL_LABELS = {
     "terms": "नियम और शर्तें",
     "privacy": "गोपनीयता",
     "grievance": "शिकायत अधिकारी",
+    "copyright": "© {year} NivasGo. {company} द्वारा संचालित।",
 }
 
 HI_EMAIL_BUTTONS = {
