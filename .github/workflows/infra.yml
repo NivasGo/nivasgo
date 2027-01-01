@@ -144,7 +144,7 @@ jobs:
           echo "QA: $state"
           echo "up=$([ "$state" = running ] && echo true || echo false)" >>"$GITHUB_OUTPUT"
 
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
         if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-refresh-demo' && inputs.task != 'qa-confirm-demo' && inputs.task != 'qa-test-emails' && inputs.task != 'qa-accounts' && inputs.task != 'prod-secrets' && inputs.task != 'qa-stop' && inputs.task != 'qa-start'
         with:
           terraform_version: "~1.14.0"
