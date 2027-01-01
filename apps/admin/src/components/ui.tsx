@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 export const btn = {
   primary: "h-11 rounded-chip bg-ink px-4 font-semibold text-surface hover:bg-ink-hover",
   secondary: "h-11 rounded-chip border border-line-input bg-surface px-4",
-  danger: "h-11 rounded-chip border border-danger bg-surface px-4 text-danger",
+  danger: "min-h-11 max-w-full rounded-chip border border-danger bg-surface px-4 text-danger",
 };
 export const input = "h-11 min-w-0 rounded-control border border-line-input bg-surface px-3";
 
@@ -57,7 +57,7 @@ export function ReasonForm({
   name?: string;
 }) {
   return (
-    <form action={action} className="flex min-w-0 flex-1 flex-wrap gap-2">
+    <form action={action} className="flex min-w-min flex-1 flex-wrap gap-2">
       <input
         name={name}
         required

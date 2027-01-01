@@ -328,14 +328,14 @@ export function PhoneBookingBar({
       role="region"
       className="fixed inset-x-0 bottom-[3.5rem] z-20 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 py-2 md:bottom-0 lg:hidden print:hidden"
     >
-      <span className="flex max-w-[45%] shrink-0 flex-col">
+      <span className="flex min-w-0 flex-1 flex-col break-words">
         {r && (
           <>
-            <b className="truncate tabular-nums">
+            <b className="tabular-nums">
               {t(locale, "book.perMonth", { price: formatPaise(r.rent_paise) })}
             </b>
-            {/* One line (two with the price); the full text is the tooltip and the cost box below the page. */}
-            <span className="truncate text-small text-ink-muted" title={roomTypeText(locale, r)}>
+            {/* The room type wraps: never cut off on a phone. */}
+            <span className="text-small leading-snug text-ink-muted">
               {roomTypeText(locale, r)}
             </span>
           </>
@@ -350,7 +350,7 @@ export function PhoneBookingBar({
             ? `/listing/${slug}/request?type=book&room=${roomKey(r)}`
             : `/listing/${slug}/request?type=visit`
         }
-        className="flex min-h-11 min-w-0 items-center justify-center rounded-chip bg-ink px-4 py-1 text-center font-semibold leading-snug text-surface no-underline hover:text-surface"
+        className="flex min-h-11 min-w-0 max-w-[50%] shrink-0 items-center justify-center rounded-chip bg-ink px-4 py-1 text-center font-semibold leading-snug text-surface no-underline hover:text-surface"
       >
         {canBook ? t(locale, "requestToBook") : t(locale, "scheduleVisit")}
       </Link>

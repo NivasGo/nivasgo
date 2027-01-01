@@ -127,7 +127,7 @@ export async function SiteHeader({
           >
             <HeaderLogo />
           </Link>
-          <span className="hidden nav:block">{cityPicker}</span>
+          <span className="hidden shrink-0 nav:block">{cityPicker}</span>
           {/* Phones and tablets: the city sits in the header itself, next to the logo. */}
           <span className="min-w-0 nav:hidden">{cityPicker}</span>
           {children}
