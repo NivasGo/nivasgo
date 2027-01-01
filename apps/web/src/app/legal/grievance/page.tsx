@@ -34,7 +34,6 @@ export default async function GrievancePage() {
       value: t(locale, "legal.grievance.designationValue", { company }),
     },
     { key: "legal.grievance.email", value: o.email, href: `mailto:${o.email}` },
-    { key: "legal.grievance.address", value: COMPANY.address },
   ] as const;
   return (
     <LegalShell

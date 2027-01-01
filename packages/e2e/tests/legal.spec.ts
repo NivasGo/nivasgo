@@ -21,8 +21,10 @@ test("legal pages: footer links, draft notice, version, company details, grievan
   await expect(page.getByRole("note")).toHaveText(en("legal.draft"));
   await expect(page.getByText(/Version 2027-01-v1/)).toBeVisible();
   await expect(page.locator("main section[id] > h2")).toHaveCount(11);
-  // Who runs NivasGo, at the end of every legal page.
-  await expect(page.getByTestId("company-details")).toContainText(COMPANY.legalName);
+  // The operator is named (footer) with the support mailbox; no CIN, registered office or other company details.
+  await expect(page.getByText(`Operated by ${COMPANY.legalName}.`)).toBeVisible();
+  await expect(page.locator("main")).toContainText(COMPANY.email);
+  await expect(page.locator("body")).not.toContainText(/\bCIN\b|Registered office/);
 
   for (const [path, title, sections] of [
     ["/legal/privacy", "legal.nav.privacy", 13],

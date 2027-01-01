@@ -1,8 +1,7 @@
-import { t } from "@nivasgo/i18n";
+import { COMPANY, t } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WEB_SESSION, currentUser } from "@nivasgo/web-session";
-import { CompanyDetails } from "@/components/CompanyDetails";
 import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/icons";
 import { PublicShell } from "@/components/PublicShell";
@@ -22,12 +21,14 @@ export async function generateMetadata(): Promise<Metadata> {
 /**
  * Contact us (section 3b): "Write to us" (a ticket for the support team, acknowledged with its number),
  * "Call or WhatsApp" (from config; "Coming soon" until set, never a made-up number), the grievance officer, and
- * who runs NivasGo (company details).
+ * the support mailbox.
  */
 export default async function ContactPage() {
   const locale = await getLocale();
   const city = await getCity();
   const line = supportLine();
+  // "Or write to {email}." with the address as a link: the words either side of it.
+  const orEmail = t(locale, "contact.orEmail", { email: "\u0000" }).split("\u0000");
   const card = "flex flex-col gap-4 rounded-panel border border-line bg-surface p-6 md:p-8";
   return (
     <PublicShell locale={locale} city={city} muted>
@@ -45,6 +46,16 @@ export default async function ContactPage() {
               locale={locale}
               siteKey={(await currentUser(WEB_SESSION)) ? null : turnstileSiteKey()}
             />
+            <p className="text-ink-muted">
+              {orEmail[0]}
+              <a
+                href={`mailto:${COMPANY.email}`}
+                className="inline-flex min-h-11 items-center break-all text-ink"
+              >
+                {COMPANY.email}
+              </a>
+              {orEmail[1]}
+            </p>
           </section>
           <div className="flex flex-col gap-6">
             <section aria-labelledby="call-h" className={card}>
@@ -102,9 +113,6 @@ export default async function ContactPage() {
                 {t(locale, "contact.grievance.cta")}
               </Link>
             </section>
-            <div className={card}>
-              <CompanyDetails locale={locale} />
-            </div>
           </div>
         </div>
       </div>

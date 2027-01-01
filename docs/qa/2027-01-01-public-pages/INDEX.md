@@ -15,8 +15,8 @@ the layout.
 | Delete my account         | `{en,te,hi}-delete-account-390.png`, `en-delete-account-1366.png` | Grievance email link                                                                                                                                             |
 | Footer                    | `{en,te,hi}-footer-390.png`, `en-footer-1366.png`                 | "© 2027 NivasGo. Operated by DeepTrics Software Solutions Pvt Ltd.", no store badges, live cities only, even spacing of Terms · Privacy · Refunds · Transparency |
 
-CIN and registered office are not shown yet: they are empty in `packages/i18n/src/company.ts` until Srini sends
-them, and the card hides empty rows.
+Later the same day (Srini): no CIN, registered office or company card anywhere; the company card in these shots is
+gone. Only "Operated by DeepTrics Software Solutions Pvt Ltd" and the support@ / grievance@ mailboxes remain.
 
 Fluid layout (320–1920 px and 200% zoom, en + te) and the link/form check: `docs/qa/2027-01-01-fluid/FLUID.md`.
 Wording changes: `docs/qa/2027-01-01-wording/WORDING-CHANGES.md`.

@@ -1,14 +1,10 @@
 /**
  * Who runs NivasGo: the operator and data fiduciary named in the footer, Contact us and the legal pages
- * (web, admin and the app). The ONLY place these facts are written. An empty value is not shown anywhere
- * (never a made-up one): the CIN and the registered office are added here once Srini confirms them.
+ * (web, admin and the app). The ONLY place these facts are written. Only the name and the two mailboxes are
+ * shown: no CIN, registered office or other company details anywhere (Srini, 2027-01-01).
  */
 export const COMPANY = {
   legalName: "DeepTrics Software Solutions Pvt Ltd",
-  /** Corporate Identity Number (Ministry of Corporate Affairs). */
-  cin: "",
-  /** Registered office, one line. */
-  address: "",
   /** The mailbox for general questions about NivasGo and its legal pages. */
   email: "support@nivasgo.com",
 } as const;

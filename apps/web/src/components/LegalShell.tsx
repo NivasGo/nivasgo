@@ -1,7 +1,6 @@
 import { COMPANY, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CompanyDetails } from "@/components/CompanyDetails";
 import { Icon } from "@/components/icons";
 import { PrintButtons } from "@/components/PrintButtons";
 import { PublicShell } from "@/components/PublicShell";
@@ -29,7 +28,7 @@ export type LegalSection = { id: string; title: string };
 /**
  * Frame of the legal pages (section 3f): the document switcher, a contents list that sticks while scrolling
  * (a dropdown on phones), and a 46rem reading column with the draft notice, the version and date, the
- * "Summary in plain words" box, Print and Download PDF, and at the end who runs NivasGo (company details). Every
+ * "Summary in plain words" box, Print and Download PDF, and at the end the support mailbox. Every
  * page shows the same version and date unless one is given. Printing leaves out the site header, footer and
  * contents list.
  */
@@ -151,7 +150,6 @@ export function LegalShell({
             />
             <div className="flex flex-col gap-6 text-value leading-[1.65]">{children}</div>
             <div className="flex flex-col gap-3 border-t border-line pt-4">
-              <CompanyDetails locale={locale} />
               <p className="text-small text-ink-muted">
                 {t(locale, "legal.contact", { email: COMPANY.email })}
               </p>
