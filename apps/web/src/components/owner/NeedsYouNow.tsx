@@ -222,10 +222,12 @@ function Item({
           detail={
             <>
               {kind === "booking" && (
-                <span className="whitespace-nowrap">{tr("nyn.requestToBook")} · </span>
+                <>
+                  <span className="whitespace-nowrap">{tr("nyn.requestToBook")} ·</span>{" "}
+                </>
               )}
               {item.deadline && (
-                <span className="whitespace-nowrap">
+                <span className="inline-block">
                   <Countdown until={item.deadline} locale={locale} labelKey="nyn.replyIn" />
                 </span>
               )}
