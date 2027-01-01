@@ -584,7 +584,7 @@ export const en = {
     "Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found.",
   "help.a.log-in.title": "How do I log in?",
   "help.a.log-in.summary":
-    "Enter your mobile number and the 6-digit code we send. With a verified email you can also use email and password.",
+    "Log in with your email and password. Where login by mobile number is switched on, you can use your mobile number too.",
   "help.a.your-data.title": "What data do you keep, and how do I download or delete it?",
   "help.a.your-data.summary":
     "Download a copy of your data or ask us to delete your account from Account. We do not sell your data.",
@@ -593,7 +593,7 @@ export const en = {
     "Use the Language switch in the site header, or in the menu on a phone. NivasGo works in English, Telugu and Hindi.",
   "help.a.list-your-property.title": "How do I list my property on NivasGo?",
   "help.a.list-your-property.summary":
-    "Sign up with your mobile, add your property, rooms and photos, verify your email, then publish. There are no listing charges.",
+    "Sign up with your email, add your property, rooms and photos, verify your email, then publish. There are no listing charges.",
   "help.a.get-verified.title": "How do I get the Verified badge?",
   "help.a.get-verified.summary":
     "Upload your licences and registrations in Compliance and do a CCTV check every week. Our team verifies each document.",
@@ -1690,7 +1690,7 @@ export const en = {
   "ob.city": "City",
   "ob.terms": "I agree to the owner terms and will list only real, available beds.",
   "ob.submit": "Add my property",
-  "ob.loginFirst": "Sign up or log in with your mobile number to list your property.",
+  "ob.loginFirst": "Sign up or log in to list your property.",
   "ob.alreadyOwner": "You already have a property on NivasGo.",
   "ob.goConsole": "Go to the owner console",
   "ob.yourPg": "Your first property",
@@ -4088,8 +4088,8 @@ export const en = {
   "signup.emailHint": "We'll send a link to confirm it.",
   "signup.mobileHint": "Owners use it to call you about visits. Never shown on listings.",
   "signup.terms":
-    "I agree to the Terms and the Privacy notice, and to NivasGo keeping my details as described there.",
-  "signup.privacyWord": "Privacy notice",
+    "I agree to the Terms and the Privacy policy, and to NivasGo keeping my details as described there.",
+  "signup.privacyWord": "Privacy policy",
   "signup.panel.title": "One account for everything",
   "signup.panel.tenants": "Tenants",
   "signup.panel.tenantsText":

@@ -481,13 +481,13 @@ registration, and a Hindi reader gets the English text on those channels.
 | `help.a.report-a-problem.title` | How do I report a problem? | मैं समस्या की रिपोर्ट कैसे करूँ? | draft, needs native review | |
 | `help.a.report-a-problem.summary` | Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found. | बुकिंग और विज़िट में अपनी बुकिंग पर “समस्या की रिपोर्ट करें” चुनें, या शिकायत अधिकारी को लिखें। हम जो पाएँगे, उसके साथ जवाब देंगे। | draft, needs native review | |
 | `help.a.log-in.title` | How do I log in? | मैं लॉग इन कैसे करूँ? | draft, needs native review | |
-| `help.a.log-in.summary` | Enter your mobile number and the 6-digit code we send. With a verified email you can also use email and password. | अपना मोबाइल नंबर डालें और हमारा भेजा 6 अंकों का कोड डालें। सत्यापित ईमेल हो तो ईमेल और पासवर्ड से भी लॉग इन कर सकते हैं। | draft, needs native review | |
+| `help.a.log-in.summary` | Log in with your email and password. Where login by mobile number is switched on, you can use your mobile number too. | अपने ईमेल और पासवर्ड से लॉग इन करें। जहां मोबाइल नंबर से लॉग इन चालू है, वहां आप मोबाइल नंबर भी इस्तेमाल कर सकते हैं। | draft, needs native review | |
 | `help.a.your-data.title` | What data do you keep, and how do I download or delete it? | आप कौन सा डेटा रखते हैं, और मैं उसे कैसे डाउनलोड या हटाऊँ? | draft, needs native review | |
 | `help.a.your-data.summary` | Download a copy of your data or ask us to delete your account from Account. We do not sell your data. | खाता से अपने डेटा की कॉपी डाउनलोड करें या खाता हटाने को कहें। हम आपका डेटा नहीं बेचते। | draft, needs native review | |
 | `help.a.change-language.title` | How do I change the language? | मैं भाषा कैसे बदलूँ? | draft, needs native review | |
 | `help.a.change-language.summary` | Use the Language switch in the site header, or in the menu on a phone. NivasGo works in English, Telugu and Hindi. | साइट हेडर में भाषा स्विच इस्तेमाल करें, या फ़ोन पर मेन्यू में। NivasGo अंग्रेज़ी, तेलुगु और हिंदी में चलता है। | draft, needs native review | |
 | `help.a.list-your-property.title` | How do I list my property on NivasGo? | मैं NivasGo पर अपनी प्रॉपर्टी कैसे लिस्ट करूँ? | draft, needs native review | |
-| `help.a.list-your-property.summary` | Sign up with your mobile, add your property, rooms and photos, verify your email, then publish. There are no listing charges. | अपने मोबाइल से साइन अप करें, प्रॉपर्टी, कमरे और फ़ोटो जोड़ें, ईमेल सत्यापित करें, फिर प्रकाशित करें। लिस्टिंग का कोई शुल्क नहीं है। | draft, needs native review | |
+| `help.a.list-your-property.summary` | Sign up with your email, add your property, rooms and photos, verify your email, then publish. There are no listing charges. | अपने ईमेल से साइन अप करें, प्रॉपर्टी, कमरे और फ़ोटो जोड़ें, ईमेल सत्यापित करें, फिर प्रकाशित करें। लिस्टिंग का कोई शुल्क नहीं है। | draft, needs native review | |
 | `help.a.get-verified.title` | How do I get the Verified badge? | मुझे सत्यापित बैज कैसे मिलेगा? | draft, needs native review | |
 | `help.a.get-verified.summary` | Upload your licences and registrations in Compliance and do a CCTV check every week. Our team verifies each document. | नियम-पालन में अपने लाइसेंस और पंजीकरण अपलोड करें और हर हफ़्ते CCTV जाँच करें। हमारी टीम हर दस्तावेज़ सत्यापित करती है। | draft, needs native review | |
 | `help.a.listing-photos.title` | What photos should I add to my listing? | लिस्टिंग में कौन सी फ़ोटो जोड़ूँ? | draft, needs native review | |
@@ -1505,7 +1505,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `ob.city` | City | शहर | draft, needs native review | |
 | `ob.terms` | I agree to the owner terms and will list only real, available beds. | मैं मालिक की शर्तों से सहमत हूँ और सिर्फ़ असली, उपलब्ध बेड ही लिस्ट करूँगा/करूँगी। | draft, needs native review | |
 | `ob.submit` | Add my property | मेरी प्रॉपर्टी जोड़ें | draft, needs native review | |
-| `ob.loginFirst` | Sign up or log in with your mobile number to list your property. | अपनी प्रॉपर्टी लिस्ट करने के लिए मोबाइल नंबर से साइन अप या लॉग इन करें। | draft, needs native review | |
+| `ob.loginFirst` | Sign up or log in to list your property. | अपनी प्रॉपर्टी लिस्ट करने के लिए साइन अप या लॉग इन करें। | draft, needs native review | |
 | `ob.alreadyOwner` | You already have a property on NivasGo. | NivasGo पर आपकी प्रॉपर्टी पहले से है। | draft, needs native review | |
 | `ob.goConsole` | Go to the owner console | मालिक कंसोल पर जाएँ | draft, needs native review | |
 | `ob.yourPg` | Your first property | आपकी पहली प्रॉपर्टी | draft, needs native review | |
@@ -3678,8 +3678,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `signup.ownerShortText` | List and run your property | अपनी प्रॉपर्टी जोड़ें और चलाएँ | draft, needs native review | |
 | `signup.emailHint` | We'll send a link to confirm it. | पक्का करने के लिए हम एक लिंक भेजेंगे। | draft, needs native review | |
 | `signup.mobileHint` | Owners use it to call you about visits. Never shown on listings. | मालिक विज़िट के बारे में आपको कॉल करने के लिए इसका उपयोग करते हैं। लिस्टिंग में कभी नहीं दिखता। | draft, needs native review | |
-| `signup.terms` | I agree to the Terms and the Privacy notice, and to NivasGo keeping my details as described there. | मैं शर्तें और गोपनीयता नोटिस स्वीकार करता/करती हूँ, और वहाँ बताए अनुसार NivasGo को मेरी जानकारी रखने की सहमति देता/देती हूँ। | draft, needs native review | |
-| `signup.privacyWord` | Privacy notice | गोपनीयता नोटिस | draft, needs native review | |
+| `signup.terms` | I agree to the Terms and the Privacy policy, and to NivasGo keeping my details as described there. | मैं शर्तें और गोपनीयता नीति स्वीकार करता/करती हूँ, और वहाँ बताए अनुसार NivasGo को मेरी जानकारी रखने की सहमति देता/देती हूँ। | draft, needs native review | |
+| `signup.privacyWord` | Privacy policy | गोपनीयता नीति | draft, needs native review | |
 | `signup.panel.title` | One account for everything | सब कुछ एक ही खाते में | draft, needs native review | |
 | `signup.panel.tenants` | Tenants | किरायेदार | draft, needs native review | |
 | `signup.panel.tenantsText` | Shortlist places, schedule visits and pay the booking amount by UPI. | जगहें शॉर्टलिस्ट करें, विज़िट शेड्यूल करें और बुकिंग राशि UPI से चुकाएँ। | draft, needs native review | |
