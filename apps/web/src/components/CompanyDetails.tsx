@@ -36,7 +36,7 @@ export function CompanyDetails({ locale, titled = true }: { locale: Locale; titl
             </dt>
             <dd className="flex min-h-11 items-center break-words text-ink-muted">
               {r.href ? (
-                <a href={r.href} className="text-ink">
+                <a href={r.href} className="inline-flex min-h-11 items-center break-all text-ink">
                   {r.value}
                 </a>
               ) : (

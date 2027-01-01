@@ -67,7 +67,7 @@ export default async function GrievancePage() {
                 </dt>
                 <dd className="flex min-h-11 items-center break-words text-ink-muted">
                   {"href" in r ? (
-                    <a href={r.href} className="text-ink">
+                    <a href={r.href} className="inline-flex min-h-11 items-center break-all text-ink">
                       {r.value}
                     </a>
                   ) : (
