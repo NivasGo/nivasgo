@@ -3,12 +3,19 @@ name: Infra (AWS)
 # The one place AWS infrastructure changes run (docs/deploy/README.md section 1). Started by hand from the Actions
 # tab or `gh workflow run infra.yml -f task=<task>`, on main only. AWS access is the role `nivasgo-github-infra`
 # made by infra/bootstrap/github-infra.yml (environment `infra`: vars.AWS_INFRA_ROLE_ARN); no AWS key anywhere.
-# PROD is never applied here. Nothing secret is printed: generated values go straight into SSM from a file, and the
+# PROD: Claude runs plan-prod (read-only, infra role); apply-prod and prod-secrets run in the GitHub environment
+# `prod-infra` (role nivasgo-github-prod-infra), which waits for Srini's approval on every run. Nothing secret is printed: generated values go straight into SSM from a file, and the
 # alert e-mail address is an environment secret (masked in the logs).
 #
 #   check          who we are, the state bucket, the OIDC provider, GuardDuty Malware Protection for S3 offered
 #   plan-shared    terraform plan envs/shared         apply-shared   terraform apply envs/shared
 #   plan-qa        terraform plan envs/qa             apply-qa       terraform apply envs/qa
+#   plan-prod      terraform plan envs/prod + the monthly cost of what it creates (AWS Price List API)
+#   apply-prod     terraform apply envs/prod, then prod-secrets (environment prod-infra: Srini approves the run)
+#   prod-secrets   fill every /nivasgo/prod/* secret still at CHANGE_ME: random values, FCM copied from QA, Turnstile
+#                  and Maps from the prod-infra environment secrets when set (never printed; prod-infra)
+#   qa-stop        stop the QA box between test rounds (disk and address kept; deploy-qa and qa-health skip it)
+#   qa-start       start the QA box and wait for https://qa.nivasgo.com/api/health
 #   qa-secrets     fill every NivasGo-internal /nivasgo/qa/* secret still at CHANGE_ME with a random value
 #   ses-request    ask for SES production access (transactional, under 1,000 a day)
 #   status         name servers, deploy role, SES identity, DKIM DNS records and access, pending e-mail confirmations (counts only)
@@ -60,6 +67,11 @@ on:
             apply-shared,
             plan-qa,
             apply-qa,
+            plan-prod,
+            apply-prod,
+            prod-secrets,
+            qa-stop,
+            qa-start,
             qa-secrets,
             ses-request,
             status,
@@ -111,7 +123,8 @@ jobs:
     name: ${{ inputs.task || 'qa-health' }}
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: infra
+    # prod-infra: required reviewer Srini; its AWS_INFRA_ROLE_ARN variable is the nivasgo-github-prod-infra role.
+    environment: ${{ (inputs.task == 'apply-prod' || inputs.task == 'prod-secrets') && 'prod-infra' || 'infra' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -121,16 +134,26 @@ jobs:
           aws-region: ap-south-2
           role-session-name: infra-${{ github.run_id }}
 
+      # The daily run leaves QA alone while it is switched off (qa-stop): no red run for a box that is off on purpose.
+      - name: Is QA running?
+        id: qa
+        if: github.event_name == 'schedule'
+        run: |
+          state=$(aws ec2 describe-instances --filters "Name=tag:nivasgo:env,Values=qa" "Name=tag:nivasgo:role,Values=app" \
+            --query 'Reservations[].Instances[].State.Name | [0]' --output text)
+          echo "QA: $state"
+          echo "up=$([ "$state" = running ] && echo true || echo false)" >>"$GITHUB_OUTPUT"
+
       - uses: hashicorp/setup-terraform@v3
-        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-refresh-demo' && inputs.task != 'qa-confirm-demo' && inputs.task != 'qa-test-emails' && inputs.task != 'qa-accounts'
+        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-refresh-demo' && inputs.task != 'qa-confirm-demo' && inputs.task != 'qa-test-emails' && inputs.task != 'qa-accounts' && inputs.task != 'prod-secrets' && inputs.task != 'qa-stop' && inputs.task != 'qa-start'
         with:
           terraform_version: "~1.14.0"
           terraform_wrapper: false
       - name: Terraform init
-        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-refresh-demo' && inputs.task != 'qa-confirm-demo' && inputs.task != 'qa-test-emails' && inputs.task != 'qa-accounts'
+        if: inputs.task != 'check' && inputs.task != 'qa-secrets' && inputs.task != 'ses-request' && inputs.task != 'qa-seed' && inputs.task != 'qa-refresh-demo' && inputs.task != 'qa-confirm-demo' && inputs.task != 'qa-test-emails' && inputs.task != 'qa-accounts' && inputs.task != 'prod-secrets' && inputs.task != 'qa-stop' && inputs.task != 'qa-start'
         run: |
           account=$(aws sts get-caller-identity --query Account --output text)
-          for stack in shared qa; do
+          for stack in shared qa prod; do
             terraform -chdir="infra/terraform/envs/$stack" init -lockfile=readonly \
               -backend-config="bucket=nivasgo-tfstate-$account" \
               -backend-config="key=nivasgo/$stack/terraform.tfstate" \
@@ -158,17 +181,101 @@ jobs:
           ALERT_EMAIL: ${{ secrets.ALERT_EMAIL }}
         run: |
           stack=${TASK#*-}
-          if [ -z "$ALERT_EMAIL" ]; then echo "::error::Set the ALERT_EMAIL secret on the infra environment"; exit 1; fi
+          if [ -z "$ALERT_EMAIL" ] && [ "$stack" = prod ]; then
+            # prod-infra has no copy of the secret: the address QA's alarms already go to (the same NivasGo inbox).
+            topic=$(aws sns list-topics --query "Topics[?contains(TopicArn, 'nivasgo-qa')].TopicArn | [0]" --output text)
+            ALERT_EMAIL=$(aws sns list-subscriptions-by-topic --topic-arn "$topic" \
+              --query "Subscriptions[?Protocol=='email'].Endpoint | [0]" --output text 2>/dev/null || true)
+            [ "$ALERT_EMAIL" = None ] && ALERT_EMAIL=""
+            [ -n "$ALERT_EMAIL" ] && echo "::add-mask::$ALERT_EMAIL"
+          fi
+          if [ -z "$ALERT_EMAIL" ]; then echo "::error::Set the ALERT_EMAIL secret on the $stack environment"; exit 1; fi
           if [ "$stack" = shared ]; then
             export TF_VAR_budget_email="$ALERT_EMAIL" TF_VAR_create_github_oidc_provider=false
           else
             export TF_VAR_alarm_email="$ALERT_EMAIL"
           fi
           if [ "${TASK%%-*}" = plan ]; then
-            terraform -chdir="infra/terraform/envs/$stack" plan -no-color
+            terraform -chdir="infra/terraform/envs/$stack" plan -no-color -out="$RUNNER_TEMP/plan.bin"
+            if [ "$stack" = prod ]; then
+              terraform -chdir="infra/terraform/envs/prod" show -json "$RUNNER_TEMP/plan.bin" >"$RUNNER_TEMP/plan.json"
+              python3 scripts/ci/prod-cost.py "$RUNNER_TEMP/plan.json" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+            rm -f "$RUNNER_TEMP/plan.bin" "$RUNNER_TEMP/plan.json"
           else
             terraform -chdir="infra/terraform/envs/$stack" apply -auto-approve -no-color
           fi
+
+      - name: PROD secrets (random or copied, never printed)
+        if: inputs.task == 'apply-prod' || inputs.task == 'prod-secrets'
+        env:
+          TURNSTILE_SITE_KEY: ${{ secrets.TURNSTILE_SITE_KEY }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+        run: |
+          umask 077
+          f="$RUNNER_TEMP/v"
+          trap 'rm -f "$f"' EXIT
+          gen() {  # docs/runbooks/secrets-and-keys.md; PROD never gets Cloudflare's test keys
+            case "$1" in
+              *_PASSWORD) python3 -c "import secrets;print(secrets.token_hex(24),end='')" ;;
+              JWT_KEYS) python3 -c "import secrets;print('prod1:'+secrets.token_urlsafe(48),end='')" ;;
+              TOTP_ENCRYPTION_KEY) python3 -c "import base64,os;print(base64.b64encode(os.urandom(32)).decode(),end='')" ;;
+              *) python3 -c "import secrets;print(secrets.token_urlsafe(48),end='')" ;;
+            esac
+          }
+          put() { aws ssm put-parameter --name "/nivasgo/prod/$1" --type "$2" --overwrite --value "file://$f" >/dev/null; }
+          current() { aws ssm get-parameter --name "/nivasgo/prod/$1" --with-decryption --query Parameter.Value --output text 2>/dev/null || echo missing; }
+          for name in POSTGRES_PASSWORD MIGRATOR_DB_PASSWORD API_DB_PASSWORD WORKER_DB_PASSWORD APP_SECRET JWT_KEYS \
+                      TOTP_ENCRYPTION_KEY WA_VERIFY_TOKEN WA_APP_SECRET; do
+            v=$(current "$name")
+            case "$v" in missing) echo "$name: no such parameter (run apply-prod)"; continue ;; CHANGE_ME) ;; *) echo "$name: already set, kept"; continue ;; esac
+            gen "$name" >"$f"; put "$name" SecureString; echo "$name: generated"
+          done
+          # The same Firebase project (nivasgo-app) serves QA and PROD; the Maps keys are the same Google project's.
+          for name in FCM_CREDENTIALS_JSON MAPS_API_KEY MAPS_BROWSER_KEY; do
+            [ "$(current "$name")" = CHANGE_ME ] || { echo "$name: kept"; continue; }
+            type=$(aws ssm get-parameter --name "/nivasgo/qa/$name" --query Parameter.Type --output text)
+            aws ssm get-parameter --name "/nivasgo/qa/$name" --with-decryption --query Parameter.Value --output text | tr -d '\n' >"$f"
+            if [ -s "$f" ] && ! grep -qx CHANGE_ME "$f"; then put "$name" "$type"; echo "$name: copied from QA"; fi
+          done
+          # Turnstile: the real widget for nivasgo.com + admin.nivasgo.com, from the prod-infra environment secrets.
+          for name in TURNSTILE_SITE_KEY TURNSTILE_SECRET_KEY; do
+            val="${!name}"
+            [ "$(current "$name")" = CHANGE_ME ] || { echo "$name: kept"; continue; }
+            [ -n "$val" ] || { echo "$name: waiting for the prod-infra secret"; continue; }
+            case "$val" in 1x0000* | 2x0000* | 3x0000*) echo "::error::$name is a Cloudflare test key"; exit 1 ;; esac
+            printf %s "$val" >"$f"
+            [ "$name" = TURNSTILE_SITE_KEY ] && put "$name" String || put "$name" SecureString
+            echo "$name: set"
+          done
+          unset val
+          echo "Still CHANGE_ME (a person's value, or unused while the feature is off):"
+          for p in $(aws ssm get-parameters-by-path --path /nivasgo/prod --query "Parameters[].Name" --output text); do
+            v=$(aws ssm get-parameter --name "$p" --with-decryption --query Parameter.Value --output text)
+            [ "$v" = CHANGE_ME ] && echo "  ${p#/nivasgo/prod/}"
+          done
+          true
+
+      - name: QA box on or off
+        if: inputs.task == 'qa-stop' || inputs.task == 'qa-start'
+        run: |
+          qa=$(aws ec2 describe-instances --filters "Name=tag:nivasgo:env,Values=qa" "Name=tag:nivasgo:role,Values=app" \
+            "Name=instance-state-name,Values=running,stopped,stopping,pending" --query 'Reservations[].Instances[].InstanceId' --output text)
+          [ "$(wc -w <<<"$qa")" -eq 1 ] || { echo "::error::expected one QA instance, found: $qa"; exit 1; }
+          if [ "$TASK" = qa-stop ]; then
+            aws ec2 stop-instances --instance-ids "$qa" >/dev/null
+            aws ec2 wait instance-stopped --instance-ids "$qa"
+            echo "QA stopped (disk, data and address kept; billed for the disk and the address only)"
+            exit 0
+          fi
+          aws ec2 start-instances --instance-ids "$qa" >/dev/null
+          aws ec2 wait instance-running --instance-ids "$qa"
+          for _ in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://qa.nivasgo.com/api/health || true)
+            [ "$code" = 200 ] && { echo "QA running; /api/health 200"; exit 0; }
+            sleep 10
+          done
+          echo "::error::QA started but /api/health did not answer 200 within 10 minutes (try qa-diagnose)"; exit 1
 
       - name: QA secrets (random, never printed)
         if: inputs.task == 'qa-secrets'
@@ -254,7 +361,7 @@ jobs:
           aws sns list-subscriptions --query "length(Subscriptions[?SubscriptionArn=='PendingConfirmation'])" --output text
 
       - name: QA demo data (the seed service of the running release, on the QA box through SSM)
-        if: github.event_name == 'schedule' || inputs.task == 'qa-seed' || inputs.task == 'qa-refresh-demo' || inputs.task == 'qa-confirm-demo'
+        if: (github.event_name == 'schedule' && steps.qa.outputs.up == 'true') || inputs.task == 'qa-seed' || inputs.task == 'qa-refresh-demo' || inputs.task == 'qa-confirm-demo'
         run: |
           ids=$(aws ec2 describe-instances --filters "Name=tag:nivasgo:env,Values=qa" "Name=tag:nivasgo:role,Values=app" \
             "Name=instance-state-name,Values=running" --query 'Reservations[].Instances[].InstanceId' --output text)
@@ -800,7 +907,7 @@ jobs:
           [ "$status" = Success ] || { echo "::error::qa-disk-rescue $MODE ended with status $status"; exit 1; }
 
       - name: QA health (disk, WAL archiving, API)
-        if: always() && (github.event_name == 'schedule' || inputs.task == 'qa-health')
+        if: always() && ((github.event_name == 'schedule' && steps.qa.outputs.up == 'true') || inputs.task == 'qa-health')
         run: |
           ids=$(aws ec2 describe-instances --filters "Name=tag:nivasgo:env,Values=qa" "Name=tag:nivasgo:role,Values=app" \
             "Name=instance-state-name,Values=running" --query 'Reservations[].Instances[].InstanceId' --output text)
