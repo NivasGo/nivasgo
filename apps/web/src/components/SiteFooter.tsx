@@ -54,6 +54,9 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
   ];
   const link =
     "flex min-h-11 min-w-11 items-center text-small text-on-ink-muted no-underline hover:text-surface lg:min-h-8";
+  // Legal links: padding, not a min width, so short words (e.g. Hindi "शर्तें") keep even gaps around the dots.
+  const legalLink =
+    "flex min-h-11 items-center px-1.5 text-small text-on-ink-muted no-underline hover:text-surface lg:min-h-8";
   const badge =
     "flex h-11 items-center rounded-control border border-on-ink-line px-3 text-small font-semibold text-surface no-underline hover:text-surface hover:bg-on-ink-line";
 
@@ -125,21 +128,23 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
         ))}
       </div>
       <div className="page flex flex-col gap-2 border-t border-on-ink-line py-6 text-small text-on-ink-muted md:flex-row md:items-center md:justify-between">
-        <span>{t(locale, "footer.copyright", { year: indiaYear(), company: COMPANY.legalName })}</span>
-        <nav aria-label={label("legal.nav.title")} className="flex flex-wrap items-center gap-x-1">
-          <Link href="/legal/terms" className={`${link} justify-center`}>
+        <span>
+          {t(locale, "footer.copyright", { year: indiaYear(), company: COMPANY.legalName })}
+        </span>
+        <nav aria-label={label("legal.nav.title")} className="-mx-1.5 flex flex-wrap items-center">
+          <Link href="/legal/terms" className={legalLink}>
             {label("footer.terms")}
           </Link>
           <span aria-hidden>·</span>
-          <Link href="/legal/privacy" className={`${link} justify-center`}>
+          <Link href="/legal/privacy" className={legalLink}>
             {label("footer.privacy")}
           </Link>
           <span aria-hidden>·</span>
-          <Link href="/legal/refunds" className={`${link} justify-center`}>
+          <Link href="/legal/refunds" className={legalLink}>
             {label("footer.refunds")}
           </Link>
           <span aria-hidden>·</span>
-          <Link href="/transparency" className={`${link} justify-center`}>
+          <Link href="/transparency" className={legalLink}>
             {label("footer.transparency")}
           </Link>
         </nav>
