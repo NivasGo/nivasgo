@@ -29,13 +29,18 @@ USAGE = {
 }
 
 
-def price(service: str, filters: dict[str, str]) -> float:
+def price(service: str, filters: dict[str, str], usage_suffix: str = "") -> float:
+    """The on-demand USD price of the one product matching `filters` in an AWS Region (no Local Zones, Outposts or
+    Wavelength); `usage_suffix` picks the exact usage type (e.g. "EBS:VolumeUsage.gp3", not IOPS or archive)."""
+    filters = {"locationType": "AWS Region", **filters}
     args = ["aws", "pricing", "get-products", "--region", "us-east-1", "--service-code", service, "--output", "json",
             "--filters"]
     args += [f"Type=TERM_MATCH,Field={k},Value={v}" for k, v in filters.items()]
     out = json.loads(subprocess.run(args, check=True, capture_output=True, text=True).stdout)
     for raw in out.get("PriceList", []):
         item = json.loads(raw)
+        if usage_suffix and not item["product"]["attributes"].get("usagetype", "").endswith(usage_suffix):
+            continue
         for term in item.get("terms", {}).get("OnDemand", {}).values():
             for dim in term["priceDimensions"].values():
                 usd = float(dim["pricePerUnit"].get("USD", "0"))
@@ -57,10 +62,11 @@ def main(path: str) -> None:
     snapshots = by_type.get("aws_dlm_lifecycle_policy", 0) > 0
 
     hourly = price("AmazonEC2", {"regionCode": region, "instanceType": itype, "operatingSystem": "Linux",
-                                 "tenancy": "Shared", "preInstalledSw": "NA", "capacitystatus": "Used"})
-    gp3 = price("AmazonEC2", {"regionCode": region, "volumeApiName": "gp3", "productFamily": "Storage"})
-    snap = price("AmazonEC2", {"regionCode": region, "productFamily": "Storage Snapshot",
-                               "storageMedia": "Amazon S3"})
+                                 "tenancy": "Shared", "preInstalledSw": "NA", "capacitystatus": "Used"},
+                   f"BoxUsage:{itype}")
+    gp3 = price("AmazonEC2", {"regionCode": region, "volumeApiName": "gp3", "productFamily": "Storage"},
+                "EBS:VolumeUsage.gp3")
+    snap = price("AmazonEC2", {"regionCode": region, "productFamily": "Storage Snapshot"}, "EBS:SnapshotUsage")
 
     rows = [
         (f"EC2 {itype} on demand, {credits} CPU credits ({hourly:.4f}/h)", hourly * HOURS),
