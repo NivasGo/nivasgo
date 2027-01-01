@@ -58,7 +58,7 @@ them from SSM, `infra/terraform/modules/app/config.tf`; meanings in `docs/runboo
 | `S3_PUBLIC_ENDPOINT_URL`, `MEDIA_PUBLIC_BASE_URL` (CSP)                            | yes | yes   | Terraform (storage module)            |
 | `MAPS_PROVIDER`, `MAPS_BROWSER_KEY`                                                | yes | no    | `web_settings` in the env's tfvars    |
 | `ANDROID_CERT_SHA256`, `APPLE_TEAM_ID`                                             | yes | no    | `web_settings`                        |
-| `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION`, `LEGAL_REVIEWED`, `GRIEVANCE_OFFICER_*` | yes | no    | `web_settings`                        |
+| `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION`, `LEGAL_REVIEWED` | yes | no    | `web_settings`                        |
 | `COOKIE_SECURE`                                                                    | yes | yes   | leave unset in staging and production |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`                                                      | yes | yes   | Terraform, when telemetry is on       |
 

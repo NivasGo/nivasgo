@@ -13,7 +13,7 @@ leaked secret, data seen by someone who should not see it, a lost laptop with ac
 | ----------------- | -------------------------------------------------- | ------------------------------------------------------------------------- |
 | Incident lead     | On-call platform admin; Srini if unreachable       | Severity, containment steps, when it is over                              |
 | Breach decision   | Srini (founder) with counsel                       | Whether it is a personal-data breach; the notices to the Board and people |
-| Grievance officer | Set in config (`GRIEVANCE_OFFICER_*`, legal pages) | Answers affected people; keeps the record of their questions              |
+| Grievance officer | Vamsi Manala, grievance@nivasgo.com (`packages/i18n/src/company.ts`, legal pages) | Answers affected people; keeps the record of their questions              |
 | Communications    | Srini                                              | Status page, owner and tenant messages, press                             |
 | Scribe            | Anyone not doing the above                         | The timeline: what happened, when, who did what (UTC and IST)             |
 

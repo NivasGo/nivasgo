@@ -50,3 +50,9 @@ variable "create_github_oidc_provider" {
   type        = bool
   default     = true
 }
+
+variable "m365_domain_verification" {
+  description = "Microsoft 365 domain verification TXT for nivasgo.com (\"MS=ms...\"); empty = no mail records (mail.tf)"
+  type        = string
+  default     = ""
+}
