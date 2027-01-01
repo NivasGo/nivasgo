@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { COMPANY, GRIEVANCE_OFFICER } from "@nivasgo/i18n";
 import { WEB_URL } from "../stack";
 import { en, useEnglish } from "./helpers";
 
 // Phase 11: the legal pages (drafts until counsel signs off), reachable from every public page's footer,
 // in English and Telugu, on a 360px phone.
 
-test("legal pages: footer links, draft notice, version, grievance officer from config", async ({
+test("legal pages: footer links, draft notice, version, company details, grievance officer", async ({
   page,
   context,
 }) => {
@@ -18,11 +19,13 @@ test("legal pages: footer links, draft notice, version, grievance officer from c
   await expect(page).toHaveURL(/\/legal\/terms$/);
   await expect(page.getByRole("heading", { level: 1, name: en("legal.nav.terms") })).toBeVisible();
   await expect(page.getByRole("note")).toHaveText(en("legal.draft"));
-  await expect(page.getByText(/Version 2026-11-v1/)).toBeVisible();
-  await expect(page.locator("main section[id] > h2")).toHaveCount(10);
+  await expect(page.getByText(/Version 2027-01-v1/)).toBeVisible();
+  await expect(page.locator("main section[id] > h2")).toHaveCount(11);
+  // Who runs NivasGo, at the end of every legal page.
+  await expect(page.getByTestId("company-details")).toContainText(COMPANY.legalName);
 
   for (const [path, title, sections] of [
-    ["/legal/privacy", "legal.nav.privacy", 9],
+    ["/legal/privacy", "legal.nav.privacy", 13],
     ["/legal/refunds", "legal.nav.refunds", 5],
   ] as const) {
     await page.goto(`${WEB_URL}${path}`);
@@ -33,8 +36,15 @@ test("legal pages: footer links, draft notice, version, grievance officer from c
   await page.goto(`${WEB_URL}/legal/grievance`);
   const officer = page.getByTestId("grievance-officer");
   await expect(officer).toBeVisible();
-  // The local stack has no officer configured: the card says one is being appointed (never invented).
-  await expect(officer.getByText(en("legal.grievance.appointing"))).toBeVisible();
+  // Name, designation and email; no phone number. Response times, no "to confirm" note.
+  await expect(officer).toContainText(GRIEVANCE_OFFICER.name);
+  await expect(officer).toContainText(en("legal.grievance.designation"));
+  await expect(officer.getByRole("link", { name: GRIEVANCE_OFFICER.email })).toHaveAttribute(
+    "href",
+    `mailto:${GRIEVANCE_OFFICER.email}`,
+  );
+  await expect(page.getByText(en("legal.grievance.times"))).toBeVisible();
+  await expect(page.getByText(/Version 2027-01-v1/)).toBeVisible();
 
   expect((await page.request.get(`${WEB_URL}/legal/nope`)).status()).toBe(404);
 });
