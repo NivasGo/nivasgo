@@ -9,13 +9,13 @@ leaked secret, data seen by someone who should not see it, a lost laptop with ac
 
 ## 1. Roles
 
-| Role              | Who (fill in before launch)                        | Decides                                                                   |
-| ----------------- | -------------------------------------------------- | ------------------------------------------------------------------------- |
-| Incident lead     | On-call platform admin; Srini if unreachable       | Severity, containment steps, when it is over                              |
-| Breach decision   | Srini (founder) with counsel                       | Whether it is a personal-data breach; the notices to the Board and people |
+| Role              | Who (fill in before launch)                                                       | Decides                                                                   |
+| ----------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Incident lead     | On-call platform admin; Srini if unreachable                                      | Severity, containment steps, when it is over                              |
+| Breach decision   | Srini (founder) with counsel                                                      | Whether it is a personal-data breach; the notices to the Board and people |
 | Grievance officer | Vamsi Manala, grievance@nivasgo.com (`packages/i18n/src/company.ts`, legal pages) | Answers affected people; keeps the record of their questions              |
-| Communications    | Srini                                              | Status page, owner and tenant messages, press                             |
-| Scribe            | Anyone not doing the above                         | The timeline: what happened, when, who did what (UTC and IST)             |
+| Communications    | Srini                                                                             | Status page, owner and tenant messages, press                             |
+| Scribe            | Anyone not doing the above                                                        | The timeline: what happened, when, who did what (UTC and IST)             |
 
 One person may hold several roles. Two different platform admins must exist (go-live checklist); either
 can act as incident lead.

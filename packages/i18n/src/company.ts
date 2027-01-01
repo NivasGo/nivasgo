@@ -24,5 +24,7 @@ export const GRIEVANCE_OFFICER = {
 
 /** The calendar year in India, for "© {year}" lines (the server clock runs in UTC). */
 export function indiaYear(now: Date = new Date()): number {
-  return Number(new Intl.DateTimeFormat("en-IN", { year: "numeric", timeZone: "Asia/Kolkata" }).format(now));
+  return Number(
+    new Intl.DateTimeFormat("en-IN", { year: "numeric", timeZone: "Asia/Kolkata" }).format(now),
+  );
 }

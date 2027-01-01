@@ -3878,7 +3878,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `complaint.updated` / email | आपकी शिकायत पर अपडेट | आपकी शिकायत {ref} अब: {status}। देखें क्या हुआ: {link} | draft, needs native review | |
 | `complaint.updated` / push | NivasGo | आपकी शिकायत पर अपडेट है। क्या हुआ, यह देखने के लिए NivasGo खोलें। | draft, needs native review | |
 
-## Email layout words and buttons (catalog_hi.py): 28 to review
+## Email layout words and buttons (catalog_hi.py): 29 to review
 
 | Key | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|
@@ -3891,6 +3891,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `terms` | नियम और शर्तें | draft, needs native review | |
 | `privacy` | गोपनीयता | draft, needs native review | |
 | `grievance` | शिकायत अधिकारी | draft, needs native review | |
+| `copyright` | © {year} NivasGo. {company} द्वारा संचालित। | draft, needs native review | |
 | `account.verify_email` | ईमेल सत्यापित करें | draft, needs native review | |
 | `payment_account.confirm_link` | खाते का बदलाव पक्का करें | draft, needs native review | |
 | `account.password_reset` | पासवर्ड रीसेट करें | draft, needs native review | |
