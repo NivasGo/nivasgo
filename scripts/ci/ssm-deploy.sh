@@ -20,6 +20,16 @@ ids=$(aws ec2 describe-instances \
   --filters "Name=tag:nivasgo:env,Values=$env_name" "Name=tag:nivasgo:role,Values=app" "Name=instance-state-name,Values=running" \
   --query 'Reservations[].Instances[].InstanceId' --output text)
 read -r -a instances <<<"$ids"
+if [ "${#instances[@]}" -eq 0 ] && [ "$env_name" = qa ]; then
+  stopped=$(aws ec2 describe-instances \
+    --filters "Name=tag:nivasgo:env,Values=qa" "Name=tag:nivasgo:role,Values=app" "Name=instance-state-name,Values=stopped" \
+    --query 'Reservations[].Instances[].InstanceId' --output text)
+  if [ -n "$stopped" ]; then
+    # Switched off between test rounds (infra.yml qa-stop): the images are in ECR; qa-start, then deploy-qa by hand.
+    echo "::notice::QA is switched off (qa-stop): $sha is built and pushed, not deployed. Run infra.yml qa-start, then deploy-qa."
+    exit 0
+  fi
+fi
 if [ "${#instances[@]}" -ne 1 ]; then
   echo "::error::expected one running nivasgo-$env_name instance, found ${#instances[@]}"
   exit 1

@@ -21,6 +21,9 @@
 #     against mistakes; they are not a hard boundary (an admin that can create roles and instances could get
 #     round them). What protects the account is the exact OIDC trust below and who can change infra.yml on main.
 #     PROD stays a person's decision.
+#   - role `nivasgo-github-prod-infra` (added 2027-01-01): the same admin-minus role for envs/prod, assumable only
+#     by infra.yml on main in the GitHub environment `prod-infra`, whose required reviewer is Srini: every apply-prod
+#     or prod-secrets run waits for his approval in GitHub. Claude plans PROD with the infra role (read-only).
 #
 # Delete the stack instance (StackSet > Delete stacks from StackSet) or just the role when the infrastructure no
 # longer changes; the bucket stays.
@@ -107,7 +110,9 @@ Resources:
               - Sid: NotItself
                 Effect: Deny
                 Action: ["iam:*"]
-                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/nivasgo-github-infra"
+                Resource:
+                  - !Sub "arn:aws:iam::${AWS::AccountId}:role/nivasgo-github-infra"
+                  - !Sub "arn:aws:iam::${AWS::AccountId}:role/nivasgo-github-prod-infra"
               # Terraform reads the provider (envs/shared and envs/qa look it up); it may never change it.
               - Sid: ProviderReadOnly
                 Effect: Deny
@@ -173,8 +178,96 @@ Resources:
       Tags:
         - { Key: Project, Value: nivasgo }
 
+  ProdInfraRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: nivasgo-github-prod-infra
+      Description: GitHub Actions infra.yml on main (environment prod-infra, Srini approves each run) - applies envs/prod
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Ref GitHubOidc }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                # The repository's OIDC subject includes the workflow (docs/deploy/README.md step 10).
+                token.actions.githubusercontent.com:sub: !Sub "repo:${GitHubSubjectRepository}:environment:prod-infra:job_workflow_ref:${GitHubRepository}/.github/workflows/infra.yml@refs/heads/main"
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AdministratorAccess
+      Policies:
+        - PolicyName: limits
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: NotItself
+                Effect: Deny
+                Action: ["iam:*"]
+                Resource:
+                  - !Sub "arn:aws:iam::${AWS::AccountId}:role/nivasgo-github-infra"
+                  - !Sub "arn:aws:iam::${AWS::AccountId}:role/nivasgo-github-prod-infra"
+              # Terraform reads the provider (envs/shared and envs/qa look it up); it may never change it.
+              - Sid: ProviderReadOnly
+                Effect: Deny
+                Action:
+                  [
+                    "iam:DeleteOpenIDConnectProvider",
+                    "iam:UpdateOpenIDConnectProviderThumbprint",
+                    "iam:AddClientIDToOpenIDConnectProvider",
+                    "iam:RemoveClientIDFromOpenIDConnectProvider",
+                    "iam:TagOpenIDConnectProvider",
+                    "iam:UntagOpenIDConnectProvider",
+                  ]
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"
+              # Terraform never needs to become another role; this closes the easy way round the denies here.
+              - Sid: NoRoleHopping
+                Effect: Deny
+                Action: ["sts:AssumeRole"]
+                Resource: "*"
+              - Sid: NotTheBootstrapStack
+                Effect: Deny
+                Action: ["cloudformation:*"]
+                Resource:
+                  - !Sub "arn:aws:cloudformation:*:${AWS::AccountId}:stack/nivasgo-github-infra/*"
+                  - !Sub "arn:aws:cloudformation:*:${AWS::AccountId}:stack/StackSet-nivasgo-github-infra-*"
+              # StackSets reaches this account through its execution role; keep that path intact.
+              - Sid: NotTheStackSetsRole
+                Effect: Deny
+                Action: ["iam:*"]
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/stacksets-exec-*"
+              - Sid: KeepTheStateBucket
+                Effect: Deny
+                Action:
+                  [
+                    "s3:DeleteBucket",
+                    "s3:DeleteBucketPolicy",
+                    "s3:PutBucketPolicy",
+                    "s3:PutBucketVersioning",
+                    "s3:PutLifecycleConfiguration",
+                    "s3:DeleteObjectVersion",
+                  ]
+                Resource: [!GetAtt StateBucket.Arn, !Sub "${StateBucket.Arn}/*"]
+              - Sid: NoAccountOrOrganization
+                Effect: Deny
+                Action:
+                  [
+                    "organizations:*",
+                    "account:*",
+                    "iam:CreateUser",
+                    "iam:CreateAccessKey",
+                    "iam:CreateLoginProfile",
+                    "iam:UpdateLoginProfile",
+                  ]
+                Resource: "*"
+      Tags:
+        - { Key: Project, Value: nivasgo }
+
 Outputs:
   InfraRoleArn:
     Value: !GetAtt InfraRole.Arn
+  ProdInfraRoleArn:
+    Value: !GetAtt ProdInfraRole.Arn
   StateBucketName:
     Value: !Ref StateBucket

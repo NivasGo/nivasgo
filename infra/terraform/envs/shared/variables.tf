@@ -56,3 +56,20 @@ variable "m365_domain_verification" {
   type        = string
   default     = ""
 }
+
+variable "m365_mx" {
+  description = "The MX host Microsoft 365 shows for nivasgo.com (admin centre > Settings > Domains > nivasgo.com > DNS records), e.g. \"nivasgo-com.mail.protection.outlook.com\" or a newer \"nivasgo-com.<xx>.mx.microsoft\"; empty = the classic name"
+  type        = string
+  default     = ""
+}
+
+variable "m365_dkim" {
+  description = "Microsoft 365 DKIM CNAME targets for selector1 and selector2 (Defender portal > Email authentication > DKIM > nivasgo.com); empty = no DKIM records yet"
+  type        = map(string)
+  default     = {}
+
+  validation {
+    condition     = alltrue([for k in keys(var.m365_dkim) : contains(["selector1", "selector2"], k)])
+    error_message = "m365_dkim keys are selector1 and selector2."
+  }
+}

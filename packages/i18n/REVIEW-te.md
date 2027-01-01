@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3727 to review
+## UI strings (packages/i18n/src/te.ts): 3722 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -230,6 +230,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `contact.bookingRef` | Booking reference (optional) | బుకింగ్ రిఫరెన్స్ (ఐచ్ఛికం) | |
 | `contact.message` | Message | సందేశం | |
 | `contact.messageHint` | At least 10 characters. | కనీసం 10 అక్షరాలు. | |
+| `contact.orEmail` | Or write to {email}. | లేదా {email}కు రాయండి. | |
 | `contact.send` | Send | పంపండి | |
 | `contact.sentEmail` | Thanks. Your ticket number is {ref}. We have emailed it to you too; quote it if you write again. | ధన్యవాదాలు. మీ టికెట్ నంబర్ {ref}. దాన్ని మీకు ఇమెయిల్ కూడా చేశాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |
 | `contact.sentSms` | Thanks. Your ticket number is {ref}. We have sent it to your mobile too; quote it if you write again. | ధన్యవాదాలు. మీ టికెట్ నంబర్ {ref}. దాన్ని మీ మొబైల్‌కు కూడా పంపాం; మళ్లీ రాస్తే ఈ నంబర్ చెప్పండి. | |
@@ -360,11 +361,6 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `legal.sectionLink` | Link to this section | ఈ విభాగానికి లింక్ | |
 | `footer.copyright` | © {year} NivasGo. Operated by {company}. | © {year} NivasGo. నిర్వహణ: {company}. | |
 | `legal.contact` | Questions about this page: write to {email}. Complaints: see the Grievance officer page. | ఈ పేజీ గురించి ప్రశ్నలుంటే {email}కు రాయండి. ఫిర్యాదుల కోసం ఫిర్యాదుల అధికారి పేజీ చూడండి. | |
-| `legal.company.title` | Who runs NivasGo | NivasGoను ఎవరు నడుపుతున్నారు | |
-| `legal.company.name` | Company | సంస్థ | |
-| `legal.company.cin` | CIN | CIN | |
-| `legal.company.address` | Registered office | నమోదిత కార్యాలయం | |
-| `legal.company.email` | Email | ఇమెయిల్ | |
 | `legal.terms.summary.1` | NivasGo helps you find a place to live and helps owners run theirs; each place is run by its owner. | NivasGo మీకు నివాసం వెతకడంలో, యజమానులకు వారి నివాసాన్ని నడపడంలో సహాయపడుతుంది; ప్రతి నివాసాన్ని దాని యజమానే నడుపుతారు. | |
 | `legal.terms.summary.2` | Sending a request costs nothing. You pay the booking amount only after the owner accepts. | అభ్యర్థన పంపడానికి ఖర్చు లేదు. యజమాని అంగీకరించాకే బుకింగ్ మొత్తం చెల్లిస్తారు. | |
 | `legal.terms.summary.3` | You pay the owner directly, by UPI or in cash, or online where it is switched on. NivasGo never holds your payments. | మీరు యజమానికి నేరుగా చెల్లిస్తారు: UPI ద్వారా, నగదుగా, లేదా ఆన్ చేసిన చోట ఆన్‌లైన్‌లో. మీ డబ్బును NivasGo ఎప్పుడూ తన దగ్గర ఉంచుకోదు. | |
@@ -383,7 +379,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `legal.privacy.intro` | This policy explains what personal data NivasGo collects, why, who can see it, how long we keep it, and your rights under the Digital Personal Data Protection Act, 2023. | NivasGo ఏ వ్యక్తిగత డేటా సేకరిస్తుంది, ఎందుకు, ఎవరు చూడగలరు, ఎంతకాలం ఉంచుతాము, డిజిటల్ వ్యక్తిగత డేటా రక్షణ చట్టం, 2023 కింద మీ హక్కులు ఏమిటో ఈ విధానం వివరిస్తుంది. | |
 | `legal.refunds.intro` | How booking amounts are refunded for each way of paying, and how rent and deposits are handled. | ప్రతి చెల్లింపు విధానంలో బుకింగ్ మొత్తం ఎలా వాపసు అవుతుంది, అద్దె మరియు డిపాజిట్లను ఎలా చూసుకుంటారు. | |
 | `legal.terms.s1.h` | Who we are | మేము ఎవరం | |
-| `legal.terms.s1.p` | NivasGo is an online platform operated by {company}; our company details are at the end of this page. NivasGo helps people find beds in places to live in Telangana and Andhra Pradesh, and helps owners run them. NivasGo does not own or run any property. Each listing is run by its owner (the operator), who is responsible for the property, its rooms, its rules and its rent. | NivasGo అనేది {company} నిర్వహించే ఆన్‌లైన్ వేదిక; మా సంస్థ వివరాలు ఈ పేజీ చివర ఉన్నాయి. తెలంగాణ మరియు ఆంధ్రప్రదేశ్‌లోని నివాసాలలో బెడ్‌లు కనుగొనడానికి ప్రజలకు, వాటిని నడపడానికి యజమానులకు NivasGo సహాయపడుతుంది. NivasGo ఏ ఆస్తినీ స్వంతం చేసుకోదు, నడపదు. ప్రతి జాబితాను దాని యజమాని (ఆపరేటర్) నడుపుతారు; ఆస్తి, దాని గదులు, నియమాలు మరియు అద్దెకు వారే బాధ్యులు. | |
+| `legal.terms.s1.p` | NivasGo is an online platform operated by {company}. NivasGo helps people find beds in places to live in Telangana and Andhra Pradesh, and helps owners run them. NivasGo does not own or run any property. Each listing is run by its owner (the operator), who is responsible for the property, its rooms, its rules and its rent. | NivasGo అనేది {company} నిర్వహించే ఆన్‌లైన్ వేదిక. తెలంగాణ మరియు ఆంధ్రప్రదేశ్‌లోని నివాసాలలో బెడ్‌లు కనుగొనడానికి ప్రజలకు, వాటిని నడపడానికి యజమానులకు NivasGo సహాయపడుతుంది. NivasGo ఏ ఆస్తినీ స్వంతం చేసుకోదు, నడపదు. ప్రతి జాబితాను దాని యజమాని (ఆపరేటర్) నడుపుతారు; ఆస్తి, దాని గదులు, నియమాలు మరియు అద్దెకు వారే బాధ్యులు. | |
 | `legal.terms.s2.h` | Your account | మీ ఖాతా | |
 | `legal.terms.s2.p` | You log in with your email and a password. Your mobile number is your contact number, and one mobile number belongs to one account only. Where SMS codes are switched on, you can also log in with your mobile number. You must be 18 or older, give true details and keep your password and any codes to yourself. Tell us at once if you think someone else used your account. You can download your data or ask us to delete your account at any time from Account. | మీరు మీ ఇమెయిల్, పాస్‌వర్డ్‌తో లాగిన్ అవుతారు. మీ మొబైల్ నంబర్ మిమ్మల్ని సంప్రదించే నంబర్; ఒక మొబైల్ నంబర్ ఒక ఖాతాకు మాత్రమే చెందుతుంది. SMS కోడ్‌లు ఆన్ చేసిన చోట, మొబైల్ నంబర్‌తో కూడా లాగిన్ కావచ్చు. మీకు 18 ఏళ్లు నిండి ఉండాలి, నిజమైన వివరాలు ఇవ్వాలి, మీ పాస్‌వర్డ్‌ను, కోడ్‌లను ఎవరికీ చెప్పకూడదు. మీ ఖాతాను వేరొకరు వాడారని అనుమానిస్తే వెంటనే మాకు తెలియజేయండి. ఖాతా పేజీ నుంచి ఎప్పుడైనా మీ డేటాను డౌన్‌లోడ్ చేయవచ్చు లేదా ఖాతాను తొలగించమని అడగవచ్చు. | |
 | `legal.terms.s3.h` | Listings and availability | జాబితాలు మరియు లభ్యత | |
@@ -405,7 +401,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `legal.terms.s11.h` | Law and changes | చట్టం మరియు మార్పులు | |
 | `legal.terms.s11.p` | These terms are governed by the laws of India, and the courts at Hyderabad have jurisdiction. When we change these terms, we publish the new version and its date on this page. If a change affects you significantly, we tell you in NivasGo or by email before it applies. | ఈ నిబంధనలకు భారత చట్టాలు వర్తిస్తాయి, హైదరాబాద్ న్యాయస్థానాలకు అధికార పరిధి ఉంటుంది. ఈ నిబంధనలు మార్చినప్పుడు కొత్త వెర్షన్‌ను తేదీతో ఈ పేజీలో ప్రచురిస్తాము. మార్పు మిమ్మల్ని గణనీయంగా ప్రభావితం చేస్తే, అది అమలులోకి రాకముందే NivasGoలో లేదా ఇమెయిల్ ద్వారా తెలియజేస్తాము. | |
 | `legal.privacy.s1.h` | Who we are | మేము ఎవరం | |
-| `legal.privacy.s1.p` | NivasGo is operated by {company}. We decide why and how personal data is used on NivasGo, so under the Digital Personal Data Protection Act, 2023 we are the data fiduciary. Our company details are at the end of this page. | NivasGoను {company} నిర్వహిస్తుంది. NivasGoలో వ్యక్తిగత డేటాను ఎందుకు, ఎలా ఉపయోగించాలో మేమే నిర్ణయిస్తాము కాబట్టి, డిజిటల్ వ్యక్తిగత డేటా రక్షణ చట్టం, 2023 ప్రకారం మేము డేటా ఫిడ్యూషియరీ. మా సంస్థ వివరాలు ఈ పేజీ చివర ఉన్నాయి. | |
+| `legal.privacy.s1.p` | NivasGo is operated by {company}. We decide why and how personal data is used on NivasGo, so under the Digital Personal Data Protection Act, 2023 we are the data fiduciary. | NivasGoను {company} నిర్వహిస్తుంది. NivasGoలో వ్యక్తిగత డేటాను ఎందుకు, ఎలా ఉపయోగించాలో మేమే నిర్ణయిస్తాము కాబట్టి, డిజిటల్ వ్యక్తిగత డేటా రక్షణ చట్టం, 2023 ప్రకారం మేము డేటా ఫిడ్యూషియరీ. | |
 | `legal.privacy.s2.h` | What we collect | మేము ఏమి సేకరిస్తాము | |
 | `legal.privacy.s2.p` | Your name, email and password (we store only a secure hash of it, never the password itself), and your mobile number as a contact number; for requests to book, the occupation and employer you choose to share. Owners add their residents' details at move-in: name, mobile number, address, emergency contact and a masked ID number (never a full Aadhaar number), with the resident's consent, given on their invite link, on a signed paper form or, where SMS is switched on, with a code sent to their own phone. We also keep records of payments, requests, reviews and actions taken in NivasGo. | మీ పేరు, ఇమెయిల్, పాస్‌వర్డ్ (పాస్‌వర్డ్‌ను కాకుండా దాని సురక్షిత హాష్‌ను మాత్రమే నిల్వ చేస్తాము), మిమ్మల్ని సంప్రదించే నంబర్‌గా మీ మొబైల్ నంబర్; బుకింగ్ అభ్యర్థనల కోసం మీరు పంచుకోవాలనుకునే వృత్తి మరియు సంస్థ. చేరిక సమయంలో యజమానులు నివాసితుల వివరాలు జోడిస్తారు: పేరు, మొబైల్ నంబర్, చిరునామా, అత్యవసర సంప్రదింపు మరియు మాస్క్ చేసిన ID నంబర్ (పూర్తి ఆధార్ నంబర్ ఎప్పుడూ కాదు), నివాసి సమ్మతితో; ఆ సమ్మతిని వారి ఆహ్వాన లింక్‌లో, సంతకం చేసిన కాగితం ఫారంపై, లేదా SMS ఆన్ చేసిన చోట వారి స్వంత ఫోన్‌కు పంపిన కోడ్‌తో ఇస్తారు. చెల్లింపులు, అభ్యర్థనలు, సమీక్షలు మరియు NivasGoలో తీసుకున్న చర్యల రికార్డులు కూడా ఉంచుతాము. | |
 | `legal.privacy.s3.h` | How you log in | మీరు ఎలా లాగిన్ అవుతారు | |
@@ -446,7 +442,6 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `legal.grievance.designation` | Designation | హోదా | |
 | `legal.grievance.designationValue` | Managing Director (India), {company} | మేనేజింగ్ డైరెక్టర్ (భారతదేశం), {company} | |
 | `legal.grievance.email` | Email | ఇమెయిల్ | |
-| `legal.grievance.address` | Address | చిరునామా | |
 | `legal.grievance.whenTitle` | How to complain | ఎలా ఫిర్యాదు చేయాలి | |
 | `legal.grievance.how` | Write to {email} or use the form below. Give your registered mobile number or email, what happened, and the listing or booking it is about. Do not send your full Aadhaar number or other ID numbers. | {email}కు రాయండి లేదా కింది ఫారం వాడండి. మీ నమోదిత మొబైల్ నంబర్ లేదా ఇమెయిల్, ఏమి జరిగింది, ఏ జాబితా లేదా బుకింగ్ గురించి అనేది తెలియజేయండి. మీ పూర్తి ఆధార్ నంబర్ లేదా ఇతర ID నంబర్లు పంపవద్దు. | |
 | `legal.grievance.timesTitle` | When we answer | ఎప్పుడు జవాబిస్తాము | |

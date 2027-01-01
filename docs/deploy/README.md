@@ -10,13 +10,13 @@ Nothing has been created in AWS yet; Claude never runs `terraform apply`.
 
 ## Expected cost (USD a month, before 18% GST)
 
-| Part             | About     | What                                                                                       |
-| ---------------- | --------- | ------------------------------------------------------------------------------------------ |
-| QA               | 14.60     | t4g.small, 20 GB gp3, Elastic IP, S3, CloudFront, logs (14 days)                           |
-| PROD             | 26.65     | t4g.medium, 40 GB gp3, Elastic IP, S3, CloudFront, logs (180 days), daily snapshots (7)    |
-| Shared           | 3.30      | Route 53 zone, ECR images, CloudWatch alarms, SES                                          |
-| Malware scanning | 0.00      | GuardDuty Malware Protection for S3, QA + PROD inside the shared free tier (below)         |
-| Total            | **44.55** | Budget e-mail at 10 (QA alone is about 18 from January, so it fires monthly; Srini's call) |
+| Part             | About      | What                                                                                               |
+| ---------------- | ---------- | -------------------------------------------------------------------------------------------------- |
+| PROD             | ~14–17     | t4g.small (standard credits), 30 GB gp3, Elastic IP, S3, CloudFront, logs (180 days), 7 snapshots  |
+| QA while off     | ~5.50      | 20 GB gp3 + Elastic IP only (infra.yml qa-stop / qa-start); about 0.02 an hour while it runs       |
+| Shared           | 3.30       | Route 53 zone, ECR images, CloudWatch alarms, SES                                                  |
+| Malware scanning | 0.00       | GuardDuty Malware Protection for S3, QA + PROD inside the shared free tier (below)                 |
+| Total            | **~23–26** | Srini's cap is $20 (2027-01-01): `plan-prod` prints the exact PROD figures from the AWS Price List |
 
 Messages are extra and per use: DLT SMS, WhatsApp, SES beyond the free tier. QA sends only to the allowlist.
 

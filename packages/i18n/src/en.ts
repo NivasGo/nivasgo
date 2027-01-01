@@ -258,6 +258,7 @@ export const en = {
   "contact.bookingRef": "Booking reference (optional)",
   "contact.message": "Message",
   "contact.messageHint": "At least 10 characters.",
+  "contact.orEmail": "Or write to {email}.",
   "contact.send": "Send",
   "contact.sentEmail":
     "Thanks. Your ticket number is {ref}. We have emailed it to you too; quote it if you write again.",
@@ -409,11 +410,6 @@ export const en = {
   "footer.copyright": "© {year} NivasGo. Operated by {company}.",
   "legal.contact":
     "Questions about this page: write to {email}. Complaints: see the Grievance officer page.",
-  "legal.company.title": "Who runs NivasGo",
-  "legal.company.name": "Company",
-  "legal.company.cin": "CIN",
-  "legal.company.address": "Registered office",
-  "legal.company.email": "Email",
   "legal.terms.summary.1":
     "NivasGo helps you find a place to live and helps owners run theirs; each place is run by its owner.",
   "legal.terms.summary.2":
@@ -447,7 +443,7 @@ export const en = {
     "How booking amounts are refunded for each way of paying, and how rent and deposits are handled.",
   "legal.terms.s1.h": "Who we are",
   "legal.terms.s1.p":
-    "NivasGo is an online platform operated by {company}; our company details are at the end of this page. NivasGo helps people find beds in places to live in Telangana and Andhra Pradesh, and helps owners run them. NivasGo does not own or run any property. Each listing is run by its owner (the operator), who is responsible for the property, its rooms, its rules and its rent.",
+    "NivasGo is an online platform operated by {company}. NivasGo helps people find beds in places to live in Telangana and Andhra Pradesh, and helps owners run them. NivasGo does not own or run any property. Each listing is run by its owner (the operator), who is responsible for the property, its rooms, its rules and its rent.",
   "legal.terms.s2.h": "Your account",
   "legal.terms.s2.p":
     "You log in with your email and a password. Your mobile number is your contact number, and one mobile number belongs to one account only. Where SMS codes are switched on, you can also log in with your mobile number. You must be 18 or older, give true details and keep your password and any codes to yourself. Tell us at once if you think someone else used your account. You can download your data or ask us to delete your account at any time from Account.",
@@ -480,7 +476,7 @@ export const en = {
     "These terms are governed by the laws of India, and the courts at Hyderabad have jurisdiction. When we change these terms, we publish the new version and its date on this page. If a change affects you significantly, we tell you in NivasGo or by email before it applies.",
   "legal.privacy.s1.h": "Who we are",
   "legal.privacy.s1.p":
-    "NivasGo is operated by {company}. We decide why and how personal data is used on NivasGo, so under the Digital Personal Data Protection Act, 2023 we are the data fiduciary. Our company details are at the end of this page.",
+    "NivasGo is operated by {company}. We decide why and how personal data is used on NivasGo, so under the Digital Personal Data Protection Act, 2023 we are the data fiduciary.",
   "legal.privacy.s2.h": "What we collect",
   "legal.privacy.s2.p":
     "Your name, email and password (we store only a secure hash of it, never the password itself), and your mobile number as a contact number; for requests to book, the occupation and employer you choose to share. Owners add their residents' details at move-in: name, mobile number, address, emergency contact and a masked ID number (never a full Aadhaar number), with the resident's consent, given on their invite link, on a signed paper form or, where SMS is switched on, with a code sent to their own phone. We also keep records of payments, requests, reviews and actions taken in NivasGo.",
@@ -539,7 +535,6 @@ export const en = {
   "legal.grievance.designation": "Designation",
   "legal.grievance.designationValue": "Managing Director (India), {company}",
   "legal.grievance.email": "Email",
-  "legal.grievance.address": "Address",
   "legal.grievance.whenTitle": "How to complain",
   "legal.grievance.how":
     "Write to {email} or use the form below. Give your registered mobile number or email, what happened, and the listing or booking it is about. Do not send your full Aadhaar number or other ID numbers.",
