@@ -2,6 +2,7 @@ import { t } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { WEB_SESSION, currentUser } from "@nivasgo/web-session";
+import { CompanyDetails } from "@/components/CompanyDetails";
 import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/icons";
 import { PublicShell } from "@/components/PublicShell";
@@ -20,7 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /**
  * Contact us (section 3b): "Write to us" (a ticket for the support team, acknowledged with its number),
- * "Call or WhatsApp" (from config; "Coming soon" until set, never a made-up number), and the grievance officer.
+ * "Call or WhatsApp" (from config; "Coming soon" until set, never a made-up number), the grievance officer, and
+ * who runs NivasGo (company details).
  */
 export default async function ContactPage() {
   const locale = await getLocale();
@@ -100,6 +102,9 @@ export default async function ContactPage() {
                 {t(locale, "contact.grievance.cta")}
               </Link>
             </section>
+            <div className={card}>
+              <CompanyDetails locale={locale} />
+            </div>
           </div>
         </div>
       </div>

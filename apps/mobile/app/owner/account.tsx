@@ -5,6 +5,7 @@ import { useOffline } from "@/offline";
 import { PasswordSettings } from "@/PasswordSettings";
 import { router } from "expo-router";
 import { AuthShell } from "@/AuthShell";
+import { LegalFooter } from "@/LegalFooter";
 import { Row } from "@/screen";
 import { useSession } from "@/session";
 import { Button, Txt } from "@/ui";
@@ -36,6 +37,7 @@ export default function OwnerAccount() {
       <PasswordSettings />
       <AuthenticatorSettings />
       <Button kind="secondary" label={tr("logout")} onPress={logout} />
+      <LegalFooter />
     </AuthShell>
   );
 }

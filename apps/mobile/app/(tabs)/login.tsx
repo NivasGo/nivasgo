@@ -2,6 +2,7 @@ import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 import { useApiStatus } from "@/api-status";
 import { safeReturnPath } from "@/links";
+import { LegalFooter } from "@/LegalFooter";
 import { LoginFlow } from "@/LoginFlow";
 import { AuthShell } from "@/AuthShell";
 import { useLocale } from "@/locale";
@@ -145,6 +146,7 @@ export default function LoginScreen() {
         </>
       )}
       {showStatus && <ApiBadge />}
+      <LegalFooter />
     </AuthShell>
   );
 }

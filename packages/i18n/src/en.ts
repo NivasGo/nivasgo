@@ -406,12 +406,20 @@ export const en = {
   "legal.downloadPdf": "Download PDF",
   "legal.pdfHint": "Opens the print window: choose “Save as PDF”.",
   "legal.sectionLink": "Link to this section",
+  "footer.copyright": "© {year} NivasGo. Operated by {company}.",
+  "legal.contact":
+    "Questions about this page: write to {email}. Complaints: see the Grievance officer page.",
+  "legal.company.title": "Who runs NivasGo",
+  "legal.company.name": "Company",
+  "legal.company.cin": "CIN",
+  "legal.company.address": "Registered office",
+  "legal.company.email": "Email",
   "legal.terms.summary.1":
     "NivasGo helps you find a place to live and helps owners run theirs; each place is run by its owner.",
   "legal.terms.summary.2":
     "Sending a request costs nothing. You pay the booking amount only after the owner accepts.",
   "legal.terms.summary.3":
-    "Payments go through a licensed payment gateway to the owner; NivasGo never holds your payment.",
+    "You pay the owner directly, by UPI or in cash, or online where it is switched on. NivasGo never holds your payments.",
   "legal.terms.summary.4":
     "Owners must keep listings accurate, run their property lawfully and give a reason when they decline.",
   "legal.terms.summary.5":
@@ -426,15 +434,118 @@ export const en = {
   "legal.privacy.summary.5": "You can download your data or ask us to delete it from your account.",
   "legal.refunds.summary.1": "The booking amount is paid only after the owner accepts.",
   "legal.refunds.summary.2":
-    "If the owner declines or cancels after you paid, you get it back in full.",
+    "If the owner declines or cancels, or you cancel before moving in, you get the booking amount back in full.",
   "legal.refunds.summary.3":
-    "Rent and the deposit are agreed between you and the owner; NivasGo does not hold deposits.",
+    "Online payments are refunded automatically; a payment made straight to the owner is refunded by the owner and recorded in NivasGo.",
   "legal.refunds.summary.4":
-    "At move-out, every deduction from your deposit comes with a reason you can see.",
-  "legal.grievance.appointing": "Being appointed. Write to us through Contact us meanwhile.",
-  "legal.grievance.toConfirm": "To confirm with counsel",
+    "Rent and the deposit are agreed with the owner, and every deduction from your deposit comes with a reason you can see.",
+  "legal.terms.intro":
+    "These terms apply to everyone who uses NivasGo: people looking for a bed, residents, and property owners and their teams.",
+  "legal.privacy.intro":
+    "This policy explains what personal data NivasGo collects, why, who can see it, how long we keep it, and your rights under the Digital Personal Data Protection Act, 2023.",
+  "legal.refunds.intro":
+    "How booking amounts are refunded for each way of paying, and how rent and deposits are handled.",
+  "legal.terms.s1.h": "Who we are",
+  "legal.terms.s1.p":
+    "NivasGo is an online platform operated by {company}; our company details are at the end of this page. NivasGo helps people find beds in places to live in Telangana and Andhra Pradesh, and helps owners run them. NivasGo does not own or run any property. Each listing is run by its owner (the operator), who is responsible for the property, its rooms, its rules and its rent.",
+  "legal.terms.s2.h": "Your account",
+  "legal.terms.s2.p":
+    "You log in with your email and a password. Your mobile number is your contact number, and one mobile number belongs to one account only. Where SMS codes are switched on, you can also log in with your mobile number. You must be 18 or older, give true details and keep your password and any codes to yourself. Tell us at once if you think someone else used your account. You can download your data or ask us to delete your account at any time from Account.",
+  "legal.terms.s3.h": "Listings and availability",
+  "legal.terms.s3.p":
+    "Owners describe their properties and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly. When beds are not confirmed for 7 days, tenants see a warning that availability may be out of date; after 14 days the listing leaves search until the owner confirms again. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the property.",
+  "legal.terms.s4.h": "Schedule visit and Request to book",
+  "legal.terms.s4.p":
+    "You can schedule a visit or send a request to book. The owner may accept, decline (with a reason) or propose a new time. When an owner accepts a request to book, the bed is held for you until the time shown, and a booking amount is due. The property's address and phone number are shared with you only after the owner accepts, and your mobile number is shared with the owner only then too.",
+  "legal.terms.s5.h": "Payments",
+  "legal.terms.s5.p":
+    "Tenants pay the owner directly: by UPI to the owner's UPI ID, or in cash, which the owner records in NivasGo. Where online payment is switched on, you can also pay through a licensed payment gateway (Razorpay), which settles the payment directly to the owner's account. NivasGo never holds tenants' payments. Tenants never pay a convenience fee; the owner pays any gateway fee. The booking amount is adjusted against your first month's rent. A receipt is issued for every payment recorded. Refunds follow the Refunds and cancellations page.",
+  "legal.terms.s6.h": "Owner plans and billing",
+  "legal.terms.s6.p":
+    "Owners use NivasGo on the no-charge plan or on a paid plan (Basic, Standard or Pro), billed monthly or yearly, plus GST. Prices and what each plan includes are shown on Pricing and in Plan & billing; a launch offer may give a period at no charge, and we remind you 7 days and 1 day before it ends. You keep the price of your current period until renewal, and we tell you 30 days ahead if the renewal price is higher. Moving up starts at once and you pay only for the rest of the period; moving down starts at your next bill. Each plan has limits on properties, beds and team logins: going beyond one asks you to move up, but existing data and daily work are never blocked. If a bill is not paid within 7 days, your account moves to the no-charge plan; your listing stays up and your residents' data stays with you. Every bill comes with a GST invoice.",
+  "legal.terms.s7.h": "Owners' duties",
+  "legal.terms.s7.p":
+    "Owners must run their property lawfully: keep the resident register required by the police, get each resident's consent at move-in, record only a masked ID number, keep their compliance documents valid, state the rent and deposit honestly and give a reason for every deposit deduction. Owners are responsible for their wardens and staff on NivasGo.",
+  "legal.terms.s8.h": "Reviews",
+  "legal.terms.s8.p":
+    "Only people who actually stayed can review a place. Reviews are checked before they are published; a rejected or removed review always comes with a reason. Owners may reply to and report a review but cannot edit or delete it. Do not include phone numbers, emails or other people's personal details.",
+  "legal.terms.s9.h": "What is not allowed",
+  "legal.terms.s9.p":
+    "Do not post false listings or reviews, pretend to be someone else, collect other people's data, harass anyone, try to get around payments, or interfere with NivasGo's security. We may suspend a listing or an account that breaks these terms; we always give the reason, and you can ask the Grievance officer to look at it again.",
+  "legal.terms.s10.h": "Our responsibility",
+  "legal.terms.s10.p":
+    "We work to keep NivasGo accurate and available, but owners provide the listing details and run the properties. To the extent the law allows, NivasGo is not responsible for an owner's acts, for the condition of a property, or for losses that come from information an owner or another user gave. Nothing here limits your rights under Indian consumer law.",
+  "legal.terms.s11.h": "Law and changes",
+  "legal.terms.s11.p":
+    "These terms are governed by the laws of India, and the courts at Hyderabad have jurisdiction. When we change these terms, we publish the new version and its date on this page. If a change affects you significantly, we tell you in NivasGo or by email before it applies.",
+  "legal.privacy.s1.h": "Who we are",
+  "legal.privacy.s1.p":
+    "NivasGo is operated by {company}. We decide why and how personal data is used on NivasGo, so under the Digital Personal Data Protection Act, 2023 we are the data fiduciary. Our company details are at the end of this page.",
+  "legal.privacy.s2.h": "What we collect",
+  "legal.privacy.s2.p":
+    "Your name, email and password (we store only a secure hash of it, never the password itself), and your mobile number as a contact number; for requests to book, the occupation and employer you choose to share. Owners add their residents' details at move-in: name, mobile number, address, emergency contact and a masked ID number (never a full Aadhaar number), with the resident's consent, given on their invite link, on a signed paper form or, where SMS is switched on, with a code sent to their own phone. We also keep records of payments, requests, reviews and actions taken in NivasGo.",
+  "legal.privacy.s3.h": "How you log in",
+  "legal.privacy.s3.p":
+    "You log in with your email and password. Your mobile number is a contact number. Where SMS codes are switched on, you can also log in with your mobile number, and we send one-time codes to it to confirm the number, reset a password or check it's you. We never show, log or share your password or your codes.",
+  "legal.privacy.s4.h": "Why we use it",
+  "legal.privacy.s4.p":
+    "To run your account and log you in; to show listings and handle visits, requests to book, payments and receipts; to help owners keep the records the law requires; to send you the messages you need (SMS, WhatsApp, email, app alerts); and to keep NivasGo safe and prevent fraud. We do not sell your data and we do not use it for advertising.",
+  "legal.privacy.s5.h": "Consent",
+  "legal.privacy.s5.p":
+    "We process your personal data with your consent, which you give when you create an account or when an owner moves you in, and for the legitimate uses the Digital Personal Data Protection Act, 2023 allows (for example, keeping records the law requires). We record which version of this policy you accepted and when. You can withdraw consent at any time; some records must still be kept by law.",
+  "legal.privacy.s6.h": "Who sees what",
+  "legal.privacy.s6.p":
+    "Public pages show only a property's locality, never its address or exact location. An owner sees your name and request, and your mobile number only after they accept. A property's staff see residents' first names only. Our team sees personal data only when their work needs it, and every such view is recorded. Police and government officials can see resident details only through an approved, time-limited request with a legal reference, and we publish a monthly count of these requests.",
+  "legal.privacy.s7.h": "Service providers",
+  "legal.privacy.s7.p":
+    "These providers process data for us, under contract, and only to provide their service: Amazon Web Services in India (hosting, file storage, backups and email); Cloudflare Turnstile (checks that forms are sent by a person, not a bot); Google Firebase (app alerts on your phone); Google Maps (maps and places); SMS and WhatsApp message providers; and Razorpay, where online payments are switched on.",
+  "legal.privacy.s8.h": "Your location",
+  "legal.privacy.s8.p":
+    "If you let NivasGo use your location to find places near you, it is used only on your phone or in your browser to pick the nearest area. Your location itself never leaves your device and is never sent to NivasGo.",
+  "legal.privacy.s9.h": "Cookies",
+  "legal.privacy.s9.p":
+    "We use only the cookies NivasGo needs to work: session cookies that keep you logged in, cookies that remember your language, city and shortlist, and Cloudflare Turnstile's check on public forms. We use no advertising or tracking cookies.",
+  "legal.privacy.s10.h": "How long we keep it",
+  "legal.privacy.s10.p":
+    "Account data is kept while your account is open. ID document images are deleted 90 days after a resident's last move-out (or 90 days after upload, if they never moved in). Resident register details are anonymised 3 years after the last move-out, unless police rules require longer. Messages to our support team are deleted after 1 year. Payment and tax records are kept as the law requires. Database backups: daily copies are kept for 30 days and monthly copies for 12 months, so deleted data can stay in a backup until that copy expires.",
+  "legal.privacy.s11.h": "Your rights",
+  "legal.privacy.s11.p":
+    "You can see and download your data, correct it, ask us to delete it, withdraw consent, and nominate someone to act for you. Use Account in the app or on the website, or write to the Grievance officer. If you are not satisfied with our answer, you can complain to the Data Protection Board of India.",
+  "legal.privacy.s12.h": "Security and breaches",
+  "legal.privacy.s12.p":
+    "Data is encrypted in transit and at rest (encrypted disks and file storage), access is limited by role, and actions on personal data are recorded. If a personal data breach happens, we will inform the Data Protection Board and the people affected as the law requires, and tell you what we are doing about it.",
+  "legal.privacy.s13.h": "Children",
+  "legal.privacy.s13.p":
+    "NivasGo is for people aged 18 or older. We do not knowingly create accounts for children.",
+  "legal.refunds.s1.h": "Booking amount",
+  "legal.refunds.s1.p":
+    "The booking amount holds a bed after the owner accepts your request to book. You pay it to the owner: by UPI to the owner's UPI ID or, where online payment is switched on, through the payment gateway. It is adjusted against your first month's rent when you move in.",
+  "legal.refunds.s2.h": "When you get it back in full",
+  "legal.refunds.s2.p":
+    "If the owner declines or cancels after you paid; if your payment arrives after the hold ended; or if you cancel before you move in. After you move in, the booking amount counts as rent already paid.",
+  "legal.refunds.s3.h": "How each payment is refunded",
+  "legal.refunds.s3.p":
+    "Paid online through the payment gateway: the refund starts automatically and goes back to the same card, UPI or bank account; banks and the gateway usually take {refundDays} to show it. Paid by UPI straight to the owner: the owner sends the amount back to you by UPI and records the refund in NivasGo, and you see it on your booking with its reason. Paid to the owner in cash: the owner returns it to you and records the refund in NivasGo. Until a refund is recorded, NivasGo shows it to the owner as due.",
+  "legal.refunds.s4.h": "Rent and deposit",
+  "legal.refunds.s4.p":
+    "Rent and the security deposit are agreed between you and the owner. NivasGo does not hold deposits. At move-out the owner records the refund and every deduction with its reason, and you can see them in NivasGo.",
+  "legal.refunds.s5.h": "If something is wrong",
+  "legal.refunds.s5.p":
+    "Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found and what was done.",
+  "legal.grievance.intro":
+    "Under the Information Technology Rules, 2021 and the Digital Personal Data Protection Act, 2023, NivasGo has a Grievance officer for complaints about the platform, your account, content on NivasGo and your personal data.",
   "legal.grievance.cardTitle": "Grievance officer",
-  "legal.grievance.whenTitle": "When to write to the grievance officer",
+  "legal.grievance.name": "Name",
+  "legal.grievance.designation": "Designation",
+  "legal.grievance.designationValue": "Managing Director (India), {company}",
+  "legal.grievance.email": "Email",
+  "legal.grievance.address": "Address",
+  "legal.grievance.whenTitle": "How to complain",
+  "legal.grievance.how":
+    "Write to {email} or use the form below. Give your registered mobile number or email, what happened, and the listing or booking it is about. Do not send your full Aadhaar number or other ID numbers.",
+  "legal.grievance.timesTitle": "When we answer",
+  "legal.grievance.times":
+    "We acknowledge every complaint within 24 hours and resolve it within 15 days. If you are not satisfied, you can take a personal data complaint to the Data Protection Board of India.",
   "tp.month": "Month",
   "tp.kpi.received": "Requests received",
   "tp.kpi.approved": "Approved",
@@ -594,7 +705,6 @@ export const en = {
   "footer.forOwners": "For owners",
   "footer.popular": "Popular searches",
   "footer.cities": "Cities",
-  "footer.copyright": "© {year} NivasGo",
   "footer.girlsPgIn": "Places for women in {place}",
   "footer.pgIn": "Places to live in {place}",
   "home.titleCity": "Places to live in {city}",
@@ -2566,99 +2676,6 @@ export const en = {
   "legal.nav.grievance": "Grievance officer",
   "legal.draft": "Draft under legal review. The final text may change before NivasGo launches.",
   "legal.version": "Version {version} · Last updated {date}",
-  "legal.contact":
-    "Questions or complaints: write to our Grievance officer (see the Grievance officer page).",
-  "legal.terms.intro":
-    "These terms apply to everyone who uses NivasGo: people looking for a bed, residents, and property owners and their teams.",
-  "legal.privacy.intro":
-    "This policy explains what personal data NivasGo collects, why, who can see it, how long we keep it, and your rights under the Digital Personal Data Protection Act, 2023.",
-  "legal.refunds.intro": "How booking amounts are refunded, and how rent and deposits are handled.",
-  "legal.terms.s1.h": "Who we are",
-  "legal.terms.s1.p":
-    "NivasGo is an online platform that helps people find beds in places to live in Telangana and Andhra Pradesh, and helps owners run them. NivasGo does not own or run any property. Each listing is run by its owner (the operator), who is responsible for the property, its rooms, its rules and its rent.",
-  "legal.terms.s2.h": "Your account",
-  "legal.terms.s2.p":
-    "One account belongs to one mobile number. You must be 18 or older, give true details and keep your login codes and password to yourself. Tell us at once if you think someone else used your account. You can download your data or ask us to delete your account at any time from Account.",
-  "legal.terms.s3.h": "Listings and availability",
-  "legal.terms.s3.p":
-    "Owners describe their properties and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly. When beds are not confirmed for 7 days, tenants see a warning that availability may be out of date; after 14 days the listing leaves search until the owner confirms again. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the property.",
-  "legal.terms.s4.h": "Schedule visit and Request to book",
-  "legal.terms.s4.p":
-    "You can schedule a visit or send a request to book. The owner may accept, decline (with a reason) or propose a new time. When an owner accepts a request to book, the bed is held for you until the time shown, and a booking amount is due. The property's address and phone are shared with you only after the owner accepts; your mobile number is shared with the owner only then too.",
-  "legal.terms.s5.h": "Payments",
-  "legal.terms.s5.p":
-    "Online payments go through a licensed payment gateway and are settled directly to the owner's account. NivasGo never holds tenants' payments in its own account. The booking amount is adjusted against your first month's rent. Receipts are issued for every payment recorded. Refunds follow the Refunds and cancellations page.",
-  "legal.terms.s6.h": "Owners' duties",
-  "legal.terms.s6.p":
-    "Owners must run their property lawfully: keep the resident register required by the police, get each resident's consent at move-in, record only a masked ID number, keep their compliance documents valid, state the rent and deposit honestly and give a reason for every deposit deduction. Owners are responsible for their wardens and staff on NivasGo.",
-  "legal.terms.s7.h": "Reviews",
-  "legal.terms.s7.p":
-    "Only people who actually stayed can review a place. Reviews are checked before they are published; a rejected or removed review always comes with a reason. Owners may reply and report a review but cannot edit or delete it. Do not include phone numbers, emails or other people's personal details.",
-  "legal.terms.s8.h": "What is not allowed",
-  "legal.terms.s8.p":
-    "Do not post false listings or reviews, pretend to be someone else, collect other people's data, harass anyone, try to get around payments, or interfere with NivasGo's security. We may suspend a listing or an account that breaks these terms; we always give the reason, and you can ask the Grievance officer to look at it again.",
-  "legal.terms.s9.h": "Our responsibility",
-  "legal.terms.s9.p":
-    "We work to keep NivasGo accurate and available, but owners provide the listing details and run the properties. To the extent the law allows, NivasGo is not responsible for an owner's acts, for the condition of a property, or for losses that come from information an owner or another user gave. Nothing here limits rights you have under Indian consumer law.",
-  "legal.terms.s10.h": "Law and changes",
-  "legal.terms.s10.p":
-    "These terms are governed by the laws of India, and the courts at Hyderabad have jurisdiction. When we change these terms we show the new version and its date here and ask you to accept it before you continue.",
-  "legal.privacy.s1.h": "What we collect",
-  "legal.privacy.s1.p":
-    "Your mobile number and name; your email if you add it; for requests to book, the occupation and employer you choose to share. Owners add their residents' details at move-in: name, mobile, address, emergency contact and a masked ID number (never a full Aadhaar number), with the resident's consent, given on their invite link, on a signed paper form or by a code sent to their own phone. We also keep records of payments, requests, reviews and actions taken in NivasGo.",
-  "legal.privacy.s2.h": "Why we use it",
-  "legal.privacy.s2.p":
-    "To run your account and log you in; to show listings and handle visits, requests to book, payments and receipts; to help owners keep the records the law requires; to send you the messages you need (SMS, WhatsApp, email, app alerts); to keep NivasGo safe and prevent fraud. We do not sell your data and we do not use it for advertising.",
-  "legal.privacy.s3.h": "Consent",
-  "legal.privacy.s3.p":
-    "We process your personal data with your consent, which you give when you create an account or when an owner moves you in, and for the legitimate uses the Digital Personal Data Protection Act, 2023 allows (for example, keeping records the law requires). We record which version of this policy you accepted and when. You can withdraw consent at any time; some records must still be kept by law.",
-  "legal.privacy.s4.h": "Who sees what",
-  "legal.privacy.s4.p":
-    "Public pages show only a property's locality, never its address or exact location. An owner sees your name and request; your mobile number only after they accept. A property's staff see residents' first names only. Our team sees personal data only when their work needs it, and every such view is recorded. Police and government officials can see resident details only through an approved, time-limited request with a legal reference, and we publish a monthly count of these requests.",
-  "legal.privacy.s5.h": "Service providers",
-  "legal.privacy.s5.p":
-    "We use providers who process data on our behalf, under contract: cloud hosting and file storage (Amazon Web Services in India, Cloudflare), SMS, WhatsApp and email delivery, app notifications, maps and payment gateways. They may use the data only to provide their service to us.",
-  "legal.privacy.s6.h": "How long we keep it",
-  "legal.privacy.s6.p":
-    "Account data is kept while your account is open. ID document images are deleted 90 days after a resident's last move-out. Resident register details are anonymised 3 years after the last move-out, unless police rules require longer. Payment and tax records are kept as the law requires. Backups are kept up to 35 days.",
-  "legal.privacy.s7.h": "Your rights",
-  "legal.privacy.s7.p":
-    "You can see and download your data, correct it, ask us to delete it, withdraw consent, and nominate someone to act for you. Use Account in the app or on the website, or write to the Grievance officer. If you are not satisfied with our answer, you can complain to the Data Protection Board of India.",
-  "legal.privacy.s8.h": "Security and breaches",
-  "legal.privacy.s8.p":
-    "Data is encrypted in transit and at rest, access is limited by role, and actions on personal data are recorded. If a personal data breach happens, we will inform the Data Protection Board and the people affected as the law requires, and tell you what we are doing about it.",
-  "legal.privacy.s9.h": "Children",
-  "legal.privacy.s9.p":
-    "NivasGo is for people aged 18 or older. We do not knowingly create accounts for children.",
-  "legal.refunds.s1.h": "Booking amount",
-  "legal.refunds.s1.p":
-    "The booking amount holds a bed after the owner accepts your request to book. It is paid to the owner through the payment gateway and is adjusted against your first month's rent when you move in.",
-  "legal.refunds.s2.h": "When you get it back in full",
-  "legal.refunds.s2.p":
-    "If the owner declines or cancels after you paid; if your payment arrives after the hold ended; or if you cancel before moving in. Refunds are started automatically and you are told the reason.",
-  "legal.refunds.s3.h": "How long it takes",
-  "legal.refunds.s3.p":
-    "Refunds go back to the same payment method. Banks and the payment gateway usually take {refundDays} to show it in your account.",
-  "legal.refunds.s4.h": "Rent and deposit",
-  "legal.refunds.s4.p":
-    "Rent and the security deposit are agreed between you and the owner. NivasGo does not hold deposits. At move-out the owner records the refund and every deduction with its reason, and you can see them in NivasGo.",
-  "legal.refunds.s5.h": "If something is wrong",
-  "legal.refunds.s5.p":
-    "Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found and what was done.",
-  "legal.grievance.intro":
-    "Under the Information Technology Rules, 2021 and the Digital Personal Data Protection Act, 2023, NivasGo has a Grievance officer for complaints about the platform, your account, content on NivasGo and your personal data.",
-  "legal.grievance.name": "Name",
-  "legal.grievance.email": "Email",
-  "legal.grievance.phone": "Phone",
-  "legal.grievance.address": "Address",
-  "legal.grievance.hours": "Working hours",
-  "legal.grievance.notSet": "To be announced before launch.",
-  "legal.grievance.howTitle": "How to complain",
-  "legal.grievance.how":
-    "Write to the email above with your registered mobile number, what happened, and the listing or booking it is about. Do not send your full Aadhaar number or other ID numbers.",
-  "legal.grievance.timesTitle": "When we answer",
-  "legal.grievance.times":
-    "We acknowledge every complaint within 24 hours and resolve it within 15 days. If you are not satisfied, you can escalate a personal data complaint to the Data Protection Board of India.",
   "admin.nav.pricing": "Owner pricing",
   "admin.pr.plans": "Plans",
   "admin.pr.categories": "Size categories",

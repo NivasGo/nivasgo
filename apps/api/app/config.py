@@ -70,8 +70,8 @@ class Settings:
     vacancy_remind_days: int = field(default_factory=lambda: _int("VACANCY_REMIND_DAYS", 5))
     vacancy_fresh_days: int = field(default_factory=lambda: _int("VACANCY_FRESH_DAYS", 7))
     vacancy_hide_days: int = field(default_factory=lambda: _int("VACANCY_HIDE_DAYS", 14))
-    privacy_notice_version: str = field(default_factory=lambda: _env("PRIVACY_NOTICE_VERSION", "2026-11-v1"))
-    terms_version: str = field(default_factory=lambda: _env("TERMS_VERSION", "2026-11-v1"))
+    privacy_notice_version: str = field(default_factory=lambda: _env("PRIVACY_NOTICE_VERSION", "2027-01-v1"))
+    terms_version: str = field(default_factory=lambda: _env("TERMS_VERSION", "2027-01-v1"))
 
     # --- auth (docs/adr/0013) ------------------------------------------------------------------
     # "kid:secret,kid:secret" — the FIRST key signs; all keys verify (rotation, see runbook).

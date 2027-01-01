@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   addDays,
   dateText,
@@ -23,7 +23,13 @@ describe("date picker helpers", () => {
   });
 
   it("shows the written and the numeric Indian date", () => {
-    expect(dateText("en", "2026-12-02")).toBe("Wed, 2 Dec · 02/12/2026");
+    vi.useFakeTimers({ toFake: ["Date"] }); // "this year" drops the year in the written date
+    vi.setSystemTime(new Date("2026-12-15T12:00:00+05:30"));
+    try {
+      expect(dateText("en", "2026-12-02")).toBe("Wed, 2 Dec · 02/12/2026");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("moves between months", () => {

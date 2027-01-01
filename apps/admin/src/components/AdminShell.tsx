@@ -1,5 +1,5 @@
 import type { Me } from "@nivasgo/api-client";
-import { errorMessage, t, type Locale } from "@nivasgo/i18n";
+import { COMPANY, errorMessage, indiaYear, t, type Locale } from "@nivasgo/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { IdleLogout } from "./IdleLogout";
@@ -141,6 +141,9 @@ export function AdminShell({
           </p>
         )}
         {children}
+        <p className="mt-auto pt-6 text-small text-ink-muted">
+          {t(locale, "footer.copyright", { year: indiaYear(), company: COMPANY.legalName })}
+        </p>
       </main>
     </div>
   );
