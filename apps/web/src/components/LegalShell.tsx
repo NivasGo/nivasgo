@@ -1,10 +1,11 @@
-import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { COMPANY, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CompanyDetails } from "@/components/CompanyDetails";
 import { Icon } from "@/components/icons";
 import { PrintButtons } from "@/components/PrintButtons";
 import { PublicShell } from "@/components/PublicShell";
-import { LEGAL_UPDATED, legalReviewed } from "@/lib/legal";
+import { LEGAL_UPDATED, LEGAL_VERSION, legalReviewed } from "@/lib/legal";
 
 // A legal date needs the year ("2 Dec 2026"), in IST, in the screen's language.
 const updated = (locale: Locale) =>
@@ -28,7 +29,8 @@ export type LegalSection = { id: string; title: string };
 /**
  * Frame of the legal pages (section 3f): the document switcher, a contents list that sticks while scrolling
  * (a dropdown on phones), and a 46rem reading column with the draft notice, the version and date, the
- * "Summary in plain words" box, Print and Download PDF. Printing leaves out the site header, footer and
+ * "Summary in plain words" box, Print and Download PDF, and at the end who runs NivasGo (company details). Every
+ * page shows the same version and date unless one is given. Printing leaves out the site header, footer and
  * contents list.
  */
 export function LegalShell({
@@ -36,7 +38,7 @@ export function LegalShell({
   city,
   active,
   title,
-  version,
+  version = LEGAL_VERSION,
   sections = [],
   summary = [],
   children,
@@ -120,11 +122,9 @@ export function LegalShell({
             )}
             <header className="flex flex-col gap-2">
               <h1 className="type-h1">{title}</h1>
-              {version && (
-                <p className="text-small text-ink-muted">
-                  {t(locale, "legal.version", { version, date: updated(locale) })}
-                </p>
-              )}
+              <p className="text-small text-ink-muted">
+                {t(locale, "legal.version", { version, date: updated(locale) })}
+              </p>
             </header>
             {summary.length > 0 && (
               <section
@@ -150,9 +150,12 @@ export function LegalShell({
               }}
             />
             <div className="flex flex-col gap-6 text-value leading-[1.65]">{children}</div>
-            <p className="border-t border-line pt-4 text-small text-ink-muted">
-              {t(locale, "legal.contact")}
-            </p>
+            <div className="flex flex-col gap-3 border-t border-line pt-4">
+              <CompanyDetails locale={locale} />
+              <p className="text-small text-ink-muted">
+                {t(locale, "legal.contact", { email: COMPANY.email })}
+              </p>
+            </div>
           </article>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { t, type MessageKey } from "@nivasgo/i18n";
+import { COMPANY, t, type MessageKey } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LegalShell } from "@/components/LegalShell";
@@ -60,7 +60,7 @@ export default async function LegalPage({ params }: Props) {
               #
             </a>
           </h2>
-          <p>{t(locale, s.p)}</p>
+          <p>{t(locale, s.p, { company: COMPANY.legalName })}</p>
         </section>
       ))}
     </LegalShell>

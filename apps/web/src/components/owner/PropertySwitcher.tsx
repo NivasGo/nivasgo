@@ -45,6 +45,8 @@ export function PropertySwitcher({
       ariaLabel={label}
       label={label}
       locale={locale}
+      oneLine
+      testId="property-switcher"
       onChange={(v) => {
         if (add && v === ADD) {
           router.push(add.href);

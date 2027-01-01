@@ -40,6 +40,7 @@ export function Select({
   ariaLabel,
   ariaDescribedBy,
   testId,
+  oneLine,
 }: {
   id?: string;
   name?: string;
@@ -65,6 +66,8 @@ export function Select({
   ariaLabel?: string;
   ariaDescribedBy?: string;
   testId?: string;
+  /** Header pickers stay on one line (cut with …); everywhere else a long choice wraps. */
+  oneLine?: boolean;
 }) {
   const uid = useId();
   const listId = `${uid}-list`;
@@ -176,7 +179,9 @@ export function Select({
         className={`flex min-w-0 cursor-pointer items-center gap-2 text-left ${STRETCH} disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
       >
         {prefix}
-        <span className={`min-w-0 flex-1 truncate ${selected ? "" : "text-ink-subtle"}`}>
+        <span
+          className={`min-w-0 flex-1 ${oneLine ? "truncate" : "break-words leading-tight"} ${selected ? "" : "text-ink-subtle"}`}
+        >
           {selected?.label ?? placeholder}
         </span>
         <Chevron open={open} />

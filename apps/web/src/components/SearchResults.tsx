@@ -111,7 +111,7 @@ export async function SearchResults({
                   saved={places}
                 />
                 {/* From md up the row wraps; these stay together at its right end. */}
-                <span className="contents md:ml-auto md:flex md:items-center md:gap-sp-sm">
+                <span className="contents md:ml-auto md:flex md:flex-wrap md:items-center md:justify-end md:gap-sp-sm">
                   <SortSelect query={query} locale={locale} near={near} view={view} />
                   <FiltersButton
                     query={query}

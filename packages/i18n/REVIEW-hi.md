@@ -5,7 +5,7 @@ file, then regenerate. **Every Hindi string is a draft and needs a native speake
 Hindi is announced to users. SMS (DLT) and WhatsApp templates have no Hindi yet: they need provider
 registration, and a Hindi reader gets the English text on those channels.
 
-## UI strings (packages/i18n/src/hi.ts): 3718 to review
+## UI strings (packages/i18n/src/hi.ts): 3729 to review
 
 | Key | English | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|---|
@@ -85,7 +85,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.rate_limited` | Too many attempts. Try again in {seconds} seconds. | बहुत ज़्यादा कोशिशें। {seconds} सेकंड बाद फिर कोशिश करें। | draft, needs native review | |
 | `error.service_busy` | We're busy right now. Try again in a few seconds. | अभी हम व्यस्त हैं। कुछ सेकंड बाद फिर कोशिश करें। | draft, needs native review | |
 | `error.terms_not_accepted` | Please accept the Terms of use and Privacy policy to continue. | आगे बढ़ने के लिए कृपया उपयोग की शर्तें और गोपनीयता नीति स्वीकार करें। | draft, needs native review | |
-| `error.forbidden` | This account does not have access here. | इस खाते को यहाँ पहुँच नहीं है। | draft, needs native review | |
+| `error.forbidden` | This account does not have access here. | इस खाते को यहां की अनुमति नहीं है। | draft, needs native review | |
 | `error.not_found` | We couldn't find this. It may have been removed, or it isn't on this account. | यह हमें नहीं मिला। हो सकता है इसे हटा दिया गया हो, या यह इस खाते में नहीं है। | draft, needs native review | |
 | `error.totp_invalid` | That authenticator code is wrong. | यह ऑथेंटिकेटर कोड गलत है। | draft, needs native review | |
 | `error.validation_failed` | Please check the details you entered. | कृपया दर्ज की गई जानकारी जाँचें। | draft, needs native review | |
@@ -103,7 +103,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `mfa.verifyTitle` | Enter your authenticator code | अपना ऑथेंटिकेटर कोड डालें | draft, needs native review | |
 | `mfa.useRecovery` | Use a recovery code instead | इसके बजाय रिकवरी कोड इस्तेमाल करें | draft, needs native review | |
 | `account.mfa.title` | Authenticator app | ऑथेंटिकेटर ऐप | draft, needs native review | |
-| `account.mfa.help` | Optional, for owners and staff. Once added, owner screens also ask for a code from the app each time you log in, so someone with your SIM alone cannot open your property's data. | मालिकों और स्टाफ़ के लिए वैकल्पिक। जोड़ने के बाद, हर लॉग इन पर मालिक स्क्रीन ऐप का कोड भी माँगती हैं, ताकि सिर्फ़ आपके SIM से कोई आपकी प्रॉपर्टी का डेटा न खोल सके। | draft, needs native review | |
+| `account.mfa.help` | Optional, for owners and staff. Once added, owner screens also ask for a code from the app each time you log in, so someone with your SIM alone cannot open your property's data. | मालिकों और स्टाफ के लिए वैकल्पिक। जोड़ने के बाद, हर लॉग इन पर मालिक स्क्रीन ऐप का कोड भी माँगती हैं, ताकि सिर्फ़ आपके SIM से कोई आपकी प्रॉपर्टी का डेटा न खोल सके। | draft, needs native review | |
 | `account.mfa.on` | On. Owner screens ask for a code from your authenticator app after each login. | चालू। हर लॉग इन के बाद मालिक स्क्रीन आपके ऑथेंटिकेटर ऐप से कोड माँगती हैं। | draft, needs native review | |
 | `account.mfa.add` | Add authenticator app | ऑथेंटिकेटर ऐप जोड़ें | draft, needs native review | |
 | `account.mfa.remove` | Remove authenticator app | ऑथेंटिकेटर ऐप हटाएँ | draft, needs native review | |
@@ -145,7 +145,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `photo.label.building` | Building | इमारत | draft, needs native review | |
 | `photo.label.other` | Other | अन्य | draft, needs native review | |
 | `admin.title` | NivasGo admin console | NivasGo एडमिन कंसोल | draft, needs native review | |
-| `admin.signIn` | Sign in | साइन इन करें | draft, needs native review | |
+| `admin.signIn` | Log in | लॉग इन करें | draft, needs native review | |
 | `admin.email` | Work email | काम का ईमेल | draft, needs native review | |
 | `admin.password` | Password | पासवर्ड | draft, needs native review | |
 | `admin.loggedNotice` | Every action in this console is logged. | इस कंसोल की हर कार्रवाई दर्ज होती है। | draft, needs native review | |
@@ -187,12 +187,12 @@ registration, and a Hindi reader gets the English text on those channels.
 | `footer.refunds` | Refunds | रिफंड | draft, needs native review | |
 | `help.title` | Help | मदद | draft, needs native review | |
 | `help.intro` | Answers for people looking for a place and for property owners. | जगह खोजने वालों और प्रॉपर्टी मालिकों के लिए जवाब। | draft, needs native review | |
-| `help.contact.body` | Questions about a place, a booking or your account: write to our grievance officer. Their email, phone and hours are on the Grievance officer page. | किसी जगह, बुकिंग या अपने खाते के बारे में सवाल हों तो हमारे शिकायत अधिकारी को लिखें। उनका ईमेल, फ़ोन और समय शिकायत अधिकारी वाले पेज पर है। | draft, needs native review | |
+| `help.contact.body` | Questions about a place, a booking or your account: write to our grievance officer. Their email and response times are on the Grievance officer page. | किसी जगह, बुकिंग या अपने खाते के बारे में सवाल हों तो हमारे शिकायत अधिकारी को लिखें। उनका ईमेल और जवाब का समय शिकायत अधिकारी वाले पेज पर है। | draft, needs native review | |
 | `help.safety.body` | A Verified badge means our team checked the documents listed with it, and every badge shows its reason. Public pages show only the locality until an owner accepts your visit or booking. Visit before you pay anything, and report a problem from Bookings & visits if a place is not as listed. | सत्यापित बैज का मतलब है कि हमारी टीम ने उसके साथ दिखाए गए दस्तावेज़ जाँचे हैं, और हर बैज अपना कारण दिखाता है। जब तक मालिक आपकी विज़िट या बुकिंग स्वीकार नहीं करता, सार्वजनिक पेज सिर्फ़ इलाका दिखाते हैं। कुछ भी भुगतान करने से पहले जगह देखें, और अगर जगह वैसी नहीं है जैसी दिखाई गई थी तो बुकिंग और विज़िट से समस्या बताएं। | draft, needs native review | |
 | `help.ownerApp.body` | The NivasGo app for property owners (bed map, move-ins, rent, also offline) is coming to the App Store and Google Play. Until then, use the owner console on the web. | प्रॉपर्टी मालिकों के लिए NivasGo ऐप (बेड मैप, मूव-इन, किराया, ऑफ़लाइन भी) जल्द ही App Store और Google Play पर आ रहा है। तब तक वेब पर मालिक कंसोल इस्तेमाल करें। | draft, needs native review | |
-| `help.pricing.body` | Pricing for property owners will be published here before launch. | प्रॉपर्टी मालिकों के लिए कीमतें लॉन्च से पहले यहाँ प्रकाशित की जाएंगी। | draft, needs native review | |
+| `help.pricing.body` | Pricing for property owners will be published here before launch. | प्रॉपर्टी मालिकों के लिए कीमतें लॉन्च से पहले यहां प्रकाशित की जाएंगी। | draft, needs native review | |
 | `help.heading` | How can we help? | हम कैसे मदद करें? | draft, needs native review | |
-| `help.search.label` | Search help | हेल्प में खोजें | draft, needs native review | |
+| `help.search.label` | Search help | मदद में खोजें | draft, needs native review | |
 | `help.search.placeholder` | Search, e.g. booking amount | खोजें, जैसे बुकिंग राशि | draft, needs native review | |
 | `help.search.none` | No articles match “{q}”. Try other words, or contact us below. | “{q}” से कोई लेख नहीं मिला। दूसरे शब्द आज़माएँ, या नीचे हमसे संपर्क करें। | draft, needs native review | |
 | `help.search.count` | {n} articles match | {n} लेख मिले | draft, needs native review | |
@@ -200,7 +200,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `help.tab.owner` | Property owners | प्रॉपर्टी मालिक | draft, needs native review | |
 | `help.tabs` | Who is this for | यह किसके लिए है | draft, needs native review | |
 | `help.topic.bookings` | Bookings & visits | बुकिंग और विज़िट | draft, needs native review | |
-| `help.topic.payments` | Payments & refunds | भुगतान और रिफ़ंड | draft, needs native review | |
+| `help.topic.payments` | Payments & refunds | भुगतान और रिफंड | draft, needs native review | |
 | `help.topic.safety` | Safety | सुरक्षा | draft, needs native review | |
 | `help.topic.account` | Your account | आपका खाता | draft, needs native review | |
 | `help.topic.listing` | Listing your property | अपनी प्रॉपर्टी लिस्ट करना | draft, needs native review | |
@@ -258,7 +258,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.support.title` | Support tickets | सहायता टिकट | draft, needs native review | |
 | `admin.support.open` | Open | खुले | draft, needs native review | |
 | `admin.support.closed` | Closed | बंद | draft, needs native review | |
-| `admin.support.none` | No tickets here. | यहाँ कोई टिकट नहीं है। | draft, needs native review | |
+| `admin.support.none` | No tickets here. | यहां कोई टिकट नहीं है। | draft, needs native review | |
 | `admin.support.close` | Close with a note | नोट के साथ बंद करें | draft, needs native review | |
 | `admin.support.note` | What was done | क्या किया गया | draft, needs native review | |
 | `admin.support.logged` | Viewing tickets is recorded in the activity log. | टिकट देखना गतिविधि लॉग में दर्ज होता है। | draft, needs native review | |
@@ -282,7 +282,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `safety.check.building.title` | Building approval | इमारत की मंज़ूरी | draft, needs native review | |
 | `safety.check.building.text` | The building is approved for the way it is used. | इमारत जिस काम में आ रही है, उसके लिए मंज़ूर है। | draft, needs native review | |
 | `safety.check.cctv.title` | CCTV photo check | CCTV फ़ोटो जाँच | draft, needs native review | |
-| `safety.check.cctv.text` | Photos show the cameras working, with the date of the last check. | फ़ोटो में कैमरे चलते दिखते हैं, साथ में पिछली जाँच की तारीख़। | draft, needs native review | |
+| `safety.check.cctv.text` | Photos show the cameras working, with the date of the last check. | फ़ोटो में कैमरे चलते दिखते हैं, साथ में पिछली जाँच की तारीख। | draft, needs native review | |
 | `safety.before.title` | What you see before you pay | भुगतान से पहले आप क्या देखते हैं | draft, needs native review | |
 | `safety.before.location.title` | Approximate location | अनुमानित लोकेशन | draft, needs native review | |
 | `safety.before.location.text` | Public pages show the area only. The address is shared after the owner accepts your visit or booking. | सार्वजनिक पेज सिर्फ़ इलाका दिखाते हैं। मालिक के आपकी विज़िट या बुकिंग स्वीकार करने के बाद पता बताया जाता है। | draft, needs native review | |
@@ -345,9 +345,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `app.storesSoon` | The app is coming to the App Store and Google Play. Until then, use the owner console on the web. | ऐप App Store और Google Play पर आ रहा है। तब तक वेब पर मालिक कंसोल इस्तेमाल करें। | draft, needs native review | |
 | `app.openConsole` | Open the owner console | मालिक कंसोल खोलें | draft, needs native review | |
 | `app.features` | What the app does | ऐप क्या करता है | draft, needs native review | |
-| `app.f.beds` | See every bed and who is in it, and mark beds available. | हर बेड और उसमें कौन है, यह देखें, और बेड को उपलब्ध करें। | draft, needs native review | |
+| `app.f.beds` | See every bed and who is in it, and mark beds available. | हर बेड और उसमें कौन है, यह देखें, और बेड को उपलब्ध चिह्नित करें। | draft, needs native review | |
 | `app.f.requests` | Answer visit and booking requests as they come in. | विज़िट और बुकिंग अनुरोध आते ही जवाब दें। | draft, needs native review | |
-| `app.f.movein` | Move residents in at the front desk; they agree to the privacy notice on their invite link or on paper. | निवासियों को फ्रंट डेस्क पर मूव-इन कराएँ; वे अपने इनवाइट लिंक पर या कागज़ पर गोपनीयता सूचना से सहमत होते हैं। | draft, needs native review | |
+| `app.f.movein` | Move residents in at the front desk; they agree to the privacy notice on their invite link or on paper. | निवासियों को फ्रंट डेस्क पर मूव-इन कराएँ; वे अपने इन्वाइट लिंक पर या कागज़ पर गोपनीयता सूचना से सहमत होते हैं। | draft, needs native review | |
 | `app.f.rent` | Record rent and send reminders. | किराया दर्ज करें और रिमाइंडर भेजें। | draft, needs native review | |
 | `app.f.offline` | Keeps working offline and syncs when you are back online. | ऑफ़लाइन भी चलता है और ऑनलाइन आने पर सिंक हो जाता है। | draft, needs native review | |
 | `app.shotAlt` | The NivasGo app: {name} | NivasGo ऐप: {name} | draft, needs native review | |
@@ -360,9 +360,16 @@ registration, and a Hindi reader gets the English text on those channels.
 | `legal.downloadPdf` | Download PDF | PDF डाउनलोड करें | draft, needs native review | |
 | `legal.pdfHint` | Opens the print window: choose “Save as PDF”. | प्रिंट विंडो खुलेगी: “PDF के रूप में सहेजें” चुनें। | draft, needs native review | |
 | `legal.sectionLink` | Link to this section | इस भाग का लिंक | draft, needs native review | |
+| `footer.copyright` | © {year} NivasGo. Operated by {company}. | © {year} NivasGo. {company} द्वारा संचालित। | draft, needs native review | |
+| `legal.contact` | Questions about this page: write to {email}. Complaints: see the Grievance officer page. | इस पेज के बारे में सवाल हों तो {email} पर लिखें। शिकायत के लिए शिकायत अधिकारी पेज देखें। | draft, needs native review | |
+| `legal.company.title` | Who runs NivasGo | NivasGo कौन चलाता है | draft, needs native review | |
+| `legal.company.name` | Company | कंपनी | draft, needs native review | |
+| `legal.company.cin` | CIN | CIN | draft, needs native review | |
+| `legal.company.address` | Registered office | पंजीकृत कार्यालय | draft, needs native review | |
+| `legal.company.email` | Email | ईमेल | draft, needs native review | |
 | `legal.terms.summary.1` | NivasGo helps you find a place to live and helps owners run theirs; each place is run by its owner. | NivasGo आपको रहने की जगह खोजने और मालिकों को अपनी जगह चलाने में मदद करता है; हर जगह उसका मालिक चलाता है। | draft, needs native review | |
 | `legal.terms.summary.2` | Sending a request costs nothing. You pay the booking amount only after the owner accepts. | अनुरोध भेजने में कोई खर्च नहीं है। बुकिंग राशि आप मालिक के स्वीकार करने के बाद ही देते हैं। | draft, needs native review | |
-| `legal.terms.summary.3` | Payments go through a licensed payment gateway to the owner; NivasGo never holds your payment. | भुगतान लाइसेंस प्राप्त पेमेंट गेटवे से मालिक तक जाते हैं; NivasGo आपका भुगतान कभी अपने पास नहीं रखता। | draft, needs native review | |
+| `legal.terms.summary.3` | You pay the owner directly, by UPI or in cash, or online where it is switched on. NivasGo never holds your payments. | आप मालिक को सीधे भुगतान करते हैं: UPI से, नकद, या जहां चालू हो वहां ऑनलाइन। NivasGo आपका पैसा कभी अपने पास नहीं रखता। | draft, needs native review | |
 | `legal.terms.summary.4` | Owners must keep listings accurate, run their property lawfully and give a reason when they decline. | मालिकों को लिस्टिंग सही रखनी होगी, अपनी प्रॉपर्टी कानून के अनुसार चलानी होगी और अस्वीकार करते समय कारण देना होगा। | draft, needs native review | |
 | `legal.terms.summary.5` | Only people who stayed can review, and every removed review comes with a reason. | सिर्फ़ वही लोग रिव्यू दे सकते हैं जो यहाँ रहे हैं, और हटाए गए हर रिव्यू के साथ कारण होता है। | draft, needs native review | |
 | `legal.privacy.summary.1` | We collect only what we need to run NivasGo and keep residents safe. | हम सिर्फ़ वही जानकारी लेते हैं जो NivasGo चलाने और निवासियों को सुरक्षित रखने के लिए चाहिए। | draft, needs native review | |
@@ -371,13 +378,81 @@ registration, and a Hindi reader gets the English text on those channels.
 | `legal.privacy.summary.4` | Police and officials see resident details only through an approved, time-limited request, and we publish the numbers. | पुलिस और अधिकारी निवासियों की जानकारी सिर्फ़ मंज़ूर, समय-सीमा वाले अनुरोध से देखते हैं, और हम इसकी संख्या प्रकाशित करते हैं। | draft, needs native review | |
 | `legal.privacy.summary.5` | You can download your data or ask us to delete it from your account. | आप अपने खाते से अपना डेटा डाउनलोड कर सकते हैं या हमसे उसे हटाने को कह सकते हैं। | draft, needs native review | |
 | `legal.refunds.summary.1` | The booking amount is paid only after the owner accepts. | बुकिंग राशि मालिक के स्वीकार करने के बाद ही दी जाती है। | draft, needs native review | |
-| `legal.refunds.summary.2` | If the owner declines or cancels after you paid, you get it back in full. | अगर आपके भुगतान के बाद मालिक अस्वीकार या रद्द करे, तो आपको पूरी राशि वापस मिलती है। | draft, needs native review | |
-| `legal.refunds.summary.3` | Rent and the deposit are agreed between you and the owner; NivasGo does not hold deposits. | किराया और डिपॉज़िट आपके और मालिक के बीच तय होते हैं; NivasGo डिपॉज़िट अपने पास नहीं रखता। | draft, needs native review | |
-| `legal.refunds.summary.4` | At move-out, every deduction from your deposit comes with a reason you can see. | मूव-आउट पर आपके डिपॉज़िट से हर कटौती के साथ एक कारण होता है जो आप देख सकते हैं। | draft, needs native review | |
-| `legal.grievance.appointing` | Being appointed. Write to us through Contact us meanwhile. | नियुक्ति हो रही है। तब तक हमसे संपर्क करें के ज़रिए हमें लिखें। | draft, needs native review | |
-| `legal.grievance.toConfirm` | To confirm with counsel | वकील से पुष्टि होनी बाकी | draft, needs native review | |
+| `legal.refunds.summary.2` | If the owner declines or cancels, or you cancel before moving in, you get the booking amount back in full. | मालिक अस्वीकार या रद्द करे, या आप मूव-इन से पहले रद्द करें, तो बुकिंग राशि पूरी वापस मिलती है। | draft, needs native review | |
+| `legal.refunds.summary.3` | Online payments are refunded automatically; a payment made straight to the owner is refunded by the owner and recorded in NivasGo. | ऑनलाइन भुगतान अपने आप वापस होते हैं; मालिक को सीधे किया गया भुगतान मालिक लौटाते हैं और NivasGo में दर्ज करते हैं। | draft, needs native review | |
+| `legal.refunds.summary.4` | Rent and the deposit are agreed with the owner, and every deduction from your deposit comes with a reason you can see. | किराया और डिपॉज़िट मालिक के साथ तय होते हैं, और डिपॉज़िट से हर कटौती के साथ एक कारण होता है जो आप देख सकते हैं। | draft, needs native review | |
+| `legal.terms.intro` | These terms apply to everyone who uses NivasGo: people looking for a bed, residents, and property owners and their teams. | ये शर्तें NivasGo इस्तेमाल करने वाले हर व्यक्ति पर लागू होती हैं: बेड खोजने वाले, निवासी, और प्रॉपर्टी मालिक व उनकी टीम। | draft, needs native review | |
+| `legal.privacy.intro` | This policy explains what personal data NivasGo collects, why, who can see it, how long we keep it, and your rights under the Digital Personal Data Protection Act, 2023. | यह नीति बताती है कि NivasGo कौन सा व्यक्तिगत डेटा लेता है, क्यों, उसे कौन देख सकता है, कितने समय रखा जाता है, और डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 के तहत आपके अधिकार क्या हैं। | draft, needs native review | |
+| `legal.refunds.intro` | How booking amounts are refunded for each way of paying, and how rent and deposits are handled. | भुगतान के हर तरीके में बुकिंग राशि कैसे वापस होती है, और किराया व डिपॉज़िट कैसे संभाले जाते हैं। | draft, needs native review | |
+| `legal.terms.s1.h` | Who we are | हम कौन हैं | draft, needs native review | |
+| `legal.terms.s1.p` | NivasGo is an online platform operated by {company}; our company details are at the end of this page. NivasGo helps people find beds in places to live in Telangana and Andhra Pradesh, and helps owners run them. NivasGo does not own or run any property. Each listing is run by its owner (the operator), who is responsible for the property, its rooms, its rules and its rent. | NivasGo एक ऑनलाइन प्लेटफ़ॉर्म है जिसे {company} चलाती है; हमारी कंपनी का विवरण इस पेज के अंत में है। NivasGo लोगों को तेलंगाना और आंध्र प्रदेश में रहने की जगहों में बेड ढूंढने में, और मालिकों को उन्हें चलाने में मदद करता है। NivasGo किसी प्रॉपर्टी का मालिक नहीं है और न ही उसे चलाता है। हर लिस्टिंग उसके मालिक (ऑपरेटर) चलाते हैं, जो प्रॉपर्टी, उसके कमरों, नियमों और किराए के लिए ज़िम्मेदार हैं। | draft, needs native review | |
+| `legal.terms.s2.h` | Your account | आपका खाता | draft, needs native review | |
+| `legal.terms.s2.p` | You log in with your email and a password. Your mobile number is your contact number, and one mobile number belongs to one account only. Where SMS codes are switched on, you can also log in with your mobile number. You must be 18 or older, give true details and keep your password and any codes to yourself. Tell us at once if you think someone else used your account. You can download your data or ask us to delete your account at any time from Account. | आप अपने ईमेल और पासवर्ड से लॉग इन करते हैं। आपका मोबाइल नंबर आपसे संपर्क का नंबर है, और एक मोबाइल नंबर केवल एक खाते का होता है। जहां SMS कोड चालू हों, वहां आप मोबाइल नंबर से भी लॉग इन कर सकते हैं। आपकी उम्र 18 साल या ज़्यादा होनी चाहिए, विवरण सही देने होंगे और अपना पासवर्ड व कोड किसी को नहीं बताने होंगे। अगर लगे कि किसी और ने आपका खाता इस्तेमाल किया है, तो तुरंत हमें बताएं। खाता पेज से आप कभी भी अपना डेटा डाउनलोड कर सकते हैं या खाता मिटाने के लिए कह सकते हैं। | draft, needs native review | |
+| `legal.terms.s3.h` | Listings and availability | लिस्टिंग और उपलब्धता | draft, needs native review | |
+| `legal.terms.s3.p` | Owners describe their properties and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly. When beds are not confirmed for 7 days, tenants see a warning that availability may be out of date; after 14 days the listing leaves search until the owner confirms again. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the property. | मालिक अपनी प्रॉपर्टी का विवरण देते हैं और कमरे, किराया और फ़ोटो अपडेट रखते हैं। उपलब्ध दिखने वाले बेड मालिक के अपने रिकॉर्ड से आते हैं कि कौन कहां रहता है; मालिक को उन्हें नियमित रूप से पक्का करना होता है। 7 दिन तक पक्का न होने पर किराएदारों को चेतावनी दिखती है कि उपलब्धता पुरानी हो सकती है; 14 दिन बाद मालिक के दोबारा पक्का करने तक लिस्टिंग सर्च से हट जाती है। सत्यापित बैज का मतलब है कि हमारी टीम ने बैज और कारण के साथ दर्ज दस्तावेज़ जांचे हैं; यह प्रॉपर्टी की कोई गारंटी नहीं है। | draft, needs native review | |
+| `legal.terms.s4.h` | Schedule visit and Request to book | विज़िट शेड्यूल करें और बुक करने का अनुरोध करें | draft, needs native review | |
+| `legal.terms.s4.p` | You can schedule a visit or send a request to book. The owner may accept, decline (with a reason) or propose a new time. When an owner accepts a request to book, the bed is held for you until the time shown, and a booking amount is due. The property's address and phone number are shared with you only after the owner accepts, and your mobile number is shared with the owner only then too. | आप विज़िट शेड्यूल कर सकते हैं या बुक करने का अनुरोध भेज सकते हैं। मालिक स्वीकार कर सकते हैं, (कारण सहित) अस्वीकार कर सकते हैं या नया समय सुझा सकते हैं। जब मालिक बुक करने का अनुरोध स्वीकार करते हैं, तो बेड दिखाए गए समय तक आपके लिए रोका जाता है और बुकिंग राशि देय होती है। प्रॉपर्टी का पता और फ़ोन आपको मालिक के स्वीकार करने के बाद ही बताया जाता है; आपका मोबाइल नंबर भी मालिक को तभी बताया जाता है। | draft, needs native review | |
+| `legal.terms.s5.h` | Payments | भुगतान | draft, needs native review | |
+| `legal.terms.s5.p` | Tenants pay the owner directly: by UPI to the owner's UPI ID, or in cash, which the owner records in NivasGo. Where online payment is switched on, you can also pay through a licensed payment gateway (Razorpay), which settles the payment directly to the owner's account. NivasGo never holds tenants' payments. Tenants never pay a convenience fee; the owner pays any gateway fee. The booking amount is adjusted against your first month's rent. A receipt is issued for every payment recorded. Refunds follow the Refunds and cancellations page. | किराएदार मालिक को सीधे भुगतान करते हैं: मालिक की UPI ID पर UPI से, या नकद, जिसे मालिक NivasGo में दर्ज करते हैं। जहां ऑनलाइन भुगतान चालू है, वहां आप लाइसेंस प्राप्त पेमेंट गेटवे (Razorpay) से भी भुगतान कर सकते हैं, जो पैसा सीधे मालिक के खाते में भेजता है। NivasGo किराएदारों का पैसा कभी अपने पास नहीं रखता। किराएदार कोई सुविधा शुल्क नहीं देते; गेटवे का शुल्क मालिक देते हैं। बुकिंग राशि आपके पहले महीने के किराए में समायोजित होती है। दर्ज हर भुगतान की रसीद दी जाती है। रिफंड "रिफंड और रद्दीकरण" पेज के अनुसार होते हैं। | draft, needs native review | |
+| `legal.terms.s6.h` | Owner plans and billing | मालिकों के प्लान और बिलिंग | draft, needs native review | |
+| `legal.terms.s6.p` | Owners use NivasGo on the no-charge plan or on a paid plan (Basic, Standard or Pro), billed monthly or yearly, plus GST. Prices and what each plan includes are shown on Pricing and in Plan & billing; a launch offer may give a period at no charge, and we remind you 7 days and 1 day before it ends. You keep the price of your current period until renewal, and we tell you 30 days ahead if the renewal price is higher. Moving up starts at once and you pay only for the rest of the period; moving down starts at your next bill. Each plan has limits on properties, beds and team logins: going beyond one asks you to move up, but existing data and daily work are never blocked. If a bill is not paid within 7 days, your account moves to the no-charge plan; your listing stays up and your residents' data stays with you. Every bill comes with a GST invoice. | मालिक NivasGo को बिना शुल्क वाले प्लान पर या किसी पेड प्लान (Basic, Standard या Pro) पर इस्तेमाल करते हैं, जिसका बिल हर महीने या हर साल आता है, GST अलग से। कीमतें और हर प्लान में क्या शामिल है, यह कीमत पेज और प्लान और बिलिंग में दिखता है; लॉन्च ऑफ़र में कुछ समय तक कोई शुल्क नहीं हो सकता, और उसके खत्म होने से 7 दिन और 1 दिन पहले हम याद दिलाते हैं। मौजूदा अवधि की कीमत रिन्यूअल तक नहीं बदलती, और रिन्यूअल की कीमत ज़्यादा होने पर हम 30 दिन पहले बताते हैं। ऊपर के प्लान पर जाना तुरंत शुरू होता है और आप सिर्फ़ बची हुई अवधि का भुगतान करते हैं; नीचे के प्लान पर जाना अगले बिल से शुरू होता है। हर प्लान में प्रॉपर्टी, बेड और टीम लॉगिन की सीमाएं हैं: सीमा से आगे जाने पर ऊपर के प्लान पर जाने को कहा जाता है, लेकिन मौजूदा डेटा और रोज़ का काम कभी नहीं रुकता। अगर बिल 7 दिन में नहीं चुकाया गया, तो आपका खाता बिना शुल्क वाले प्लान पर चला जाता है; आपकी लिस्टिंग बनी रहती है और आपके निवासियों का डेटा आपके पास रहता है। हर बिल के साथ GST इनवॉइस मिलता है। | draft, needs native review | |
+| `legal.terms.s7.h` | Owners' duties | मालिकों के कर्तव्य | draft, needs native review | |
+| `legal.terms.s7.p` | Owners must run their property lawfully: keep the resident register required by the police, get each resident's consent at move-in, record only a masked ID number, keep their compliance documents valid, state the rent and deposit honestly and give a reason for every deposit deduction. Owners are responsible for their wardens and staff on NivasGo. | मालिकों को अपनी प्रॉपर्टी कानूनी तरीके से चलानी होगी: पुलिस के लिए ज़रूरी निवासी रजिस्टर रखें, मूव-इन पर हर निवासी की सहमति लें, केवल मास्क्ड ID नंबर दर्ज करें, अपने अनुपालन दस्तावेज़ मान्य रखें, किराया और डिपॉज़िट ईमानदारी से बताएं और डिपॉज़िट की हर कटौती का कारण दें। मालिक NivasGo पर अपने वार्डन और स्टाफ के लिए ज़िम्मेदार हैं। | draft, needs native review | |
+| `legal.terms.s8.h` | Reviews | रिव्यू | draft, needs native review | |
+| `legal.terms.s8.p` | Only people who actually stayed can review a place. Reviews are checked before they are published; a rejected or removed review always comes with a reason. Owners may reply to and report a review but cannot edit or delete it. Do not include phone numbers, emails or other people's personal details. | किसी जगह का रिव्यू केवल वही लोग कर सकते हैं जो वहां सच में रहे हैं। रिव्यू प्रकाशित होने से पहले जांचे जाते हैं; अस्वीकार या हटाए गए रिव्यू के साथ हमेशा कारण होता है। मालिक जवाब दे सकते हैं और रिव्यू की शिकायत कर सकते हैं, पर उसे बदल या मिटा नहीं सकते। फ़ोन नंबर, ईमेल या दूसरों का व्यक्तिगत विवरण न डालें। | draft, needs native review | |
+| `legal.terms.s9.h` | What is not allowed | क्या मना है | draft, needs native review | |
+| `legal.terms.s9.p` | Do not post false listings or reviews, pretend to be someone else, collect other people's data, harass anyone, try to get around payments, or interfere with NivasGo's security. We may suspend a listing or an account that breaks these terms; we always give the reason, and you can ask the Grievance officer to look at it again. | झूठी लिस्टिंग या रिव्यू न डालें, किसी और का रूप न धरें, दूसरों का डेटा न जुटाएं, किसी को परेशान न करें, भुगतान से बचने की कोशिश न करें, और NivasGo की सुरक्षा में दखल न दें। इन शर्तों को तोड़ने वाली लिस्टिंग या खाते को हम रोक सकते हैं; हम हमेशा कारण बताते हैं, और आप शिकायत अधिकारी से उसे दोबारा देखने को कह सकते हैं। | draft, needs native review | |
+| `legal.terms.s10.h` | Our responsibility | हमारी ज़िम्मेदारी | draft, needs native review | |
+| `legal.terms.s10.p` | We work to keep NivasGo accurate and available, but owners provide the listing details and run the properties. To the extent the law allows, NivasGo is not responsible for an owner's acts, for the condition of a property, or for losses that come from information an owner or another user gave. Nothing here limits your rights under Indian consumer law. | हम NivasGo को सटीक और उपलब्ध रखने की कोशिश करते हैं, पर लिस्टिंग का विवरण मालिक देते हैं और प्रॉपर्टी वही चलाते हैं। कानून जितनी अनुमति देता है, उस हद तक NivasGo मालिक के कामों, प्रॉपर्टी की हालत, या मालिक या किसी अन्य उपयोगकर्ता की दी जानकारी से हुए नुकसान के लिए ज़िम्मेदार नहीं है। यहां कुछ भी भारतीय उपभोक्ता कानून के तहत आपके अधिकारों को सीमित नहीं करता। | draft, needs native review | |
+| `legal.terms.s11.h` | Law and changes | कानून और बदलाव | draft, needs native review | |
+| `legal.terms.s11.p` | These terms are governed by the laws of India, and the courts at Hyderabad have jurisdiction. When we change these terms, we publish the new version and its date on this page. If a change affects you significantly, we tell you in NivasGo or by email before it applies. | इन शर्तों पर भारत के कानून लागू होते हैं, और हैदराबाद की अदालतों का क्षेत्राधिकार है। इन शर्तों में बदलाव होने पर हम नया संस्करण उसकी तारीख के साथ इसी पेज पर प्रकाशित करते हैं। अगर कोई बदलाव आप पर काफ़ी असर डालता है, तो लागू होने से पहले हम NivasGo में या ईमेल से बताते हैं। | draft, needs native review | |
+| `legal.privacy.s1.h` | Who we are | हम कौन हैं | draft, needs native review | |
+| `legal.privacy.s1.p` | NivasGo is operated by {company}. We decide why and how personal data is used on NivasGo, so under the Digital Personal Data Protection Act, 2023 we are the data fiduciary. Our company details are at the end of this page. | NivasGo को {company} चलाती है। NivasGo पर व्यक्तिगत डेटा का इस्तेमाल क्यों और कैसे हो, यह हम तय करते हैं, इसलिए डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 के तहत हम डेटा फ़िड्यूशियरी हैं। हमारी कंपनी का विवरण इस पेज के अंत में है। | draft, needs native review | |
+| `legal.privacy.s2.h` | What we collect | हम क्या लेते हैं | draft, needs native review | |
+| `legal.privacy.s2.p` | Your name, email and password (we store only a secure hash of it, never the password itself), and your mobile number as a contact number; for requests to book, the occupation and employer you choose to share. Owners add their residents' details at move-in: name, mobile number, address, emergency contact and a masked ID number (never a full Aadhaar number), with the resident's consent, given on their invite link, on a signed paper form or, where SMS is switched on, with a code sent to their own phone. We also keep records of payments, requests, reviews and actions taken in NivasGo. | आपका नाम, ईमेल और पासवर्ड (हम पासवर्ड नहीं, सिर्फ़ उसका सुरक्षित हैश रखते हैं), और संपर्क नंबर के तौर पर आपका मोबाइल नंबर; बुक करने के अनुरोध के लिए, आपकी साझा की गई नौकरी और नियोक्ता। मालिक मूव-इन पर अपने निवासियों का विवरण जोड़ते हैं: नाम, मोबाइल नंबर, पता, आपातकालीन संपर्क और मास्क्ड ID नंबर (पूरा Aadhaar नंबर कभी नहीं), निवासी की सहमति से, जो उनके इन्वाइट लिंक पर, हस्ताक्षरित कागज़ी फ़ॉर्म पर, या जहां SMS चालू हो वहां उनके अपने फ़ोन पर भेजे कोड से दी जाती है। हम भुगतान, अनुरोध, रिव्यू और NivasGo में की गई कार्रवाइयों के रिकॉर्ड भी रखते हैं। | draft, needs native review | |
+| `legal.privacy.s3.h` | How you log in | आप लॉग इन कैसे करते हैं | draft, needs native review | |
+| `legal.privacy.s3.p` | You log in with your email and password. Your mobile number is a contact number. Where SMS codes are switched on, you can also log in with your mobile number, and we send one-time codes to it to confirm the number, reset a password or check it's you. We never show, log or share your password or your codes. | आप अपने ईमेल और पासवर्ड से लॉग इन करते हैं। आपका मोबाइल नंबर संपर्क नंबर है। जहां SMS कोड चालू हों, वहां आप मोबाइल नंबर से भी लॉग इन कर सकते हैं, और नंबर की पुष्टि, पासवर्ड रीसेट या आप ही हैं यह जांचने के लिए हम उस पर एक बार इस्तेमाल होने वाले कोड भेजते हैं। हम आपका पासवर्ड या कोड कभी नहीं दिखाते, दर्ज नहीं करते और किसी से साझा नहीं करते। | draft, needs native review | |
+| `legal.privacy.s4.h` | Why we use it | हम इसका इस्तेमाल क्यों करते हैं | draft, needs native review | |
+| `legal.privacy.s4.p` | To run your account and log you in; to show listings and handle visits, requests to book, payments and receipts; to help owners keep the records the law requires; to send you the messages you need (SMS, WhatsApp, email, app alerts); and to keep NivasGo safe and prevent fraud. We do not sell your data and we do not use it for advertising. | आपका खाता चलाने और लॉग इन कराने के लिए; लिस्टिंग दिखाने और विज़िट, बुक करने के अनुरोध, भुगतान और रसीदें संभालने के लिए; मालिकों को कानून के लिए ज़रूरी रिकॉर्ड रखने में मदद के लिए; आपको ज़रूरी संदेश (SMS, WhatsApp, ईमेल, ऐप अलर्ट) भेजने के लिए; NivasGo को सुरक्षित रखने और धोखाधड़ी रोकने के लिए। हम आपका डेटा बेचते नहीं और विज्ञापन में इस्तेमाल नहीं करते। | draft, needs native review | |
+| `legal.privacy.s5.h` | Consent | सहमति | draft, needs native review | |
+| `legal.privacy.s5.p` | We process your personal data with your consent, which you give when you create an account or when an owner moves you in, and for the legitimate uses the Digital Personal Data Protection Act, 2023 allows (for example, keeping records the law requires). We record which version of this policy you accepted and when. You can withdraw consent at any time; some records must still be kept by law. | हम आपका व्यक्तिगत डेटा आपकी सहमति से इस्तेमाल करते हैं, जो आप खाता बनाते समय या मालिक द्वारा मूव-इन कराते समय देते हैं, और डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 की अनुमति वाले वैध उपयोगों के लिए (जैसे कानून द्वारा ज़रूरी रिकॉर्ड रखना)। आपने इस नीति का कौन सा संस्करण कब स्वीकार किया, यह हम दर्ज करते हैं। आप कभी भी सहमति वापस ले सकते हैं; कुछ रिकॉर्ड कानून के कारण फिर भी रखने होंगे। | draft, needs native review | |
+| `legal.privacy.s6.h` | Who sees what | कौन क्या देखता है | draft, needs native review | |
+| `legal.privacy.s6.p` | Public pages show only a property's locality, never its address or exact location. An owner sees your name and request, and your mobile number only after they accept. A property's staff see residents' first names only. Our team sees personal data only when their work needs it, and every such view is recorded. Police and government officials can see resident details only through an approved, time-limited request with a legal reference, and we publish a monthly count of these requests. | सार्वजनिक पेज केवल प्रॉपर्टी का इलाका दिखाते हैं, कभी पता या सटीक लोकेशन नहीं। मालिक आपका नाम और अनुरोध देखते हैं; आपका मोबाइल नंबर उनके स्वीकार करने के बाद ही। प्रॉपर्टी का स्टाफ निवासियों के केवल पहले नाम देखता है। हमारी टीम व्यक्तिगत डेटा तभी देखती है जब काम के लिए ज़रूरी हो, और ऐसा हर बार देखना दर्ज होता है। पुलिस और सरकारी अधिकारी निवासी विवरण केवल कानूनी संदर्भ वाले मंज़ूर, समय-सीमित अनुरोध से देख सकते हैं, और हम ऐसे अनुरोधों की मासिक गिनती प्रकाशित करते हैं। | draft, needs native review | |
+| `legal.privacy.s7.h` | Service providers | सेवा प्रदाता | draft, needs native review | |
+| `legal.privacy.s7.p` | These providers process data for us, under contract, and only to provide their service: Amazon Web Services in India (hosting, file storage, backups and email); Cloudflare Turnstile (checks that forms are sent by a person, not a bot); Google Firebase (app alerts on your phone); Google Maps (maps and places); SMS and WhatsApp message providers; and Razorpay, where online payments are switched on. | ये प्रदाता अनुबंध के तहत, और केवल अपनी सेवा देने के लिए, हमारी ओर से डेटा संभालते हैं: भारत में Amazon Web Services (होस्टिंग, फ़ाइल स्टोरेज, बैकअप और ईमेल); Cloudflare Turnstile (जांचता है कि फ़ॉर्म कोई इंसान भेज रहा है, बॉट नहीं); Google Firebase (आपके फ़ोन पर ऐप अलर्ट); Google Maps (मैप और जगहें); SMS और WhatsApp संदेश प्रदाता; और जहां ऑनलाइन भुगतान चालू है वहां Razorpay। | draft, needs native review | |
+| `legal.privacy.s8.h` | Your location | आपकी लोकेशन | draft, needs native review | |
+| `legal.privacy.s8.p` | If you let NivasGo use your location to find places near you, it is used only on your phone or in your browser to pick the nearest area. Your location itself never leaves your device and is never sent to NivasGo. | अगर आप पास की जगहें ढूंढने के लिए NivasGo को अपनी लोकेशन इस्तेमाल करने देते हैं, तो वह सबसे पास का इलाका चुनने के लिए सिर्फ़ आपके फ़ोन या ब्राउज़र में इस्तेमाल होती है। आपकी लोकेशन आपके डिवाइस से बाहर नहीं जाती और NivasGo को कभी नहीं भेजी जाती। | draft, needs native review | |
+| `legal.privacy.s9.h` | Cookies | कुकीज़ | draft, needs native review | |
+| `legal.privacy.s9.p` | We use only the cookies NivasGo needs to work: session cookies that keep you logged in, cookies that remember your language, city and shortlist, and Cloudflare Turnstile's check on public forms. We use no advertising or tracking cookies. | हम सिर्फ़ वे कुकीज़ इस्तेमाल करते हैं जिनकी NivasGo को काम करने के लिए ज़रूरत है: सेशन कुकीज़ जो आपको लॉग इन रखती हैं, कुकीज़ जो आपकी भाषा, शहर और शॉर्टलिस्ट याद रखती हैं, और सार्वजनिक फ़ॉर्म पर Cloudflare Turnstile की जांच। हम कोई विज्ञापन या ट्रैकिंग कुकी इस्तेमाल नहीं करते। | draft, needs native review | |
+| `legal.privacy.s10.h` | How long we keep it | हम इसे कितने समय रखते हैं | draft, needs native review | |
+| `legal.privacy.s10.p` | Account data is kept while your account is open. ID document images are deleted 90 days after a resident's last move-out (or 90 days after upload, if they never moved in). Resident register details are anonymised 3 years after the last move-out, unless police rules require longer. Messages to our support team are deleted after 1 year. Payment and tax records are kept as the law requires. Database backups: daily copies are kept for 30 days and monthly copies for 12 months, so deleted data can stay in a backup until that copy expires. | खाते का डेटा खाता खुला रहने तक रखा जाता है। ID दस्तावेज़ की इमेज निवासी के आखिरी मूव-आउट के 90 दिन बाद (और अगर मूव-इन कभी नहीं हुआ, तो अपलोड के 90 दिन बाद) मिटा दी जाती हैं। निवासी रजिस्टर का विवरण आखिरी मूव-आउट के 3 साल बाद गुमनाम कर दिया जाता है, जब तक पुलिस नियम ज़्यादा समय न मांगें। हमारी सहायता टीम को भेजे संदेश 1 साल बाद मिटा दिए जाते हैं। भुगतान और टैक्स रिकॉर्ड कानून के अनुसार रखे जाते हैं। डेटाबेस बैकअप: रोज़ की कॉपी 30 दिन और महीने की कॉपी 12 महीने रखी जाती है, इसलिए मिटाया गया डेटा उस कॉपी की अवधि खत्म होने तक बैकअप में रह सकता है। | draft, needs native review | |
+| `legal.privacy.s11.h` | Your rights | आपके अधिकार | draft, needs native review | |
+| `legal.privacy.s11.p` | You can see and download your data, correct it, ask us to delete it, withdraw consent, and nominate someone to act for you. Use Account in the app or on the website, or write to the Grievance officer. If you are not satisfied with our answer, you can complain to the Data Protection Board of India. | आप अपना डेटा देख और डाउनलोड कर सकते हैं, सुधार सकते हैं, मिटाने को कह सकते हैं, सहमति वापस ले सकते हैं, और अपनी ओर से किसी को नामित कर सकते हैं। ऐप या वेबसाइट में खाता इस्तेमाल करें, या शिकायत अधिकारी को लिखें। हमारे जवाब से संतुष्ट न हों तो आप भारतीय डेटा संरक्षण बोर्ड में शिकायत कर सकते हैं। | draft, needs native review | |
+| `legal.privacy.s12.h` | Security and breaches | सुरक्षा और उल्लंघन | draft, needs native review | |
+| `legal.privacy.s12.p` | Data is encrypted in transit and at rest (encrypted disks and file storage), access is limited by role, and actions on personal data are recorded. If a personal data breach happens, we will inform the Data Protection Board and the people affected as the law requires, and tell you what we are doing about it. | डेटा ट्रांज़िट और स्टोरेज (एन्क्रिप्टेड डिस्क और फ़ाइल स्टोरेज) में एन्क्रिप्टेड रहता है, पहुंच भूमिका के अनुसार सीमित है, और व्यक्तिगत डेटा पर की गई कार्रवाइयां दर्ज होती हैं। व्यक्तिगत डेटा का उल्लंघन होने पर हम कानून के अनुसार डेटा संरक्षण बोर्ड और प्रभावित लोगों को बताएंगे, और आपको बताएंगे कि हम क्या कर रहे हैं। | draft, needs native review | |
+| `legal.privacy.s13.h` | Children | बच्चे | draft, needs native review | |
+| `legal.privacy.s13.p` | NivasGo is for people aged 18 or older. We do not knowingly create accounts for children. | NivasGo 18 साल या उससे ज़्यादा उम्र के लोगों के लिए है। हम जानबूझकर बच्चों के खाते नहीं बनाते। | draft, needs native review | |
+| `legal.refunds.s1.h` | Booking amount | बुकिंग राशि | draft, needs native review | |
+| `legal.refunds.s1.p` | The booking amount holds a bed after the owner accepts your request to book. You pay it to the owner: by UPI to the owner's UPI ID or, where online payment is switched on, through the payment gateway. It is adjusted against your first month's rent when you move in. | मालिक के आपका बुक करने का अनुरोध स्वीकार करने के बाद बुकिंग राशि बेड को आपके लिए रोके रखती है। आप इसे मालिक को चुकाते हैं: मालिक की UPI ID पर UPI से, या जहां ऑनलाइन भुगतान चालू है वहां पेमेंट गेटवे से। मूव-इन पर यह आपके पहले महीने के किराए में समायोजित होती है। | draft, needs native review | |
+| `legal.refunds.s2.h` | When you get it back in full | पूरा पैसा कब वापस मिलता है | draft, needs native review | |
+| `legal.refunds.s2.p` | If the owner declines or cancels after you paid; if your payment arrives after the hold ended; or if you cancel before you move in. After you move in, the booking amount counts as rent already paid. | अगर आपके भुगतान के बाद मालिक अस्वीकार या रद्द कर दे; अगर आपका भुगतान रोक खत्म होने के बाद पहुंचे; या आप मूव-इन से पहले रद्द कर दें। मूव-इन के बाद बुकिंग राशि पहले से चुकाया गया किराया मानी जाती है। | draft, needs native review | |
+| `legal.refunds.s3.h` | How each payment is refunded | हर भुगतान कैसे वापस होता है | draft, needs native review | |
+| `legal.refunds.s3.p` | Paid online through the payment gateway: the refund starts automatically and goes back to the same card, UPI or bank account; banks and the gateway usually take {refundDays} to show it. Paid by UPI straight to the owner: the owner sends the amount back to you by UPI and records the refund in NivasGo, and you see it on your booking with its reason. Paid to the owner in cash: the owner returns it to you and records the refund in NivasGo. Until a refund is recorded, NivasGo shows it to the owner as due. | पेमेंट गेटवे से ऑनलाइन भुगतान: रिफंड अपने आप शुरू होता है और उसी कार्ड, UPI या बैंक खाते में वापस जाता है; दिखने में बैंक और गेटवे को आमतौर पर {refundDays} लगते हैं। मालिक को सीधे UPI से भुगतान: मालिक पैसा UPI से आपको लौटाते हैं और रिफंड NivasGo में दर्ज करते हैं, और आप उसे कारण के साथ अपनी बुकिंग पर देखते हैं। मालिक को नकद भुगतान: मालिक पैसा आपको लौटाते हैं और रिफंड NivasGo में दर्ज करते हैं। जब तक रिफंड दर्ज न हो, NivasGo मालिक को उसे बकाया दिखाता है। | draft, needs native review | |
+| `legal.refunds.s4.h` | Rent and deposit | किराया और डिपॉज़िट | draft, needs native review | |
+| `legal.refunds.s4.p` | Rent and the security deposit are agreed between you and the owner. NivasGo does not hold deposits. At move-out the owner records the refund and every deduction with its reason, and you can see them in NivasGo. | किराया और सिक्योरिटी डिपॉज़िट आपके और मालिक के बीच तय होते हैं। NivasGo डिपॉज़िट अपने पास नहीं रखता। मूव-आउट पर मालिक रिफंड और हर कटौती कारण सहित दर्ज करते हैं, और आप उन्हें NivasGo में देख सकते हैं। | draft, needs native review | |
+| `legal.refunds.s5.h` | If something is wrong | कुछ गड़बड़ हो तो | draft, needs native review | |
+| `legal.refunds.s5.p` | Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found and what was done. | बुकिंग और विज़िट में बुकिंग पर समस्या बताएं का इस्तेमाल करें, या शिकायत अधिकारी को लिखें। हम जवाब में बताएंगे कि हमने क्या पाया और क्या किया गया। | draft, needs native review | |
+| `legal.grievance.intro` | Under the Information Technology Rules, 2021 and the Digital Personal Data Protection Act, 2023, NivasGo has a Grievance officer for complaints about the platform, your account, content on NivasGo and your personal data. | सूचना प्रौद्योगिकी नियम, 2021 और डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 के तहत NivasGo का एक शिकायत अधिकारी है, जो प्लेटफ़ॉर्म, आपके खाते, NivasGo पर सामग्री और आपके व्यक्तिगत डेटा से जुड़ी शिकायतें देखता है। | draft, needs native review | |
 | `legal.grievance.cardTitle` | Grievance officer | शिकायत अधिकारी | draft, needs native review | |
-| `legal.grievance.whenTitle` | When to write to the grievance officer | शिकायत अधिकारी को कब लिखें | draft, needs native review | |
+| `legal.grievance.name` | Name | नाम | draft, needs native review | |
+| `legal.grievance.designation` | Designation | पद | draft, needs native review | |
+| `legal.grievance.designationValue` | Managing Director (India), {company} | मैनेजिंग डायरेक्टर (भारत), {company} | draft, needs native review | |
+| `legal.grievance.email` | Email | ईमेल | draft, needs native review | |
+| `legal.grievance.address` | Address | पता | draft, needs native review | |
+| `legal.grievance.whenTitle` | How to complain | शिकायत कैसे करें | draft, needs native review | |
+| `legal.grievance.how` | Write to {email} or use the form below. Give your registered mobile number or email, what happened, and the listing or booking it is about. Do not send your full Aadhaar number or other ID numbers. | {email} पर लिखें या नीचे दिया फ़ॉर्म इस्तेमाल करें। अपना पंजीकृत मोबाइल नंबर या ईमेल, क्या हुआ, और किस लिस्टिंग या बुकिंग के बारे में है, यह बताएं। अपना पूरा Aadhaar नंबर या दूसरे ID नंबर न भेजें। | draft, needs native review | |
+| `legal.grievance.timesTitle` | When we answer | हम कब जवाब देते हैं | draft, needs native review | |
+| `legal.grievance.times` | We acknowledge every complaint within 24 hours and resolve it within 15 days. If you are not satisfied, you can take a personal data complaint to the Data Protection Board of India. | हम हर शिकायत की प्राप्ति 24 घंटे में मानते हैं और 15 दिनों में निपटाते हैं। संतुष्ट न हों तो व्यक्तिगत डेटा की शिकायत भारतीय डेटा संरक्षण बोर्ड तक ले जा सकते हैं। | draft, needs native review | |
 | `tp.month` | Month | माह | draft, needs native review | |
 | `tp.kpi.received` | Requests received | प्राप्त अनुरोध | draft, needs native review | |
 | `tp.kpi.approved` | Approved | मंज़ूर | draft, needs native review | |
@@ -390,29 +465,29 @@ registration, and a Hindi reader gets the English text on those channels.
 | `help.a.schedule-a-visit.title` | How do I schedule a visit? | मैं विज़िट कैसे शेड्यूल करूँ? | draft, needs native review | |
 | `help.a.schedule-a-visit.summary` | Pick a day and time on the listing and send it. You pay nothing; the owner confirms or suggests another time. | लिस्टिंग पर दिन और समय चुनकर भेजें। आपको कुछ नहीं देना; मालिक पुष्टि करते हैं या दूसरा समय सुझाते हैं। | draft, needs native review | |
 | `help.a.request-to-book.title` | How does Request to book work? | बुक करने का अनुरोध कैसे काम करता है? | draft, needs native review | |
-| `help.a.request-to-book.summary` | Choose a room type and move-in date and send a request. You pay nothing until the owner accepts. | कमरे का प्रकार और मूव-इन तारीख़ चुनकर अनुरोध भेजें। मालिक के स्वीकार करने तक आपको कुछ नहीं देना। | draft, needs native review | |
+| `help.a.request-to-book.summary` | Choose a room type and move-in date and send a request. You pay nothing until the owner accepts. | कमरे का प्रकार और मूव-इन तारीख चुनकर अनुरोध भेजें। मालिक के स्वीकार करने तक आपको कुछ नहीं देना। | draft, needs native review | |
 | `help.a.cancel-a-request.title` | How do I cancel a visit or booking request? | मैं विज़िट या बुकिंग अनुरोध कैसे रद्द करूँ? | draft, needs native review | |
-| `help.a.cancel-a-request.summary` | Open it in Bookings & visits, choose Cancel request and pick a reason. A booking amount paid online is refunded in full. | बुकिंग और विज़िट में उसे खोलें, अनुरोध रद्द करें चुनें और कारण बताएँ। ऑनलाइन दी गई बुकिंग राशि पूरी वापस होती है। | draft, needs native review | |
+| `help.a.cancel-a-request.summary` | Open it in Bookings & visits, choose Cancel request and pick a reason. A booking amount paid online is refunded in full. | बुकिंग और विज़िट में उसे खोलें, “अनुरोध रद्द करें” चुनें और कारण बताएँ। ऑनलाइन दी गई बुकिंग राशि पूरी वापस होती है। | draft, needs native review | |
 | `help.a.booking-amount.title` | What is the booking amount? | बुकिंग राशि क्या है? | draft, needs native review | |
 | `help.a.booking-amount.summary` | An amount (₹2,000 unless the listing says otherwise) paid after the owner accepts. It counts towards your first month's rent. | मालिक के स्वीकार करने के बाद दी जाने वाली राशि (₹2,000, जब तक लिस्टिंग कुछ और न कहे)। यह आपके पहले महीने के किराए में गिनी जाती है। | draft, needs native review | |
 | `help.a.pay-rent.title` | How do I pay my rent? | मैं अपना किराया कैसे दूँ? | draft, needs native review | |
 | `help.a.pay-rent.summary` | Use the pay link the owner sends by SMS or WhatsApp, or pay the owner directly. Every recorded payment gets a receipt. | मालिक का SMS या WhatsApp पर भेजा पे लिंक इस्तेमाल करें, या सीधे मालिक को दें। दर्ज हर भुगतान की रसीद मिलती है। | draft, needs native review | |
-| `help.a.refunds.title` | How do refunds work? | रिफ़ंड कैसे काम करते हैं? | draft, needs native review | |
+| `help.a.refunds.title` | How do refunds work? | रिफंड कैसे काम करते हैं? | draft, needs native review | |
 | `help.a.refunds.summary` | A booking amount paid online comes back in full to the same account in set cases. The owner refunds the deposit at move-out. | ऑनलाइन दी गई बुकिंग राशि तय मामलों में उसी खाते में पूरी वापस आती है। डिपॉज़िट मालिक मूव-आउट पर लौटाते हैं। | draft, needs native review | |
 | `help.a.how-we-verify.title` | What does the Verified badge mean? | सत्यापित बैज का क्या मतलब है? | draft, needs native review | |
 | `help.a.how-we-verify.summary` | Our team checked the place's licences and registrations, plus a recent CCTV check. Every badge shows its reason. | हमारी टीम ने जगह के लाइसेंस और पंजीकरण जाँचे, साथ में हाल की CCTV जाँच। हर बैज अपना कारण दिखाता है। | draft, needs native review | |
 | `help.a.visit-safely.title` | How do I visit a place safely? | मैं किसी जगह की विज़िट सुरक्षित तरीके से कैसे करूँ? | draft, needs native review | |
 | `help.a.visit-safely.summary` | Visit before you pay, go at a confirmed time, take someone along, and check the place matches the listing. | भुगतान से पहले विज़िट करें, पक्के समय पर जाएँ, किसी को साथ ले जाएँ, और देखें कि जगह लिस्टिंग से मेल खाती है। | draft, needs native review | |
 | `help.a.report-a-problem.title` | How do I report a problem? | मैं समस्या की रिपोर्ट कैसे करूँ? | draft, needs native review | |
-| `help.a.report-a-problem.summary` | Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found. | बुकिंग और विज़िट में बुकिंग पर समस्या की रिपोर्ट करें इस्तेमाल करें, या शिकायत अधिकारी को लिखें। हम जो पाएँगे, उसके साथ जवाब देंगे। | draft, needs native review | |
+| `help.a.report-a-problem.summary` | Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found. | बुकिंग और विज़िट में अपनी बुकिंग पर “समस्या की रिपोर्ट करें” चुनें, या शिकायत अधिकारी को लिखें। हम जो पाएँगे, उसके साथ जवाब देंगे। | draft, needs native review | |
 | `help.a.log-in.title` | How do I log in? | मैं लॉग इन कैसे करूँ? | draft, needs native review | |
-| `help.a.log-in.summary` | Enter your mobile number and the 6-digit code we send. With a verified email you can also use email and password. | अपना मोबाइल नंबर डालें और हमारा भेजा 6 अंकों का कोड डालें। सत्यापित ईमेल हो तो ईमेल और पासवर्ड से भी लॉग इन कर सकते हैं। | draft, needs native review | |
+| `help.a.log-in.summary` | Log in with your email and password. Where login by mobile number is switched on, you can use your mobile number too. | अपने ईमेल और पासवर्ड से लॉग इन करें। जहां मोबाइल नंबर से लॉग इन चालू है, वहां आप मोबाइल नंबर भी इस्तेमाल कर सकते हैं। | draft, needs native review | |
 | `help.a.your-data.title` | What data do you keep, and how do I download or delete it? | आप कौन सा डेटा रखते हैं, और मैं उसे कैसे डाउनलोड या हटाऊँ? | draft, needs native review | |
 | `help.a.your-data.summary` | Download a copy of your data or ask us to delete your account from Account. We do not sell your data. | खाता से अपने डेटा की कॉपी डाउनलोड करें या खाता हटाने को कहें। हम आपका डेटा नहीं बेचते। | draft, needs native review | |
 | `help.a.change-language.title` | How do I change the language? | मैं भाषा कैसे बदलूँ? | draft, needs native review | |
-| `help.a.change-language.summary` | Use the Language switch in the site header, or in the menu on a phone. NivasGo works in English and Telugu. | साइट हेडर में भाषा स्विच इस्तेमाल करें, या फ़ोन पर मेन्यू में। NivasGo अंग्रेज़ी और तेलुगु में चलता है। | draft, needs native review | |
+| `help.a.change-language.summary` | Use the Language switch in the site header, or in the menu on a phone. NivasGo works in English, Telugu and Hindi. | साइट हेडर में भाषा स्विच इस्तेमाल करें, या फ़ोन पर मेन्यू में। NivasGo अंग्रेज़ी, तेलुगु और हिंदी में चलता है। | draft, needs native review | |
 | `help.a.list-your-property.title` | How do I list my property on NivasGo? | मैं NivasGo पर अपनी प्रॉपर्टी कैसे लिस्ट करूँ? | draft, needs native review | |
-| `help.a.list-your-property.summary` | Sign up with your mobile, add your property, rooms and photos, verify your email, then publish. There are no listing charges. | अपने मोबाइल से साइन अप करें, प्रॉपर्टी, कमरे और फ़ोटो जोड़ें, ईमेल सत्यापित करें, फिर प्रकाशित करें। लिस्टिंग का कोई शुल्क नहीं है। | draft, needs native review | |
+| `help.a.list-your-property.summary` | Sign up with your email, add your property, rooms and photos, verify your email, then publish. There are no listing charges. | अपने ईमेल से साइन अप करें, प्रॉपर्टी, कमरे और फ़ोटो जोड़ें, ईमेल सत्यापित करें, फिर प्रकाशित करें। लिस्टिंग का कोई शुल्क नहीं है। | draft, needs native review | |
 | `help.a.get-verified.title` | How do I get the Verified badge? | मुझे सत्यापित बैज कैसे मिलेगा? | draft, needs native review | |
 | `help.a.get-verified.summary` | Upload your licences and registrations in Compliance and do a CCTV check every week. Our team verifies each document. | नियम-पालन में अपने लाइसेंस और पंजीकरण अपलोड करें और हर हफ़्ते CCTV जाँच करें। हमारी टीम हर दस्तावेज़ सत्यापित करती है। | draft, needs native review | |
 | `help.a.listing-photos.title` | What photos should I add to my listing? | लिस्टिंग में कौन सी फ़ोटो जोड़ूँ? | draft, needs native review | |
@@ -424,7 +499,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `help.a.bed-statuses.title` | What do the bed statuses mean? | बेड की स्थितियों का क्या मतलब है? | draft, needs native review | |
 | `help.a.bed-statuses.summary` | Each bed is Available, Held for booking, Occupied, On notice or Repair, based on your own records. | आपके अपने रिकॉर्ड के आधार पर हर बेड उपलब्ध, बुकिंग के लिए रोका गया, भरा हुआ, नोटिस पर या मरम्मत में होता है। | draft, needs native review | |
 | `help.a.move-in-a-resident.title` | How do I move in a resident? | मैं किसी निवासी को मूव-इन कैसे कराऊँ? | draft, needs native review | |
-| `help.a.move-in-a-resident.summary` | Choose the bed, add the resident's details, then rent and deposit. Record their consent on a signed paper form, or send the app invite after move-in so they agree on the link. | बेड चुनें, निवासी की जानकारी, फिर किराया और डिपॉज़िट जोड़ें। उनकी सहमति हस्ताक्षर किए कागज़ फ़ॉर्म पर दर्ज करें, या मूव-इन के बाद ऐप इनवाइट भेजें ताकि वे लिंक पर सहमत हों। | draft, needs native review | |
+| `help.a.move-in-a-resident.summary` | Choose the bed, add the resident's details, then rent and deposit. Record their consent on a signed paper form, or send the app invite after move-in so they agree on the link. | बेड चुनें, निवासी की जानकारी, फिर किराया और डिपॉज़िट जोड़ें। उनकी सहमति हस्ताक्षर किए कागज़ फ़ॉर्म पर दर्ज करें, या मूव-इन के बाद ऐप इन्वाइट भेजें ताकि वे लिंक पर सहमत हों। | draft, needs native review | |
 | `help.a.collect-rent.title` | How do I collect rent? | मैं किराया कैसे वसूलूँ? | draft, needs native review | |
 | `help.a.collect-rent.summary` | Add the month's rent, send pay links by SMS or WhatsApp, and record cash or UPI payments by hand. Every payment gets a receipt. | महीने का किराया जोड़ें, SMS या WhatsApp से पे लिंक भेजें, और नकद या UPI भुगतान हाथ से दर्ज करें। हर भुगतान की रसीद मिलती है। | draft, needs native review | |
 | `help.a.move-out-and-deposit.title` | How do I move out a resident and settle the deposit? | मैं निवासी को मूव-आउट कैसे कराऊँ और डिपॉज़िट का हिसाब कैसे करूँ? | draft, needs native review | |
@@ -435,12 +510,12 @@ registration, and a Hindi reader gets the English text on those channels.
 | `help.a.platform-fee.summary` | Not now. There is no charge while we launch: no listing charges and no fee taken from your payments. | अभी नहीं। लॉन्च के दौरान कोई शुल्क नहीं: न लिस्टिंग शुल्क, न आपके भुगतानों से कोई कटौती। | draft, needs native review | |
 | `help.a.payout-timing.title` | When do I receive online payments? | मुझे ऑनलाइन भुगतान कब मिलते हैं? | draft, needs native review | |
 | `help.a.payout-timing.summary` | The payment gateway settles each payment to your bank account in its usual settlement time. Payments lists every one. | पेमेंट गेटवे हर भुगतान को अपने सामान्य निपटान समय में आपके बैंक खाते में जमा करता है। भुगतान में हर एक दिखता है। | draft, needs native review | |
-| `help.owners.body` | Add your property, rooms and photos from List your property. Our team checks your documents and photos before the listing shows in search. | अपनी प्रॉपर्टी जोड़ें से अपनी प्रॉपर्टी, कमरे और फ़ोटो जोड़ें। लिस्टिंग खोज में दिखने से पहले हमारी टीम आपके दस्तावेज़ और फ़ोटो जाँचती है। | draft, needs native review | |
+| `help.owners.body` | Add your property, rooms and photos from List your property. Our team checks your documents and photos before the listing shows in search. | “अपनी प्रॉपर्टी जोड़ें” से अपनी प्रॉपर्टी, कमरे और फ़ोटो जोड़ें। लिस्टिंग खोज में दिखने से पहले हमारी टीम आपके दस्तावेज़ और फ़ोटो जाँचती है। | draft, needs native review | |
 | `home.hero.line1` | Your place | आपकी जगह | draft, needs native review | |
 | `home.hero.line2` | in a new city. | नए शहर में। | draft, needs native review | |
-| `home.hero.lead` | PGs, hostels, co-living and student housing, each one verified, with real availability. Visit before you book. No brokerage. | पीजी, हॉस्टल, को-लिविंग और छात्र आवास — हर एक सत्यापित, असली उपलब्धता के साथ। बुक करने से पहले देखें। कोई ब्रोकरेज नहीं। | draft, needs native review | |
+| `home.hero.lead` | PGs, hostels, co-living and student housing, each one verified, with real availability. Visit before you book. No brokerage. | PG, हॉस्टल, को-लिविंग और छात्र आवास — हर एक सत्यापित, असली उपलब्धता के साथ। बुक करने से पहले देखें। कोई ब्रोकरेज नहीं। | draft, needs native review | |
 | `home.search.where` | Where | कहाँ | draft, needs native review | |
-| `home.search.wherePlaceholder` | Area, college or office | इलाका, लैंडमार्क, कॉलेज या ऑफ़िस | draft, needs native review | |
+| `home.search.wherePlaceholder` | Area, college or office | इलाका, कॉलेज या दफ़्तर | draft, needs native review | |
 | `home.search.who` | Who's staying | कौन रहेगा | draft, needs native review | |
 | `home.search.moveIn` | Move-in | मूव-इन | draft, needs native review | |
 | `home.search.anyTime` | Any time | कभी भी | draft, needs native review | |
@@ -457,18 +532,18 @@ registration, and a Hindi reader gets the English text on those channels.
 | `home.tile.coliving` | Private rooms, shared spaces | निजी कमरे, साझा जगहें | draft, needs native review | |
 | `home.tile.student_housing` | Near colleges, study-friendly | कॉलेजों के पास, पढ़ाई के लिए अच्छा | draft, needs native review | |
 | `home.availableNear` | Available now near {area} | {area} के पास अभी उपलब्ध | draft, needs native review | |
-| `home.availableSub` | Owners update beds as residents move in and out. | रहने वालों के आने-जाने पर मालिक बेड अपडेट करते हैं। | draft, needs native review | |
+| `home.availableSub` | Owners update beds as residents move in and out. | निवासियों के आने-जाने पर मालिक बेड अपडेट करते हैं। | draft, needs native review | |
 | `home.seeAllPlaces` | See all places | सभी जगहें देखें | draft, needs native review | |
 | `home.how.title` | How it works | यह कैसे काम करता है | draft, needs native review | |
 | `home.how.s1.title` | Search with real availability | असली उपलब्धता के साथ खोजें | draft, needs native review | |
 | `home.how.s1.text` | See which rooms and beds are open today, with photos, rent, food and house rules. | आज कौन-से कमरे और बेड खाली हैं, फ़ोटो, किराया, खाना और नियमों के साथ देखें। | draft, needs native review | |
 | `home.how.s2.title` | Schedule a visit | विज़िट शेड्यूल करें | draft, needs native review | |
-| `home.how.s2.text` | Pick a time that suits you. The owner confirms, and you see the place before you pay anything. | अपनी सुविधा का समय चुनें। मालिक पुष्टि करता है, और कुछ भी भुगतान करने से पहले आप जगह देखते हैं। | draft, needs native review | |
-| `home.how.s3.title` | Request to book | बुकिंग का अनुरोध करें | draft, needs native review | |
+| `home.how.s2.text` | Pick a time that suits you. The owner confirms, and you see the place before you pay anything. | अपनी सुविधा का समय चुनें। मालिक पुष्टि करते हैं, और कुछ भी भुगतान करने से पहले आप जगह देखते हैं। | draft, needs native review | |
+| `home.how.s3.title` | Request to book | बुक करने का अनुरोध करें | draft, needs native review | |
 | `home.how.s3.text` | Once the owner accepts, pay the booking amount securely. Your bed is held for you until you move in. | मालिक के स्वीकार करने के बाद बुकिंग राशि सुरक्षित रूप से चुकाएं। मूव-इन तक आपका बेड आपके लिए रखा जाता है। | draft, needs native review | |
 | `home.owners.label` | For property owners | प्रॉपर्टी मालिकों के लिए | draft, needs native review | |
 | `home.owners.title` | Fill beds faster, and run your property in one place. | बेड जल्दी भरें, और अपनी प्रॉपर्टी एक ही जगह से चलाएं। | draft, needs native review | |
-| `home.owners.text` | Rooms and beds, visits, bookings, rent, residents and police verification, on the web and in an app in Telugu and English. | कमरे और बेड, विज़िट, बुकिंग, किराया, रहने वाले और पुलिस सत्यापन — वेब पर और तेलुगु व अंग्रेज़ी ऐप में। | draft, needs native review | |
+| `home.owners.text` | Rooms and beds, visits, bookings, rent, residents and police verification, on the web and in an app in Telugu and English. | कमरे और बेड, विज़िट, बुकिंग, किराया, निवासी और पुलिस सत्यापन — वेब पर और तेलुगु व अंग्रेज़ी ऐप में। | draft, needs native review | |
 | `home.owners.how` | See how it works | देखें यह कैसे काम करता है | draft, needs native review | |
 | `home.band.verified` | Every place verified by NivasGo | हर जगह NivasGo से सत्यापित | draft, needs native review | |
 | `home.band.title` | Your place in a new city. | नए शहर में आपकी अपनी जगह। | draft, needs native review | |
@@ -492,7 +567,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `home.areas.title` | Popular areas in {city} | {city} के लोकप्रिय इलाके | draft, needs native review | |
 | `home.areas.from` | from {price} | {price} से | draft, needs native review | |
 | `card.transit` | {distance} from {place} | {place} से {distance} | draft, needs native review | |
-| `card.mealsN` | {n} meals | {n} समय खाना | draft, needs native review | |
+| `card.mealsN` | {n} meals | {n} बार खाना | draft, needs native review | |
 | `card.ac` | AC | AC | draft, needs native review | |
 | `card.nonAc` | Non-AC | नॉन-AC | draft, needs native review | |
 | `card.gate` | gate {time} | गेट {time} | draft, needs native review | |
@@ -506,7 +581,6 @@ registration, and a Hindi reader gets the English text on those channels.
 | `footer.forOwners` | For owners | मालिकों के लिए | draft, needs native review | |
 | `footer.popular` | Popular searches | लोकप्रिय खोजें | draft, needs native review | |
 | `footer.cities` | Cities | शहर | draft, needs native review | |
-| `footer.copyright` | © {year} NivasGo | © {year} NivasGo | draft, needs native review | |
 | `footer.girlsPgIn` | Places for women in {place} | {place} में महिलाओं के लिए जगहें | draft, needs native review | |
 | `footer.pgIn` | Places to live in {place} | {place} में रहने की जगहें | draft, needs native review | |
 | `home.titleCity` | Places to live in {city} | {city} में रहने की जगहें | draft, needs native review | |
@@ -529,7 +603,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `home.pgCountNone` | No places yet | अभी कोई जगह नहीं | draft, needs native review | |
 | `home.inCityToday` | in {city} today | आज {city} में | draft, needs native review | |
 | `home.noListings` | No beds are available in {city} right now. Please check again soon. | अभी {city} में कोई बेड उपलब्ध नहीं है। कृपया जल्दी फिर देखें। | draft, needs native review | |
-| `value.realtime.title` | Real-time availability | तुरंत उपलब्धता | draft, needs native review | |
+| `value.realtime.title` | Real-time availability | लाइव उपलब्धता | draft, needs native review | |
 | `value.realtime.body` | Updated when residents move in or out. | निवासियों के मूव-इन या मूव-आउट पर अपडेट होती है। | draft, needs native review | |
 | `value.verified.title` | Verified for safety | सुरक्षा के लिए सत्यापित | draft, needs native review | |
 | `value.verified.body` | Licences, fire NOC and CCTV checked. | लाइसेंस, फ़ायर NOC और CCTV जाँचे गए। | draft, needs native review | |
@@ -614,7 +688,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `food.any` | Any | कोई भी | draft, needs native review | |
 | `food.vegOnly` | Veg only | सिर्फ़ शाकाहारी | draft, needs native review | |
 | `filters.amenities` | Amenities | सुविधाएँ | draft, needs native review | |
-| `filters.moveIn` | Move-in date | मूव-इन तारीख़ | draft, needs native review | |
+| `filters.moveIn` | Move-in date | मूव-इन तारीख | draft, needs native review | |
 | `filters.moveInHelp` | Also shows beds that become available by then | तब तक उपलब्ध होने वाले बेड भी दिखाता है | draft, needs native review | |
 | `filters.type` | Type | प्रकार | draft, needs native review | |
 | `kind.pg` | PG | PG | draft, needs native review | |
@@ -622,7 +696,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `kind.coliving` | Co-living | को-लिविंग | draft, needs native review | |
 | `kind.student_housing` | Student housing | स्टूडेंट हाउसिंग | draft, needs native review | |
 | `kinds.all` | All places | सभी जगहें | draft, needs native review | |
-| `kinds.pg` | PGs | पीजी | draft, needs native review | |
+| `kinds.pg` | PGs | PG | draft, needs native review | |
 | `kinds.hostel` | Hostels | हॉस्टल | draft, needs native review | |
 | `kinds.coliving` | Co-living | को-लिविंग | draft, needs native review | |
 | `kinds.student_housing` | Student housing | छात्र आवास | draft, needs native review | |
@@ -681,7 +755,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `search.map` | Map | नक्शा | draft, needs native review | |
 | `search.list` | List | सूची | draft, needs native review | |
 | `search.viewDetails` | View details | विवरण देखें | draft, needs native review | |
-| `search.startsFrom` | Starts from | शुरुआत | draft, needs native review | |
+| `search.startsFrom` | Starts from | शुरुआती कीमत | draft, needs native review | |
 | `search.next` | Next page | अगला पेज | draft, needs native review | |
 | `search.firstPage` | First page | पहला पेज | draft, needs native review | |
 | `search.pages` | Pages | पेज | draft, needs native review | |
@@ -715,7 +789,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `shortlist.addNamed` | Add {name} to shortlist | {name} को शॉर्टलिस्ट में जोड़ें | draft, needs native review | |
 | `shortlist.removeNamed` | Remove {name} from shortlist | {name} को शॉर्टलिस्ट से हटाएँ | draft, needs native review | |
 | `shortlist.title` | Your shortlist | आपकी शॉर्टलिस्ट | draft, needs native review | |
-| `shortlist.empty` | Nothing shortlisted yet. Tap the heart on a listing to add it here. | अभी कुछ शॉर्टलिस्ट नहीं है। यहाँ जोड़ने के लिए लिस्टिंग पर दिल दबाएँ। | draft, needs native review | |
+| `shortlist.empty` | Nothing shortlisted yet. Tap the heart on a listing to add it here. | अभी कुछ शॉर्टलिस्ट नहीं है। यहां जोड़ने के लिए लिस्टिंग पर दिल दबाएँ। | draft, needs native review | |
 | `shortlist.notListed` | No longer listed | अब लिस्टेड नहीं | draft, needs native review | |
 | `shortlist.loginTitle` | Log in to see your shortlist | शॉर्टलिस्ट देखने के लिए लॉग इन करें | draft, needs native review | |
 | `listing.viewAllPhotos` | All {count} photos | सभी {count} फ़ोटो देखें | draft, needs native review | |
@@ -813,13 +887,13 @@ registration, and a Hindi reader gets the English text on those channels.
 | `check.checkedOn` | Checked {date} | जाँच: {date} | draft, needs native review | |
 | `verification.none` | Documents not verified yet. | दस्तावेज़ अभी सत्यापित नहीं हैं। | draft, needs native review | |
 | `verification.pendingReason` | documents not verified | दस्तावेज़ सत्यापित नहीं हैं | draft, needs native review | |
-| `location.approx` | Approximate location. Exact address is shared after your visit or booking is confirmed. | अनुमानित लोकेशन। सही पता आपकी विज़िट या बुकिंग की पुष्टि के बाद बताया जाता है। | draft, needs native review | |
+| `location.approx` | Approximate location. The exact address is shared after your visit or booking is confirmed. | अनुमानित लोकेशन। सही पता आपकी विज़िट या बुकिंग की पुष्टि के बाद बताया जाता है। | draft, needs native review | |
 | `location.nearby` | Nearby | आस-पास | draft, needs native review | |
 | `location.distance` | {place} · {distance} | {place} · {distance} | draft, needs native review | |
 | `listing.managedBy` | Managed by {name} | {name} द्वारा संचालित | draft, needs native review | |
 | `listing.bookCard` | Rent and availability | किराया और उपलब्धता | draft, needs native review | |
 | `listing.perBedMonth` | /bed/month | /बेड/माह | draft, needs native review | |
-| `listing.noBedsNow` | No beds Available now | अभी कोई बेड उपलब्ध नहीं | draft, needs native review | |
+| `listing.noBedsNow` | No beds available now | अभी कोई बेड उपलब्ध नहीं | draft, needs native review | |
 | `listing.nextAvailable` | Next bed available from {date} | अगला बेड {date} से उपलब्ध | draft, needs native review | |
 | `listing.shortlistHint` | Shortlist places to compare them later. | बाद में तुलना के लिए जगहें शॉर्टलिस्ट करें। | draft, needs native review | |
 | `listing.about` | About this place | इस जगह के बारे में | draft, needs native review | |
@@ -852,8 +926,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `kf.deposit` | Deposit & notice | डिपॉज़िट और नोटिस | draft, needs native review | |
 | `kf.depositAmount` | Deposit {amount} | डिपॉज़िट {amount} | draft, needs native review | |
 | `kf.depositVaries` | Deposit varies by room | डिपॉज़िट कमरे के अनुसार बदलता है | draft, needs native review | |
-| `kf.notice` | {days} days notice | {days} दिन का नोटिस | draft, needs native review | |
-| `kf.notice.one` | 1 day notice | 1 दिन का नोटिस | draft, needs native review | |
+| `kf.notice` | {days} days' notice | {days} दिन का नोटिस | draft, needs native review | |
+| `kf.notice.one` | 1 day's notice | 1 दिन का नोटिस | draft, needs native review | |
 | `room.choose` | Choose a room | कमरा चुनें | draft, needs native review | |
 | `room.select` | Select | चुनें | draft, needs native review | |
 | `room.selected` | Selected | चुना गया | draft, needs native review | |
@@ -883,15 +957,15 @@ registration, and a Hindi reader gets the English text on those channels.
 | `menu.fullWeek` | See the full week | पूरा हफ़्ता देखें | draft, needs native review | |
 | `menu.today` | Today | आज | draft, needs native review | |
 | `reviews.title` | What residents say | निवासी क्या कहते हैं | draft, needs native review | |
-| `reviews.basis` | {n} reviews from people who lived here 30+ days | यहाँ 30+ दिन रहे लोगों के {n} रिव्यू | draft, needs native review | |
-| `reviews.basisOne` | 1 review from someone who lived here 30+ days | यहाँ 30+ दिन रहे एक व्यक्ति का 1 रिव्यू | draft, needs native review | |
+| `reviews.basis` | {n} reviews from people who lived here 30+ days | यहां 30+ दिन रहे लोगों के {n} रिव्यू | draft, needs native review | |
+| `reviews.basisOne` | 1 review from someone who lived here 30+ days | यहां 30+ दिन रहे एक व्यक्ति का 1 रिव्यू | draft, needs native review | |
 | `book.selectedRoom` | Selected room | चुना गया कमरा | draft, needs native review | |
 | `book.monthlyRent` | Monthly rent | मासिक किराया | draft, needs native review | |
 | `book.includes` | Includes {items} | {items} शामिल | draft, needs native review | |
 | `book.depositNote` | one time · refunded at move-out | एक बार · मूव-आउट पर वापस | draft, needs native review | |
 | `book.total` | Total before move-in | मूव-इन से पहले कुल | draft, needs native review | |
 | `book.split` | {amount} booking amount after the owner accepts, the rest at move-in | मालिक के स्वीकार करने के बाद {amount} बुकिंग राशि, बाकी मूव-इन पर | draft, needs native review | |
-| `book.moveIn` | Move-in date | मूव-इन तारीख़ | draft, needs native review | |
+| `book.moveIn` | Move-in date | मूव-इन तारीख | draft, needs native review | |
 | `book.payNothing` | You pay nothing now. The owner accepts first, then you pay the booking amount. | अभी आपको कुछ नहीं देना। पहले मालिक स्वीकार करते हैं, फिर आप बुकिंग राशि देते हैं। | draft, needs native review | |
 | `book.managed` | Managed by {name} · Owner | {name} द्वारा संचालित · मालिक | draft, needs native review | |
 | `payee.owner` | Owner: {name} | मालिक: {name} | draft, needs native review | |
@@ -955,7 +1029,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `book.rent` | Monthly rent | मासिक किराया | draft, needs native review | |
 | `book.deposit` | Security deposit | सिक्योरिटी डिपॉज़िट | draft, needs native review | |
 | `book.payInfo` | Pay nothing now. If the owner accepts, you get {hours} hours to pay the booking amount; it is adjusted against your first month's rent. | अभी कुछ न दें। मालिक के स्वीकार करने पर बुकिंग राशि देने के लिए आपको {hours} घंटे मिलते हैं; यह आपके पहले महीने के किराए में समायोजित होती है। | draft, needs native review | |
-| `book.payInfo.one` | Pay nothing now. If the owner accepts, you get 1 hour to pay the booking amount; it is adjusted against your first month's rent. | अभी कुछ न दें। मालिक के स्वीकार करने पर बुकिंग राशि देने के लिए आपको 1 घंटे मिलते हैं; यह आपके पहले महीने के किराए में समायोजित होती है। | draft, needs native review | |
+| `book.payInfo.one` | Pay nothing now. If the owner accepts, you get 1 hour to pay the booking amount; it is adjusted against your first month's rent. | अभी कुछ न दें। मालिक के स्वीकार करने पर बुकिंग राशि देने के लिए आपको 1 घंटा मिलता है; यह आपके पहले महीने के किराए में समायोजित होती है। | draft, needs native review | |
 | `book.consent` | I agree to share my name, phone and occupation with this owner for this booking. | मैं इस बुकिंग के लिए अपना नाम, फ़ोन और पेशा इस मालिक के साथ साझा करने से सहमत हूँ। | draft, needs native review | |
 | `book.noRooms` | No room type has a bed available now. Schedule a visit to ask about upcoming beds. | किसी कमरे के प्रकार में अभी बेड उपलब्ध नहीं है। आने वाले बेड के बारे में पूछने के लिए विज़िट शेड्यूल करें। | draft, needs native review | |
 | `request.womenOnly` | This place is for women only. I confirm that I am a woman and that the request is for a woman. | यह जगह सिर्फ़ महिलाओं के लिए है। मैं पुष्टि करती हूँ कि मैं महिला हूँ और यह अनुरोध एक महिला के लिए है। | draft, needs native review | |
@@ -968,7 +1042,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `bookings.viewListing` | View listing | लिस्टिंग देखें | draft, needs native review | |
 | `ref.label` | Ref {ref} | संदर्भ {ref} | draft, needs native review | |
 | `ref.payment` | Payment ref {ref} | भुगतान संदर्भ {ref} | draft, needs native review | |
-| `ref.refund` | Refund ref {ref} | रिफ़ंड संदर्भ {ref} | draft, needs native review | |
+| `ref.refund` | Refund ref {ref} | रिफंड संदर्भ {ref} | draft, needs native review | |
 | `bookings.progress` | Booking progress | बुकिंग की प्रगति | draft, needs native review | |
 | `step.sent` | Request sent | अनुरोध भेजा गया | draft, needs native review | |
 | `step.accepted` | Accepted · bed {bed} held for you | स्वीकृत · बेड {bed} आपके लिए रोका गया | draft, needs native review | |
@@ -978,7 +1052,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `step.moveIn` | Move-in · {date} · ID check and consent at the property | मूव-इन · {date} · प्रॉपर्टी पर ID जाँच और सहमति | draft, needs native review | |
 | `bookings.heldLeft` | Bed held for you · {time} left | बेड आपके लिए रोका गया · {time} बचे | draft, needs native review | |
 | `duration.hm` | {h} h {m} m | {h} घं {m} मि | draft, needs native review | |
-| `bookings.payOwner` | Pay the {amount} booking amount to the owner (UPI or cash) and ask them to mark it received. It is adjusted in your first month's rent. | मालिक को {amount} बुकिंग राशि (UPI या नकद) दें और उनसे प्राप्त दर्ज करने को कहें। यह आपके पहले महीने के किराए में समायोजित होती है। | draft, needs native review | |
+| `bookings.payOwner` | Pay the {amount} booking amount to the owner (UPI or cash) and ask them to mark it received. It is adjusted in your first month's rent. | मालिक को {amount} बुकिंग राशि (UPI या नकद) दें और उनसे इसे “मिल गई” दर्ज करने को कहें। यह आपके पहले महीने के किराए में समायोजित होती है। | draft, needs native review | |
 | `request.replyBy` | Owner replies by {when} | मालिक {when} तक जवाब देंगे | draft, needs native review | |
 | `request.declined` | Declined · {reason} | अस्वीकृत · {reason} | draft, needs native review | |
 | `request.cancelled` | Cancelled · {reason} | रद्द · {reason} | draft, needs native review | |
@@ -998,7 +1072,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `cancel.confirmTitle` | Cancel this booking? | यह बुकिंग रद्द करें? | draft, needs native review | |
 | `cancel.paid` | You paid a booking amount of {amount} for {property}. | आपने {property} के लिए {amount} बुकिंग राशि दी थी। | draft, needs native review | |
 | `cancel.money.refund_online` | We refund {amount} to the account you paid from. Banks usually take {refundDays} to show it. | हम {amount} उसी खाते में वापस करेंगे जिससे आपने भुगतान किया। बैंक में दिखने में आम तौर पर {refundDays} लगते हैं। | draft, needs native review | |
-| `cancel.money.owner_refunds_upi` | You paid the owner by UPI, so the owner sends {amount} back to you by UPI. We tell you when they record the refund. | आपने मालिक को UPI से भुगतान किया था, इसलिए मालिक {amount} आपको UPI से वापस भेजेंगे। रिफ़ंड दर्ज होने पर हम आपको बताएँगे। | draft, needs native review | |
+| `cancel.money.owner_refunds_upi` | You paid the owner by UPI, so the owner sends {amount} back to you by UPI. We tell you when they record the refund. | आपने मालिक को UPI से भुगतान किया था, इसलिए मालिक {amount} आपको UPI से वापस भेजेंगे। रिफंड दर्ज होने पर हम आपको बताएँगे। | draft, needs native review | |
 | `cancel.money.owner_refunds_direct` | You paid the owner directly, so ask the owner to return {amount}. NivasGo never holds this amount. | आपने मालिक को सीधे भुगतान किया था, इसलिए मालिक से {amount} लौटाने को कहें। NivasGo यह राशि कभी अपने पास नहीं रखता। | draft, needs native review | |
 | `cancel.money.not_refunded` | The booking amount of {amount} is not refunded when you cancel. | रद्द करने पर {amount} की बुकिंग राशि वापस नहीं होती। | draft, needs native review | |
 | `cancel.bedReleased` | The bed held for you ({bed}) goes back to Available for others. | आपके लिए रोका गया बेड ({bed}) दूसरों के लिए फिर उपलब्ध हो जाता है। | draft, needs native review | |
@@ -1010,10 +1084,10 @@ registration, and a Hindi reader gets the English text on those channels.
 | `owner.requestsTitle` | Requests | अनुरोध | draft, needs native review | |
 | `owner.requestsOpen` | Open | खुले | draft, needs native review | |
 | `owner.requestsAll` | All | सभी | draft, needs native review | |
-| `owner.noRequests` | No open requests. New visit and booking requests appear here. | कोई खुला अनुरोध नहीं। नए विज़िट और बुकिंग अनुरोध यहाँ दिखेंगे। | draft, needs native review | |
+| `owner.noRequests` | No open requests. New visit and booking requests appear here. | कोई खुला अनुरोध नहीं। नए विज़िट और बुकिंग अनुरोध यहां दिखेंगे। | draft, needs native review | |
 | `owner.replyWithin` | Reply within {time} · then it expires | {time} में जवाब दें · फिर समाप्त हो जाएगा | draft, needs native review | |
-| `owner.wants` | Wants | चाहते हैं | draft, needs native review | |
-| `owner.stay` | Stay | रहना | draft, needs native review | |
+| `owner.wants` | Wants | चाहिए | draft, needs native review | |
+| `owner.stay` | Stay | अवधि | draft, needs native review | |
 | `owner.note` | Note | नोट | draft, needs native review | |
 | `owner.visitTime` | Visit time | विज़िट का समय | draft, needs native review | |
 | `owner.phoneAfter` | Phone number shared after you accept. | फ़ोन नंबर आपके स्वीकार करने के बाद साझा होगा। | draft, needs native review | |
@@ -1025,7 +1099,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `owner.holdInfo.one` | When you accept, the bed is held for 1 hour and {name} is asked to pay a {amount} booking amount. | स्वीकार करने पर बेड 1 घंटे के लिए रोका जाता है और {name} से {amount} बुकिंग राशि देने को कहा जाता है। | draft, needs native review | |
 | `owner.declineWhy` | Declining? Tell them why | अस्वीकार कर रहे हैं? कारण बताएँ | draft, needs native review | |
 | `decline.bed_taken` | Bed just got taken | बेड अभी भर गया | draft, needs native review | |
-| `decline.dates` | Dates don't work | तारीख़ें ठीक नहीं बैठतीं | draft, needs native review | |
+| `decline.dates` | Dates don't work | तारीखें ठीक नहीं बैठतीं | draft, needs native review | |
 | `decline.visit_first` | Please schedule a visit before booking | बुक करने से पहले कृपया विज़िट शेड्यूल करें | draft, needs native review | |
 | `decline.reasonLabel` | Reason (shown to the tenant) | कारण (किरायेदार को दिखेगा) | draft, needs native review | |
 | `owner.decline` | Decline | अस्वीकार करें | draft, needs native review | |
@@ -1037,7 +1111,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `owner.confirmVisit` | Confirm visit | विज़िट पक्की करें | draft, needs native review | |
 | `owner.suggestTime` | Suggest another time | दूसरा समय सुझाएँ | draft, needs native review | |
 | `owner.sendTime` | Send new time | नया समय भेजें | draft, needs native review | |
-| `owner.markPaid` | Mark booking amount received | बुकिंग राशि प्राप्त दर्ज करें | draft, needs native review | |
+| `owner.markPaid` | Mark booking amount received | बुकिंग राशि मिली दर्ज करें | draft, needs native review | |
 | `owner.paidRef` | UPI reference or note | UPI संदर्भ या नोट | draft, needs native review | |
 | `owner.cancelBooking` | Cancel booking | बुकिंग रद्द करें | draft, needs native review | |
 | `owner.completeVisit` | Mark visit done | विज़िट पूरी दर्ज करें | draft, needs native review | |
@@ -1049,9 +1123,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.too_many_open_requests` | You have 5 open requests. Cancel one to send another. | आपके 5 अनुरोध खुले हैं। दूसरा भेजने के लिए एक रद्द करें। | draft, needs native review | |
 | `error.slot_unavailable` | That time is no longer available. Pick another. | वह समय अब उपलब्ध नहीं है। दूसरा चुनें। | draft, needs native review | |
 | `error.video_visit_unavailable` | This place does not offer video visits. | यह जगह वीडियो विज़िट नहीं देती। | draft, needs native review | |
-| `error.move_in_out_of_range` | Choose a move-in date within the next 90 days. | अगले 90 दिन के भीतर की मूव-इन तारीख़ चुनें। | draft, needs native review | |
+| `error.move_in_out_of_range` | Choose a move-in date within the next 90 days. | अगले 90 दिन के भीतर की मूव-इन तारीख चुनें। | draft, needs native review | |
 | `error.booking_request_too_early` | You can request this bed from {date}. | आप इस बेड के लिए {date} से अनुरोध कर सकते हैं। | draft, needs native review | |
-| `error.room_type_not_found` | This room type is not offered here. | यहाँ यह कमरे का प्रकार नहीं मिलता। | draft, needs native review | |
+| `error.room_type_not_found` | This room type is not offered here. | यहां यह कमरे का प्रकार नहीं मिलता। | draft, needs native review | |
 | `error.bed_not_available` | That bed is no longer available. | वह बेड अब उपलब्ध नहीं है। | draft, needs native review | |
 | `error.consent_to_share_required` | Please agree to share your details with the owner. | कृपया मालिक के साथ अपनी जानकारी साझा करने से सहमत हों। | draft, needs native review | |
 | `oc.nav.dashboard` | Today | आज | draft, needs native review | |
@@ -1086,13 +1160,13 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.kpi.available` | Available beds | उपलब्ध बेड | draft, needs native review | |
 | `oc.kpi.availableDetail` | {held} held for bookings | {held} बुकिंग के लिए रोके गए | draft, needs native review | |
 | `oc.kpi.pending` | Pending rent | बकाया किराया | draft, needs native review | |
-| `oc.kpi.pendingDetail` | {count} residents still to pay · this month billed {due} | {count} निवासियों का देना बाकी · इस महीने का बिल {due} | draft, needs native review | |
-| `oc.kpi.pendingDetailOne` | 1 resident still to pay · this month billed {due} | 1 निवासी का देना बाकी · इस महीने का बिल {due} | draft, needs native review | |
+| `oc.kpi.pendingDetail` | {count} residents still to pay · this month billed {due} | {count} निवासियों से भुगतान बाकी · इस महीने का बिल {due} | draft, needs native review | |
+| `oc.kpi.pendingDetailOne` | 1 resident still to pay · this month billed {due} | 1 निवासी से भुगतान बाकी · इस महीने का बिल {due} | draft, needs native review | |
 | `oc.kpi.badge` | Safe Stay badge | Safe Stay बैज | draft, needs native review | |
 | `oc.badge.active` | ✓ Active | ✓ चालू | draft, needs native review | |
 | `oc.badge.inactive` | Not active | चालू नहीं | draft, needs native review | |
 | `oc.badge.fix` | See compliance | नियम-पालन देखें | draft, needs native review | |
-| `oc.requestsWaiting` | Requests waiting for you | आपके इंतज़ार में अनुरोध | draft, needs native review | |
+| `oc.requestsWaiting` | Requests waiting for you | आपके जवाब के इंतज़ार में अनुरोध | draft, needs native review | |
 | `oc.viewAll` | View all | सभी देखें | draft, needs native review | |
 | `oc.topPending` | Highest pending rent | सबसे ज़्यादा बकाया किराया | draft, needs native review | |
 | `oc.remindAll` | Remind all on WhatsApp | सबको WhatsApp पर याद दिलाएँ | draft, needs native review | |
@@ -1113,7 +1187,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `today.cashExpected` | What the book expects now | अभी बही के हिसाब से | draft, needs native review | |
 | `today.bedsAvailable` | Beds available | उपलब्ध बेड | draft, needs native review | |
 | `today.bedsDetail` | {occupied} of {total} occupied · {held} held for booking · {notice} on notice | {total} में से {occupied} भरे · {held} बुकिंग के लिए रोके · {notice} नोटिस पर | draft, needs native review | |
-| `today.billsOverdue` | {count} overdue | {count} देर से | draft, needs native review | |
+| `today.billsOverdue` | {count} overdue | {count} की तारीख निकली | draft, needs native review | |
 | `today.claims` | Expense claims waiting: {count} · {amount} | खर्च के दावे इंतज़ार में: {count} · {amount} | draft, needs native review | |
 | `today.claimsSee` | See expense claims | खर्च के दावे देखें | draft, needs native review | |
 | `oc.noProperty` | Add your first property to start. | शुरू करने के लिए अपनी पहली प्रॉपर्टी जोड़ें। | draft, needs native review | |
@@ -1132,8 +1206,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.action.repair` | Mark for repair | मरम्मत के लिए चिह्नित करें | draft, needs native review | |
 | `oc.action.repaired` | Repair done | मरम्मत पूरी | draft, needs native review | |
 | `oc.action.viewResident` | Resident details | निवासी का विवरण | draft, needs native review | |
-| `oc.staffNote` | Staff accounts see only the first name. Opening resident details is recorded in the activity log. | स्टाफ़ खाते सिर्फ़ पहला नाम देखते हैं। निवासी का विवरण खोलना गतिविधि लॉग में दर्ज होता है। | draft, needs native review | |
-| `oc.notice.date` | Expected move-out date | मूव-आउट की अपेक्षित तारीख़ | draft, needs native review | |
+| `oc.staffNote` | Staff accounts see only the first name. Opening resident details is recorded in the activity log. | स्टाफ खाते सिर्फ़ पहला नाम देखते हैं। निवासी का विवरण खोलना गतिविधि लॉग में दर्ज होता है। | draft, needs native review | |
+| `oc.notice.date` | Expected move-out date | मूव-आउट की अपेक्षित तारीख | draft, needs native review | |
 | `oc.notice.save` | Save notice | नोटिस सहेजें | draft, needs native review | |
 | `oc.res.current` | Current | वर्तमान | draft, needs native review | |
 | `oc.res.past` | Moved out | मूव-आउट हो गए | draft, needs native review | |
@@ -1158,9 +1232,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.res.consentOtp` | Confirmed by code on {date} (notice {version}) | {date} को कोड से पुष्ट (नोटिस {version}) | draft, needs native review | |
 | `oc.res.consentLegacy` | Recorded on {date} (before code confirmation) | {date} को दर्ज (कोड पुष्टि से पहले) | draft, needs native review | |
 | `oc.res.consentPaper` | Signed on paper, recorded on {date} (notice {version}) | कागज़ पर हस्ताक्षर, {date} को दर्ज (नोटिस {version}) | draft, needs native review | |
-| `oc.res.consentInvite` | Agreed on the app invite on {date} (notice {version}) | {date} को ऐप इनवाइट पर सहमत (नोटिस {version}) | draft, needs native review | |
-| `oc.res.consentPending` | Pending: the resident hasn't agreed to the privacy notice yet. Send the app invite (they agree on the link) or record a signed paper form. | बाकी: निवासी ने अभी गोपनीयता सूचना से सहमति नहीं दी है। ऐप इनवाइट भेजें (वे लिंक पर सहमत होते हैं) या हस्ताक्षर किया कागज़ फ़ॉर्म दर्ज करें। | draft, needs native review | |
-| `oc.res.consentPendingPill` | Consent pending: send the invite | सहमति बाकी: इनवाइट भेजें | draft, needs native review | |
+| `oc.res.consentInvite` | Agreed on the app invite on {date} (notice {version}) | {date} को ऐप इन्वाइट पर सहमत (नोटिस {version}) | draft, needs native review | |
+| `oc.res.consentPending` | Pending: the resident hasn't agreed to the privacy notice yet. Send the app invite (they agree on the link) or record a signed paper form. | बाकी: निवासी ने अभी गोपनीयता सूचना से सहमति नहीं दी है। ऐप इन्वाइट भेजें (वे लिंक पर सहमत होते हैं) या हस्ताक्षर किया कागज़ फ़ॉर्म दर्ज करें। | draft, needs native review | |
+| `oc.res.consentPendingPill` | Consent pending: send the invite | सहमति बाकी: इन्वाइट भेजें | draft, needs native review | |
 | `oc.res.viewForm` | View signed form | हस्ताक्षर किया फ़ॉर्म देखें | draft, needs native review | |
 | `oc.res.recordPaper` | Record consent given on paper | कागज़ पर दी गई सहमति दर्ज करें | draft, needs native review | |
 | `oc.res.paperSaved` | ✓ Paper consent recorded | ✓ कागज़ की सहमति दर्ज हुई | draft, needs native review | |
@@ -1197,7 +1271,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.mi.paperHelp` | The resident signed the printed privacy notice. Upload a clear photo of the signed form; it stays private. | निवासी ने छपी गोपनीयता सूचना पर हस्ताक्षर किए। हस्ताक्षर किए फ़ॉर्म की साफ़ फ़ोटो अपलोड करें; यह निजी रहती है। | draft, needs native review | |
 | `oc.mi.paperPhoto` | Photo of the signed form | हस्ताक्षर किए फ़ॉर्म की फ़ोटो | draft, needs native review | |
 | `oc.mi.paperNeeded` | Upload the photo of the signed form, or untick "Consent given on paper". | हस्ताक्षर किए फ़ॉर्म की फ़ोटो अपलोड करें, या “कागज़ पर सहमति दी गई” का निशान हटाएँ। | draft, needs native review | |
-| `oc.mi.inviteNote` | No paper form? Move them in now. Then send the app invite from the resident's page: they agree to the privacy notice on the link. | कागज़ फ़ॉर्म नहीं है? अभी मूव-इन करा दें। फिर निवासी के पेज से ऐप इनवाइट भेजें: वे लिंक पर गोपनीयता सूचना से सहमत होते हैं। | draft, needs native review | |
+| `oc.mi.inviteNote` | No paper form? Move them in now. Then send the app invite from the resident's page: they agree to the privacy notice on the link. | कागज़ फ़ॉर्म नहीं है? अभी मूव-इन करा दें। फिर निवासी के पेज से ऐप इन्वाइट भेजें: वे लिंक पर गोपनीयता सूचना से सहमत होते हैं। | draft, needs native review | |
 | `oc.mi.orCode` | Or confirm with a code sent to their phone | या उनके फ़ोन पर भेजे कोड से पुष्टि करें | draft, needs native review | |
 | `oc.mi.step2` | 2. Resident details | 2. निवासी का विवरण | draft, needs native review | |
 | `oc.mi.name` | Full name | पूरा नाम | draft, needs native review | |
@@ -1245,9 +1319,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.mo.online` | Online refund | ऑनलाइन वापसी | draft, needs native review | |
 | `oc.mo.onlineNote` | Goes back to the account {name} paid the deposit from, usually within {refundDays}. No reference needed. | उसी खाते में वापस जाता है जिससे {name} ने डिपॉज़िट दिया था, आम तौर पर {refundDays} में। संदर्भ की ज़रूरत नहीं। | draft, needs native review | |
 | `oc.mo.onlineUpTo` | Online can send back up to {amount} (the deposit paid online). For more, choose UPI, cash or bank transfer. | ऑनलाइन अधिकतम {amount} (ऑनलाइन दिया डिपॉज़िट) वापस हो सकता है। ज़्यादा के लिए UPI, नकद या बैंक ट्रांसफ़र चुनें। | draft, needs native review | |
-| `oc.mo.date` | Move-out date | मूव-आउट तारीख़ | draft, needs native review | |
+| `oc.mo.date` | Move-out date | मूव-आउट तारीख | draft, needs native review | |
 | `oc.mo.submit` | Refund & complete move-out | वापसी करें और मूव-आउट पूरा करें | draft, needs native review | |
-| `oc.mo.after` | The bed becomes available immediately and shows in search. Settled entries can't be edited, only reversed with a reason. | बेड तुरंत उपलब्ध हो जाता है और खोज में दिखता है। पूरी हो चुकी प्रविष्टियाँ बदली नहीं जा सकतीं, सिर्फ़ कारण के साथ पलटी जा सकती हैं। | draft, needs native review | |
+| `oc.mo.after` | The bed becomes available immediately and shows in search. Settled entries can't be edited, only reversed with a reason. | बेड तुरंत उपलब्ध हो जाता है और खोज में दिखता है। पूरी हो चुकी प्रविष्टियाँ बदली नहीं जा सकतीं, सिर्फ़ कारण के साथ उलटी जा सकती हैं। | draft, needs native review | |
 | `oc.mo.pendingNote` | Pending rent {amount} is not taken from the deposit automatically. Add it as a deduction if agreed. | बकाया किराया {amount} डिपॉज़िट से अपने-आप नहीं कटता। तय हो तो उसे कटौती के रूप में जोड़ें। | draft, needs native review | |
 | `oc.mo.done` | Move-out complete. The bed is available. | मूव-आउट पूरा हुआ। बेड उपलब्ध है। | draft, needs native review | |
 | `oc.pay.empty` | No pending rent. | कोई बकाया किराया नहीं। | draft, needs native review | |
@@ -1259,7 +1333,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.set.rentPaid` | Rent paid | दिया गया किराया | draft, needs native review | |
 | `oc.set.credit` | Move-out credit ({from} – {to}): rent for {stayed} of {days} days | मूव-आउट क्रेडिट ({from} – {to}): {days} में से {stayed} दिन का किराया | draft, needs native review | |
 | `oc.set.rentSettled` | Rent settled: nothing pending. | किराए का हिसाब पूरा: कुछ बाकी नहीं। | draft, needs native review | |
-| `oc.set.pendingNote` | Not taken from the deposit. Record a payment on Payments if the resident pays it. | डिपॉज़िट से नहीं काटा गया। निवासी देते हैं तो भुगतान में भुगतान दर्ज करें। | draft, needs native review | |
+| `oc.set.pendingNote` | Not taken from the deposit. Record a payment on Payments if the resident pays it. | डिपॉज़िट से नहीं काटा गया। निवासी देते हैं तो “भुगतान” में इसे दर्ज करें। | draft, needs native review | |
 | `oc.set.paidAhead` | Paid ahead (not refunded) | अग्रिम दिया (वापस नहीं) | draft, needs native review | |
 | `oc.set.paidAheadNote` | Paid more than the rent charged. Refund the difference by hand if agreed. | लगाए गए किराए से ज़्यादा दिया। तय हो तो फ़र्क हाथ से वापस करें। | draft, needs native review | |
 | `oc.set.statement` | Settlement statement | हिसाब का विवरण | draft, needs native review | |
@@ -1366,8 +1440,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `comp.unverified` | Waiting for verification | सत्यापन का इंतज़ार | draft, needs native review | |
 | `oc.comp.upload` | Upload document | दस्तावेज़ अपलोड करें | draft, needs native review | |
 | `oc.comp.number` | Document number | दस्तावेज़ नंबर | draft, needs native review | |
-| `oc.comp.issued` | Issued on | जारी होने की तारीख़ | draft, needs native review | |
-| `oc.comp.expires` | Expires on (optional) | समाप्ति की तारीख़ (वैकल्पिक) | draft, needs native review | |
+| `oc.comp.issued` | Issued on | जारी होने की तारीख | draft, needs native review | |
+| `oc.comp.expires` | Expires on (optional) | समाप्ति की तारीख (वैकल्पिक) | draft, needs native review | |
 | `oc.comp.file` | File (PDF or photo) | फ़ाइल (PDF या फ़ोटो) | draft, needs native review | |
 | `oc.comp.cctv` | Weekly CCTV check | साप्ताहिक CCTV जाँच | draft, needs native review | |
 | `oc.comp.cctvHelp` | Upload a photo of the DVR screen showing all cameras. | सभी कैमरे दिखाती DVR स्क्रीन की फ़ोटो अपलोड करें। | draft, needs native review | |
@@ -1393,7 +1467,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.team.role` | Role | भूमिका | draft, needs native review | |
 | `role.owner` | Owner | मालिक | draft, needs native review | |
 | `role.warden` | Warden | वार्डन | draft, needs native review | |
-| `role.staff` | Staff | स्टाफ़ | draft, needs native review | |
+| `role.staff` | Staff | स्टाफ | draft, needs native review | |
 | `role.tenant` | Tenant | किरायेदार | draft, needs native review | |
 | `role.platform_admin` | Platform admin | प्लेटफ़ॉर्म एडमिन | draft, needs native review | |
 | `role.support` | Support | सहायता | draft, needs native review | |
@@ -1406,7 +1480,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.team.you` | (you) | (आप) | draft, needs native review | |
 | `oc.team.added` | Added. They can log in with this mobile number. | जोड़ दिया। वे इस मोबाइल नंबर से लॉग इन कर सकते हैं। | draft, needs native review | |
 | `oc.team.noName` | Name not added yet | नाम अभी जोड़ा नहीं गया | draft, needs native review | |
-| `oc.team.phoneEnds` | Mobile ending {digits} | मोबाइल का अंत {digits} | draft, needs native review | |
+| `oc.team.phoneEnds` | Mobile ending {digits} | {digits} पर खत्म होने वाला मोबाइल | draft, needs native review | |
 | `oc.team.reason` | Reason (kept in the activity log) | कारण (गतिविधि लॉग में रखा जाता है) | draft, needs native review | |
 | `oc.team.removed` | Removed. They no longer have access to this property. | हटा दिया। अब उनकी इस प्रॉपर्टी तक पहुँच नहीं है। | draft, needs native review | |
 | `oc.rep.month` | Month | माह | draft, needs native review | |
@@ -1431,7 +1505,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `ob.city` | City | शहर | draft, needs native review | |
 | `ob.terms` | I agree to the owner terms and will list only real, available beds. | मैं मालिक की शर्तों से सहमत हूँ और सिर्फ़ असली, उपलब्ध बेड ही लिस्ट करूँगा/करूँगी। | draft, needs native review | |
 | `ob.submit` | Add my property | मेरी प्रॉपर्टी जोड़ें | draft, needs native review | |
-| `ob.loginFirst` | Sign up or log in with your mobile number to list your property. | अपनी प्रॉपर्टी लिस्ट करने के लिए मोबाइल नंबर से साइन अप या लॉग इन करें। | draft, needs native review | |
+| `ob.loginFirst` | Sign up or log in to list your property. | अपनी प्रॉपर्टी लिस्ट करने के लिए साइन अप या लॉग इन करें। | draft, needs native review | |
 | `ob.alreadyOwner` | You already have a property on NivasGo. | NivasGo पर आपकी प्रॉपर्टी पहले से है। | draft, needs native review | |
 | `ob.goConsole` | Go to the owner console | मालिक कंसोल पर जाएँ | draft, needs native review | |
 | `ob.yourPg` | Your first property | आपकी पहली प्रॉपर्टी | draft, needs native review | |
@@ -1448,13 +1522,13 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.electricity_not_metered` | Electricity is not charged by meter at this property. | इस प्रॉपर्टी में बिजली मीटर के हिसाब से नहीं ली जाती। | draft, needs native review | |
 | `error.meter_reading_decreased` | The reading is lower than the last one. Check the meter and enter it again. | रीडिंग पिछली रीडिंग से कम है। मीटर देखकर फिर से डालें। | draft, needs native review | |
 | `error.meter_reading_exists` | This month's reading is already recorded. Use Correct it to change it. | इस महीने की रीडिंग पहले से दर्ज है। बदलने के लिए 'सुधारें' का उपयोग करें। | draft, needs native review | |
-| `error.meter_reading_month_invalid` | The reading date must be today or earlier (an own meter: not before move-in). | रीडिंग की तारीख आज या उससे पहले की होनी चाहिए (अपना मीटर: आने की तारीख से पहले नहीं)। | draft, needs native review | |
+| `error.meter_reading_month_invalid` | The reading date must be today or earlier (an own meter: not before move-in). | रीडिंग की तारीख आज या उससे पहले की होनी चाहिए (अपना मीटर: मूव-इन से पहले नहीं)। | draft, needs native review | |
 | `error.meter_reading_not_latest` | Only the latest reading can be corrected. | केवल सबसे नई रीडिंग को सुधारा जा सकता है। | draft, needs native review | |
 | `meter.title` | Meter reading for {month} | {month} की मीटर रीडिंग | draft, needs native review | |
 | `meter.readingNow` | Reading now | अभी की रीडिंग | draft, needs native review | |
 | `meter.last` | Last: {reading} on {date} | पिछली: {reading} ({date}) | draft, needs native review | |
 | `meter.units` | {units} units × {rate} = {amount} | {units} यूनिट × {rate} = {amount} | draft, needs native review | |
-| `meter.note` | Units × {rate} a unit is added to Pending rent. | यूनिट × {rate} प्रति यूनिट बकाया किराये में जुड़ता है। | draft, needs native review | |
+| `meter.note` | Units × {rate} a unit is added to Pending rent. | यूनिट × {rate} प्रति यूनिट बकाया किराए में जुड़ता है। | draft, needs native review | |
 | `meter.firstNote` | This is the starting reading. Nothing is charged for it. | यह शुरुआती रीडिंग है। इसके लिए कुछ नहीं लगता। | draft, needs native review | |
 | `meter.save` | Save | सहेजें | draft, needs native review | |
 | `meter.saved` | Reading saved. | रीडिंग सहेजी गई। | draft, needs native review | |
@@ -1500,12 +1574,12 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.stay_open` | This resident has not moved out yet. | इस निवासी का मूव-आउट अभी नहीं हुआ है। | draft, needs native review | |
 | `error.conflict` | That conflicts with existing data. | यह मौजूदा डेटा से टकराता है। | draft, needs native review | |
 | `error.aadhaar_not_masked` | Only masked Aadhaar from UIDAI is allowed. | सिर्फ़ UIDAI का मास्क्ड Aadhaar मान्य है। | draft, needs native review | |
-| `error.bed_conflict` | This bed is already taken for those dates. | यह बेड उन तारीख़ों के लिए पहले से लिया जा चुका है। | draft, needs native review | |
+| `error.bed_conflict` | This bed is already taken for those dates. | यह बेड उन तारीखों के लिए पहले से लिया जा चुका है। | draft, needs native review | |
 | `error.locality_not_found_owner` | Choose a locality from the list. | सूची में से इलाका चुनें। | draft, needs native review | |
 | `bookings.payOnline` | Pay {amount} booking amount | {amount} बुकिंग राशि दें | draft, needs native review | |
 | `bookings.payOnlineNote` | UPI, cards or net banking. It goes straight to the owner's bank account and is adjusted against your first month's rent. | UPI, कार्ड या नेट बैंकिंग से। यह सीधे मालिक के बैंक खाते में जाता है और आपके पहले महीने के किराए में समायोजित होता है। | draft, needs native review | |
 | `bookings.paidOnline` | Booking amount {amount} paid online. | बुकिंग राशि {amount} ऑनलाइन दी गई। | draft, needs native review | |
-| `bookings.refunding` | Refund of {amount} is on its way to the account you paid from ({refundDays}). | {amount} का रिफ़ंड उस खाते में आ रहा है जिससे आपने भुगतान किया ({refundDays})। | draft, needs native review | |
+| `bookings.refunding` | Refund of {amount} is on its way to the account you paid from ({refundDays}). | {amount} का रिफंड उस खाते में आ रहा है जिससे आपने भुगतान किया ({refundDays})। | draft, needs native review | |
 | `bookings.refunded` | {amount} refunded to the account you paid from. | {amount} उस खाते में वापस किया गया जिससे आपने भुगतान किया। | draft, needs native review | |
 | `payment.title` | Payment | भुगतान | draft, needs native review | |
 | `payment.confirming` | Confirming your payment with the bank… | बैंक से आपके भुगतान की पुष्टि हो रही है… | draft, needs native review | |
@@ -1514,7 +1588,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `payment.paid` | {amount} paid | {amount} दिया गया | draft, needs native review | |
 | `payment.paidBooking` | Your booking is confirmed. The address and the owner's phone are in Bookings & visits. | आपकी बुकिंग पक्की हो गई। पता और मालिक का फ़ोन बुकिंग और विज़िट में है। | draft, needs native review | |
 | `payment.paidRent` | Thank you. Your receipt has been sent by SMS. | धन्यवाद। आपकी रसीद SMS से भेज दी गई है। | draft, needs native review | |
-| `payment.refunding` | A refund of {amount} is on its way to the account you paid from. | {amount} का रिफ़ंड उस खाते में आ रहा है जिससे आपने भुगतान किया। | draft, needs native review | |
+| `payment.refunding` | A refund of {amount} is on its way to the account you paid from. | {amount} का रिफंड उस खाते में आ रहा है जिससे आपने भुगतान किया। | draft, needs native review | |
 | `payment.refunded` | {amount} was refunded to the account you paid from. | {amount} उस खाते में वापस किया गया जिससे आपने भुगतान किया। | draft, needs native review | |
 | `payment.failed` | The payment did not go through. | भुगतान नहीं हो सका। | draft, needs native review | |
 | `payment.expired` | This payment timed out. | इस भुगतान का समय समाप्त हो गया। | draft, needs native review | |
@@ -1542,7 +1616,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `sim.done` | This test payment is already complete. | यह टेस्ट भुगतान पहले ही पूरा हो चुका है। | draft, needs native review | |
 | `oc.pay.online` | Online payments | ऑनलाइन भुगतान | draft, needs native review | |
 | `oc.pay.onlineOn` | On. Residents pay by UPI, card or net banking; payments settle straight to your bank account. | चालू। निवासी UPI, कार्ड या नेट बैंकिंग से देते हैं; भुगतान सीधे आपके बैंक खाते में जमा होते हैं। | draft, needs native review | |
-| `oc.pay.onlineOff` | Not set up yet. Contact NivasGo support to link your bank account; until then, record payments here by hand. | अभी सेट नहीं है। बैंक खाता जोड़ने के लिए NivasGo सहायता से संपर्क करें; तब तक यहाँ भुगतान हाथ से दर्ज करें। | draft, needs native review | |
+| `oc.pay.onlineOff` | Not set up yet. Contact NivasGo support to link your bank account; until then, record payments here by hand. | अभी सेट नहीं है। बैंक खाता जोड़ने के लिए NivasGo सहायता से संपर्क करें; तब तक यहां भुगतान हाथ से दर्ज करें। | draft, needs native review | |
 | `oc.pay.accountPending` | Your bank account is being verified by the payment partner. Online payments start once it is approved. | पेमेंट पार्टनर आपके बैंक खाते का सत्यापन कर रहा है। मंज़ूरी के बाद ऑनलाइन भुगतान शुरू होंगे। | draft, needs native review | |
 | `oc.pay.sendLink` | Send pay link | पे लिंक भेजें | draft, needs native review | |
 | `oc.pay.linkSent` | Pay link sent to {name} by SMS/WhatsApp. | {name} को SMS/WhatsApp से पे लिंक भेजा गया। | draft, needs native review | |
@@ -1555,9 +1629,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.pay.viaOnline` | Online | ऑनलाइन | draft, needs native review | |
 | `oc.pay.byHand` | Recorded by hand | हाथ से दर्ज | draft, needs native review | |
 | `oc.pay.receipt` | Receipt {number} | रसीद {number} | draft, needs native review | |
-| `oc.pay.reverse` | Reverse | पलटें | draft, needs native review | |
+| `oc.pay.reverse` | Reverse | उलटें | draft, needs native review | |
 | `oc.pay.reverseReason` | Reason (kept with the entry) | कारण (प्रविष्टि के साथ रखा जाता है) | draft, needs native review | |
-| `oc.pay.reversed` | Reversed. The original entry stays visible, struck through. | पलट दिया गया। मूल प्रविष्टि कटी हुई दिखती रहती है। | draft, needs native review | |
+| `oc.pay.reversed` | Reversed. The original entry stays visible, struck through. | उलट दिया गया। मूल प्रविष्टि कटी हुई दिखती रहती है। | draft, needs native review | |
 | `oc.pay.billRun` | Add this month's rent | इस महीने का किराया जोड़ें | draft, needs native review | |
 | `oc.pay.billedMonth` | {month} rent added for {count} residents. Invoices created. | {count} निवासियों के लिए {month} का किराया जोड़ा गया। इनवॉइस बन गए। | draft, needs native review | |
 | `oc.pay.billedMonthOne` | {month} rent added for 1 resident. Invoice created. | 1 निवासी के लिए {month} का किराया जोड़ा गया। इनवॉइस बन गया। | draft, needs native review | |
@@ -1567,18 +1641,18 @@ registration, and a Hindi reader gets the English text on those channels.
 | `entry.payment` | Payment | भुगतान | draft, needs native review | |
 | `entry.deposit_received` | Deposit received | डिपॉज़िट मिला | draft, needs native review | |
 | `entry.deposit_refund` | Deposit refunded | डिपॉज़िट वापस किया | draft, needs native review | |
-| `entry.reversal` | Reversal | पलटा गया | draft, needs native review | |
+| `entry.reversal` | Reversal | उलटाव | draft, needs native review | |
 | `method.netbanking` | Net banking | नेट बैंकिंग | draft, needs native review | |
 | `method.wallet` | Wallet | वॉलेट | draft, needs native review | |
 | `method.other` | Other | अन्य | draft, needs native review | |
-| `error.online_move_in_far` | A booking amount can be paid online only within 30 days of the move-in date. | बुकिंग राशि ऑनलाइन सिर्फ़ मूव-इन तारीख़ से 30 दिन के भीतर दी जा सकती है। | draft, needs native review | |
+| `error.online_move_in_far` | A booking amount can be paid online only within 30 days of the move-in date. | बुकिंग राशि ऑनलाइन सिर्फ़ मूव-इन तारीख से 30 दिन के भीतर दी जा सकती है। | draft, needs native review | |
 | `error.online_payments_unavailable` | Online payment is not set up for this place. Please pay the owner directly. | इस जगह के लिए ऑनलाइन भुगतान सेट नहीं है। कृपया सीधे मालिक को दें। | draft, needs native review | |
 | `error.payments_unavailable` | The payment service is not reachable right now. Please try again in a few minutes. | भुगतान सेवा अभी नहीं मिल रही। कृपया कुछ मिनट बाद फिर कोशिश करें। | draft, needs native review | |
-| `error.booking_not_payable` | This booking can't be paid now: the bed is no longer held for you. | यह बुकिंग अभी नहीं दी जा सकती: बेड अब आपके लिए रुका नहीं है। | draft, needs native review | |
+| `error.booking_not_payable` | This booking can't be paid now: the bed is no longer held for you. | इस बुकिंग का भुगतान अब नहीं हो सकता: बेड अब आपके लिए रोका हुआ नहीं है। | draft, needs native review | |
 | `error.payment_not_found` | Payment not found. | भुगतान नहीं मिला। | draft, needs native review | |
 | `error.payment_not_refundable` | Only a completed payment can be refunded. | सिर्फ़ पूरा हो चुका भुगतान वापस किया जा सकता है। | draft, needs native review | |
-| `error.refund_exists` | This payment already has a refund. | इस भुगतान का रिफ़ंड पहले से है। | draft, needs native review | |
-| `error.refund_amount_invalid` | A refund is the full amount, or part of a deposit, and never more than was paid. | रिफ़ंड पूरी राशि का या डिपॉज़िट के एक हिस्से का होता है, और दी गई राशि से ज़्यादा कभी नहीं। | draft, needs native review | |
+| `error.refund_exists` | This payment already has a refund. | इस भुगतान का रिफंड पहले से है। | draft, needs native review | |
+| `error.refund_amount_invalid` | A refund is the full amount, or part of a deposit, and never more than was paid. | रिफंड पूरी राशि का या डिपॉज़िट के एक हिस्से का होता है, और दी गई राशि से ज़्यादा कभी नहीं। | draft, needs native review | |
 | `error.gateway_rule_not_found` | This online payment rule was not found or has already ended. | यह ऑनलाइन भुगतान नियम नहीं मिला या पहले ही समाप्त हो चुका है। | draft, needs native review | |
 | `error.gateway_rule_exists` | A rule for this place, owner and payment type is already active. End it first. | इस जगह, मालिक और भुगतान के प्रकार का नियम पहले से चालू है। पहले उसे समाप्त करें। | draft, needs native review | |
 | `error.deposit_not_paid_online` | This deposit was not paid online, so it can't be refunded online. Record how you returned it. | यह डिपॉज़िट ऑनलाइन नहीं दिया गया था, इसलिए ऑनलाइन वापस नहीं हो सकता। दर्ज करें कि आपने इसे कैसे लौटाया। | draft, needs native review | |
@@ -1597,12 +1671,12 @@ registration, and a Hindi reader gets the English text on those channels.
 | `review.depositOnTime` | Deposit returned in full | डिपॉज़िट पूरा लौटाया | draft, needs native review | |
 | `review.stayed` | Stayed {months} months | {months} महीने रहे | draft, needs native review | |
 | `review.stayed.one` | Stayed 1 month | 1 महीना रहे | draft, needs native review | |
-| `review.livingFor` | Living here {months} months | यहाँ {months} महीने से रह रहे हैं | draft, needs native review | |
-| `review.livingFor.one` | Living here 1 month | यहाँ 1 महीने से रह रहे हैं | draft, needs native review | |
+| `review.livingFor` | Living here {months} months | यहां {months} महीने से रह रहे हैं | draft, needs native review | |
+| `review.livingFor.one` | Living here 1 month | यहां 1 महीने से रह रहे हैं | draft, needs native review | |
 | `review.ownerReply` | Owner: | मालिक: | draft, needs native review | |
 | `review.photoAlt` | Photo from a resident's review | निवासी के रिव्यू की फ़ोटो | draft, needs native review | |
 | `review.readAll` | Read all {count} reviews | सभी {count} रिव्यू पढ़ें | draft, needs native review | |
-| `review.none` | No reviews yet. Only residents who actually stayed here can review. | अभी कोई रिव्यू नहीं। सिर्फ़ यहाँ सच में रहे निवासी ही रिव्यू दे सकते हैं। | draft, needs native review | |
+| `review.none` | No reviews yet. Only residents who actually stayed here can review. | अभी कोई रिव्यू नहीं। सिर्फ़ यहां सच में रहे निवासी ही रिव्यू दे सकते हैं। | draft, needs native review | |
 | `review.allTitle` | Reviews of {name} | {name} के रिव्यू | draft, needs native review | |
 | `review.replyMinutes` | Usually replies within {n} minutes | आम तौर पर {n} मिनट में जवाब देते हैं | draft, needs native review | |
 | `review.replyMinutes.one` | Usually replies within 1 minute | आम तौर पर 1 मिनट में जवाब देते हैं | draft, needs native review | |
@@ -1631,7 +1705,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `review.write` | Review your stay | अपने निवास का रिव्यू दें | draft, needs native review | |
 | `review.written` | Reviews you wrote | आपके लिखे रिव्यू | draft, needs native review | |
 | `review.noneWritten` | You haven't written a review yet. | आपने अभी कोई रिव्यू नहीं लिखा है। | draft, needs native review | |
-| `review.noStays` | When you have lived at a place on NivasGo for 30 days, you can review it here. | NivasGo पर किसी जगह 30 दिन रहने के बाद आप यहाँ उसका रिव्यू दे सकते हैं। | draft, needs native review | |
+| `review.noStays` | When you have lived at a place on NivasGo for 30 days, you can review it here. | NivasGo पर किसी जगह 30 दिन रहने के बाद आप यहां उसका रिव्यू दे सकते हैं। | draft, needs native review | |
 | `review.status.pending` | Waiting for a check | जाँच का इंतज़ार | draft, needs native review | |
 | `review.status.published` | Published | प्रकाशित | draft, needs native review | |
 | `review.status.rejected` | Not published | प्रकाशित नहीं हुआ | draft, needs native review | |
@@ -1651,7 +1725,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `oc.rev.sendFlag` | Send to moderators | मॉडरेटर को भेजें | draft, needs native review | |
 | `oc.rev.flagSent` | Sent. A moderator will look at it; the review stays up meanwhile. | भेज दिया। मॉडरेटर इसे देखेंगे; तब तक रिव्यू दिखता रहेगा। | draft, needs native review | |
 | `oc.rev.flagged` | You reported this review: | आपने इस रिव्यू की रिपोर्ट की: | draft, needs native review | |
-| `admin.reviews` | Reviews to check | जाँचने के रिव्यू | draft, needs native review | |
+| `admin.reviews` | Reviews to check | जाँच के लिए रिव्यू | draft, needs native review | |
 | `admin.reviewsPending` | New | नए | draft, needs native review | |
 | `admin.reviewsFlagged` | Reported by owners | मालिकों द्वारा रिपोर्ट किए | draft, needs native review | |
 | `admin.noReviews` | Nothing to check. | जाँचने को कुछ नहीं। | draft, needs native review | |
@@ -1681,23 +1755,23 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.nav.users` | Users & data requests | उपयोगकर्ता और डेटा अनुरोध | draft, needs native review | |
 | `admin.nav.audit` | Audit log | ऑडिट लॉग | draft, needs native review | |
 | `admin.nav.flags` | Feature switches | फ़ीचर स्विच | draft, needs native review | |
-| `admin.nothingHere` | Nothing here right now. | अभी यहाँ कुछ नहीं। | draft, needs native review | |
+| `admin.nothingHere` | Nothing here right now. | अभी यहां कुछ नहीं। | draft, needs native review | |
 | `admin.older` | Older | पुराने | draft, needs native review | |
 | `admin.find` | Find | खोजें | draft, needs native review | |
 | `admin.save` | Save | सहेजें | draft, needs native review | |
 | `admin.reasonOwner` | Reason (shown to the owner) | कारण (मालिक को दिखेगा) | draft, needs native review | |
 | `admin.reasonTenant` | Reason (shown to the tenant) | कारण (किरायेदार को दिखेगा) | draft, needs native review | |
 | `admin.reasonPayer` | Reason (shown to the person who paid) | कारण (भुगतान करने वाले को दिखेगा) | draft, needs native review | |
-| `admin.ov.documents` | Documents to verify | सत्यापित करने के दस्तावेज़ | draft, needs native review | |
-| `admin.ov.photos` | Photos to check | जाँचने की फ़ोटो | draft, needs native review | |
-| `admin.ov.reviews` | Reviews to check | जाँचने के रिव्यू | draft, needs native review | |
+| `admin.ov.documents` | Documents to verify | सत्यापन के लिए दस्तावेज़ | draft, needs native review | |
+| `admin.ov.photos` | Photos to check | जाँच के लिए फ़ोटो | draft, needs native review | |
+| `admin.ov.reviews` | Reviews to check | जाँच के लिए रिव्यू | draft, needs native review | |
 | `admin.ov.flagged` | Reviews reported by owners | मालिकों द्वारा रिपोर्ट किए रिव्यू | draft, needs native review | |
 | `admin.ov.suspended` | Suspended listings | निलंबित लिस्टिंग | draft, needs native review | |
 | `admin.ov.disputes` | Open disputes | खुले विवाद | draft, needs native review | |
 | `admin.ov.erasure` | Erasure requests | हटाने के अनुरोध | draft, needs native review | |
 | `admin.ov.erasureOverdue` | Erasure requests past 30 days | 30 दिन से ज़्यादा पुराने हटाने के अनुरोध | draft, needs native review | |
 | `admin.ov.stuck` | Payments stuck over 1 hour | 1 घंटे से ज़्यादा अटके भुगतान | draft, needs native review | |
-| `admin.ov.refunds` | Refunds not settled | अनिपटे रिफ़ंड | draft, needs native review | |
+| `admin.ov.refunds` | Refunds not settled | अनिपटे रिफंड | draft, needs native review | |
 | `admin.ov.integrations` | Integration failures (24 h) | इंटीग्रेशन विफलताएँ (24 घंटे) | draft, needs native review | |
 | `admin.ver.title` | Compliance verification | नियम-पालन सत्यापन | draft, needs native review | |
 | `admin.ver.waiting` | Waiting | इंतज़ार में | draft, needs native review | |
@@ -1707,9 +1781,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.ver.uploaded` | uploaded {when} | {when} अपलोड हुआ | draft, needs native review | |
 | `admin.ver.number` | Number | नंबर | draft, needs native review | |
 | `admin.ver.issued` | Issued | जारी | draft, needs native review | |
-| `admin.ver.validUntil` | Valid until | वैध है | draft, needs native review | |
+| `admin.ver.validUntil` | Valid until | कब तक वैध | draft, needs native review | |
 | `admin.ver.open` | Open document (private, link valid 5 min, logged) | दस्तावेज़ खोलें (निजी, लिंक 5 मिनट वैध, दर्ज होता है) | draft, needs native review | |
-| `admin.ver.checkHint` | Check the number, dates and address against the document before verifying. | सत्यापित करने से पहले नंबर, तारीख़ें और पता दस्तावेज़ से मिलाएँ। | draft, needs native review | |
+| `admin.ver.checkHint` | Check the number, dates and address against the document before verifying. | सत्यापित करने से पहले नंबर, तारीखें और पता दस्तावेज़ से मिलाएँ। | draft, needs native review | |
 | `admin.ver.verify` | Verify | सत्यापित करें | draft, needs native review | |
 | `admin.ver.reject` | Reject with reason | कारण के साथ अस्वीकार करें | draft, needs native review | |
 | `admin.ver.rejectedBecause` | Rejected: {reason} | अस्वीकृत: {reason} | draft, needs native review | |
@@ -1739,13 +1813,13 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.bk.resolution` | Answer: | जवाब: | draft, needs native review | |
 | `admin.bk.resolutionLabel` | What was done (shown to the tenant) | क्या किया गया (किरायेदार को दिखेगा) | draft, needs native review | |
 | `admin.bk.resolve` | Resolve | सुलझाएँ | draft, needs native review | |
-| `admin.bk.refunds` | Overdue UPI refunds | देर से UPI रिफ़ंड | draft, needs native review | |
+| `admin.bk.refunds` | Overdue UPI refunds | समय पर न लौटाए गए UPI रिफंड | draft, needs native review | |
 | `admin.bk.refund.open` | Open | खुले | draft, needs native review | |
 | `admin.bk.refund.cleared` | Cleared | निपटाए | draft, needs native review | |
 | `admin.bk.refund.help` | A booking amount paid by UPI that the owner had to send back and didn't record in 7 days. While one is open, that owner's booking amounts go online only. | UPI से दी गई बुकिंग राशि जो मालिक को लौटानी थी और 7 दिन में दर्ज नहीं की। जब तक कोई खुला है, उस मालिक की बुकिंग राशि सिर्फ़ ऑनलाइन जाएगी। | draft, needs native review | |
 | `admin.bk.refund.detail` | Due since {date} · with support since {when} | {date} से देय · {when} से सहायता के पास | draft, needs native review | |
-| `admin.bk.refund.refunded` | Refund {ref} recorded | रिफ़ंड {ref} दर्ज हुआ | draft, needs native review | |
-| `admin.bk.refund.notRefunded` | Refund not recorded yet | रिफ़ंड अभी दर्ज नहीं हुआ | draft, needs native review | |
+| `admin.bk.refund.refunded` | Refund {ref} recorded | रिफंड {ref} दर्ज हुआ | draft, needs native review | |
+| `admin.bk.refund.notRefunded` | Refund not recorded yet | रिफंड अभी दर्ज नहीं हुआ | draft, needs native review | |
 | `admin.bk.refund.clearLabel` | What you checked with the owner and the tenant | आपने मालिक और किरायेदार से क्या जाँचा | draft, needs native review | |
 | `admin.bk.refund.clear` | Clear | निपटाएँ | draft, needs native review | |
 | `admin.pay.created` | Started | शुरू हुआ | draft, needs native review | |
@@ -1764,15 +1838,15 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.fin.paid30` | Paid online (30 days) | ऑनलाइन दिया (30 दिन) | draft, needs native review | |
 | `admin.fin.refunded30` | Refunded (30 days) | वापस किया (30 दिन) | draft, needs native review | |
 | `admin.fin.stuck` | Orders stuck over 1 hour | 1 घंटे से ज़्यादा अटके ऑर्डर | draft, needs native review | |
-| `admin.fin.refundsOpen` | Refunds open · attempts to check | खुले रिफ़ंड · जाँचने के प्रयास | draft, needs native review | |
-| `admin.fin.refundsFailed` | Refunds failed | विफल रिफ़ंड | draft, needs native review | |
-| `admin.fin.refundsStuckAlert` | {count} refunds still processing 30 days after they were requested. Reconcile no longer checks them: check each one with the gateway. | {count} रिफ़ंड माँगने के 30 दिन बाद भी प्रोसेस हो रहे हैं। मिलान (reconcile) अब इन्हें नहीं जाँचता: हर एक को गेटवे से जाँचें। | draft, needs native review | |
+| `admin.fin.refundsOpen` | Refunds open · attempts to check | खुले रिफंड · जाँचने के प्रयास | draft, needs native review | |
+| `admin.fin.refundsFailed` | Refunds failed | विफल रिफंड | draft, needs native review | |
+| `admin.fin.refundsStuckAlert` | {count} refunds still processing 30 days after they were requested. Reconcile no longer checks them: check each one with the gateway. | {count} रिफंड माँगने के 30 दिन बाद भी प्रोसेस हो रहे हैं। मिलान अब इन्हें नहीं जाँचता: हर एक को गेटवे से जाँचें। | draft, needs native review | |
 | `admin.fin.accountsActive` | Payout accounts active | चालू पेआउट खाते | draft, needs native review | |
 | `admin.fin.provider` | Payment gateway | पेमेंट गेटवे | draft, needs native review | |
 | `admin.fin.reconcile` | Run reconciliation now | अभी मिलान चलाएँ | draft, needs native review | |
 | `admin.fin.reference` | Payment reference (PY-…) | भुगतान संदर्भ (PY-…) | draft, needs native review | |
-| `admin.fin.refund` | Refund | रिफ़ंड | draft, needs native review | |
-| `admin.fin.refundFull` | Refund in full | पूरा रिफ़ंड करें | draft, needs native review | |
+| `admin.fin.refund` | Refund | रिफंड | draft, needs native review | |
+| `admin.fin.refundFull` | Refund in full | पूरा रिफंड करें | draft, needs native review | |
 | `admin.fin.feeTaken` | platform fee {fee} | प्लेटफ़ॉर्म शुल्क {fee} | draft, needs native review | |
 | `admin.fin.purpose.booking_amount` | Booking amount | बुकिंग राशि | draft, needs native review | |
 | `admin.fin.purpose.rent` | Rent | किराया | draft, needs native review | |
@@ -1834,15 +1908,15 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.usr.requests` | Data requests | डेटा अनुरोध | draft, needs native review | |
 | `admin.usr.req.requested` | Waiting | इंतज़ार में | draft, needs native review | |
 | `admin.usr.req.closed` | Closed | बंद | draft, needs native review | |
-| `admin.usr.phone` | Mobile number (10 digits) or email | फ़ोन नंबर (10 अंक) | draft, needs native review | |
-| `admin.usr.lookupHelp` | Exact number or email only. Every lookup is logged. | सिर्फ़ सटीक नंबर। हर खोज दर्ज होती है। | draft, needs native review | |
-| `admin.usr.none` | No account with this number or email. | इस नंबर का कोई खाता नहीं। | draft, needs native review | |
+| `admin.usr.phone` | Mobile number (10 digits) or email | मोबाइल नंबर (10 अंक) या ईमेल | draft, needs native review | |
+| `admin.usr.lookupHelp` | Exact number or email only. Every lookup is logged. | सिर्फ़ सटीक नंबर या ईमेल। हर खोज दर्ज होती है। | draft, needs native review | |
+| `admin.usr.none` | No account with this number or email. | इस नंबर या ईमेल वाला कोई खाता नहीं। | draft, needs native review | |
 | `admin.usr.noName` | No name given | नाम नहीं दिया | draft, needs native review | |
 | `admin.usr.blocked` | Blocked | ब्लॉक | draft, needs native review | |
 | `admin.usr.erased` | Erased | हटाया गया | draft, needs native review | |
-| `admin.usr.counts` | {bookings} bookings · {reviews} reviews · {sessions} signed-in devices | {bookings} बुकिंग · {reviews} रिव्यू · {sessions} साइन-इन डिवाइस | draft, needs native review | |
+| `admin.usr.counts` | {bookings} bookings · {reviews} reviews · {sessions} logged-in devices | {bookings} बुकिंग · {reviews} रिव्यू · {sessions} लॉग इन डिवाइस | draft, needs native review | |
 | `admin.usr.lastLogin` | last login {when} | आखिरी लॉग इन {when} | draft, needs native review | |
-| `admin.bk.paidNeedsFinance` | The booking amount is paid, so cancelling means a refund: finance or an admin does it. | बुकिंग राशि दी जा चुकी है, इसलिए रद्द करने का मतलब रिफ़ंड है: वित्त या एडमिन इसे करता है। | draft, needs native review | |
+| `admin.bk.paidNeedsFinance` | The booking amount is paid, so cancelling means a refund: finance or an admin does it. | बुकिंग राशि दी जा चुकी है, इसलिए रद्द करने का मतलब रिफंड है: वित्त या एडमिन इसे करता है। | draft, needs native review | |
 | `admin.usr.outside` | Recorded by support (outside the app) | सहायता द्वारा दर्ज (ऐप के बाहर) | draft, needs native review | |
 | `admin.usr.identityShown` | Identity confirmed by: | पहचान की पुष्टि किसने की: | draft, needs native review | |
 | `admin.usr.recordTitle` | Record a data request made outside the app | ऐप के बाहर किया गया डेटा अनुरोध दर्ज करें | draft, needs native review | |
@@ -1859,12 +1933,12 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.usr.kind.export` | Copy of data | डेटा की कॉपी | draft, needs native review | |
 | `admin.usr.kind.erasure` | Erasure | हटाना | draft, needs native review | |
 | `admin.usr.due` | due {date} | देय {date} | draft, needs native review | |
-| `admin.usr.overdue` | Overdue | देर से | draft, needs native review | |
+| `admin.usr.overdue` | Overdue | देर हो चुकी | draft, needs native review | |
 | `admin.usr.history` | Their history in the audit log | ऑडिट लॉग में उनका इतिहास | draft, needs native review | |
 | `admin.usr.blockedBy` | Cannot erase yet: | अभी हटाया नहीं जा सकता: | draft, needs native review | |
 | `admin.usr.blocker.open_visit` | a visit is open | एक विज़िट खुली है | draft, needs native review | |
 | `admin.usr.blocker.open_booking` | a booking is open | एक बुकिंग खुली है | draft, needs native review | |
-| `admin.usr.blocker.active_role` | they still have an owner or staff role | उनके पास अभी मालिक या स्टाफ़ की भूमिका है | draft, needs native review | |
+| `admin.usr.blocker.active_role` | they still have an owner or staff role | उनके पास अभी मालिक या स्टाफ की भूमिका है | draft, needs native review | |
 | `admin.usr.blocker.payment_in_progress` | a payment is in progress | एक भुगतान चल रहा है | draft, needs native review | |
 | `admin.usr.blocker.open_dispute` | a dispute is open | एक विवाद खुला है | draft, needs native review | |
 | `admin.usr.erase` | Erase now | अभी मिटाएं | draft, needs native review | |
@@ -1892,7 +1966,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.erasure_blocked` | Erasure must wait until open bookings, visits, payments or roles are closed. | डेटा मिटाने के लिए खुली बुकिंग, विज़िट, भुगतान या भूमिकाएं बंद होने तक रुकना होगा। | draft, needs native review | |
 | `error.user_not_found` | No account with these details. | इन विवरणों वाला कोई खाता नहीं है। | draft, needs native review | |
 | `error.flag_not_found` | This feature switch does not exist. | यह फ़ीचर स्विच मौजूद नहीं है। | draft, needs native review | |
-| `error.test_send_unavailable` | A test cannot be sent on this channel yet (add an email or sign in to the app). | इस चैनल पर अभी टेस्ट नहीं भेजा जा सकता (ईमेल जोड़ें या ऐप में साइन इन करें)। | draft, needs native review | |
+| `error.test_send_unavailable` | A test cannot be sent on this channel yet (add an email or log in to the app). | इस चैनल पर अभी टेस्ट नहीं भेजा जा सकता (ईमेल जोड़ें या ऐप में लॉग इन करें)। | draft, needs native review | |
 | `account.title` | Account | खाता | draft, needs native review | |
 | `account.data` | Your data | आपका डेटा | draft, needs native review | |
 | `account.dataExplain` | Download a copy of everything NivasGo holds about you, or ask us to delete your account and data. | NivasGo के पास आपकी जो भी जानकारी है उसकी कॉपी डाउनलोड करें, या अपना खाता और डेटा मिटाने को कहें। | draft, needs native review | |
@@ -1936,9 +2010,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `auth.reason.brokerage` | No brokerage | कोई ब्रोकरेज नहीं | draft, needs native review | |
 | `auth.choose.title` | How will you use NivasGo? | आप NivasGo का इस्तेमाल कैसे करेंगे? | draft, needs native review | |
 | `auth.choose.tenant` | I'm looking for a place | मैं रहने की जगह ढूँढ रहा/रही हूँ | draft, needs native review | |
-| `auth.choose.tenantText` | Find a bed, schedule visits and request to book. | बेड खोजें, विज़िट शेड्यूल करें और बुकिंग का अनुरोध करें। | draft, needs native review | |
+| `auth.choose.tenantText` | Find a bed, schedule visits and request to book. | बेड खोजें, विज़िट शेड्यूल करें और बुक करने का अनुरोध करें। | draft, needs native review | |
 | `auth.choose.owner` | I own a property | मेरी एक प्रॉपर्टी है | draft, needs native review | |
-| `auth.choose.ownerText` | List your property and run beds, residents and rent. | अपनी प्रॉपर्टी जोड़ें और बेड, रहने वाले और किराया संभालें। | draft, needs native review | |
+| `auth.choose.ownerText` | List your property and run beds, residents and rent. | अपनी प्रॉपर्टी जोड़ें और बेड, निवासी और किराया संभालें। | draft, needs native review | |
 | `auth.choose.change` | Change | बदलें | draft, needs native review | |
 | `login.resendIn` | Send a new code in {seconds}s | {seconds} सेकंड में नया कोड भेजें | draft, needs native review | |
 | `auth.need.phone` | Enter your mobile number | अपना मोबाइल नंबर डालें | draft, needs native review | |
@@ -1980,7 +2054,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `account.cancel` | Cancel | रद्द करें | draft, needs native review | |
 | `shortlist.deviceNote` | Shortlisted on this device. Log in to keep them in your account. | इस डिवाइस पर शॉर्टलिस्ट किए गए। अपने खाते में रखने के लिए लॉग इन करें। | draft, needs native review | |
 | `oc.le.missing.ownerEmail` | Verify your email first (on the Account page). A listing goes live only when an owner's mobile and email are both verified. | पहले अपना ईमेल सत्यापित करें (खाता पेज पर)। लिस्टिंग तभी चालू होती है जब मालिक का मोबाइल और ईमेल दोनों सत्यापित हों। | draft, needs native review | |
-| `error.link_invalid` | This link has expired or was already used. Ask for a new one. | यह लिंक एक्सपायर हो गया है या पहले ही इस्तेमाल हो चुका है। नया कोड मंगवाएं। | draft, needs native review | |
+| `error.link_invalid` | This link has expired or was already used. Ask for a new one. | यह लिंक समाप्त हो गया है या पहले ही इस्तेमाल हो चुका है। नया लिंक मंगवाएं। | draft, needs native review | |
 | `error.password_changed_recently` | Your password was changed in the last 24 hours. For your safety, confirm this payout account change after 24 hours. | आपका पासवर्ड पिछले 24 घंटों में बदला गया है। आपकी सुरक्षा के लिए, भुगतान खाते का यह बदलाव 24 घंटे बाद पक्का करें। | draft, needs native review | |
 | `error.link_other_account` | This link was sent to another account. Log in as the person it was sent to, then open it again. | यह लिंक किसी दूसरे खाते को भेजा गया था। जिसे भेजा गया था, उसी के रूप में लॉग इन करें, फिर इसे दोबारा खोलें। | draft, needs native review | |
 | `error.signup_expired` | This took too long. Ask for a new code and start again. | इसमें बहुत देर हो गई। नया कोड मंगवाकर दोबारा शुरू करें। | draft, needs native review | |
@@ -2036,7 +2110,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `sent.book.step1.email` | The owner accepts or declines. We'll tell you by email and in the app. | मालिक स्वीकार या अस्वीकार करेंगे। हम आपको ईमेल और ऐप में बताएंगे। | draft, needs native review | |
 | `sent.book.step2` | If they accept, your bed is held: pay the {amount} booking amount within {hours} hours. | स्वीकार करने पर आपका बेड रोक लिया जाएगा: {hours} घंटे के भीतर {amount} की बुकिंग राशि चुकाएं। | draft, needs native review | |
 | `sent.book.step2.one` | If they accept, your bed is held: pay the {amount} booking amount within 1 hour. | स्वीकार करने पर आपका बेड रोक लिया जाएगा: 1 घंटे के भीतर {amount} की बुकिंग राशि चुकाएं। | draft, needs native review | |
-| `sent.book.step3` | Move in on {date}: ID check and consent at the property. | {date} को मूव-इन करें: प्रॉपर्टी पर ID जांच और सहमति। | draft, needs native review | |
+| `sent.book.step3` | Move in on {date}: ID check and consent at the property. | {date} को मूव-इन करें: प्रॉपर्टी पर ID जाँच और सहमति। | draft, needs native review | |
 | `sent.visit.step1` | The owner confirms the time or suggests another. We'll tell you by SMS. | मालिक समय की पुष्टि करेंगे या दूसरा समय सुझाएंगे। हम आपको SMS से बताएंगे। | draft, needs native review | |
 | `sent.visit.step1.email` | The owner confirms the time or suggests another. We'll tell you by email and in the app. | मालिक समय की पुष्टि करेंगे या दूसरा समय सुझाएंगे। हम आपको ईमेल और ऐप में बताएंगे। | draft, needs native review | |
 | `sent.visit.step2` | Once it's confirmed, the exact address and phone number appear here. | पुष्टि होते ही सही पता और फ़ोन नंबर यहां दिखेगा। | draft, needs native review | |
@@ -2068,7 +2142,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `signup.create` | Create account | खाता बनाएं | draft, needs native review | |
 | `auth.need.businessName` | Enter your property name or legal name | अपनी प्रॉपर्टी का नाम या कानूनी नाम डालें | draft, needs native review | |
 | `verify.title` | Verify your email | अपना ईमेल सत्यापित करें | draft, needs native review | |
-| `verify.text` | Open the link we sent to {email}. Until then you can look around, but you can't schedule a visit or request to book. | {email} पर भेजा गया लिंक खोलें। तब तक आप देख सकते हैं, पर विज़िट शेड्यूल करें या बुक करने का अनुरोध करें नहीं कर सकते। | draft, needs native review | |
+| `verify.text` | Open the link we sent to {email}. Until then you can look around, but you can't schedule a visit or request to book. | {email} पर भेजा गया लिंक खोलें। तब तक आप देख सकते हैं, पर विज़िट शेड्यूल या बुक करने का अनुरोध नहीं कर सकते। | draft, needs native review | |
 | `verify.textOwner` | Open the link we sent to {email}. Until then your listing can't go live. | {email} पर भेजा गया लिंक खोलें। तब तक आपकी लिस्टिंग चालू नहीं हो सकती। | draft, needs native review | |
 | `verify.bar` | Verify your email to make your listing live | लिस्टिंग चालू करने के लिए अपना ईमेल सत्यापित करें | draft, needs native review | |
 | `verify.resend` | Resend link | लिंक दोबारा भेजें | draft, needs native review | |
@@ -2089,9 +2163,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.password_incorrect` | The current password is wrong. | मौजूदा पासवर्ड गलत है। | draft, needs native review | |
 | `error.reauth_required` | Confirm it's you: enter your password, or a code sent to your mobile. | पुष्टि करें कि यह आप हैं: अपना पासवर्ड डालें, या मोबाइल पर आया कोड। | draft, needs native review | |
 | `error.idempotency_key_reused` | This action was already sent with different details. Please do it again. | यह कार्रवाई पहले अलग विवरणों के साथ भेजी जा चुकी है। कृपया इसे दोबारा करें। | draft, needs native review | |
-| `error.queue_too_old` | Saved more than 6 days ago, so it was not sent. Check and do it again. | 6 दिन से ज़्यादा पहले सेव हुआ था, इसलिए नहीं भेजा गया। जांचकर दोबारा करें। | draft, needs native review | |
+| `error.queue_too_old` | Saved more than 6 days ago, so it was not sent. Check and do it again. | 6 दिन से ज़्यादा पहले सेव हुआ था, इसलिए नहीं भेजा गया। जाँचकर दोबारा करें। | draft, needs native review | |
 | `error.too_many_matches` | More than one person matches this name. Make a new request that adds the mobile or the hostel. | इस नाम से एक से ज़्यादा लोग मिलते हैं। मोबाइल या हॉस्टल जोड़कर नया अनुरोध करें। | draft, needs native review | |
-| `error.authority_email_not_government` | The officer needs a verified email on a government domain (gov.in or nic.in). They sign in and add it in their account first. | अधिकारी का सरकारी डोमेन (gov.in या nic.in) वाला सत्यापित ईमेल ज़रूरी है। वे पहले साइन इन करके उसे अपने खाते में जोड़ें। | draft, needs native review | |
+| `error.authority_email_not_government` | The officer needs a verified email on a government domain (gov.in or nic.in). They log in and add it in their account first. | अधिकारी का सरकारी डोमेन (gov.in या nic.in) वाला सत्यापित ईमेल ज़रूरी है। वे पहले लॉग इन करके उसे अपने खाते में जोड़ें। | draft, needs native review | |
 | `error.authority_verification_note_required` | Say how the officer was verified (5 to 300 characters). | बताएं कि अधिकारी का सत्यापन कैसे हुआ (5 से 300 अक्षर)। | draft, needs native review | |
 | `error.authority_role_conflict` | An authority officer cannot also hold a NivasGo team role. | प्राधिकरण अधिकारी NivasGo टीम की भूमिका भी नहीं रख सकता। | draft, needs native review | |
 | `error.authority_email_required` | Ask a NivasGo admin to change your official email. | अपना आधिकारिक ईमेल बदलवाने के लिए NivasGo एडमिन से कहें। | draft, needs native review | |
@@ -2109,9 +2183,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `authp.homeTitle` | Hostels on NivasGo in your zone | आपके ज़ोन में NivasGo पर हॉस्टल | draft, needs native review | |
 | `authp.statHostels` | Hostels | हॉस्टल | draft, needs native review | |
 | `authp.statPoliceReg` | Police registration on file | पुलिस पंजीकरण दर्ज | draft, needs native review | |
-| `authp.statCctv` | CCTV not working / overdue | CCTV बंद / देर से जांच | draft, needs native review | |
-| `authp.statFireNoc` | Fire NOC missing or expired | फ़ायर NOC नहीं या एक्सपायर | draft, needs native review | |
-| `authp.complianceTitle` | Hostel compliance in your zone | आपके ज़ोन में हॉस्टल अनुपालन | draft, needs native review | |
+| `authp.statCctv` | CCTV not working / overdue | CCTV बंद / जाँच बाकी | draft, needs native review | |
+| `authp.statFireNoc` | Fire NOC missing or expired | फ़ायर NOC नहीं या समाप्त | draft, needs native review | |
+| `authp.complianceTitle` | Hostel compliance in your zone | आपके ज़ोन में हॉस्टल का नियम-पालन | draft, needs native review | |
 | `authp.exportWatermarked` | Export (watermarked) | एक्सपोर्ट (वॉटरमार्क सहित) | draft, needs native review | |
 | `authp.requestDetails` | Request resident details | निवासी विवरण का अनुरोध करें | draft, needs native review | |
 | `authp.filterAll` | All | सभी | draft, needs native review | |
@@ -2122,7 +2196,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `authp.colType` | Type · beds | प्रकार · बेड | draft, needs native review | |
 | `authp.colPoliceReg` | Police reg. | पुलिस पंजीकरण | draft, needs native review | |
 | `authp.colFireNoc` | Fire NOC | फ़ायर NOC | draft, needs native review | |
-| `authp.colCctv` | CCTV check | CCTV जांच | draft, needs native review | |
+| `authp.colCctv` | CCTV check | CCTV जाँच | draft, needs native review | |
 | `authp.colBadge` | Badge | बैज | draft, needs native review | |
 | `authp.colRoomBed` | Room · bed | कमरा · बेड | draft, needs native review | |
 | `authp.colName` | Name | नाम | draft, needs native review | |
@@ -2133,12 +2207,12 @@ registration, and a Hindi reader gets the English text on those channels.
 | `authp.colEmergency` | Emergency contact | आपातकालीन संपर्क | draft, needs native review | |
 | `authp.colStay` | Stay | ठहराव | draft, needs native review | |
 | `authp.doc.missing` | Missing | नहीं है | draft, needs native review | |
-| `authp.doc.expired` | Expired | एक्सपायर | draft, needs native review | |
+| `authp.doc.expired` | Expired | समाप्त | draft, needs native review | |
 | `authp.doc.unverified` | Under review | समीक्षा में | draft, needs native review | |
-| `authp.doc.expiring` | Expiring soon | जल्द एक्सपायर | draft, needs native review | |
+| `authp.doc.expiring` | Expiring soon | जल्द समाप्त | draft, needs native review | |
 | `authp.doc.valid` | Valid | मान्य | draft, needs native review | |
-| `authp.cctvNever` | Never checked | कभी जांच नहीं हुई | draft, needs native review | |
-| `authp.cctvOverdue` | Check overdue (7 days) | जांच बाकी (7 दिन) | draft, needs native review | |
+| `authp.cctvNever` | Never checked | कभी जाँच नहीं हुई | draft, needs native review | |
+| `authp.cctvOverdue` | Check overdue (7 days) | जाँच बाकी (7 दिन) | draft, needs native review | |
 | `authp.gender.girls` | Girls | लड़कियां | draft, needs native review | |
 | `authp.gender.boys` | Boys | लड़के | draft, needs native review | |
 | `authp.gender.coed` | Co-living | को-लिविंग | draft, needs native review | |
@@ -2151,7 +2225,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `authp.legalReference` | Legal reference / notice no. | कानूनी संदर्भ / नोटिस संख्या | draft, needs native review | |
 | `authp.purpose` | Purpose | उद्देश्य | draft, needs native review | |
 | `authp.purpose.missing_person` | Missing person inquiry | गुमशुदा व्यक्ति की पूछताछ | draft, needs native review | |
-| `authp.purpose.investigation` | Active investigation | चालू जांच | draft, needs native review | |
+| `authp.purpose.investigation` | Active investigation | चालू जाँच | draft, needs native review | |
 | `authp.purpose.safety_inspection` | Safety inspection | सुरक्षा निरीक्षण | draft, needs native review | |
 | `authp.scope` | Scope | दायरा | draft, needs native review | |
 | `authp.scope.person` | One named person | एक नामित व्यक्ति | draft, needs native review | |
@@ -2162,7 +2236,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `authp.hostelAny` | Any hostel in my zone (one named person only) | मेरे ज़ोन का कोई भी हॉस्टल (केवल एक नामित व्यक्ति) | draft, needs native review | |
 | `authp.accessFor` | Access for | पहुंच की अवधि | draft, needs native review | |
 | `authp.hours` | {hours} hours | {hours} घंटे | draft, needs native review | |
-| `authp.hours.one` | 1 hour | 1 घंटे | draft, needs native review | |
+| `authp.hours.one` | 1 hour | 1 घंटा | draft, needs native review | |
 | `authp.confidential` | Keep confidential: don't notify the hostel owner (reason required) | गोपनीय रखें: हॉस्टल मालिक को न बताएं (कारण ज़रूरी) | draft, needs native review | |
 | `authp.confidentialReason` | Reason for keeping it confidential | गोपनीय रखने का कारण | draft, needs native review | |
 | `authp.confidentialShort` | Confidential | गोपनीय | draft, needs native review | |
@@ -2171,7 +2245,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `authp.yourRequests` | Your requests | आपके अनुरोध | draft, needs native review | |
 | `authp.status.waiting` | {n} of 2 approvals | 2 में से {n} मंज़ूरी | draft, needs native review | |
 | `authp.status.open` | Open until {until} | {until} तक खुला | draft, needs native review | |
-| `authp.status.expired` | Expired {when} | {when} को एक्सपायर | draft, needs native review | |
+| `authp.status.expired` | Expired {when} | {when} को समाप्त | draft, needs native review | |
 | `authp.status.rejected` | Not approved {when} | {when} को मंज़ूर नहीं हुआ | draft, needs native review | |
 | `authp.status.revoked` | Access ended {when} | {when} को पहुंच खत्म | draft, needs native review | |
 | `authp.requestedAt` | Requested | अनुरोध किया | draft, needs native review | |
@@ -2180,13 +2254,13 @@ registration, and a Hindi reader gets the English text on those channels.
 | `authp.readOnly` | Read-only. Use only for the stated purpose. Every view and export is logged and counted in the monthly transparency report. | केवल पढ़ने के लिए। सिर्फ़ बताए गए उद्देश्य के लिए इस्तेमाल करें। हर बार देखना और एक्सपोर्ट दर्ज होता है और मासिक पारदर्शिता रिपोर्ट में गिना जाता है। | draft, needs native review | |
 | `authp.nobodyFound` | Nobody in your zone matches this request. This search was recorded. | आपके ज़ोन में कोई इस अनुरोध से मेल नहीं खाता। यह खोज दर्ज की गई है। | draft, needs native review | |
 | `authp.now` | now | अभी | draft, needs native review | |
-| `authp.queueHelp` | Two different NivasGo officers must approve; the officer who asked can never approve. Check the legal reference against the organisation and the scope against the purpose. | NivasGo के दो अलग अधिकारियों को मंज़ूरी देनी होगी; अनुरोध करने वाला अधिकारी कभी मंज़ूर नहीं कर सकता। कानूनी संदर्भ को संगठन से और दायरे को उद्देश्य से मिलाकर जांचें। | draft, needs native review | |
+| `authp.queueHelp` | Two different NivasGo officers must approve; the officer who asked can never approve. Check the legal reference against the organisation and the scope against the purpose. | NivasGo के दो अलग अधिकारियों को मंज़ूरी देनी होगी; अनुरोध करने वाला अधिकारी कभी मंज़ूर नहीं कर सकता। कानूनी संदर्भ को संगठन से और दायरे को उद्देश्य से मिलाकर जाँचें। | draft, needs native review | |
 | `authp.queue.waiting` | Waiting for approval | मंज़ूरी की प्रतीक्षा में | draft, needs native review | |
 | `authp.queue.open` | Access open | पहुंच खुली | draft, needs native review | |
 | `authp.queue.closed` | Closed | बंद | draft, needs native review | |
 | `authp.officer` | Officer | अधिकारी | draft, needs native review | |
 | `authp.approvals` | Approvals | मंज़ूरियां | draft, needs native review | |
-| `authp.approveNote` | Note (optional): what you checked | नोट (वैकल्पिक): आपने क्या जांचा | draft, needs native review | |
+| `authp.approveNote` | Note (optional): what you checked | नोट (वैकल्पिक): आपने क्या जाँचा | draft, needs native review | |
 | `authp.approve` | Approve | मंज़ूर करें | draft, needs native review | |
 | `authp.reject` | Don't approve | मंज़ूर न करें | draft, needs native review | |
 | `authp.revoke` | End access now | पहुंच अभी खत्म करें | draft, needs native review | |
@@ -2213,12 +2287,12 @@ registration, and a Hindi reader gets the English text on those channels.
 | `authp.narrow` | Make a narrower request | और सीमित अनुरोध करें | draft, needs native review | |
 | `authp.follows` | Narrows | सीमित करता है | draft, needs native review | |
 | `authp.narrowing` | This request narrows {reference}: add the person's mobile or the hostel. | यह अनुरोध {reference} को सीमित करता है: व्यक्ति का मोबाइल या हॉस्टल जोड़ें। | draft, needs native review | |
-| `authp.purposeFields` | A safety inspection shows names, rooms, beds, move-in dates and police verification only. Missing person and investigation requests also show phone, ID, address, work and emergency contact. | सुरक्षा निरीक्षण में केवल नाम, कमरे, बेड, मूव-इन की तारीखें और पुलिस सत्यापन दिखते हैं। गुमशुदा व्यक्ति और जांच के अनुरोधों में फ़ोन, ID, पता, काम और आपातकालीन संपर्क भी दिखते हैं। | draft, needs native review | |
+| `authp.purposeFields` | A safety inspection shows names, rooms, beds, move-in dates and police verification only. Missing person and investigation requests also show phone, ID, address, work and emergency contact. | सुरक्षा निरीक्षण में केवल नाम, कमरे, बेड, मूव-इन की तारीखें और पुलिस सत्यापन दिखते हैं। गुमशुदा व्यक्ति और जाँच के अनुरोधों में फ़ोन, ID, पता, काम और आपातकालीन संपर्क भी दिखते हैं। | draft, needs native review | |
 | `authp.limitedFields` | Safety inspection: name, room, bed, move-in date and police verification only. | सुरक्षा निरीक्षण: केवल नाम, कमरा, बेड, मूव-इन की तारीख और पुलिस सत्यापन। | draft, needs native review | |
 | `authp.matchingNow` | Matching now | अभी मेल खाते | draft, needs native review | |
 | `authp.matchCount` | {matches} people · {hostels} hostels | {matches} लोग · {hostels} हॉस्टल | draft, needs native review | |
 | `authp.verificationNote` | How the officer was verified (e.g. letter from SHO, ref …) | अधिकारी का सत्यापन कैसे हुआ (जैसे SHO का पत्र, संदर्भ …) | draft, needs native review | |
-| `authp.officerHelp` | The officer first signs in to NivasGo with this mobile and verifies an official email (gov.in or nic.in). Every other admin is emailed when you add an officer. | अधिकारी पहले इसी मोबाइल से NivasGo में साइन इन करके आधिकारिक ईमेल (gov.in या nic.in) सत्यापित करते हैं। अधिकारी जोड़ने पर बाकी सभी एडमिन को ईमेल जाता है। | draft, needs native review | |
+| `authp.officerHelp` | The officer first logs in to NivasGo with this mobile and verifies an official email (gov.in or nic.in). Every other admin is emailed when you add an officer. | अधिकारी पहले इसी मोबाइल से NivasGo में लॉग इन करके आधिकारिक ईमेल (gov.in या nic.in) सत्यापित करते हैं। अधिकारी जोड़ने पर बाकी सभी एडमिन को ईमेल जाता है। | draft, needs native review | |
 | `authp.verifiedBy` | Verified: {note} | सत्यापित: {note} | draft, needs native review | |
 | `app.back` | Back | वापस | draft, needs native review | |
 | `app.saved` | Saved. | सेव हो गया। | draft, needs native review | |
@@ -2240,14 +2314,14 @@ registration, and a Hindi reader gets the English text on those channels.
 | `app.owner.webConsole` | Open the web console | वेब कंसोल खोलें | draft, needs native review | |
 | `app.owner.webConsoleHelp` | Rooms, listing and photos, documents, team, reports and exports | कमरे, लिस्टिंग और फ़ोटो, दस्तावेज़, टीम, रिपोर्ट और एक्सपोर्ट | draft, needs native review | |
 | `app.owner.listingHelp` | Property type, who can stay, electricity, food, visitor hours, transit points. Opens the web console. | प्रॉपर्टी का प्रकार, कौन रह सकता है, बिजली, खाना, मेहमानों का समय, आस-पास के परिवहन स्थल। वेब कंसोल खुलेगा। | draft, needs native review | |
-| `app.cctv.last` | Last check {date}: {working} of {total} cameras working | पिछली जांच {date}: {total} में से {working} कैमरे चालू | draft, needs native review | |
+| `app.cctv.last` | Last check {date}: {working} of {total} cameras working | पिछली जाँच {date}: {total} में से {working} कैमरे चालू | draft, needs native review | |
 | `app.cctv.total` | Cameras installed | लगे हुए कैमरे | draft, needs native review | |
 | `app.cctv.working` | Cameras working | चालू कैमरे | draft, needs native review | |
 | `app.cctv.photo` | Take a photo of the DVR screen | DVR स्क्रीन की फ़ोटो लें | draft, needs native review | |
 | `app.cctv.retake` | Take the photo again | फ़ोटो दोबारा लें | draft, needs native review | |
 | `app.cctv.photoReady` | Photo ready. | फ़ोटो तैयार है। | draft, needs native review | |
-| `app.cctv.save` | Save CCTV check | CCTV जांच सेव करें | draft, needs native review | |
-| `app.cctv.saved` | CCTV check saved. | CCTV जांच सेव हो गई। | draft, needs native review | |
+| `app.cctv.save` | Save CCTV check | CCTV जाँच सेव करें | draft, needs native review | |
+| `app.cctv.saved` | CCTV check saved. | CCTV जाँच सेव हो गई। | draft, needs native review | |
 | `app.queue.title` | Waiting to send | भेजने के इंतज़ार में | draft, needs native review | |
 | `app.queue.help` | These actions were saved on this phone while there was no network. They go out by themselves. | ये कार्रवाइयां नेटवर्क न होने पर इस फ़ोन पर सेव हुईं। ये अपने आप भेज दी जाएंगी। | draft, needs native review | |
 | `app.queue.empty` | Nothing waiting. Everything has been sent. | कुछ इंतज़ार में नहीं है। सब भेज दिया गया है। | draft, needs native review | |
@@ -2299,12 +2373,12 @@ registration, and a Hindi reader gets the English text on those channels.
 | `tp.approved` | Approved | मंज़ूर | draft, needs native review | |
 | `tp.rejected` | Not approved | मंज़ूर नहीं हुए | draft, needs native review | |
 | `tp.revoked` | Access ended early | पहुंच जल्दी खत्म की गई | draft, needs native review | |
-| `tp.expired` | Expired without a decision | बिना फ़ैसले के एक्सपायर | draft, needs native review | |
+| `tp.expired` | Expired without a decision | बिना फ़ैसले के समाप्त | draft, needs native review | |
 | `tp.confidential` | Owner not told (with a reason) | मालिक को नहीं बताया (कारण सहित) | draft, needs native review | |
 | `tp.people` | People whose details were shown | जिनका विवरण दिखाया गया | draft, needs native review | |
 | `tp.hostels` | Hostels concerned | संबंधित हॉस्टल | draft, needs native review | |
 | `tp.exportsResidents` | Resident exports (watermarked) | निवासी एक्सपोर्ट (वॉटरमार्क सहित) | draft, needs native review | |
-| `tp.exportsCompliance` | Compliance exports (no resident data) | अनुपालन एक्सपोर्ट (निवासी डेटा नहीं) | draft, needs native review | |
+| `tp.exportsCompliance` | Compliance exports (no resident data) | नियम-पालन एक्सपोर्ट (निवासी डेटा नहीं) | draft, needs native review | |
 | `tp.authorities` | Authorities that asked | अनुरोध करने वाले प्राधिकरण | draft, needs native review | |
 | `tp.median` | Median hours to approval | मंज़ूरी में औसत (मध्यक) घंटे | draft, needs native review | |
 | `tp.byPurpose` | By purpose: | उद्देश्य के अनुसार: | draft, needs native review | |
@@ -2317,74 +2391,11 @@ registration, and a Hindi reader gets the English text on those channels.
 | `legal.nav.grievance` | Grievance officer | शिकायत अधिकारी | draft, needs native review | |
 | `legal.draft` | Draft under legal review. The final text may change before NivasGo launches. | कानूनी समीक्षा में मसौदा। NivasGo के शुरू होने से पहले अंतिम पाठ बदल सकता है। | draft, needs native review | |
 | `legal.version` | Version {version} · Last updated {date} | संस्करण {version} · अंतिम अपडेट {date} | draft, needs native review | |
-| `legal.contact` | Questions or complaints: write to our Grievance officer (see the Grievance officer page). | सवाल या शिकायत: हमारे शिकायत अधिकारी को लिखें (शिकायत अधिकारी पेज देखें)। | draft, needs native review | |
-| `legal.terms.intro` | These terms apply to everyone who uses NivasGo: people looking for a bed, residents, and property owners and their teams. | ये शर्तें NivasGo इस्तेमाल करने वाले हर व्यक्ति पर लागू होती हैं: बेड खोजने वाले, निवासी, और प्रॉपर्टी मालिक व उनकी टीम। | draft, needs native review | |
-| `legal.privacy.intro` | This policy explains what personal data NivasGo collects, why, who can see it, how long we keep it, and your rights under the Digital Personal Data Protection Act, 2023. | यह नीति बताती है कि NivasGo कौन सा व्यक्तिगत डेटा लेता है, क्यों, उसे कौन देख सकता है, कितने समय रखा जाता है, और डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 के तहत आपके अधिकार क्या हैं। | draft, needs native review | |
-| `legal.refunds.intro` | How booking amounts are refunded, and how rent and deposits are handled. | बुकिंग राशि कैसे लौटाई जाती है, और किराया व डिपॉज़िट कैसे संभाले जाते हैं। | draft, needs native review | |
-| `legal.terms.s1.h` | Who we are | हम कौन हैं | draft, needs native review | |
-| `legal.terms.s1.p` | NivasGo is an online platform that helps people find beds in places to live in Telangana and Andhra Pradesh, and helps owners run them. NivasGo does not own or run any property. Each listing is run by its owner (the operator), who is responsible for the property, its rooms, its rules and its rent. | NivasGo एक ऑनलाइन प्लेटफ़ॉर्म है जो तेलंगाना और आंध्र प्रदेश में रहने की जगहों में बेड खोजने में लोगों की और उन्हें चलाने में मालिकों की मदद करता है। NivasGo किसी प्रॉपर्टी का मालिक नहीं है और न उसे चलाता है। हर लिस्टिंग उसके मालिक (ऑपरेटर) द्वारा चलाई जाती है, जो प्रॉपर्टी, उसके कमरों, नियमों और किराए के लिए ज़िम्मेदार है। | draft, needs native review | |
-| `legal.terms.s2.h` | Your account | आपका खाता | draft, needs native review | |
-| `legal.terms.s2.p` | One account belongs to one mobile number. You must be 18 or older, give true details and keep your login codes and password to yourself. Tell us at once if you think someone else used your account. You can download your data or ask us to delete your account at any time from Account. | एक खाता एक मोबाइल नंबर का होता है। आपकी उम्र 18 साल या ज़्यादा होनी चाहिए, सही विवरण दें और अपने लॉग इन कोड व पासवर्ड को गोपनीय रखें। अगर आपको लगे कि किसी और ने आपका खाता इस्तेमाल किया, तो तुरंत बताएं। आप कभी भी खाता पेज से अपना डेटा डाउनलोड कर सकते हैं या खाता मिटाने को कह सकते हैं। | draft, needs native review | |
-| `legal.terms.s3.h` | Listings and availability | लिस्टिंग और उपलब्धता | draft, needs native review | |
-| `legal.terms.s3.p` | Owners describe their properties and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly. When beds are not confirmed for 7 days, tenants see a warning that availability may be out of date; after 14 days the listing leaves search until the owner confirms again. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the property. | मालिक अपनी प्रॉपर्टी का विवरण देते हैं और कमरे, किराया और फ़ोटो अपडेट रखते हैं। उपलब्ध दिखने वाले बेड मालिक के अपने रिकॉर्ड से आते हैं कि कौन कहां रहता है; मालिक को उन्हें नियमित रूप से पक्का करना होता है। 7 दिन तक पक्का न होने पर किराएदारों को चेतावनी दिखती है कि उपलब्धता पुरानी हो सकती है; 14 दिन बाद मालिक के दोबारा पक्का करने तक लिस्टिंग सर्च से हट जाती है। सत्यापित बैज का मतलब है कि हमारी टीम ने बैज और कारण के साथ दर्ज दस्तावेज़ जांचे हैं; यह प्रॉपर्टी की कोई गारंटी नहीं है। | draft, needs native review | |
-| `legal.terms.s4.h` | Schedule visit and Request to book | विज़िट शेड्यूल करें और बुक करने का अनुरोध करें | draft, needs native review | |
-| `legal.terms.s4.p` | You can schedule a visit or send a request to book. The owner may accept, decline (with a reason) or propose a new time. When an owner accepts a request to book, the bed is held for you until the time shown, and a booking amount is due. The property's address and phone are shared with you only after the owner accepts; your mobile number is shared with the owner only then too. | आप विज़िट शेड्यूल कर सकते हैं या बुक करने का अनुरोध भेज सकते हैं। मालिक स्वीकार कर सकते हैं, (कारण सहित) अस्वीकार कर सकते हैं या नया समय सुझा सकते हैं। जब मालिक बुक करने का अनुरोध स्वीकार करते हैं, तो बेड दिखाए गए समय तक आपके लिए रोका जाता है और बुकिंग राशि देय होती है। प्रॉपर्टी का पता और फ़ोन आपको मालिक के स्वीकार करने के बाद ही बताया जाता है; आपका मोबाइल नंबर भी मालिक को तभी बताया जाता है। | draft, needs native review | |
-| `legal.terms.s5.h` | Payments | भुगतान | draft, needs native review | |
-| `legal.terms.s5.p` | Online payments go through a licensed payment gateway and are settled directly to the owner's account. NivasGo never holds tenants' payments in its own account. The booking amount is adjusted against your first month's rent. Receipts are issued for every payment recorded. Refunds follow the Refunds and cancellations page. | ऑनलाइन भुगतान लाइसेंस प्राप्त पेमेंट गेटवे से होते हैं और सीधे मालिक के खाते में जाते हैं। NivasGo किराएदारों का भुगतान कभी अपने खाते में नहीं रखता। बुकिंग राशि आपके पहले महीने के किराए में समायोजित होती है। दर्ज हर भुगतान की रसीद दी जाती है। रिफंड रिफंड और रद्दीकरण पेज के अनुसार होते हैं। | draft, needs native review | |
-| `legal.terms.s6.h` | Owners' duties | मालिकों के कर्तव्य | draft, needs native review | |
-| `legal.terms.s6.p` | Owners must run their property lawfully: keep the resident register required by the police, get each resident's consent at move-in, record only a masked ID number, keep their compliance documents valid, state the rent and deposit honestly and give a reason for every deposit deduction. Owners are responsible for their wardens and staff on NivasGo. | मालिकों को अपनी प्रॉपर्टी कानूनी तरीके से चलानी होगी: पुलिस के लिए ज़रूरी निवासी रजिस्टर रखें, मूव-इन पर हर निवासी की सहमति लें, केवल मास्क्ड ID नंबर दर्ज करें, अपने अनुपालन दस्तावेज़ मान्य रखें, किराया और डिपॉज़िट ईमानदारी से बताएं और डिपॉज़िट की हर कटौती का कारण दें। मालिक NivasGo पर अपने वार्डन और स्टाफ के लिए ज़िम्मेदार हैं। | draft, needs native review | |
-| `legal.terms.s7.h` | Reviews | रिव्यू | draft, needs native review | |
-| `legal.terms.s7.p` | Only people who actually stayed can review a place. Reviews are checked before they are published; a rejected or removed review always comes with a reason. Owners may reply and report a review but cannot edit or delete it. Do not include phone numbers, emails or other people's personal details. | किसी जगह का रिव्यू केवल वही लोग कर सकते हैं जो वहां सच में रहे हैं। रिव्यू प्रकाशित होने से पहले जांचे जाते हैं; अस्वीकार या हटाए गए रिव्यू के साथ हमेशा कारण होता है। मालिक जवाब दे सकते हैं और रिव्यू की शिकायत कर सकते हैं, पर उसे बदल या मिटा नहीं सकते। फ़ोन नंबर, ईमेल या दूसरों का व्यक्तिगत विवरण न डालें। | draft, needs native review | |
-| `legal.terms.s8.h` | What is not allowed | क्या मना है | draft, needs native review | |
-| `legal.terms.s8.p` | Do not post false listings or reviews, pretend to be someone else, collect other people's data, harass anyone, try to get around payments, or interfere with NivasGo's security. We may suspend a listing or an account that breaks these terms; we always give the reason, and you can ask the Grievance officer to look at it again. | झूठी लिस्टिंग या रिव्यू न डालें, किसी और का रूप न धरें, दूसरों का डेटा न जुटाएं, किसी को परेशान न करें, भुगतान से बचने की कोशिश न करें, और NivasGo की सुरक्षा में दखल न दें। इन शर्तों को तोड़ने वाली लिस्टिंग या खाते को हम रोक सकते हैं; हम हमेशा कारण बताते हैं, और आप शिकायत अधिकारी से उसे दोबारा देखने को कह सकते हैं। | draft, needs native review | |
-| `legal.terms.s9.h` | Our responsibility | हमारी ज़िम्मेदारी | draft, needs native review | |
-| `legal.terms.s9.p` | We work to keep NivasGo accurate and available, but owners provide the listing details and run the properties. To the extent the law allows, NivasGo is not responsible for an owner's acts, for the condition of a property, or for losses that come from information an owner or another user gave. Nothing here limits rights you have under Indian consumer law. | हम NivasGo को सटीक और उपलब्ध रखने की कोशिश करते हैं, पर लिस्टिंग का विवरण मालिक देते हैं और प्रॉपर्टी वही चलाते हैं। कानून जितनी अनुमति देता है, उस हद तक NivasGo मालिक के कामों, प्रॉपर्टी की हालत, या मालिक या किसी अन्य उपयोगकर्ता की दी जानकारी से हुए नुकसान के लिए ज़िम्मेदार नहीं है। यहां कुछ भी भारतीय उपभोक्ता कानून के तहत आपके अधिकारों को सीमित नहीं करता। | draft, needs native review | |
-| `legal.terms.s10.h` | Law and changes | कानून और बदलाव | draft, needs native review | |
-| `legal.terms.s10.p` | These terms are governed by the laws of India, and the courts at Hyderabad have jurisdiction. When we change these terms we show the new version and its date here and ask you to accept it before you continue. | ये शर्तें भारत के कानूनों के अधीन हैं, और हैदराबाद की अदालतों का क्षेत्राधिकार है। जब हम ये शर्तें बदलते हैं, तो नया संस्करण और उसकी तारीख यहां दिखाते हैं और आगे बढ़ने से पहले आपसे स्वीकार करने को कहते हैं। | draft, needs native review | |
-| `legal.privacy.s1.h` | What we collect | हम क्या लेते हैं | draft, needs native review | |
-| `legal.privacy.s1.p` | Your mobile number and name; your email if you add it; for requests to book, the occupation and employer you choose to share. Owners add their residents' details at move-in: name, mobile, address, emergency contact and a masked ID number (never a full Aadhaar number), with the resident's consent, given on their invite link, on a signed paper form or by a code sent to their own phone. We also keep records of payments, requests, reviews and actions taken in NivasGo. | आपका मोबाइल नंबर और नाम; ईमेल, अगर आप जोड़ें; बुक करने के अनुरोध के लिए, आपकी साझा की गई नौकरी और नियोक्ता। मालिक मूव-इन पर अपने निवासियों का विवरण जोड़ते हैं: नाम, मोबाइल, पता, आपातकालीन संपर्क और मास्क्ड ID नंबर (पूरा Aadhaar नंबर कभी नहीं), निवासी की सहमति से, जो उनके इन्वाइट लिंक पर, हस्ताक्षरित कागज़ी फ़ॉर्म पर या उनके अपने फ़ोन पर भेजे कोड से दी जाती है। हम भुगतान, अनुरोध, रिव्यू और NivasGo में की गई कार्रवाइयों के रिकॉर्ड भी रखते हैं। | draft, needs native review | |
-| `legal.privacy.s2.h` | Why we use it | हम इसका इस्तेमाल क्यों करते हैं | draft, needs native review | |
-| `legal.privacy.s2.p` | To run your account and log you in; to show listings and handle visits, requests to book, payments and receipts; to help owners keep the records the law requires; to send you the messages you need (SMS, WhatsApp, email, app alerts); to keep NivasGo safe and prevent fraud. We do not sell your data and we do not use it for advertising. | आपका खाता चलाने और लॉग इन कराने के लिए; लिस्टिंग दिखाने और विज़िट, बुक करने के अनुरोध, भुगतान और रसीदें संभालने के लिए; मालिकों को कानून के लिए ज़रूरी रिकॉर्ड रखने में मदद के लिए; आपको ज़रूरी संदेश (SMS, WhatsApp, ईमेल, ऐप अलर्ट) भेजने के लिए; NivasGo को सुरक्षित रखने और धोखाधड़ी रोकने के लिए। हम आपका डेटा बेचते नहीं और विज्ञापन में इस्तेमाल नहीं करते। | draft, needs native review | |
-| `legal.privacy.s3.h` | Consent | सहमति | draft, needs native review | |
-| `legal.privacy.s3.p` | We process your personal data with your consent, which you give when you create an account or when an owner moves you in, and for the legitimate uses the Digital Personal Data Protection Act, 2023 allows (for example, keeping records the law requires). We record which version of this policy you accepted and when. You can withdraw consent at any time; some records must still be kept by law. | हम आपका व्यक्तिगत डेटा आपकी सहमति से इस्तेमाल करते हैं, जो आप खाता बनाते समय या मालिक द्वारा मूव-इन कराते समय देते हैं, और डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 की अनुमति वाले वैध उपयोगों के लिए (जैसे कानून द्वारा ज़रूरी रिकॉर्ड रखना)। आपने इस नीति का कौन सा संस्करण कब स्वीकार किया, यह हम दर्ज करते हैं। आप कभी भी सहमति वापस ले सकते हैं; कुछ रिकॉर्ड कानून के कारण फिर भी रखने होंगे। | draft, needs native review | |
-| `legal.privacy.s4.h` | Who sees what | कौन क्या देखता है | draft, needs native review | |
-| `legal.privacy.s4.p` | Public pages show only a property's locality, never its address or exact location. An owner sees your name and request; your mobile number only after they accept. A property's staff see residents' first names only. Our team sees personal data only when their work needs it, and every such view is recorded. Police and government officials can see resident details only through an approved, time-limited request with a legal reference, and we publish a monthly count of these requests. | सार्वजनिक पेज केवल प्रॉपर्टी का इलाका दिखाते हैं, कभी पता या सटीक लोकेशन नहीं। मालिक आपका नाम और अनुरोध देखते हैं; आपका मोबाइल नंबर उनके स्वीकार करने के बाद ही। प्रॉपर्टी का स्टाफ निवासियों के केवल पहले नाम देखता है। हमारी टीम व्यक्तिगत डेटा तभी देखती है जब काम के लिए ज़रूरी हो, और ऐसा हर बार देखना दर्ज होता है। पुलिस और सरकारी अधिकारी निवासी विवरण केवल कानूनी संदर्भ वाले मंज़ूर, समय-सीमित अनुरोध से देख सकते हैं, और हम ऐसे अनुरोधों की मासिक गिनती प्रकाशित करते हैं। | draft, needs native review | |
-| `legal.privacy.s5.h` | Service providers | सेवा प्रदाता | draft, needs native review | |
-| `legal.privacy.s5.p` | We use providers who process data on our behalf, under contract: cloud hosting and file storage (Amazon Web Services in India, Cloudflare), SMS, WhatsApp and email delivery, app notifications, maps and payment gateways. They may use the data only to provide their service to us. | हम ऐसे प्रदाताओं का इस्तेमाल करते हैं जो अनुबंध के तहत हमारी ओर से डेटा संभालते हैं: क्लाउड होस्टिंग और फ़ाइल स्टोरेज (भारत में Amazon Web Services, Cloudflare), SMS, WhatsApp और ईमेल डिलीवरी, ऐप नोटिफ़िकेशन, मैप और पेमेंट गेटवे। वे डेटा का इस्तेमाल केवल हमें अपनी सेवा देने के लिए कर सकते हैं। | draft, needs native review | |
-| `legal.privacy.s6.h` | How long we keep it | हम इसे कितने समय रखते हैं | draft, needs native review | |
-| `legal.privacy.s6.p` | Account data is kept while your account is open. ID document images are deleted 90 days after a resident's last move-out. Resident register details are anonymised 3 years after the last move-out, unless police rules require longer. Payment and tax records are kept as the law requires. Backups are kept up to 35 days. | खाते का डेटा खाता खुला रहने तक रखा जाता है। ID दस्तावेज़ की इमेज निवासी के आखिरी मूव-आउट के 90 दिन बाद मिटा दी जाती हैं। निवासी रजिस्टर का विवरण आखिरी मूव-आउट के 3 साल बाद गुमनाम कर दिया जाता है, जब तक पुलिस नियम ज़्यादा समय न मांगें। भुगतान और टैक्स रिकॉर्ड कानून के अनुसार रखे जाते हैं। बैकअप 35 दिन तक रखे जाते हैं। | draft, needs native review | |
-| `legal.privacy.s7.h` | Your rights | आपके अधिकार | draft, needs native review | |
-| `legal.privacy.s7.p` | You can see and download your data, correct it, ask us to delete it, withdraw consent, and nominate someone to act for you. Use Account in the app or on the website, or write to the Grievance officer. If you are not satisfied with our answer, you can complain to the Data Protection Board of India. | आप अपना डेटा देख और डाउनलोड कर सकते हैं, सुधार सकते हैं, मिटाने को कह सकते हैं, सहमति वापस ले सकते हैं, और अपनी ओर से किसी को नामित कर सकते हैं। ऐप या वेबसाइट में खाता इस्तेमाल करें, या शिकायत अधिकारी को लिखें। हमारे जवाब से संतुष्ट न हों तो आप भारतीय डेटा संरक्षण बोर्ड में शिकायत कर सकते हैं। | draft, needs native review | |
-| `legal.privacy.s8.h` | Security and breaches | सुरक्षा और उल्लंघन | draft, needs native review | |
-| `legal.privacy.s8.p` | Data is encrypted in transit and at rest, access is limited by role, and actions on personal data are recorded. If a personal data breach happens, we will inform the Data Protection Board and the people affected as the law requires, and tell you what we are doing about it. | डेटा ट्रांज़िट और स्टोरेज में एन्क्रिप्टेड रहता है, पहुंच भूमिका के अनुसार सीमित है, और व्यक्तिगत डेटा पर की गई कार्रवाइयां दर्ज होती हैं। व्यक्तिगत डेटा का उल्लंघन होने पर हम कानून के अनुसार डेटा संरक्षण बोर्ड और प्रभावित लोगों को बताएंगे, और आपको बताएंगे कि हम क्या कर रहे हैं। | draft, needs native review | |
-| `legal.privacy.s9.h` | Children | बच्चे | draft, needs native review | |
-| `legal.privacy.s9.p` | NivasGo is for people aged 18 or older. We do not knowingly create accounts for children. | NivasGo 18 साल या उससे ज़्यादा उम्र के लोगों के लिए है। हम जानबूझकर बच्चों के खाते नहीं बनाते। | draft, needs native review | |
-| `legal.refunds.s1.h` | Booking amount | बुकिंग राशि | draft, needs native review | |
-| `legal.refunds.s1.p` | The booking amount holds a bed after the owner accepts your request to book. It is paid to the owner through the payment gateway and is adjusted against your first month's rent when you move in. | बुकिंग राशि मालिक के आपका बुक करने का अनुरोध स्वीकार करने के बाद बेड को रोके रखती है। यह पेमेंट गेटवे से मालिक को चुकाई जाती है और मूव-इन पर आपके पहले महीने के किराए में समायोजित होती है। | draft, needs native review | |
-| `legal.refunds.s2.h` | When you get it back in full | पूरा पैसा कब वापस मिलता है | draft, needs native review | |
-| `legal.refunds.s2.p` | If the owner declines or cancels after you paid; if your payment arrives after the hold ended; or if you cancel before moving in. Refunds are started automatically and you are told the reason. | अगर आपके भुगतान के बाद मालिक अस्वीकार या रद्द कर दे; अगर आपका भुगतान रोक खत्म होने के बाद पहुंचे; या आप मूव-इन से पहले रद्द कर दें। रिफंड अपने आप शुरू हो जाते हैं और आपको कारण बताया जाता है। | draft, needs native review | |
-| `legal.refunds.s3.h` | How long it takes | कितना समय लगता है | draft, needs native review | |
-| `legal.refunds.s3.p` | Refunds go back to the same payment method. Banks and the payment gateway usually take {refundDays} to show it in your account. | रिफंड उसी भुगतान माध्यम में वापस जाता है। बैंक और पेमेंट गेटवे को आपके खाते में दिखाने में आमतौर पर {refundDays} लगते हैं। | draft, needs native review | |
-| `legal.refunds.s4.h` | Rent and deposit | किराया और डिपॉज़िट | draft, needs native review | |
-| `legal.refunds.s4.p` | Rent and the security deposit are agreed between you and the owner. NivasGo does not hold deposits. At move-out the owner records the refund and every deduction with its reason, and you can see them in NivasGo. | किराया और सिक्योरिटी डिपॉज़िट आपके और मालिक के बीच तय होते हैं। NivasGo डिपॉज़िट अपने पास नहीं रखता। मूव-आउट पर मालिक रिफंड और हर कटौती कारण सहित दर्ज करते हैं, और आप उन्हें NivasGo में देख सकते हैं। | draft, needs native review | |
-| `legal.refunds.s5.h` | If something is wrong | कुछ गड़बड़ हो तो | draft, needs native review | |
-| `legal.refunds.s5.p` | Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found and what was done. | बुकिंग और विज़िट में बुकिंग पर समस्या बताएं का इस्तेमाल करें, या शिकायत अधिकारी को लिखें। हम जवाब में बताएंगे कि हमने क्या पाया और क्या किया गया। | draft, needs native review | |
-| `legal.grievance.intro` | Under the Information Technology Rules, 2021 and the Digital Personal Data Protection Act, 2023, NivasGo has a Grievance officer for complaints about the platform, your account, content on NivasGo and your personal data. | सूचना प्रौद्योगिकी नियम, 2021 और डिजिटल व्यक्तिगत डेटा संरक्षण अधिनियम, 2023 के तहत NivasGo का एक शिकायत अधिकारी है, जो प्लेटफ़ॉर्म, आपके खाते, NivasGo पर सामग्री और आपके व्यक्तिगत डेटा से जुड़ी शिकायतें देखता है। | draft, needs native review | |
-| `legal.grievance.name` | Name | नाम | draft, needs native review | |
-| `legal.grievance.email` | Email | ईमेल | draft, needs native review | |
-| `legal.grievance.phone` | Phone | फ़ोन | draft, needs native review | |
-| `legal.grievance.address` | Address | पता | draft, needs native review | |
-| `legal.grievance.hours` | Working hours | कार्य समय | draft, needs native review | |
-| `legal.grievance.notSet` | To be announced before launch. | शुरू होने से पहले बताया जाएगा। | draft, needs native review | |
-| `legal.grievance.howTitle` | How to complain | शिकायत कैसे करें | draft, needs native review | |
-| `legal.grievance.how` | Write to the email above with your registered mobile number, what happened, and the listing or booking it is about. Do not send your full Aadhaar number or other ID numbers. | ऊपर दिए ईमेल पर अपना पंजीकृत मोबाइल नंबर, क्या हुआ, और किस लिस्टिंग या बुकिंग के बारे में है, यह लिखकर भेजें। अपना पूरा Aadhaar नंबर या दूसरे ID नंबर न भेजें। | draft, needs native review | |
-| `legal.grievance.timesTitle` | When we answer | हम कब जवाब देते हैं | draft, needs native review | |
-| `legal.grievance.times` | We acknowledge every complaint within 24 hours and resolve it within 15 days. If you are not satisfied, you can escalate a personal data complaint to the Data Protection Board of India. | हम हर शिकायत की प्राप्ति 24 घंटे में मानते हैं और 15 दिनों में निपटाते हैं। संतुष्ट न हों तो व्यक्तिगत डेटा की शिकायत भारतीय डेटा संरक्षण बोर्ड तक ले जा सकते हैं। | draft, needs native review | |
 | `admin.nav.pricing` | Owner pricing | मालिक की कीमतें | draft, needs native review | |
 | `admin.pr.plans` | Plans | प्लान | draft, needs native review | |
 | `admin.pr.categories` | Size categories | आकार श्रेणियां | draft, needs native review | |
 | `admin.pr.rules` | Pricing rules | कीमत नियम | draft, needs native review | |
-| `admin.pr.check` | Price check | कीमत जांच | draft, needs native review | |
+| `admin.pr.check` | Price check | कीमत जाँच | draft, needs native review | |
 | `admin.pr.viewOnly` | You can view pricing. Only a platform admin can change it. | आप कीमतें देख सकते हैं। बदलाव केवल प्लेटफ़ॉर्म एडमिन कर सकता है। | draft, needs native review | |
 | `admin.pr.plansHelp` | List prices before GST. Annual is usually 10 × monthly. Owners keep their price until renewal; a price rise is told 30 days ahead by email and in the app. | GST से पहले की सूची कीमतें। सालाना आमतौर पर मासिक का 10 गुना होता है। मालिक नवीनीकरण तक अपनी कीमत रखते हैं; कीमत बढ़ने की सूचना 30 दिन पहले ईमेल और ऐप में दी जाती है। | draft, needs native review | |
 | `admin.pr.monthly` | Per month (₹) | प्रति माह (₹) | draft, needs native review | |
@@ -2428,9 +2439,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.pr.fromDate` | From {from} | {from} से | draft, needs native review | |
 | `admin.pr.untilDate` | Until {to} | {to} तक | draft, needs native review | |
 | `admin.pr.firstDaysLine` | First {n} days after joining | जुड़ने के बाद पहले {n} दिन | draft, needs native review | |
-| `admin.pr.firstDaysLine.one` | First 1 day after joining | जुड़ने के बाद पहले 1 दिन | draft, needs native review | |
+| `admin.pr.firstDaysLine.one` | First day after joining | जुड़ने के बाद पहले 1 दिन | draft, needs native review | |
 | `admin.pr.firstMonthsLine` | First {n} months after joining | जुड़ने के बाद पहले {n} महीने | draft, needs native review | |
-| `admin.pr.firstMonthsLine.one` | First 1 month after joining | जुड़ने के बाद पहला 1 महीना | draft, needs native review | |
+| `admin.pr.firstMonthsLine.one` | First month after joining | जुड़ने के बाद पहला 1 महीना | draft, needs native review | |
 | `admin.pr.limitLine` | First {n} owners ({used} so far) | पहले {n} मालिक (अब तक {used}) | draft, needs native review | |
 | `admin.pr.promoLine` | Promo code {code} | प्रोमो कोड {code} | draft, needs native review | |
 | `admin.pr.stackableTag` | Stackable | जुड़ने योग्य | draft, needs native review | |
@@ -2470,7 +2481,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.pr.note` | Internal note (owners never see it) | आंतरिक नोट (मालिक कभी नहीं देखते) | draft, needs native review | |
 | `admin.pr.saveDraft` | Save draft | मसौदा सेव करें | draft, needs native review | |
 | `admin.pr.activate` | Activate | चालू करें | draft, needs native review | |
-| `admin.pr.activateHelp` | Active rules can't be changed, only ended. Check What changes first. | चालू नियम बदले नहीं जा सकते, केवल खत्म किए जा सकते हैं। पहले क्या बदलेगा देखें। | draft, needs native review | |
+| `admin.pr.activateHelp` | Active rules can't be changed, only ended. Check What changes first. | चालू नियम बदले नहीं जा सकते, केवल खत्म किए जा सकते हैं। पहले “क्या बदलेगा” देखें। | draft, needs native review | |
 | `admin.pr.end` | End rule | नियम खत्म करें | draft, needs native review | |
 | `admin.pr.endHelp` | Owners who already pay with this rule keep their price until renewal; after that they get 30 days' notice of any rise. | जो मालिक पहले से इस नियम पर भुगतान कर रहे हैं वे नवीनीकरण तक अपनी कीमत रखते हैं; उसके बाद किसी भी बढ़त की 30 दिन की सूचना मिलती है। | draft, needs native review | |
 | `admin.pr.locked` | This rule is {status}: it can't be changed. Make a new rule instead. | यह नियम {status} है: इसे बदला नहीं जा सकता। इसकी जगह नया नियम बनाएं। | draft, needs native review | |
@@ -2485,14 +2496,14 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.pr.nobodyChanges` | No owner's price changes today. | आज किसी मालिक की कीमत नहीं बदलती। | draft, needs native review | |
 | `admin.pr.cycle.monthly` | Monthly | मासिक | draft, needs native review | |
 | `admin.pr.cycle.annual` | Annual | सालाना | draft, needs native review | |
-| `admin.pr.checkWith` | Price check with this rule | इस नियम के साथ कीमत जांच | draft, needs native review | |
+| `admin.pr.checkWith` | Price check with this rule | इस नियम के साथ कीमत जाँच | draft, needs native review | |
 | `admin.pr.back` | All rules | सभी नियम | draft, needs native review | |
 | `admin.pr.checkHelp` | Pick an owner and a plan to see every active rule, whether it applies and why, and the final price with GST. | कोई मालिक और प्लान चुनें और देखें कि कौन से नियम चालू हैं, लागू होते हैं या नहीं और क्यों, और GST सहित अंतिम कीमत। | draft, needs native review | |
 | `admin.pr.owner` | Owner | मालिक | draft, needs native review | |
 | `admin.pr.plan` | Plan | प्लान | draft, needs native review | |
 | `admin.pr.cycle` | Billing | बिलिंग | draft, needs native review | |
 | `admin.pr.on` | On date | तारीख | draft, needs native review | |
-| `admin.pr.run` | Check price | कीमत जांचें | draft, needs native review | |
+| `admin.pr.run` | Check price | कीमत जाँचें | draft, needs native review | |
 | `admin.pr.pickOwner` | Find the owner first. | पहले मालिक खोजें। | draft, needs native review | |
 | `admin.pr.facts` | {name}: {beds} beds · {band}{overridden} · joined {date} | {name}: {beds} बेड · {band}{overridden} · जुड़े {date} | draft, needs native review | |
 | `admin.pr.factsByHand` |  (set by hand) |  (हाथ से तय) | draft, needs native review | |
@@ -2534,7 +2545,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `billing.pending` | Changes to {plan} ({cycle}) on {date}. | {date} को {plan} ({cycle}) में बदलाव। | draft, needs native review | |
 | `billing.keepCurrent` | Keep my current plan | मेरा मौजूदा प्लान रखें | draft, needs native review | |
 | `billing.increase` | Your price changes to {amount} from {date}. Until then you pay what you pay now. | {date} से आपकी कीमत {amount} हो जाएगी। तब तक आप जो अभी देते हैं वही देंगे। | draft, needs native review | |
-| `billing.grace` | Payment due. Pay by {date} to keep {plan}. After that you move to the {fallback} plan. Your listing stays up and your residents' data stays with you. | भुगतान देय। {plan} रखने के लिए {date} तक भुगतान करें। उसके बाद आप {fallback} प्लान पर चले जाएंगे। आपकी लिस्टिंग चालू रहेगी और आपके निवासियों का डेटा आपके पास रहेगा। | draft, needs native review | |
+| `billing.grace` | Payment due. Pay by {date} to keep {plan}. After that you move to the {fallback} plan. Your listing stays up and your residents' data stays with you. | भुगतान बाकी। {plan} रखने के लिए {date} तक भुगतान करें। उसके बाद आप {fallback} प्लान पर चले जाएंगे। आपकी लिस्टिंग चालू रहेगी और आपके निवासियों का डेटा आपके पास रहेगा। | draft, needs native review | |
 | `billing.choose` | Change plan | प्लान बदलें | draft, needs native review | |
 | `billing.chooseHelp` | Moving up starts now and you pay only for the rest of this period. Moving down starts at your next bill. | ऊपर जाना अभी शुरू होता है और आप इस अवधि के बचे हिस्से का ही भुगतान करते हैं। नीचे जाना अगले बिल से शुरू होता है। | draft, needs native review | |
 | `billing.annualSaves` | Annual: pay for 10 months, get 12. | सालाना: 10 महीने का भुगतान करें, 12 पाएं। | draft, needs native review | |
@@ -2546,7 +2557,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `billing.chooseThis` | Choose {plan} | {plan} चुनें | draft, needs native review | |
 | `billing.promo` | Promo code (optional) | प्रोमो कोड (वैकल्पिक) | draft, needs native review | |
 | `billing.payBy` | How you pay | आप कैसे भुगतान करेंगे | draft, needs native review | |
-| `billing.autopay.off` | I'll pay each bill myself | मैं हर बिल खुद चुकाऊंगा | draft, needs native review | |
+| `billing.autopay.off` | I'll pay each bill myself | हर बिल का भुगतान मैं खुद करूँ | draft, needs native review | |
 | `billing.autopay.upi_autopay` | UPI AutoPay | UPI AutoPay | draft, needs native review | |
 | `billing.autopay.card` | Card (charged automatically) | कार्ड (अपने आप कटेगा) | draft, needs native review | |
 | `billing.autopayHelp` | Payments go through our payment gateway. NivasGo never sees your UPI PIN or card number. | भुगतान हमारे पेमेंट गेटवे से होते हैं। NivasGo आपका UPI PIN या कार्ड नंबर कभी नहीं देखता। | draft, needs native review | |
@@ -2569,7 +2580,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `billing.done.autopay` | Saved. | सेव हो गया। | draft, needs native review | |
 | `error.plan_not_found` | That plan isn't offered. | यह प्लान उपलब्ध नहीं है। | draft, needs native review | |
 | `error.promo_invalid` | That promo code doesn't apply to you. | यह प्रोमो कोड आप पर लागू नहीं होता। | draft, needs native review | |
-| `error.billing_invoice_due` | Pay the bill that's due before changing plan. | प्लान बदलने से पहले देय बिल चुकाएं। | draft, needs native review | |
+| `error.billing_invoice_due` | Pay the bill that's due before changing plan. | प्लान बदलने से पहले बाकी बिल चुकाएं। | draft, needs native review | |
 | `error.invoice_not_found` | That invoice wasn't found. | वह इनवॉइस नहीं मिला। | draft, needs native review | |
 | `error.invoice_not_due` | That invoice is already settled. | वह इनवॉइस पहले ही चुकाया जा चुका है। | draft, needs native review | |
 | `error.pricing_rule_not_found` | That rule wasn't found. | वह नियम नहीं मिला। | draft, needs native review | |
@@ -2577,13 +2588,13 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.pricing_rule_not_active` | Only an active rule can be ended. | केवल चालू नियम खत्म किया जा सकता है। | draft, needs native review | |
 | `error.bands_invalid` | Medium must be bigger than Small. | मध्यम, छोटे से बड़ा होना चाहिए। | draft, needs native review | |
 | `error.operator_not_found` | That owner wasn't found. | वह मालिक नहीं मिला। | draft, needs native review | |
-| `billing.voidWhy` | Not paid within the grace period, so this bill was cancelled and you moved to the {plan} plan. | छूट अवधि में भुगतान नहीं हुआ, इसलिए यह बिल रद्द हो गया और आप {plan} प्लान पर चले गए। | draft, needs native review | |
+| `billing.voidWhy` | Not paid within the grace period, so this bill was cancelled and you moved to the {plan} plan. | मोहलत की अवधि में भुगतान नहीं हुआ, इसलिए यह बिल रद्द हो गया और आप {plan} प्लान पर चले गए। | draft, needs native review | |
 | `admin.pr.setup` | setup | सेटअप | draft, needs native review | |
 | `admin.pr.skip.not_all_places_in_area` | Not all of the owner's places are in this area. An area rule applies only when every place is inside it. | मालिक की सभी जगहें इस क्षेत्र में नहीं हैं। क्षेत्र का नियम तभी लागू होता है जब हर जगह उसके भीतर हो। | draft, needs native review | |
 | `admin.pr.checkMode` | Whose price | किसकी कीमत | draft, needs native review | |
 | `admin.pr.modeReal` | Real owner (today) | असली मालिक (आज) | draft, needs native review | |
 | `admin.pr.modeHypothetical` | Hypothetical owner | काल्पनिक मालिक | draft, needs native review | |
-| `admin.pr.hypoHelp` | An owner who doesn't exist yet, with one place. Uses the active rules as on the check date. | अभी मौजूद न होने वाला मालिक, एक जगह के साथ। जांच की तारीख के हिसाब से चालू नियम इस्तेमाल होते हैं। | draft, needs native review | |
+| `admin.pr.hypoHelp` | An owner who doesn't exist yet, with one place. Uses the active rules as on the check date. | ऐसा मालिक जो अभी मौजूद नहीं है, एक जगह के साथ। जाँच की तारीख के हिसाब से चालू नियम इस्तेमाल होते हैं। | draft, needs native review | |
 | `admin.pr.hypoState` | State | राज्य | draft, needs native review | |
 | `admin.pr.hypoCity` | City | शहर | draft, needs native review | |
 | `admin.pr.hypoLocality` | Locality | इलाका | draft, needs native review | |
@@ -2601,8 +2612,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `billing.feature.listing` | Your listing, with photos and badges | आपकी लिस्टिंग, फ़ोटो और बैज के साथ | draft, needs native review | |
 | `billing.feature.requests` | Visits and booking requests | विज़िट और बुकिंग अनुरोध | draft, needs native review | |
 | `billing.feature.bed_map` | Bed map and residents | बेड मैप और निवासी | draft, needs native review | |
-| `billing.feature.rent_reminders` | Pending rent reminders by WhatsApp and SMS | WhatsApp और SMS से बाकी किराए की याद | draft, needs native review | |
-| `billing.feature.compliance` | Police register and compliance papers | पुलिस रजिस्टर और अनुपालन कागज़ात | draft, needs native review | |
+| `billing.feature.rent_reminders` | Pending rent reminders by WhatsApp and SMS | WhatsApp और SMS से बकाया किराए के रिमाइंडर | draft, needs native review | |
+| `billing.feature.compliance` | Police register and compliance papers | पुलिस रजिस्टर और नियम-पालन कागज़ात | draft, needs native review | |
 | `billing.feature.online_rent` | Rent paid online by UPI | UPI से ऑनलाइन किराया | draft, needs native review | |
 | `billing.feature.reports` | Reports and exports | रिपोर्ट और एक्सपोर्ट | draft, needs native review | |
 | `billing.feature.priority_support` | Priority support | प्राथमिकता सहायता | draft, needs native review | |
@@ -2678,7 +2689,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `tasks.empty.today` | Nothing due today. | आज कुछ करना बाकी नहीं। | draft, needs native review | |
 | `tasks.empty.upcoming` | No tasks coming up. | कोई आने वाला काम नहीं। | draft, needs native review | |
 | `tasks.empty.done` | No tasks done yet. | अभी कोई काम पूरा नहीं हुआ। | draft, needs native review | |
-| `tasks.staffNote` | You see the tasks assigned to you. | आपको आपको सौंपे गए काम दिखते हैं। | draft, needs native review | |
+| `tasks.staffNote` | You see the tasks assigned to you. | आपको वही काम दिखते हैं जो आपको सौंपे गए हैं। | draft, needs native review | |
 | `tasks.more` | Show more | और दिखाएं | draft, needs native review | |
 | `tasks.saved.created` | Task added. | काम जोड़ दिया गया। | draft, needs native review | |
 | `tasks.saved.updated` | Task saved. | काम सेव हो गया। | draft, needs native review | |
@@ -2686,14 +2697,14 @@ registration, and a Hindi reader gets the English text on those channels.
 | `tasks.saved.doneNext` | Task marked done. The next one is due {date}. | काम पूरा चिह्नित हो गया। अगला {date} को है। | draft, needs native review | |
 | `tasks.saved.reopened` | Task opened again. It is back in the list. | काम फिर खोल दिया गया। यह सूची में वापस आ गया है। | draft, needs native review | |
 | `tasks.reopen` | Undo Mark done | पूरा हुआ वापस लें | draft, needs native review | |
-| `tasks.summary` | {today} due today · {overdue} overdue | {today} आज करने हैं · {overdue} देर से | draft, needs native review | |
+| `tasks.summary` | {today} due today · {overdue} overdue | {today} आज करने हैं · {overdue} की तारीख निकली | draft, needs native review | |
 | `tasks.title.confirm_beds` | Confirm beds today | आज बेड की पुष्टि करें | draft, needs native review | |
 | `tasks.title.collect_rent` | Collect pending rent | बकाया किराया वसूलें | draft, needs native review | |
 | `tasks.title.electricity_bill` | Pay electricity bill | बिजली का बिल चुकाएं | draft, needs native review | |
 | `tasks.title.water_tank` | Water tank cleaning | पानी की टंकी की सफ़ाई | draft, needs native review | |
-| `tasks.title.fire_extinguisher` | Fire extinguisher check | फ़ायर एक्सटिंग्विशर की जांच | draft, needs native review | |
+| `tasks.title.fire_extinguisher` | Fire extinguisher check | फ़ायर एक्सटिंग्विशर की जाँच | draft, needs native review | |
 | `tasks.title.police_verification` | Police verification for new residents | नए निवासियों का पुलिस सत्यापन | draft, needs native review | |
-| `tasks.title.rent_overdue` | Collect overdue rent | देर से चल रहा किराया वसूलें | draft, needs native review | |
+| `tasks.title.rent_overdue` | Collect overdue rent | पिछला बकाया किराया वसूलें | draft, needs native review | |
 | `tasks.title.hold_expiring` | Held bed: hold ends soon | रोका गया बेड: रोक जल्द खत्म होगी | draft, needs native review | |
 | `tasks.title.licence_expiring` | Renew a licence | लाइसेंस का नवीनीकरण करें | draft, needs native review | |
 | `tasks.title.on_notice` | Plan a Move-out | मूव-आउट की योजना बनाएं | draft, needs native review | |
@@ -2701,8 +2712,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `tasks.reason.rent_overdue` | {count} residents have rent pending for more than 5 days: {amount} in all. | {count} निवासियों का किराया 5 दिन से ज़्यादा से बाकी है: कुल {amount}। | draft, needs native review | |
 | `tasks.reason.rent_overdueOne` | 1 resident has rent pending for more than 5 days: {amount}. | 1 निवासी का किराया 5 दिन से ज़्यादा से बाकी है: {amount}। | draft, needs native review | |
 | `tasks.reason.hold_expiring` | {booking}: room {room}, bed {bed}. The hold ends {time}. | {booking}: कमरा {room}, बेड {bed}। रोक {time} खत्म होगी। | draft, needs native review | |
-| `tasks.reason.licence_expiring` | {document} expires on {date}. | {document} {date} को एक्सपायर होगा। | draft, needs native review | |
-| `tasks.reason.licence_expired` | {document} expired on {date}. | {document} {date} को एक्सपायर हो चुका। | draft, needs native review | |
+| `tasks.reason.licence_expiring` | {document} expires on {date}. | {document} {date} को समाप्त होगा। | draft, needs native review | |
+| `tasks.reason.licence_expired` | {document} expired on {date}. | {document} {date} को समाप्त हो चुका। | draft, needs native review | |
 | `tasks.reason.on_notice` | {stay}: room {room}, bed {bed}. Move-out on {date}. | {stay}: कमरा {room}, बेड {bed}। मूव-आउट {date} को। | draft, needs native review | |
 | `tasks.reason.police_pending` | {count} residents are not police-verified yet. | {count} निवासियों का पुलिस सत्यापन अभी नहीं हुआ। | draft, needs native review | |
 | `tasks.reason.police_pendingOne` | 1 resident is not police-verified yet. | 1 निवासी का पुलिस सत्यापन अभी नहीं हुआ। | draft, needs native review | |
@@ -2769,7 +2780,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `book.more` | Show older entries | पुरानी प्रविष्टियां दिखाएं | draft, needs native review | |
 | `book.in` | In | आया | draft, needs native review | |
 | `book.out` | Out | गया | draft, needs native review | |
-| `book.balanceAfter` | {account} after: {amount} | बाद में {account}: {amount} | draft, needs native review | |
+| `book.balanceAfter` | {account} after: {amount} | इसके बाद {account}: {amount} | draft, needs native review | |
 | `book.fromLedger` | From the rent ledger | किराया खाता-बही से | draft, needs native review | |
 | `book.notInProfit` | Not in profit | मुनाफ़े में नहीं | draft, needs native review | |
 | `book.hasReceipt` | Receipt photo | रसीद की फ़ोटो | draft, needs native review | |
@@ -2990,16 +3001,16 @@ registration, and a Hindi reader gets the English text on those channels.
 | `claims.waiting` | {count} waiting for you | {count} आपकी प्रतीक्षा में | draft, needs native review | |
 | `claims.status.submitted` | Waiting for approval | मंज़ूरी की प्रतीक्षा में | draft, needs native review | |
 | `claims.status.approved` | Approved | मंज़ूर | draft, needs native review | |
-| `claims.status.rejected` | Rejected | अस्वीकार | draft, needs native review | |
+| `claims.status.rejected` | Rejected | अस्वीकृत | draft, needs native review | |
 | `claims.by` | By {name} · {date} | {name} · {date} | draft, needs native review | |
 | `claims.approve` | Approve | मंज़ूर करें | draft, needs native review | |
 | `claims.paidBack` | Paid back by | किसने लौटाया | draft, needs native review | |
 | `claims.reject` | Reject | अस्वीकार करें | draft, needs native review | |
 | `claims.rejectReason` | Why reject it? (at least 5 characters; they will see this) | क्यों अस्वीकार करना है? (कम से कम 5 अक्षर; वे इसे देखेंगे) | draft, needs native review | |
 | `claims.approvedAs` | In the book as {ref} | बही में {ref} के रूप में | draft, needs native review | |
-| `claims.rejectedWhy` | Rejected: {reason} | अस्वीकार: {reason} | draft, needs native review | |
+| `claims.rejectedWhy` | Rejected: {reason} | अस्वीकृत: {reason} | draft, needs native review | |
 | `claims.approved` | Approved. It is in the book as {ref}. | मंज़ूर हो गया। यह बही में {ref} के रूप में है। | draft, needs native review | |
-| `claims.rejectedDone` | Rejected. They will see your reason. | अस्वीकार हो गया। उन्हें आपका कारण दिखेगा। | draft, needs native review | |
+| `claims.rejectedDone` | Rejected. They will see your reason. | अस्वीकार कर दिया गया। उन्हें आपका कारण दिखेगा। | draft, needs native review | |
 | `claims.viewReceipt` | View receipt photo | रसीद की फ़ोटो देखें | draft, needs native review | |
 | `claims.hideReceipt` | Hide receipt photo | रसीद की फ़ोटो छिपाएं | draft, needs native review | |
 | `claims.receiptAlt` | Receipt photo for {ref} | {ref} की रसीद की फ़ोटो | draft, needs native review | |
@@ -3083,7 +3094,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `cp.close` | Close | बंद करें | draft, needs native review | |
 | `cp.updated` | Complaint updated. | शिकायत अपडेट हो गई। | draft, needs native review | |
 | `cp.viewPhoto` | View photo | फ़ोटो देखें | draft, needs native review | |
-| `cp.staffNote` | You see the complaints assigned to you. | आपको आपको सौंपी गई शिकायतें दिखती हैं। | draft, needs native review | |
+| `cp.staffNote` | You see the complaints assigned to you. | आपको वही शिकायतें दिखती हैं जो आपको सौंपी गई हैं। | draft, needs native review | |
 | `cp.raised` | Raised {date} | {date} को दर्ज | draft, needs native review | |
 | `cp.dash.title` | Open complaints | खुली शिकायतें | draft, needs native review | |
 | `cp.dash.none` | No open complaints. | कोई खुली शिकायत नहीं। | draft, needs native review | |
@@ -3115,13 +3126,13 @@ registration, and a Hindi reader gets the English text on those channels.
 | `money.soFar` | So far this month | इस महीने अब तक | draft, needs native review | |
 | `money.profitSoFar` | Profit so far this month | इस महीने अब तक का मुनाफ़ा | draft, needs native review | |
 | `money.loss` | Loss {amount} | घाटा {amount} | draft, needs native review | |
-| `money.spentMore` | Spent more than received so far | अब तक मिले से ज़्यादा खर्च हुआ | draft, needs native review | |
+| `money.spentMore` | Spent more than received so far | अब तक आमदनी से ज़्यादा खर्च हुआ | draft, needs native review | |
 | `money.why.salaries` | salaries were paid on {date} | वेतन {date} को चुकाए गए | draft, needs native review | |
 | `money.why.pendingRent` | {amount} rent still to collect | {amount} किराया अभी वसूलना बाकी | draft, needs native review | |
 | `oc.res.remind` | Remind | याद दिलाएं | draft, needs native review | |
 | `remind.text` | Hello {name}, this is a reminder from {property}. Your pending rent up to {month} is {amount}. Please pay when you can. Thank you. | नमस्ते {name}, यह {property} की ओर से याद दिलाने का संदेश है। {month} तक आपका बकाया किराया {amount} है। कृपया सुविधा से चुका दें। धन्यवाद। | draft, needs native review | |
 | `remind.textLink` | Hello {name}, this is a reminder from {property}. Your pending rent up to {month} is {amount}. You can pay online here: {link}<br>Thank you. | नमस्ते {name}, यह {property} की ओर से याद दिलाने का संदेश है। {month} तक आपका बकाया किराया {amount} है। आप यहां ऑनलाइन चुका सकते हैं: {link}<br>धन्यवाद। | draft, needs native review | |
-| `book.spentMore` | Spent more than received | मिले से ज़्यादा खर्च हुआ | draft, needs native review | |
+| `book.spentMore` | Spent more than received | आमदनी से ज़्यादा खर्च हुआ | draft, needs native review | |
 | `app.owner.opensWeb` | Opens the web console. | वेब कंसोल खुलेगा। | draft, needs native review | |
 | `oc.nav.more` | More | और | draft, needs native review | |
 | `oc.group.daily` | Daily | रोज़ के काम | draft, needs native review | |
@@ -3148,8 +3159,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `uo.purpose.rent` | Rent | किराया | draft, needs native review | |
 | `uo.purpose.booking_amount` | Booking amount | बुकिंग राशि | draft, needs native review | |
 | `uo.purpose.deposit` | Deposit | डिपॉज़िट | draft, needs native review | |
-| `uo.nyn.title` | {name} says {what} {amount} is paid | {name} का कहना है कि {what} के लिए {amount} की राशि चुका दी | draft, needs native review | |
-| `uo.nyn.check` | Check and confirm. | जांचें और पुष्टि करें। | draft, needs native review | |
+| `uo.nyn.title` | {name} says {what} {amount} is paid | {name} का कहना है कि उन्होंने {what} के {amount} चुका दिए हैं | draft, needs native review | |
+| `uo.nyn.check` | Check and confirm. | जाँचें और पुष्टि करें। | draft, needs native review | |
 | `uo.received` | Received | मिल गया | draft, needs native review | |
 | `uo.notReceived` | Not received | नहीं मिला | draft, needs native review | |
 | `uo.says` | says paid {when} | भुगतान करने वाले का कहना है कि {when} को चुका दी | draft, needs native review | |
@@ -3165,7 +3176,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `uo.all` | All payments by UPI | UPI से सभी भुगतान | draft, needs native review | |
 | `uo.more` | Show more | और दिखाएं | draft, needs native review | |
 | `uo.done.received` | Payment {ref} confirmed | भुगतान {ref} की पुष्टि हो गई | draft, needs native review | |
-| `uo.done.late` | {ref} received, but the bed hold had ended, so the booking isn't confirmed. Accept it again or record a refund under Received, no booking held. | {ref} मिल गया, पर बेड की रोक खत्म हो चुकी थी, इसलिए बुकिंग पक्की नहीं हुई। इसे फिर स्वीकार करें या मिला, कोई बुकिंग रोकी नहीं में रिफंड दर्ज करें। | draft, needs native review | |
+| `uo.done.late` | {ref} received, but the bed hold had ended, so the booking isn't confirmed. Accept it again or record a refund under Received, no booking held. | {ref} मिल गया, पर बेड की रोक खत्म हो चुकी थी, इसलिए बुकिंग पक्की नहीं हुई। इसे फिर स्वीकार करें या “मिला, कोई बुकिंग रोकी नहीं” में रिफंड दर्ज करें। | draft, needs native review | |
 | `uo.done.notReceived` | {name} was told it did not arrive | {name} को बता दिया गया कि भुगतान नहीं पहुंचा | draft, needs native review | |
 | `uo.nr.title` | Payment not received | भुगतान नहीं मिला | draft, needs native review | |
 | `uo.nr.ask` | Why? {name} will see this. | क्यों? {name} इसे देखेंगे। | draft, needs native review | |
@@ -3199,8 +3210,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `uo.refund.save` | Record refund | रिफंड दर्ज करें | draft, needs native review | |
 | `uo.refund.done` | Refund {ref} recorded | रिफंड {ref} दर्ज हो गया | draft, needs native review | |
 | `uo.refund.pick` | Pick a reason or write your own | कारण चुनें या अपना लिखें | draft, needs native review | |
-| `uo.refund.why.booking_cancelled` | The booking was cancelled, so the booking amount is sent back to your UPI app | बुकिंग रद्द हो गई, इसलिए बुकिंग राशि आपके UPI ऐप से लौटाई जाती है | draft, needs native review | |
-| `uo.refund.why.no_bed_held` | No bed was held for this payment, so it is sent back to your UPI app | इस भुगतान के लिए कोई बेड नहीं रोका गया, इसलिए इसे आपके UPI ऐप से लौटाया जाता है | draft, needs native review | |
+| `uo.refund.why.booking_cancelled` | The booking was cancelled, so the booking amount is sent back to you by UPI | बुकिंग रद्द हो गई, इसलिए बुकिंग राशि आपको UPI से लौटाई जाती है | draft, needs native review | |
+| `uo.refund.why.no_bed_held` | No bed was held for this payment, so it is sent back to you by UPI | इस भुगतान के लिए कोई बेड नहीं रोका गया, इसलिए यह आपको UPI से लौटाया जाता है | draft, needs native review | |
 | `uo.due.title` | Refund due: {amount} to {name} | रिफंड देय: {name} को {amount} | draft, needs native review | |
 | `uo.due.today` | Due from today | आज से देय | draft, needs native review | |
 | `uo.due.oneDay` | Due for 1 day | 1 दिन से देय | draft, needs native review | |
@@ -3211,8 +3222,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `uo.ps.upiCard` | Your UPI ID | आपका UPI ID | draft, needs native review | |
 | `uo.ps.forAll` | Used for all your properties. | आपकी सभी प्रॉपर्टी के लिए इस्तेमाल होता है। | draft, needs native review | |
 | `uo.ps.forProperty` | Used only for {property}. | केवल {property} के लिए इस्तेमाल होता है। | draft, needs native review | |
-| `uo.ps.checkedOn` | Checked by NivasGo, {date} | NivasGo ने जांचा, {date} | draft, needs native review | |
-| `uo.ps.waiting` | Waiting for NivasGo to check | NivasGo की जांच का इंतज़ार | draft, needs native review | |
+| `uo.ps.checkedOn` | Checked by NivasGo, {date} | NivasGo ने जाँचा, {date} | draft, needs native review | |
+| `uo.ps.waiting` | Waiting for NivasGo to check | NivasGo की जाँच का इंतज़ार | draft, needs native review | |
 | `uo.ps.waitingFor` | {id} · {name} | {id} · {name} | draft, needs native review | |
 | `uo.ps.waitingKeep` | People keep paying your current UPI ID until then. | तब तक लोग आपके मौजूदा UPI ID पर भुगतान करते रहेंगे। | draft, needs native review | |
 | `uo.ps.waitingNone` | Until then, people can't pay you by UPI in the app. | तब तक लोग ऐप में UPI से आपको भुगतान नहीं कर सकते। | draft, needs native review | |
@@ -3244,13 +3255,13 @@ registration, and a Hindi reader gets the English text on those channels.
 | `uo.ps.rentDayHelp` | NivasGo adds the rent on this day and tells the resident by SMS or WhatsApp. A change applies to residents who move in from now on. | NivasGo इस दिन किराया जोड़ता है और निवासी को SMS या WhatsApp से बताता है। बदलाव उन निवासियों पर लागू होता है जो अब से मूव-इन करेंगे। | draft, needs native review | |
 | `uo.ps.rentDayHelp.email` | NivasGo adds the rent on this day and tells the resident by email and in the app. A change applies to residents who move in from now on. | NivasGo इस दिन किराया जोड़ता है और निवासी को ईमेल और ऐप में बताता है। बदलाव उन निवासियों पर लागू होता है जो अब से मूव-इन करेंगे। | draft, needs native review | |
 | `uo.ps.hours` | {n} hours | {n} घंटे | draft, needs native review | |
-| `uo.ps.hours.one` | 1 hour | 1 घंटे | draft, needs native review | |
+| `uo.ps.hours.one` | 1 hour | 1 घंटा | draft, needs native review | |
 | `uo.ps.saved` | Saved | सेव हो गया | draft, needs native review | |
 | `uo.ps.progress` | {moveIns} of 3 move-ins · {days} of 60 days | 3 में से {moveIns} मूव-इन · 60 में से {days} दिन | draft, needs native review | |
 | `uo.reason.off_by_owner` | Turned off by you | आपने बंद किया | draft, needs native review | |
 | `uo.reason.upi_not_set_up` | Add a UPI ID first | पहले UPI ID जोड़ें | draft, needs native review | |
-| `uo.reason.upi_waiting_check` | Waiting for NivasGo to check your UPI ID | NivasGo की आपके UPI ID की जांच का इंतज़ार | draft, needs native review | |
-| `uo.reason.upi_new_owner` | Starts after 3 move-ins or 60 days since NivasGo first checked your UPI ID | 3 मूव-इन या NivasGo की पहली UPI ID जांच के 60 दिन बाद शुरू होगा | draft, needs native review | |
+| `uo.reason.upi_waiting_check` | Waiting for NivasGo to check your UPI ID | NivasGo की आपके UPI ID की जाँच का इंतज़ार | draft, needs native review | |
+| `uo.reason.upi_new_owner` | Starts after 3 move-ins or 60 days since NivasGo first checked your UPI ID | 3 मूव-इन या NivasGo की पहली UPI ID जाँच के 60 दिन बाद शुरू होगा | draft, needs native review | |
 | `uo.reason.online_paused` | Paused by NivasGo | NivasGo ने रोका | draft, needs native review | |
 | `uo.reason.online_stopped` | Stopped by NivasGo for this area or account | NivasGo ने इस क्षेत्र या खाते के लिए बंद किया | draft, needs native review | |
 | `uo.reason.upi_refund_overdue` | Paused until NivasGo support clears a refund that was due for 7 days | तब तक रुका है जब तक NivasGo सहायता 7 दिन से बाकी रिफंड निपटा न दे | draft, needs native review | |
@@ -3263,15 +3274,15 @@ registration, and a Hindi reader gets the English text on those channels.
 | `uo.add.step` | Step {n} of 3 | चरण {n} / 3 | draft, needs native review | |
 | `uo.add.s1` | UPI ID | UPI ID | draft, needs native review | |
 | `uo.add.s2` | Code | कोड | draft, needs native review | |
-| `uo.add.s3` | NivasGo check | NivasGo जांच | draft, needs native review | |
+| `uo.add.s3` | NivasGo check | NivasGo जाँच | draft, needs native review | |
 | `uo.add.id` | UPI ID | UPI ID | draft, needs native review | |
 | `uo.add.name` | UPI name | UPI नाम | draft, needs native review | |
 | `uo.add.nameHelp` | The name your UPI app shows when someone pays you. People paying you see it before they pay. | आपका UPI ऐप भुगतान के समय जो नाम दिखाता है। भुगतान करने वाले इसे भुगतान से पहले देखते हैं। | draft, needs native review | |
 | `uo.add.next` | Next, we ask you to confirm it's you with a 6-digit code sent to your mobile. | आगे, हम आपके मोबाइल पर भेजे 6 अंक के कोड से पुष्टि कराएंगे कि यह आप हैं। | draft, needs native review | |
 | `uo.add.continue` | Continue | आगे बढ़ें | draft, needs native review | |
 | `uo.add.cancel` | Cancel | रद्द करें | draft, needs native review | |
-| `uo.add.waitTitle` | Waiting for NivasGo to check | NivasGo की जांच का इंतज़ार | draft, needs native review | |
-| `uo.add.waitText` | We check that {name} matches your KYC documents, and tell you when it is done. | हम जांचते हैं कि {name} आपके KYC दस्तावेज़ों से मेल खाता है, और पूरा होने पर आपको बताते हैं। | draft, needs native review | |
+| `uo.add.waitTitle` | Waiting for NivasGo to check | NivasGo की जाँच का इंतज़ार | draft, needs native review | |
+| `uo.add.waitText` | We check that {name} matches your KYC documents, and tell you when it is done. | हम जाँचते हैं कि {name} आपके KYC दस्तावेज़ों से मेल खाता है, और पूरा होने पर आपको बताते हैं। | draft, needs native review | |
 | `uo.add.allProperties` | All properties | सभी प्रॉपर्टी | draft, needs native review | |
 | `uo.add.for` | For | किसके लिए | draft, needs native review | |
 | `admin.upi.stateOn` | allowed | अनुमति है | draft, needs native review | |
@@ -3285,13 +3296,13 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.upi.name` | UPI name | UPI नाम | draft, needs native review | |
 | `admin.upi.legal` | Legal name | कानूनी नाम | draft, needs native review | |
 | `admin.upi.owners` | Owners | मालिक | draft, needs native review | |
-| `admin.upi.replaces` | Replaces the checked UPI name: {name} | जांचे गए UPI नाम की जगह लेता है: {name} | draft, needs native review | |
+| `admin.upi.replaces` | Replaces the checked UPI name: {name} | जाँचे गए UPI नाम की जगह लेता है: {name} | draft, needs native review | |
 | `admin.upi.docs` | Verified documents | सत्यापित दस्तावेज़ | draft, needs native review | |
 | `admin.upi.noDocs` | No verified documents yet | अभी कोई सत्यापित दस्तावेज़ नहीं | draft, needs native review | |
 | `admin.upi.matches` | Matches | मेल खाता है | draft, needs native review | |
 | `admin.upi.noMatch` | Doesn't match | मेल नहीं खाता | draft, needs native review | |
 | `admin.upi.early` | Booking amounts by UPI | UPI से बुकिंग राशि | draft, needs native review | |
-| `admin.upi.earlyHelp` | A new owner can take booking amounts by UPI after 3 move-ins or 60 days since their first UPI ID check. Allow it earlier here. | नया मालिक 3 मूव-इन या पहली UPI ID जांच के 60 दिन बाद UPI से बुकिंग राशि ले सकता है। इसे यहां पहले अनुमति दें। | draft, needs native review | |
+| `admin.upi.earlyHelp` | A new owner can take booking amounts by UPI after 3 move-ins or 60 days since their first UPI ID check. Allow it earlier here. | नया मालिक 3 मूव-इन या पहली UPI ID जाँच के 60 दिन बाद UPI से बुकिंग राशि ले सकता है। इसे यहां पहले अनुमति दें। | draft, needs native review | |
 | `admin.upi.reason` | Reason (kept in the audit log) | कारण (ऑडिट लॉग में रखा जाता है) | draft, needs native review | |
 | `admin.upi.allow` | Allow now | अभी अनुमति दें | draft, needs native review | |
 | `admin.upi.undo` | Back to the track-record rule | ट्रैक-रिकॉर्ड नियम पर वापस | draft, needs native review | |
@@ -3311,9 +3322,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.op.pendHow` | It takes effect when the owner confirms with a code to their mobile, or a second admin approves. Until then the current account stays active. | यह तब लागू होता है जब मालिक मोबाइल पर आए कोड से पुष्टि करे, या दूसरा एडमिन मंज़ूर करे। तब तक मौजूदा खाता चालू रहता है। | draft, needs native review | |
 | `admin.op.approve` | Approve change | बदलाव मंज़ूर करें | draft, needs native review | |
 | `admin.op.cancelChange` | Cancel change | बदलाव रद्द करें | draft, needs native review | |
-| `admin.op.approveHelp` | Only an admin other than {who} can approve. Approving, cancelling and the owner's confirmation are audit-logged. | केवल {who} के अलावा कोई एडमिन मंज़ूर कर सकता है। मंज़ूरी, रद्द करना और मालिक की पुष्टि ऑडिट लॉग में दर्ज होती हैं। | draft, needs native review | |
+| `admin.op.approveHelp` | Only an admin other than {who} can approve. Approving, cancelling and the owner's confirmation are audit-logged. | {who} के अलावा कोई दूसरा एडमिन ही मंज़ूर कर सकता है। मंज़ूरी, रद्द करना और मालिक की पुष्टि ऑडिट लॉग में दर्ज होती हैं। | draft, needs native review | |
 | `admin.op.anAdmin` | another admin | कोई दूसरा एडमिन | draft, needs native review | |
-| `admin.op.track` | {moveIns} of 3 move-ins · {days} of 60 days since the UPI ID was checked | UPI ID जांचे जाने के बाद 3 में से {moveIns} मूव-इन · 60 में से {days} दिन | draft, needs native review | |
+| `admin.op.track` | {moveIns} of 3 move-ins · {days} of 60 days since the UPI ID was checked | UPI ID जाँचे जाने के बाद 3 में से {moveIns} मूव-इन · 60 में से {days} दिन | draft, needs native review | |
 | `admin.ctl.title` | Online payment controls | ऑनलाइन भुगतान नियंत्रण | draft, needs native review | |
 | `admin.ctl.intro` | Most specific rule wins. Owners see the reason when online payment is paused. | सबसे खास नियम लागू होता है। ऑनलाइन भुगतान रुकने पर मालिक कारण देखते हैं। | draft, needs native review | |
 | `admin.ctl.active` | Active rules | चालू नियम | draft, needs native review | |
@@ -3346,8 +3357,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `uo.ps.pausedByNivasGo` | Paused by NivasGo | NivasGo ने रोका | draft, needs native review | |
 | `admin.ctl.save` | Add rule | नियम जोड़ें | draft, needs native review | |
 | `admin.ctl.check` | What applies | क्या लागू होता है | draft, needs native review | |
-| `admin.ctl.checkQ` | Check an operator and a payment type | कोई ऑपरेटर और भुगतान का प्रकार जांचें | draft, needs native review | |
-| `admin.ctl.checkGo` | Check | जांचें | draft, needs native review | |
+| `admin.ctl.checkQ` | Check an operator and a payment type | कोई ऑपरेटर और भुगतान का प्रकार जाँचें | draft, needs native review | |
+| `admin.ctl.checkGo` | Check | जाँचें | draft, needs native review | |
 | `admin.ctl.pick` | Pick an operator | कोई ऑपरेटर चुनें | draft, needs native review | |
 | `admin.ctl.paused` | Online payment is switched off for everyone (payments.online), whatever the rules say. | नियम कुछ भी हों, सबके लिए ऑनलाइन भुगतान बंद है (payments.online)। | draft, needs native review | |
 | `admin.ctl.resStopped` | Online payment is stopped for {op}, {type}. Rule: {where}, {rtype}. Reason: {reason}. | {op}, {type} के लिए ऑनलाइन भुगतान रोका गया है। नियम: {where}, {rtype}। कारण: {reason}। | draft, needs native review | |
@@ -3369,8 +3380,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.bk.refund.status` | Refund | रिफंड | draft, needs native review | |
 | `admin.bk.refund.bySupport` | Refund {ref} recorded by NivasGo support | रिफंड {ref} NivasGo सहायता ने दर्ज किया | draft, needs native review | |
 | `admin.bk.refund.clearTitle` | Clear {ref} | {ref} निपटाएं | draft, needs native review | |
-| `admin.bk.refund.clearText` | Clear it after you have checked with the owner and the tenant that the booking amount went back. | मालिक और किराएदार से जांचने के बाद निपटाएं कि बुकिंग राशि लौट गई। | draft, needs native review | |
-| `admin.bk.refund.clearRecords` | Clear it after you have checked with the owner and the tenant that the booking amount went back. The owner never recorded this refund, so clearing records it (RF-, recorded by NivasGo support) and tells the tenant. | मालिक और किराएदार से जांचने के बाद निपटाएं कि बुकिंग राशि लौट गई। मालिक ने यह रिफंड दर्ज नहीं किया था, इसलिए निपटाने पर यह दर्ज होता है (RF-, NivasGo सहायता द्वारा दर्ज) और किराएदार को बताया जाता है। | draft, needs native review | |
+| `admin.bk.refund.clearText` | Clear it after you have checked with the owner and the tenant that the booking amount went back. | मालिक और किरायेदार से जाँचने के बाद निपटाएं कि बुकिंग राशि लौट गई। | draft, needs native review | |
+| `admin.bk.refund.clearRecords` | Clear it after you have checked with the owner and the tenant that the booking amount went back. The owner never recorded this refund, so clearing records it (RF-, recorded by NivasGo support) and tells the tenant. | मालिक और किरायेदार से जाँचने के बाद निपटाएं कि बुकिंग राशि लौट गई। मालिक ने यह रिफंड दर्ज नहीं किया था, इसलिए निपटाने पर यह दर्ज होता है (RF-, NivasGo सहायता द्वारा दर्ज) और किरायेदार को बताया जाता है। | draft, needs native review | |
 | `uo.ps.change.title` | NivasGo asked to change your online payment account | NivasGo ने आपका ऑनलाइन भुगतान खाता बदलने को कहा | draft, needs native review | |
 | `uo.ps.change.text` | New bank account {bank}, asked on {date}. Payments keep going to your current account until you confirm. | नया बैंक खाता {bank}, {date} को अनुरोध किया गया। जब तक आप मोबाइल पर आए कोड से पुष्टि नहीं करते, भुगतान आपके मौजूदा खाते में जाते रहेंगे। | draft, needs native review | |
 | `uo.ps.change.notYou` | Didn't expect this? Don't confirm, and call NivasGo support. | यह उम्मीद नहीं थी? पुष्टि न करें, और NivasGo सहायता को कॉल करें। | draft, needs native review | |
@@ -3447,7 +3458,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `pe.warn.dark` | This photo is dark, so the room may be hard to see. Try Auto-fix or raise Brightness. | यह फ़ोटो अंधेरी है, इसलिए कमरा मुश्किल से दिख सकता है। ऑटो-फ़िक्स आज़माएं या चमक बढ़ाएं। | draft, needs native review | |
 | `pe.warn.blurry` | This photo looks blurry. Hold the phone steady, or retake it in good light. | यह फ़ोटो धुंधली लगती है। फ़ोन स्थिर रखें, या अच्छी रोशनी में दोबारा लें। | draft, needs native review | |
 | `pe.warn.note` | You can still save this photo. | आप यह फ़ोटो फिर भी सेव कर सकते हैं। | draft, needs native review | |
-| `pe.warn.badge` | Check | जांचें | draft, needs native review | |
+| `pe.warn.badge` | Check | जाँचें | draft, needs native review | |
 | `pe.save.one` | Save photo | फ़ोटो सेव करें | draft, needs native review | |
 | `pe.save.all` | Save all ({n}) | सभी सेव करें ({n}) | draft, needs native review | |
 | `pe.saving` | Saving… | सेव हो रहा है… | draft, needs native review | |
@@ -3459,24 +3470,24 @@ registration, and a Hindi reader gets the English text on those channels.
 | `pe.notEditable.later` | This photo can't be edited yet. Please try again in a little while. | यह फ़ोटो अभी एडिट नहीं हो सकती। कृपया थोड़ी देर बाद फिर कोशिश करें। | draft, needs native review | |
 | `pe.waiting` | Waiting for review. The current photo stays live until the new one is approved. | समीक्षा की प्रतीक्षा में। नई फ़ोटो मंज़ूर होने तक मौजूदा फ़ोटो चालू रहती है। | draft, needs native review | |
 | `pe.reEditRejected` | The new version was not approved: {reason}. The current photo stays live. | नया संस्करण मंज़ूर नहीं हुआ: {reason}। मौजूदा फ़ोटो चालू रहती है। | draft, needs native review | |
-| `pe.fit.title` | We fitted your photos to the new shape. Check the crops. | हमने आपकी फ़ोटो को नए आकार में बिठाया है। कट देखें। | draft, needs native review | |
+| `pe.fit.title` | We fitted your photos to the new shape. Check the crops. | हमने आपकी फ़ोटो को नए आकार में बिठाया है। क्रॉप जाँचें। | draft, needs native review | |
 | `pe.fit.why` | Search now shows every photo in 4:3. We chose the best part of each tall photo. | सर्च अब हर फ़ोटो 4:3 में दिखाता है। हमने हर लंबी फ़ोटो का सबसे अच्छा हिस्सा चुना है। | draft, needs native review | |
-| `pe.fit.cta` | Check crops | कट देखें | draft, needs native review | |
-| `pe.check.title` | Check crops | कट देखें | draft, needs native review | |
-| `pe.check.help` | {n} photos were cut to 4:3. Tap Looks good, or Adjust to move the crop. | {n} फ़ोटो 4:3 में काटी गईं। ठीक है दबाएं, या कट खिसकाने के लिए सुधारें। | draft, needs native review | |
-| `pe.check.progress` | {done} of {n} checked | {n} में से {done} जांची गईं | draft, needs native review | |
+| `pe.fit.cta` | Check crops | क्रॉप जाँचें | draft, needs native review | |
+| `pe.check.title` | Check crops | क्रॉप जाँचें | draft, needs native review | |
+| `pe.check.help` | {n} photos were cut to 4:3. Tap Looks good, or Adjust to move the crop. | {n} फ़ोटो 4:3 में काटी गईं। ठीक है दबाएं, या क्रॉप खिसकाने के लिए सुधारें। | draft, needs native review | |
+| `pe.check.progress` | {done} of {n} checked | {n} में से {done} जाँची गईं | draft, needs native review | |
 | `pe.check.good` | Looks good | ठीक है | draft, needs native review | |
 | `pe.check.adjust` | Adjust | सुधारें | draft, needs native review | |
-| `pe.check.done` | Checked | जांची गई | draft, needs native review | |
+| `pe.check.done` | Checked | जाँची गई | draft, needs native review | |
 | `pe.check.back` | Back to Listing & photos | लिस्टिंग और फ़ोटो पर वापस | draft, needs native review | |
-| `pe.check.empty` | All your photos are checked. | आपकी सभी फ़ोटो जांची जा चुकी हैं। | draft, needs native review | |
+| `pe.check.empty` | All your photos are checked. | आपकी सभी फ़ोटो जाँची जा चुकी हैं। | draft, needs native review | |
 | `pe.app.save` | Save | सेव करें | draft, needs native review | |
 | `pe.app.tab.crop` | Crop | क्रॉप | draft, needs native review | |
 | `pe.app.tab.tag` | Tag | टैग | draft, needs native review | |
 | `pe.app.keep` | Keep editing | एडिट जारी रखें | draft, needs native review | |
 | `pe.app.discard` | Discard changes | बदलाव छोड़ें | draft, needs native review | |
 | `pe.app.photos` | Photos | फ़ोटो | draft, needs native review | |
-| `pe.app.photosHelp` | Add photos, change how each one is cut and lit, and check the crops. | फ़ोटो जोड़ें, हर एक का कट और रोशनी बदलें, और कट जांचें। | draft, needs native review | |
+| `pe.app.photosHelp` | Add photos, change how each one is cut and lit, and check the crops. | फ़ोटो जोड़ें, हर एक का क्रॉप और रोशनी बदलें, और क्रॉप जाँचें। | draft, needs native review | |
 | `pe.app.empty` | No photos yet. Tap Add photos to start. | अभी कोई फ़ोटो नहीं। शुरू करने के लिए फ़ोटो जोड़ें दबाएं। | draft, needs native review | |
 | `pe.app.full` | This listing has {max} photos, the most it can have. To add another, remove one in Listing & photos on the web console. | इस लिस्टिंग में {max} फ़ोटो हैं, जो अधिकतम है। और जोड़ने के लिए वेब कंसोल में लिस्टिंग और फ़ोटो से एक हटाएं। | draft, needs native review | |
 | `pe.app.preparing` | Getting your photos ready… | आपकी फ़ोटो तैयार हो रही हैं… | draft, needs native review | |
@@ -3490,9 +3501,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.upi_name_invalid` | Enter the name your UPI app shows for this UPI ID. | इस UPI ID के लिए आपका UPI ऐप जो नाम दिखाता है, वह डालें। | draft, needs native review | |
 | `error.upi_id_unchanged` | This UPI ID and name are already saved. | यह UPI ID और नाम पहले से सेव हैं। | draft, needs native review | |
 | `error.upi_id_not_found` | This property has no UPI ID of its own. | इस प्रॉपर्टी का अपना कोई UPI ID नहीं है। | draft, needs native review | |
-| `error.upi_check_not_found` | This UPI ID check was not found. | यह UPI ID जांच नहीं मिली। | draft, needs native review | |
-| `error.upi_check_wrong_state` | This UPI ID was already checked or replaced. | यह UPI ID पहले ही जांचा या बदला जा चुका है। | draft, needs native review | |
-| `error.upi_check_own` | You added this UPI ID, so someone else must check it. | यह UPI ID आपने जोड़ा था, इसलिए इसे कोई और जांचेगा। | draft, needs native review | |
+| `error.upi_check_not_found` | This UPI ID check was not found. | यह UPI ID जाँच नहीं मिली। | draft, needs native review | |
+| `error.upi_check_wrong_state` | This UPI ID was already checked or replaced. | यह UPI ID पहले ही जाँचा या बदला जा चुका है। | draft, needs native review | |
+| `error.upi_check_own` | You added this UPI ID, so someone else must check it. | यह UPI ID आपने जोड़ा था, इसलिए इसे कोई और जाँचेगा। | draft, needs native review | |
 | `error.upi_not_offered` | Pay by UPI isn't available for this payment right now. | इस भुगतान के लिए UPI से भुगतान अभी उपलब्ध नहीं है। | draft, needs native review | |
 | `error.upi_refund_by_owner` | This was paid by UPI to the owner, so the owner records the refund. | यह UPI से सीधे मालिक को चुकाया गया था, इसलिए रिफंड मालिक दर्ज करते हैं। | draft, needs native review | |
 | `error.payment_wrong_state` | This payment has already been answered. | इस भुगतान का जवाब पहले ही दिया जा चुका है। | draft, needs native review | |
@@ -3520,7 +3531,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `upay.neither.body` | Ask the owner how to pay. Nothing is lost: your request stays as it is. | मालिक से पूछें कि कैसे भुगतान करें। कुछ नहीं खोया: आपका अनुरोध जैसा है वैसा रहता है। | draft, needs native review | |
 | `upay.reason.off_by_owner` | The owner has turned this way of paying off for now. | मालिक ने फ़िलहाल भुगतान का यह तरीका बंद किया है। | draft, needs native review | |
 | `upay.reason.upi_not_set_up` | The owner hasn't added a UPI ID yet. | मालिक ने अभी UPI ID नहीं जोड़ा है। | draft, needs native review | |
-| `upay.reason.upi_waiting_check` | NivasGo is still checking the owner's UPI ID. | NivasGo अभी मालिक का UPI ID जांच रहा है। | draft, needs native review | |
+| `upay.reason.upi_waiting_check` | NivasGo is still checking the owner's UPI ID. | NivasGo अभी मालिक का UPI ID जाँच रहा है। | draft, needs native review | |
 | `upay.reason.upi_new_owner` | Booking amounts for this owner go through Pay online for now. | इस मालिक की बुकिंग राशि फ़िलहाल ऑनलाइन भुगतान से जाती है। | draft, needs native review | |
 | `upay.reason.online_paused` | NivasGo has paused online payments here for now. | NivasGo ने यहां फ़िलहाल ऑनलाइन भुगतान रोके हैं। | draft, needs native review | |
 | `upay.reason.online_move_in_far` | You can pay the booking amount online from 30 days before your move-in date. | आप अपने मूव-इन की तारीख से 30 दिन पहले से बुकिंग राशि ऑनलाइन चुका सकते हैं। | draft, needs native review | |
@@ -3530,7 +3541,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `upay.reason.online_account_pending` | The owner's online payment account is still being set up. | मालिक का ऑनलाइन भुगतान खाता अभी सेट हो रहा है। | draft, needs native review | |
 | `upay.reason.online_no_account` | The owner hasn't linked an online payment account yet. | मालिक ने अभी ऑनलाइन भुगतान खाता नहीं जोड़ा है। | draft, needs native review | |
 | `upay.payTo` | Pay to | किसे भुगतान | draft, needs native review | |
-| `upay.shouldShow` | This should show as {name} in your UPI app. A different name? Don't pay: use Report a problem. | आपके UPI ऐप में यह {name} के रूप में दिखना चाहिए। कोई और नाम? भुगतान न करें: समस्या बताएं का इस्तेमाल करें। | draft, needs native review | |
+| `upay.shouldShow` | This should show as {name} in your UPI app. A different name? Don't pay: use Report a problem. | आपके UPI ऐप में यह {name} के रूप में दिखना चाहिए। कोई और नाम? भुगतान न करें: “समस्या बताएं” का इस्तेमाल करें। | draft, needs native review | |
 | `upay.note` | Add this note: {ref} | यह नोट जोड़ें: {ref} | draft, needs native review | |
 | `upay.noteWhy` | The note helps {name} find your payment. | यह नोट {name} को आपका भुगतान ढूंढने में मदद करता है। | draft, needs native review | |
 | `upay.copy` | Copy | कॉपी करें | draft, needs native review | |
@@ -3595,7 +3606,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `invite.action` | Invite to app | ऐप पर बुलाएं | draft, needs native review | |
 | `invite.title` | Invite {name} to the app | {name} को ऐप पर बुलाएं | draft, needs native review | |
 | `invite.help.resident` | {name} opens this link or scans the QR code, then signs up with an email and password. They will see their stay, rent and receipts in the app. | {name} यह लिंक खोलते हैं या QR कोड स्कैन करते हैं, फिर ईमेल और पासवर्ड से साइन अप करते हैं। वे ऐप में अपना ठहराव, किराया और रसीदें देखेंगे। | draft, needs native review | |
-| `invite.help.team` | {name} opens this link or scans the QR code, then signs up with an email and password. They get {role} access to your property. | {name} यह लिंक खोलते हैं या QR कोड स्कैन करते हैं, फिर ईमेल और पासवर्ड से साइन अप करते हैं। उन्हें आपकी प्रॉपर्टी की {role} पहुंच मिलेगी। | draft, needs native review | |
+| `invite.help.team` | {name} opens this link or scans the QR code, then signs up with an email and password. They get {role} access to your property. | {name} यह लिंक खोलते हैं या QR कोड स्कैन करते हैं, फिर ईमेल और पासवर्ड से साइन अप करते हैं। उन्हें {role} के रूप में आपकी प्रॉपर्टी तक पहुंच मिलेगी। | draft, needs native review | |
 | `invite.once` | Works once. Copy or share it now: this link is shown only once. | एक बार चलता है। इसे अभी कॉपी या शेयर करें: यह लिंक केवल एक बार दिखाया जाता है। | draft, needs native review | |
 | `invite.validTill` | Valid till {date} | {date} तक मान्य | draft, needs native review | |
 | `invite.qrAlt` | QR code of the invite link | इन्वाइट लिंक का QR कोड | draft, needs native review | |
@@ -3614,7 +3625,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `invite.unlinkHelp` | If the wrong person accepted the invite: they lose this stay on their account, and you can send a new link. | अगर गलत व्यक्ति ने इन्वाइट स्वीकार कर लिया: उनके खाते से यह ठहराव हट जाता है, और आप नया लिंक भेज सकते हैं। | draft, needs native review | |
 | `invite.unlinked` | Unlinked. You can send a new invite. | अलग कर दिया गया। आप नया इन्वाइट भेज सकते हैं। | draft, needs native review | |
 | `invite.invited` | Invited · link valid till {date} | बुलाया गया · लिंक {date} तक मान्य | draft, needs native review | |
-| `invite.expired` | Invite expired. Make a new link. | इन्वाइट एक्सपायर हो गया। नया लिंक बनाएं। | draft, needs native review | |
+| `invite.expired` | Invite expired. Make a new link. | इन्वाइट समाप्त हो गया। नया लिंक बनाएं। | draft, needs native review | |
 | `invite.share.resident` | Hi {name}, this is {property}. Join NivasGo to see your stay, rent and receipts: {link} (works once, valid till {date}) | नमस्ते {name}, यह {property} है। अपना ठहराव, किराया और रसीदें देखने के लिए NivasGo से जुड़ें: {link} (एक बार चलता है, {date} तक मान्य) | draft, needs native review | |
 | `invite.share.team` | Hi {name}, this is {property}. Join NivasGo as {role}: {link} (works once, valid till {date}) | नमस्ते {name}, यह {property} है। {role} के रूप में NivasGo से जुड़ें: {link} (एक बार चलता है, {date} तक मान्य) | draft, needs native review | |
 | `invite.team.name` | Name | नाम | draft, needs native review | |
@@ -3628,7 +3639,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `invite.page.accept` | Accept invite | इन्वाइट स्वीकार करें | draft, needs native review | |
 | `invite.page.signedInAs` | You're logged in as {name}. | आप {name} के रूप में लॉग इन हैं। | draft, needs native review | |
 | `invite.page.goneTitle` | This invite link doesn't work | यह इन्वाइट लिंक काम नहीं करता | draft, needs native review | |
-| `invite.page.goneBody` | It may have been used, replaced by a newer link or expired. Ask the property owner for a new link. | हो सकता है यह इस्तेमाल हो चुका हो, नए लिंक से बदल दिया गया हो या एक्सपायर हो गया हो। प्रॉपर्टी मालिक से नया लिंक मांगें। | draft, needs native review | |
+| `invite.page.goneBody` | It may have been used, replaced by a newer link or expired. Ask the property owner for a new link. | हो सकता है यह इस्तेमाल हो चुका हो, नए लिंक से बदल दिया गया हो या समाप्त हो गया हो। प्रॉपर्टी मालिक से नया लिंक मांगें। | draft, needs native review | |
 | `invite.page.doneTitle` | You're in | आप जुड़ गए | draft, needs native review | |
 | `invite.page.doneResident` | Your stay at {property} is now on your NivasGo account. | {property} में आपका ठहराव अब आपके NivasGo खाते में है। | draft, needs native review | |
 | `invite.page.doneTeam` | You can now work in the {property} console as {role}. | आप अब {property} कंसोल में {role} के रूप में काम कर सकते हैं। | draft, needs native review | |
@@ -3638,9 +3649,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `invite.page.notice` | {property} added your details to NivasGo when you moved in: your name, mobile, permanent address, emergency contact and a masked ID number (never your full Aadhaar number). The owner and their wardens use them to run your stay and keep the resident register the law requires. We do not sell your data or use it for advertising. You can see, correct or ask us to delete your data from Account. | {property} ने आपके मूव-इन करने पर आपका विवरण NivasGo में जोड़ा: आपका नाम, मोबाइल, स्थायी पता, आपातकालीन संपर्क और मास्क्ड ID नंबर (पूरा Aadhaar नंबर कभी नहीं)। मालिक और उनके वार्डन इन्हें आपका ठहराव चलाने और कानून के लिए ज़रूरी निवासी रजिस्टर रखने में इस्तेमाल करते हैं। हम आपका डेटा बेचते नहीं और विज्ञापन में इस्तेमाल नहीं करते। आप खाता से अपना डेटा देख, सुधार सकते हैं या मिटाने को कह सकते हैं। | draft, needs native review | |
 | `invite.page.noticeLink` | Read the full privacy policy | पूरी गोपनीयता नीति पढ़ें | draft, needs native review | |
 | `invite.page.agree` | I agree to NivasGo's privacy notice | मैं NivasGo की गोपनीयता सूचना से सहमत हूं | draft, needs native review | |
-| `error.invite_not_found` | This invite link doesn't work: it was used, replaced or has expired. Ask the owner for a new one. | यह इन्वाइट लिंक काम नहीं करता: यह इस्तेमाल हो चुका, बदल दिया गया या एक्सपायर हो गया है। मालिक से नया मांगें। | draft, needs native review | |
+| `error.invite_not_found` | This invite link doesn't work: it was used, replaced or has expired. Ask the owner for a new one. | यह इन्वाइट लिंक काम नहीं करता: यह इस्तेमाल हो चुका, बदल दिया गया या समाप्त हो गया है। मालिक से नया मांगें। | draft, needs native review | |
 | `error.invite_needs_email_account` | Add an email and a password to your account first, then accept the invite. | पहले अपने खाते में ईमेल और पासवर्ड जोड़ें, फिर इन्वाइट स्वीकार करें। | draft, needs native review | |
-| `error.invite_resident_taken` | Another account already holds this resident's details. Ask the owner for help. | इस निवासी का विवरण किसी दूसरे खाते के पास पहले से है। मालिक से मदद मांगें। | draft, needs native review | |
+| `error.invite_resident_taken` | Another account already holds this resident's details. Ask the owner for help. | इस निवासी का विवरण पहले से किसी दूसरे खाते से जुड़ा है। मालिक से मदद मांगें। | draft, needs native review | |
 | `error.invite_already_on_team` | This account already works for this owner. | यह खाता इस मालिक के लिए पहले से काम करता है। | draft, needs native review | |
 | `error.resident_on_app` | This resident already joined the app. | यह निवासी पहले ही ऐप से जुड़ चुका है। | draft, needs native review | |
 | `error.resident_not_linked` | No app account is linked to this resident. | इस निवासी से कोई ऐप खाता जुड़ा नहीं है। | draft, needs native review | |
@@ -3649,8 +3660,8 @@ registration, and a Hindi reader gets the English text on those channels.
 | `error.invite_consent_required` | Tick "I agree" to accept the invite. | इन्वाइट स्वीकार करने के लिए "मैं सहमत हूं" पर टिक करें। | draft, needs native review | |
 | `error.team_invite_required` | Add wardens and staff with an invite link. | वार्डन और स्टाफ को इन्वाइट लिंक से जोड़ें। | draft, needs native review | |
 | `login.welcome` | Welcome back | वापसी पर स्वागत है | draft, needs native review | |
-| `login.welcomeText` | Log in to see your bookings, visits and payments. Property owners and staff use the same login. | अपनी बुकिंग, विज़िट और भुगतान देखने के लिए लॉग इन करें। प्रॉपर्टी मालिक और स्टाफ़ भी यही लॉग इन इस्तेमाल करते हैं। | draft, needs native review | |
-| `login.welcomeShort` | Tenants, owners and staff log in here | किराएदार, मालिक और स्टाफ़ यहाँ लॉग इन करें | draft, needs native review | |
+| `login.welcomeText` | Log in to see your bookings, visits and payments. Property owners and staff use the same login. | अपनी बुकिंग, विज़िट और भुगतान देखने के लिए लॉग इन करें। प्रॉपर्टी मालिक और स्टाफ भी यही लॉग इन इस्तेमाल करते हैं। | draft, needs native review | |
+| `login.welcomeShort` | Tenants, owners and staff log in here | किरायेदार, मालिक और स्टाफ यहां लॉग इन करें | draft, needs native review | |
 | `login.createAccount` | Create an account | खाता बनाएँ | draft, needs native review | |
 | `login.ownQuestion` | Own a property? | क्या आपकी प्रॉपर्टी है? | draft, needs native review | |
 | `auth.protected` | Protected by Cloudflare | Cloudflare द्वारा सुरक्षित | draft, needs native review | |
@@ -3667,20 +3678,20 @@ registration, and a Hindi reader gets the English text on those channels.
 | `signup.ownerShortText` | List and run your property | अपनी प्रॉपर्टी जोड़ें और चलाएँ | draft, needs native review | |
 | `signup.emailHint` | We'll send a link to confirm it. | पक्का करने के लिए हम एक लिंक भेजेंगे। | draft, needs native review | |
 | `signup.mobileHint` | Owners use it to call you about visits. Never shown on listings. | मालिक विज़िट के बारे में आपको कॉल करने के लिए इसका उपयोग करते हैं। लिस्टिंग में कभी नहीं दिखता। | draft, needs native review | |
-| `signup.terms` | I agree to the Terms and the Privacy notice, and to NivasGo keeping my details as described there. | मैं शर्तें और गोपनीयता नोटिस स्वीकार करता/करती हूँ, और वहाँ बताए अनुसार NivasGo को मेरी जानकारी रखने की सहमति देता/देती हूँ। | draft, needs native review | |
-| `signup.privacyWord` | Privacy notice | गोपनीयता नोटिस | draft, needs native review | |
+| `signup.terms` | I agree to the Terms and the Privacy policy, and to NivasGo keeping my details as described there. | मैं शर्तें और गोपनीयता नीति स्वीकार करता/करती हूँ, और वहाँ बताए अनुसार NivasGo को मेरी जानकारी रखने की सहमति देता/देती हूँ। | draft, needs native review | |
+| `signup.privacyWord` | Privacy policy | गोपनीयता नीति | draft, needs native review | |
 | `signup.panel.title` | One account for everything | सब कुछ एक ही खाते में | draft, needs native review | |
-| `signup.panel.tenants` | Tenants | किराएदार | draft, needs native review | |
+| `signup.panel.tenants` | Tenants | किरायेदार | draft, needs native review | |
 | `signup.panel.tenantsText` | Shortlist places, schedule visits and pay the booking amount by UPI. | जगहें शॉर्टलिस्ट करें, विज़िट शेड्यूल करें और बुकिंग राशि UPI से चुकाएँ। | draft, needs native review | |
 | `signup.panel.owners` | Property owners | प्रॉपर्टी मालिक | draft, needs native review | |
-| `signup.panel.ownersText` | Beds, residents, rent and staff in one place. We'll ask for your property name next. | बेड, निवासी, किराया और स्टाफ़ एक जगह। आगे हम आपकी प्रॉपर्टी का नाम पूछेंगे। | draft, needs native review | |
+| `signup.panel.ownersText` | Beds, residents, rent and staff in one place. We'll ask for your property name next. | बेड, निवासी, किराया और स्टाफ एक जगह। आगे हम आपकी प्रॉपर्टी का नाम पूछेंगे। | draft, needs native review | |
 | `signup.panel.privacy` | Your data stays private | आपकी जानकारी निजी रहती है | draft, needs native review | |
 | `signup.panel.privacyText` | Your number and address are shared only after you accept a visit or booking. | आपका नंबर और पता तभी साझा होता है जब आप विज़िट या बुकिंग स्वीकार करते हैं। | draft, needs native review | |
 | `admin.login.title` | Admin console | एडमिन कंसोल | draft, needs native review | |
 | `admin.login.sub` | For the NivasGo team only. | केवल NivasGo टीम के लिए। | draft, needs native review | |
 | `admin.login.email` | Work email | काम का ईमेल | draft, needs native review | |
 | `admin.login.badge` | Admin | एडमिन | draft, needs native review | |
-| `admin.login.notice` | Every action here is recorded in the activity log. | यहाँ की हर कार्रवाई गतिविधि लॉग में दर्ज होती है। | draft, needs native review | |
+| `admin.login.notice` | Every action here is recorded in the activity log. | यहां की हर कार्रवाई गतिविधि लॉग में दर्ज होती है। | draft, needs native review | |
 | `where.city` | City | शहर | draft, needs native review | |
 | `where.nearMe` | Places near me | मेरे पास की जगहें | draft, needs native review | |
 | `where.nearMeText` | Your location stays on your phone | आपकी लोकेशन आपके फ़ोन पर ही रहती है | draft, needs native review | |
@@ -3793,9 +3804,9 @@ registration, and a Hindi reader gets the English text on those channels.
 | `data_request.closed` / push | NivasGo | आपके डेटा अनुरोध का जवाब दे दिया गया। जानकारी के लिए NivasGo खोलें। | draft, needs native review | |
 | `authority.access_notice` / email | किसी प्राधिकरण ने निवासियों का विवरण देखा | NivasGo: {org} ने अनुरोध {reference} के तहत {property} के निवासियों का विवरण देखा, जिसे NivasGo के दो अधिकारियों ने मंज़ूर किया था। सवाल हों तो इसी संदेश का जवाब दें। | draft, needs native review | |
 | `authority.access_notice` / push | NivasGo | आपके लिए एक ज़रूरी सूचना है। पढ़ने के लिए NivasGo खोलें। | draft, needs native review | |
-| `payment.refund` / email | रिफ़ंड | NivasGo: {property} के लिए आपने जो {amount} दिए थे, वह जिस खाते से आपने भुगतान किया उसी में वापस किए जा रहे हैं। {reason} | draft, needs native review | |
+| `payment.refund` / email | रिफ़ंड | NivasGo: {property} के लिए आपने जो {amount} का भुगतान किया था, वह राशि उसी खाते में वापस की जा रही है जिससे भुगतान हुआ था। {reason} | draft, needs native review | |
 | `payment.refund` / push | NivasGo | रिफ़ंड के बारे में नई जानकारी है। देखने के लिए NivasGo खोलें। | draft, needs native review | |
-| `upi.added` / email | नया UPI ID जोड़ा गया | NivasGo: {scope} को भुगतान के लिए एक नया UPI ID जोड़ा गया है। NivasGo नाम की जांच करे, तब तक निवासी मौजूदा UPI ID पर ही भुगतान करते रहेंगे। अगर यह आपने नहीं किया, तो तुरंत NivasGo सहायता से संपर्क करें। | draft, needs native review | |
+| `upi.added` / email | नया UPI ID जोड़ा गया | NivasGo: {scope} के भुगतान के लिए एक नया UPI ID जोड़ा गया है। NivasGo नाम की जांच करे, तब तक निवासी मौजूदा UPI ID पर ही भुगतान करते रहेंगे। अगर यह आपने नहीं किया, तो तुरंत NivasGo सहायता से संपर्क करें। | draft, needs native review | |
 | `upi.added` / push | NivasGo | आपके खाते में एक नया UPI ID जोड़ा गया। जानकारी के लिए NivasGo खोलें। | draft, needs native review | |
 | `upi.removed` / email | प्रॉपर्टी का UPI ID हटाया गया | NivasGo: {scope} का अपना UPI ID अब नहीं है; वहां UPI से भुगतान अब आपके सामान्य UPI ID पर जाएंगे। अगर यह आपने नहीं किया, तो तुरंत NivasGo सहायता से संपर्क करें। | draft, needs native review | |
 | `upi.removed` / push | NivasGo | एक प्रॉपर्टी का अपना UPI ID हटा दिया गया। जानकारी के लिए NivasGo खोलें। | draft, needs native review | |
@@ -3803,25 +3814,25 @@ registration, and a Hindi reader gets the English text on those channels.
 | `upi.checked` / push | NivasGo | आपके नए UPI ID की जांच हो गई। जानकारी के लिए NivasGo खोलें। | draft, needs native review | |
 | `upi.check_failed` / email | UPI ID स्वीकार नहीं हुआ | NivasGo: {scope} का नया UPI ID स्वीकार नहीं हुआ: {reason}। UPI से भुगतान अभी भी मौजूदा ID पर जाएंगे। भुगतान सेटिंग में UPI ID फिर से जोड़ें। | draft, needs native review | |
 | `upi.check_failed` / push | NivasGo | आपका नया UPI ID स्वीकार नहीं हुआ। कारण देखने के लिए NivasGo खोलें। | draft, needs native review | |
-| `upi.payment_claimed` / email | UPI भुगतान की जांच करें | NivasGo: {name} का कहना है कि उन्होंने {property} के लिए UPI से {amount} का भुगतान किया ({ref})। अपना UPI या बैंक ऐप देखें, फिर NivasGo में मिला या नहीं मिला दबाएं: {link} | draft, needs native review | |
+| `upi.payment_claimed` / email | UPI भुगतान की जांच करें | NivasGo: {name} का कहना है कि उन्होंने {property} के लिए UPI से {amount} का भुगतान किया ({ref})। अपना UPI या बैंक ऐप देखें, फिर NivasGo में 'मिला' या 'नहीं मिला' दबाएं: {link} | draft, needs native review | |
 | `upi.payment_claimed` / push | NivasGo | किसी का कहना है कि उन्होंने आपको UPI से भुगतान किया है। पुष्टि के लिए NivasGo खोलें। | draft, needs native review | |
 | `upi.not_received` / email | UPI भुगतान नहीं मिला | NivasGo: {property} को आपका {amount} का UPI भुगतान ({ref}) नहीं मिला: {reason}। अगर आपने भुगतान किया है, तो NivasGo खोलकर अपने UPI संदर्भ के साथ समस्या बताएं: {link} | draft, needs native review | |
 | `upi.not_received` / push | NivasGo | आपका एक UPI भुगतान नहीं मिला। कारण देखने के लिए NivasGo खोलें। | draft, needs native review | |
-| `upi.problem_resolved` / email | आपके UPI भुगतान पर जवाब | NivasGo: {property} को किए आपके UPI भुगतान {ref} की बताई समस्या पर: {resolution} | draft, needs native review | |
-| `upi.problem_resolved` / push | NivasGo | NivasGo सहायता ने आपके UPI भुगतान की बताई समस्या का जवाब दे दिया है। जवाब हमने आपको संदेश से भेजा है। | draft, needs native review | |
+| `upi.problem_resolved` / email | आपके UPI भुगतान पर जवाब | NivasGo: {property} को किए आपके UPI भुगतान {ref} के बारे में आपकी बताई समस्या पर: {resolution} | draft, needs native review | |
+| `upi.problem_resolved` / push | NivasGo | NivasGo सहायता ने UPI भुगतान के बारे में आपकी बताई समस्या का जवाब दे दिया है। जवाब हमने आपको संदेश से भेजा है। | draft, needs native review | |
 | `upi.changed` / email | जिस UPI ID पर आप भुगतान करते हैं वह बदल गया | NivasGo: {property} ने वह UPI ID बदल दिया है जिस पर आप भुगतान करते हैं। भुगतान से पहले NivasGo खोलें और सिर्फ़ वहां दिखे UPI ID पर ही भुगतान करें: {link} | draft, needs native review | |
 | `upi.changed` / push | NivasGo | जिस UPI ID पर आप भुगतान करते हैं वह बदल गया है। भुगतान से पहले NivasGo खोलें। | draft, needs native review | |
-| `upi.refund_due` / email | रिफ़ंड देना है | NivasGo: रिफ़ंड देना है: {property} के लिए {name} को {amount} ({ref}), अब {days} दिन हो गए। अपने UPI ऐप से वापस भेजें, फिर NivasGo में रिफ़ंड दर्ज करें दबाएं: {link} | draft, needs native review | |
+| `upi.refund_due` / email | रिफ़ंड देना है | NivasGo: रिफ़ंड देना है: {property} के लिए {name} को {amount} ({ref}), अब {days} दिन हो गए। अपने UPI ऐप से वापस भेजें, फिर NivasGo में 'रिफ़ंड दर्ज करें' दबाएं: {link} | draft, needs native review | |
 | `upi.refund_due` / push | NivasGo | एक रिफ़ंड देना है। दर्ज करने के लिए NivasGo खोलें। | draft, needs native review | |
-| `upi.refund_escalated` / email | आपका रिफ़ंड: NivasGo सहायता इसे देख रही है | NivasGo: {property} ने अभी तक आपके {amount} ({ref}) लौटाने को दर्ज नहीं किया है। NivasGo सहायता इसे देख रही है और आपसे संपर्क करेगी। | draft, needs native review | |
+| `upi.refund_escalated` / email | आपका रिफ़ंड: NivasGo सहायता इसे देख रही है | NivasGo: {property} ने अभी तक आपके {amount} ({ref}) लौटाने की जानकारी दर्ज नहीं की है। NivasGo सहायता इसे देख रही है और आपसे संपर्क करेगी। | draft, needs native review | |
 | `upi.refund_escalated` / push | NivasGo | NivasGo सहायता आपके रिफ़ंड को देख रही है। जानकारी के लिए NivasGo खोलें। | draft, needs native review | |
-| `upi.refund_escalated_owner` / email | रिफ़ंड में देरी: NivasGo सहायता इसे देख रही है | NivasGo: {name} को {amount} का रिफ़ंड ({ref}, {property}) {days} दिन देरी से है, इसलिए NivasGo सहायता इसे देख रही है। सहायता के इसे मंज़ूर करने तक बुकिंग राशि सिर्फ़ ऑनलाइन भुगतान से ली जाएगी। रिफ़ंड दर्ज करें: {link} | draft, needs native review | |
+| `upi.refund_escalated_owner` / email | रिफ़ंड में देरी: NivasGo सहायता इसे देख रही है | NivasGo: {name} को {amount} का रिफ़ंड ({ref}, {property}) {days} दिन देरी से है, इसलिए NivasGo सहायता इसे देख रही है। सहायता के इसे निपटाने तक बुकिंग राशि सिर्फ़ ऑनलाइन भुगतान से ली जाएगी। रिफ़ंड दर्ज करें: {link} | draft, needs native review | |
 | `upi.refund_escalated_owner` / push | NivasGo | एक रिफ़ंड में देरी है। दर्ज करने के लिए NivasGo खोलें। | draft, needs native review | |
-| `payment.chargeback` / email | भुगतान पर विवाद | NivasGo: {amount} का भुगतान करने वाले ({ref}, {property}) ने अपने बैंक में उस पर विवाद किया है। NivasGo सहायता आपसे इसका सबूत मांगने के लिए संपर्क करेगी कि भुगतान बेड या किराये के लिए हुआ था। जल्दी जवाब दें: बिना जवाब का विवाद हार जाते हैं। | draft, needs native review | |
+| `payment.chargeback` / email | भुगतान पर विवाद | NivasGo: {amount} का भुगतान करने वाले ({ref}, {property}) ने अपने बैंक में उस पर विवाद किया है। NivasGo सहायता आपसे इसका सबूत मांगने के लिए संपर्क करेगी कि भुगतान बेड या किराये के लिए हुआ था। जल्दी जवाब दें: जिस विवाद का जवाब न दिया जाए, वह आप हार जाते हैं। | draft, needs native review | |
 | `payment.chargeback` / push | NivasGo | एक भुगतान पर बैंक में विवाद हुआ है। जानकारी के लिए NivasGo खोलें। | draft, needs native review | |
 | `payment.chargeback_lost` / email | विवाद भुगतान करने वाले के पक्ष में तय हुआ | NivasGo: बैंक ने {amount} ({ref}, {property}) का विवाद भुगतान करने वाले के पक्ष में तय किया। यह राशि आपके ऑनलाइन भुगतानों से वापस ले ली जाएगी; वह भुगतान अब चुकाया हुआ नहीं गिना जाएगा। | draft, needs native review | |
 | `payment.chargeback_lost` / push | NivasGo | एक भुगतान विवाद पर फ़ैसला हुआ। जानकारी के लिए NivasGo खोलें। | draft, needs native review | |
-| `payment_account.change_requested` / email | आपका पेआउट खाता बदलने का अनुरोध | NivasGo: NivasGo के एक एडमिन ने उस बैंक खाते को बदलने को कहा है जिसमें आपके ऑनलाइन भुगतान आते हैं (नया खाता {bank} पर खत्म होता है)। यह तभी बदलेगा जब आप भुगतान सेटिंग में कोड से इसकी पुष्टि करें, या NivasGo का दूसरा एडमिन इसे मंज़ूर करे। तब तक आपका मौजूदा खाता ही रहेगा। आप नहीं थे? NivasGo सहायता को फ़ोन करें। | draft, needs native review | |
+| `payment_account.change_requested` / email | आपका पेआउट खाता बदलने का अनुरोध | NivasGo: NivasGo के एक एडमिन ने उस बैंक खाते को बदलने को कहा है जिसमें आपके ऑनलाइन भुगतान आते हैं (नया खाता {bank} पर खत्म होता है)। यह तभी बदलेगा जब आप भुगतान सेटिंग में इसकी पुष्टि करेंगे, या NivasGo का दूसरा एडमिन इसे मंज़ूर करेगा। तब तक आपका मौजूदा खाता ही रहेगा। आप नहीं थे? NivasGo सहायता को फ़ोन करें। | draft, needs native review | |
 | `payment_account.change_requested` / push | NivasGo | NivasGo से आपका पेआउट खाता बदलने को कहा गया है। जांचने के लिए NivasGo खोलें। | draft, needs native review | |
 | `admin.authority_org_created` / email | प्राधिकरण संगठन बनाया गया | NivasGo एडमिन: {by} ने प्राधिकरण संगठन {org} बनाया। अगर आपको इसकी उम्मीद नहीं थी, तो एडमिन कंसोल (प्राधिकरण संगठन) में जांचें और टीम को बताएं। | draft, needs native review | |
 | `admin.authority_officer_added` / email | प्राधिकरण अधिकारी जोड़ा गया | NivasGo एडमिन: {by} ने {officer} को {org} के प्राधिकरण पोर्टल की पहुंच दी। अगर आपको इसकी उम्मीद नहीं थी, तो एडमिन कंसोल (प्राधिकरण संगठन) में जांचें और टीम को बताएं। | draft, needs native review | |
@@ -3829,7 +3840,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `upload.quarantined` / push | NivasGo | एक फ़ाइल हमारी वायरस जांच में विफल रही और हटा दी गई। जानकारी के लिए NivasGo खोलें। | draft, needs native review | |
 | `account.new_device` / email | आपके NivasGo खाते में नया लॉग इन | आपके NivasGo खाते में अभी एक नए डिवाइस पर लॉग इन हुआ है।\n\nडिवाइस: {device}\nसमय: {when} IST\n\nअगर यह आप थे, तो कुछ करने की ज़रूरत नहीं है। अगर नहीं, तो अभी अपना पासवर्ड रीसेट करें: इससे आप बाकी सभी डिवाइस से भी लॉग आउट हो जाएँगे।\n\n{link} | draft, needs native review | |
 | `account.new_device` / push | NivasGo | आपके खाते में एक नए डिवाइस पर लॉग इन हुआ। अगर यह आप नहीं थे, तो NivasGo खोलें। | draft, needs native review | |
-| `admin.malware_found` / email | फ़ाइल क्वारंटीन की गई | NivasGo एडमिन: वायरस स्कैन ने अपलोड {upload} ({purpose}, {signature}) को क्वारंटीन किया। अपलोड करने वाले और मालिक को बता दिया गया है। जानकारी: ऑडिट लॉग, action upload.quarantined। | draft, needs native review | |
+| `admin.malware_found` / email | फ़ाइल क्वारंटीन की गई | NivasGo एडमिन: वायरस स्कैन ने अपलोड {upload} ({purpose}, {signature}) को क्वारंटीन किया। अपलोड करने वाले और मालिक को बता दिया गया है। जानकारी: ऑडिट लॉग, कार्रवाई upload.quarantined। | draft, needs native review | |
 | `account.password_changed` / push | NivasGo | आपका पासवर्ड बदल दिया गया। अगर यह आप नहीं थे, तो NivasGo खोलें। | draft, needs native review | |
 | `account.password_set` / email | आपका NivasGo पासवर्ड सेट हो गया | NivasGo: आपके खाते पर पासवर्ड सेट किया गया है, इसलिए अब आप उससे लॉग इन कर सकते हैं। अगर यह आपने नहीं किया, तो तुरंत NivasGo सहायता से संपर्क करें। | draft, needs native review | |
 | `account.password_set` / push | NivasGo | आपके खाते पर पासवर्ड सेट किया गया। अगर यह आप नहीं थे, तो NivasGo खोलें। | draft, needs native review | |
@@ -3837,7 +3848,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `admin.support_flood` / email | संपर्क करें पर बहुत सारे संदेश | पिछले एक घंटे में संपर्क करें के ज़रिए {count} से ज़्यादा संदेश आए। सभी सहेजे गए हैं; स्पैम के लिए सहायता कतार देखें। | draft, needs native review | |
 | `integration.test` / email | टेस्ट संदेश | NivasGo टेस्ट संदेश ({channel})। अगर आप इसे पढ़ पा रहे हैं, तो यह चैनल ठीक काम कर रहा है। | draft, needs native review | |
 | `integration.test` / push | NivasGo | NivasGo टेस्ट अलर्ट। अगर आप इसे पढ़ पा रहे हैं, तो इस फ़ोन पर अलर्ट ठीक काम कर रहे हैं। | draft, needs native review | |
-| `billing.free_ending` / email | आपकी निःशुल्क अवधि {date} को खत्म हो रही है | NivasGo पर आपकी निःशुल्क {plan} अवधि {date} को खत्म हो रही है। उसके बाद प्लान {amount} (GST सहित) का होगा। बदलें या बनाए रखें: {link} | draft, needs native review | |
+| `billing.free_ending` / email | आपकी निःशुल्क अवधि {date} को खत्म हो रही है | NivasGo पर आपकी निःशुल्क {plan} अवधि {date} को खत्म हो रही है। उसके बाद प्लान {amount} (GST सहित) का होगा। प्लान बदलें या जारी रखें: {link} | draft, needs native review | |
 | `billing.free_ending` / push | NivasGo | आपकी निःशुल्क अवधि जल्द खत्म हो रही है। प्लान रखने या बदलने के लिए प्लान और बिलिंग खोलें। | draft, needs native review | |
 | `billing.price_increase` / email | आपके प्लान की कीमत {date} को बदल रही है | सूचना: {date} के आपके बिल से आपके NivasGo {plan} प्लान की कीमत {old} की जगह {new} (GST से पहले) होगी। तब तक कुछ नहीं बदलेगा। अपना प्लान देखें या बदलें: {link} | draft, needs native review | |
 | `billing.price_increase` / push | NivasGo | आपके प्लान की कीमत बदल रही है। कब और कितनी, यह देखने के लिए प्लान और बिलिंग खोलें। | draft, needs native review | |
@@ -3867,7 +3878,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `complaint.updated` / email | आपकी शिकायत पर अपडेट | आपकी शिकायत {ref} अब: {status}। देखें क्या हुआ: {link} | draft, needs native review | |
 | `complaint.updated` / push | NivasGo | आपकी शिकायत पर अपडेट है। क्या हुआ, यह देखने के लिए NivasGo खोलें। | draft, needs native review | |
 
-## Email layout words and buttons (catalog_hi.py): 28 to review
+## Email layout words and buttons (catalog_hi.py): 29 to review
 
 | Key | Hindi draft | Status | Corrected Hindi |
 |---|---|---|---|
@@ -3880,6 +3891,7 @@ registration, and a Hindi reader gets the English text on those channels.
 | `terms` | नियम और शर्तें | draft, needs native review | |
 | `privacy` | गोपनीयता | draft, needs native review | |
 | `grievance` | शिकायत अधिकारी | draft, needs native review | |
+| `copyright` | © {year} NivasGo. {company} द्वारा संचालित। | draft, needs native review | |
 | `account.verify_email` | ईमेल सत्यापित करें | draft, needs native review | |
 | `payment_account.confirm_link` | खाते का बदलाव पक्का करें | draft, needs native review | |
 | `account.password_reset` | पासवर्ड रीसेट करें | draft, needs native review | |

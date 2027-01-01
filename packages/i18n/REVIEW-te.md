@@ -5,7 +5,7 @@ source file, add the key to `reviewedTe` in `src/te.ts` (UI strings), then regen
 
 Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `moveOut` = వెళ్లిపోవడం.
 
-## UI strings (packages/i18n/src/te.ts): 3716 to review
+## UI strings (packages/i18n/src/te.ts): 3727 to review
 
 | Key | English | Telugu draft | Corrected Telugu |
 |---|---|---|---|
@@ -57,7 +57,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `nav.bookings` | Bookings | బుకింగ్‌లు | |
 | `nav.account` | Account | ఖాతా | |
 | `home.title` | Places to live in Hyderabad | హైదరాబాద్‌లో నివసించడానికి వసతులు | |
-| `home.subtitle` | Verified listings with beds available now. No brokerage. | ఇప్పుడే ఖాళీ బెడ్లు ఉన్న ధృవీకరించిన లిస్టింగ్‌లు. బ్రోకరేజ్ లేదు. | |
+| `home.subtitle` | Verified listings with beds available now. No brokerage. | ఇప్పుడే ఖాళీ బెడ్లు ఉన్న ధృవీకరించిన జాబితాలు. బ్రోకరేజ్ లేదు. | |
 | `home.searchPlaceholder` | Search locality, landmark or office | ప్రాంతం, ల్యాండ్‌మార్క్ లేదా ఆఫీస్ వెతకండి | |
 | `search` | Search | వెతకండి | |
 | `listYourPg` | List your property | మీ ప్రాపర్టీని జత చేయండి | |
@@ -68,7 +68,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `login.notYet` | Login is not enabled yet. | లాగిన్ ఇంకా అందుబాటులో లేదు. | |
 | `mode.tenant` | Find a bed | బెడ్ వెతకండి | |
 | `mode.owner` | I own a property | నాకు ప్రాపర్టీ ఉంది | |
-| `login.codeSent` | We've sent a code to {phone}. It expires in 10 minutes. | {phone} కి కోడ్ పంపాము. ఇది 10 నిమిషాల్లో గడువు ముగుస్తుంది. | |
+| `login.codeSent` | We've sent a code to {phone}. It expires in 10 minutes. | {phone} కి కోడ్ పంపాము. దీని గడువు 10 నిమిషాల్లో ముగుస్తుంది. | |
 | `login.code` | 6-digit code | 6 అంకెల కోడ్ | |
 | `login.verify` | Verify | ధృవీకరించండి | |
 | `login.acceptTerms` | I agree to the Terms and Privacy Policy | నేను నిబంధనలు మరియు గోప్యతా విధానం అంగీకరిస్తున్నాను | |
@@ -80,8 +80,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `logout` | Log out | లాగ్ అవుట్ | |
 | `error.otp_invalid` | That code is wrong or has expired. | ఆ కోడ్ తప్పు లేదా గడువు ముగిసింది. | |
 | `error.otp_attempts_exceeded` | Too many wrong codes. Request a new code. | చాలా సార్లు తప్పు కోడ్ ఇచ్చారు. కొత్త కోడ్ అడగండి. | |
-| `error.rate_limited` | Too many attempts. Try again in {seconds} seconds. | చాలా ప్రయత్నాలు. {seconds} సెకన్ల తర్వాత మళ్ళీ ప్రయత్నించండి. | |
-| `error.service_busy` | We're busy right now. Try again in a few seconds. | ప్రస్తుతం రద్దీగా ఉంది. కొన్ని సెకన్ల తర్వాత మళ్ళీ ప్రయత్నించండి. | |
+| `error.rate_limited` | Too many attempts. Try again in {seconds} seconds. | చాలా ప్రయత్నాలు. {seconds} సెకన్ల తర్వాత మళ్లీ ప్రయత్నించండి. | |
+| `error.service_busy` | We're busy right now. Try again in a few seconds. | ప్రస్తుతం రద్దీగా ఉంది. కొన్ని సెకన్ల తర్వాత మళ్లీ ప్రయత్నించండి. | |
 | `error.terms_not_accepted` | Please accept the Terms of use and Privacy policy to continue. | కొనసాగడానికి వినియోగ నిబంధనలు మరియు గోప్యతా విధానాన్ని అంగీకరించండి. | |
 | `error.forbidden` | This account does not have access here. | ఈ ఖాతాకు ఇక్కడ అనుమతి లేదు. | |
 | `error.not_found` | We couldn't find this. It may have been removed, or it isn't on this account. | ఇది కనిపించలేదు. ఇది తీసివేయబడి ఉండవచ్చు, లేదా ఈ ఖాతాకు చెందినది కాకపోవచ్చు. | |
@@ -89,7 +89,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.validation_failed` | Please check the details you entered. | మీరు ఇచ్చిన వివరాలను సరిచూసుకోండి. | |
 | `error.upload_too_large` | The file is too large. | ఫైల్ చాలా పెద్దది. | |
 | `error.upload_type_not_allowed` | This file type is not allowed. | ఈ రకమైన ఫైల్ అనుమతించబడదు. | |
-| `error.generic` | Something went wrong. Please try again. | ఏదో పొరపాటు జరిగింది. మళ్ళీ ప్రయత్నించండి. | |
+| `error.generic` | Something went wrong. Please try again. | ఏదో పొరపాటు జరిగింది. మళ్లీ ప్రయత్నించండి. | |
 | `mfa.enrolTitle` | Set up two-step verification | రెండు దశల ధృవీకరణను సెట్ చేయండి | |
 | `mfa.enrolHelp` | Admin accounts need an authenticator app. Scan this QR code, then enter the 6-digit code it shows. | అడ్మిన్ ఖాతాలకు ఆథెంటికేటర్ యాప్ అవసరం. ఈ QR కోడ్‌ను స్కాన్ చేసి, అది చూపే 6 అంకెల కోడ్‌ను నమోదు చేయండి. | |
 | `mfa.start` | Set up authenticator | ఆథెంటికేటర్ సెట్ చేయండి | |
@@ -131,9 +131,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `reject.reason` | Reason (shown to the owner) | కారణం (యజమానికి చూపబడుతుంది) | |
 | `owner.properties` | Your properties | మీ ప్రాపర్టీలు | |
 | `owner.noAccess` | This account is not linked to a property yet. | ఈ ఖాతా ఇంకా ఏ ప్రాపర్టీకి లింక్ కాలేదు. | |
-| `owner.uploadPhoto` | Add a listing photo | లిస్టింగ్ ఫోటో జోడించండి | |
+| `owner.uploadPhoto` | Add a listing photo | జాబితా ఫోటో జోడించండి | |
 | `owner.uploading` | Uploading… | అప్‌లోడ్ అవుతోంది… | |
-| `owner.photos` | Listing photos | లిస్టింగ్ ఫోటోలు | |
+| `owner.photos` | Listing photos | జాబితా ఫోటోలు | |
 | `photo.pending` | Waiting for review | సమీక్ష కోసం వేచి ఉంది | |
 | `photo.approved` | Approved | ఆమోదించబడింది | |
 | `photo.rejected` | Rejected · {reason} | తిరస్కరించబడింది · {reason} | |
@@ -143,7 +143,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `photo.label.building` | Building | భవనం | |
 | `photo.label.other` | Other | ఇతర | |
 | `admin.title` | NivasGo admin console | NivasGo అడ్మిన్ కన్సోల్ | |
-| `admin.signIn` | Sign in | సైన్ ఇన్ | |
+| `admin.signIn` | Log in | లాగిన్ | |
 | `admin.email` | Work email | ఆఫీస్ ఇమెయిల్ | |
 | `admin.password` | Password | పాస్‌వర్డ్ | |
 | `admin.loggedNotice` | Every action in this console is logged. | ఈ కన్సోల్‌లో ప్రతి చర్య లాగ్ చేయబడుతుంది. | |
@@ -185,7 +185,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `footer.refunds` | Refunds | వాపసులు | |
 | `help.title` | Help | సహాయం | |
 | `help.intro` | Answers for people looking for a place and for property owners. | వసతి వెతుకుతున్నవారికి, ప్రాపర్టీ యజమానులకు సమాధానాలు. | |
-| `help.contact.body` | Questions about a place, a booking or your account: write to our grievance officer. Their email, phone and hours are on the Grievance officer page. | వసతి, బుకింగ్ లేదా మీ ఖాతా గురించి ప్రశ్నలు ఉంటే మా ఫిర్యాదుల అధికారికి రాయండి. వారి ఇమెయిల్, ఫోన్, సమయాలు ఫిర్యాదుల అధికారి పేజీలో ఉన్నాయి. | |
+| `help.contact.body` | Questions about a place, a booking or your account: write to our grievance officer. Their email and response times are on the Grievance officer page. | వసతి, బుకింగ్ లేదా మీ ఖాతా గురించి ప్రశ్నలు ఉంటే మా ఫిర్యాదుల అధికారికి రాయండి. వారి ఇమెయిల్, స్పందించే సమయాలు ఫిర్యాదుల అధికారి పేజీలో ఉన్నాయి. | |
 | `help.safety.body` | A Verified badge means our team checked the documents listed with it, and every badge shows its reason. Public pages show only the locality until an owner accepts your visit or booking. Visit before you pay anything, and report a problem from Bookings & visits if a place is not as listed. | ధృవీకరించబడింది బ్యాడ్జ్ అంటే దానితో చూపిన పత్రాలను మా బృందం పరిశీలించింది; ప్రతి బ్యాడ్జ్ దాని కారణాన్ని చూపుతుంది. యజమాని మీ సందర్శన లేదా బుకింగ్‌ను అంగీకరించే వరకు పబ్లిక్ పేజీలు ప్రాంతాన్ని మాత్రమే చూపుతాయి. ఏదైనా చెల్లించే ముందు సందర్శించండి; వసతి జాబితాలో చెప్పినట్లు లేకపోతే బుకింగ్‌లు & సందర్శనలు నుండి సమస్యను నివేదించండి. | |
 | `help.ownerApp.body` | The NivasGo app for property owners (bed map, move-ins, rent, also offline) is coming to the App Store and Google Play. Until then, use the owner console on the web. | ప్రాపర్టీ యజమానుల కోసం NivasGo యాప్ (బెడ్ మ్యాప్, చేరికలు, అద్దె, ఆఫ్‌లైన్‌లో కూడా) త్వరలో App Store, Google Playలో వస్తుంది. అప్పటి వరకు వెబ్‌లో యజమాని కన్సోల్ ఉపయోగించండి. | |
 | `help.pricing.body` | Pricing for property owners will be published here before launch. | ప్రాపర్టీ యజమానుల ధరలు ప్రారంభానికి ముందు ఇక్కడ ప్రచురిస్తాము. | |
@@ -195,13 +195,13 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `help.search.none` | No articles match “{q}”. Try other words, or contact us below. | “{q}”కు సరిపోయే వ్యాసాలు లేవు. వేరే పదాలు ప్రయత్నించండి, లేదా కింద మమ్మల్ని సంప్రదించండి. | |
 | `help.search.count` | {n} articles match | {n} వ్యాసాలు సరిపోతున్నాయి | |
 | `help.tab.tenant` | Looking for a place | నివాసం కోసం చూస్తున్నారు | |
-| `help.tab.owner` | Property owners | ఆస్తి యజమానులు | |
+| `help.tab.owner` | Property owners | ప్రాపర్టీ యజమానులు | |
 | `help.tabs` | Who is this for | ఇది ఎవరి కోసం | |
 | `help.topic.bookings` | Bookings & visits | బుకింగ్‌లు & సందర్శనలు | |
 | `help.topic.payments` | Payments & refunds | చెల్లింపులు & రీఫండ్‌లు | |
 | `help.topic.safety` | Safety | భద్రత | |
 | `help.topic.account` | Your account | మీ ఖాతా | |
-| `help.topic.listing` | Listing your property | మీ ఆస్తిని లిస్ట్ చేయడం | |
+| `help.topic.listing` | Listing your property | మీ ప్రాపర్టీని లిస్ట్ చేయడం | |
 | `help.topic.rooms` | Rooms & beds | గదులు & బెడ్లు | |
 | `help.topic.rent` | Rent & residents | అద్దె & నివాసితులు | |
 | `help.topic.payouts` | Payouts | మీకు డబ్బు అందడం | |
@@ -223,7 +223,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `contact.topic.booking` | A booking or visit | బుకింగ్ లేదా సందర్శన | |
 | `contact.topic.payment` | A payment | చెల్లింపు | |
 | `contact.topic.safety` | Safety | భద్రత | |
-| `contact.topic.listing` | A listing | లిస్టింగ్ | |
+| `contact.topic.listing` | A listing | జాబితా | |
 | `contact.topic.account` | Your account | మీ ఖాతా | |
 | `contact.topic.other` | Something else | ఇంకేదైనా | |
 | `contact.topic.grievance` | Grievance | ఫిర్యాదు | |
@@ -266,9 +266,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.confirm_invalid` | That link or code is wrong or has expired. Ask again to get a new one. | ఆ లింక్ లేదా కోడ్ తప్పు లేదా గడువు ముగిసింది. కొత్తది కోసం మళ్లీ అడగండి. | |
 | `error.ticket_not_found` | That ticket is already closed. | ఆ టికెట్ ఇప్పటికే మూసివేయబడింది. | |
 | `safety.title` | Your safety comes first | మీ భద్రతకే మొదటి ప్రాధాన్యం | |
-| `safety.lead` | How we check places before they show a Verified badge, what you see before you pay, and what to do if something is wrong. | Verified బ్యాడ్జ్ ఇచ్చే ముందు మేము నివాసాలను ఎలా తనిఖీ చేస్తాం, చెల్లించే ముందు మీకు ఏం కనిపిస్తుంది, ఏదైనా తప్పుగా ఉంటే ఏం చేయాలి. | |
+| `safety.lead` | How we check places before they show a Verified badge, what you see before you pay, and what to do if something is wrong. | 'ధృవీకరించబడింది' బ్యాడ్జ్ ఇచ్చే ముందు మేము నివాసాలను ఎలా తనిఖీ చేస్తాం, చెల్లించే ముందు మీకు ఏం కనిపిస్తుంది, ఏదైనా తప్పుగా ఉంటే ఏం చేయాలి. | |
 | `safety.verify.title` | How we verify a place | మేము నివాసాన్ని ఎలా ధృవీకరిస్తాం | |
-| `safety.verify.sub` | Our team checks each document before a place gets the Verified badge. Every badge shows what was checked, and when a check expires it says so. | Verified బ్యాడ్జ్ ఇచ్చే ముందు మా బృందం ప్రతి పత్రాన్నీ తనిఖీ చేస్తుంది. ప్రతి బ్యాడ్జ్ ఏం తనిఖీ చేశామో చూపిస్తుంది; గడువు ముగిస్తే అదీ చెబుతుంది. | |
+| `safety.verify.sub` | Our team checks each document before a place gets the Verified badge. Every badge shows what was checked, and when a check expires it says so. | 'ధృవీకరించబడింది' బ్యాడ్జ్ ఇచ్చే ముందు మా బృందం ప్రతి పత్రాన్నీ తనిఖీ చేస్తుంది. ప్రతి బ్యాడ్జ్ ఏం తనిఖీ చేశామో చూపిస్తుంది; గడువు ముగిస్తే అదీ చెబుతుంది. | |
 | `safety.check.police.title` | Police registration | పోలీస్ రిజిస్ట్రేషన్ | |
 | `safety.check.police.text` | Registered with the local police, with a resident register kept as required. | స్థానిక పోలీసుల వద్ద నమోదు, నిబంధనల ప్రకారం నివాసితుల రిజిస్టర్. | |
 | `safety.check.fire.title` | Fire NOC | ఫైర్ NOC | |
@@ -296,14 +296,14 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `safety.tips.5` | Talk to a resident if you can. | వీలైతే ఒక నివాసితుడితో మాట్లాడండి. | |
 | `safety.tips.6` | Don't pay anything before the owner accepts your request. | యజమాని మీ అభ్యర్థనను అంగీకరించే ముందు ఏమీ చెల్లించకండి. | |
 | `safety.report.title` | Report a problem | సమస్యను తెలియజేయండి | |
-| `safety.report.text` | If a place is not as listed, or you feel unsafe, report it from Bookings & visits. Our team looks at every report. | నివాసం లిస్టింగ్‌లో ఉన్నట్లు లేకపోతే, లేదా మీకు అసురక్షితంగా అనిపిస్తే, బుకింగ్‌లు & సందర్శనల నుండి తెలియజేయండి. ప్రతి ఫిర్యాదునూ మా బృందం చూస్తుంది. | |
+| `safety.report.text` | If a place is not as listed, or you feel unsafe, report it from Bookings & visits. Our team looks at every report. | నివాసం జాబితాలో ఉన్నట్లు లేకపోతే, లేదా మీకు అసురక్షితంగా అనిపిస్తే, బుకింగ్‌లు & సందర్శనల నుండి తెలియజేయండి. ప్రతి ఫిర్యాదునూ మా బృందం చూస్తుంది. | |
 | `safety.report.cta` | Report a problem | సమస్యను తెలియజేయండి | |
 | `safety.emergency.title` | In an emergency | అత్యవసర పరిస్థితిలో | |
 | `safety.emergency.text` | If you are in danger, call for help first. | మీరు ప్రమాదంలో ఉంటే, ముందు సహాయం కోసం కాల్ చేయండి. | |
 | `safety.emergency.police` | Emergency (police, fire, ambulance) | అత్యవసరం (పోలీస్, అగ్నిమాపక, అంబులెన్స్) | |
 | `safety.emergency.women` | Women's helpline | మహిళా హెల్ప్‌లైన్ | |
-| `owners.title` | Fill beds faster, and run your property in one place | బెడ్లను త్వరగా నింపండి, మీ ఆస్తిని ఒకే చోట నడపండి | |
-| `owners.lead` | List your property with real availability, take visits and bookings, collect rent and keep the police register, on the web and in Telugu or English. | నిజమైన ఖాళీలతో మీ ఆస్తిని లిస్ట్ చేయండి; సందర్శనలు, బుకింగ్‌లు తీసుకోండి; అద్దె వసూలు చేయండి; పోలీస్ రిజిస్టర్ ఉంచండి — వెబ్‌లో, తెలుగు లేదా ఇంగ్లీష్‌లో. | |
+| `owners.title` | Fill beds faster, and run your property in one place | బెడ్లను త్వరగా నింపండి, మీ ప్రాపర్టీని ఒకే చోట నడపండి | |
+| `owners.lead` | List your property with real availability, take visits and bookings, collect rent and keep the police register, on the web and in Telugu or English. | నిజమైన ఖాళీలతో మీ ప్రాపర్టీని లిస్ట్ చేయండి; సందర్శనలు, బుకింగ్‌లు తీసుకోండి; అద్దె వసూలు చేయండి; పోలీస్ రిజిస్టర్ ఉంచండి — వెబ్‌లో, తెలుగు లేదా ఇంగ్లీష్‌లో. | |
 | `owners.get.title` | What you get | మీకు లభించేవి | |
 | `owners.get.beds.title` | Rooms & beds | గదులు & బెడ్లు | |
 | `owners.get.beds.text` | A bed map that shows who is where and which beds are available. | ఎవరు ఎక్కడ ఉన్నారో, ఏ బెడ్లు ఖాళీగా ఉన్నాయో చూపే బెడ్ మ్యాప్. | |
@@ -315,21 +315,21 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `owners.get.residents.text` | Move-in with consent, move-out with deductions and their reasons. | అంగీకారంతో చేరిక, కారణాలతో మినహాయింపులతో వెళ్లిపోవడం. | |
 | `owners.get.police.title` | Police verification | పోలీస్ ధృవీకరణ | |
 | `owners.get.police.text` | The resident register the police ask for, ready to export. | పోలీసులు అడిగే నివాసితుల రిజిస్టర్, ఎగుమతికి సిద్ధంగా. | |
-| `owners.steps.title` | How listing works | లిస్టింగ్ ఎలా పనిచేస్తుంది | |
-| `owners.steps.1.title` | Add your property | మీ ఆస్తిని జోడించండి | |
+| `owners.steps.title` | How listing works | జాబితా ఎలా పనిచేస్తుంది | |
+| `owners.steps.1.title` | Add your property | మీ ప్రాపర్టీని జోడించండి | |
 | `owners.steps.1.text` | Rooms, beds, rent, food and photos, in about 15 minutes. | గదులు, బెడ్లు, అద్దె, భోజనం, ఫోటోలు — సుమారు 15 నిమిషాల్లో. | |
 | `owners.steps.2.title` | Get verified | ధృవీకరణ పొందండి | |
 | `owners.steps.2.text` | Upload your documents; our team checks them and your photos. | మీ పత్రాలు అప్‌లోడ్ చేయండి; మా బృందం వాటిని, మీ ఫోటోలను తనిఖీ చేస్తుంది. | |
 | `owners.steps.3.title` | Take visits and bookings | సందర్శనలు, బుకింగ్‌లు తీసుకోండి | |
-| `owners.steps.3.text` | Your listing shows in search with the beds you have available. | మీ ఖాళీ బెడ్లతో మీ లిస్టింగ్ సెర్చ్‌లో కనిపిస్తుంది. | |
+| `owners.steps.3.text` | Your listing shows in search with the beds you have available. | మీ ఖాళీ బెడ్లతో మీ జాబితా శోధనలో కనిపిస్తుంది. | |
 | `owners.pricingLink` | See pricing | ధరలు చూడండి | |
 | `owners.faq.title` | Questions owners ask | యజమానులు అడిగే ప్రశ్నలు | |
 | `owners.shotAlt` | The owner console: {name} | యజమాని కన్సోల్: {name} | |
-| `pricing.title` | Pricing for property owners | ఆస్తి యజమానులకు ధరలు | |
+| `pricing.title` | Pricing for property owners | ప్రాపర్టీ యజమానులకు ధరలు | |
 | `pricing.launch` | No charge while we launch | ప్రారంభ సమయంలో ఎలాంటి ఛార్జీ లేదు | |
-| `pricing.lead` | Listing, visits, bookings, rent and residents are included at no charge while NivasGo launches in Telangana and Andhra Pradesh. | NivasGo తెలంగాణ, ఆంధ్రప్రదేశ్‌లో ప్రారంభమవుతున్న సమయంలో లిస్టింగ్, సందర్శనలు, బుకింగ్‌లు, అద్దె, నివాసితులు — అన్నీ ఛార్జీ లేకుండా. | |
+| `pricing.lead` | Listing, visits, bookings, rent and residents are included at no charge while NivasGo launches in Telangana and Andhra Pradesh. | NivasGo తెలంగాణ, ఆంధ్రప్రదేశ్‌లో ప్రారంభమవుతున్న సమయంలో జాబితా, సందర్శనలు, బుకింగ్‌లు, అద్దె, నివాసితులు — అన్నీ ఛార్జీ లేకుండా. | |
 | `pricing.included` | What's included | ఇందులో ఉన్నవి | |
-| `pricing.inc.1` | Your listing in search, with photos and real availability | ఫోటోలు, నిజమైన ఖాళీలతో సెర్చ్‌లో మీ లిస్టింగ్ | |
+| `pricing.inc.1` | Your listing in search, with photos and real availability | ఫోటోలు, నిజమైన ఖాళీలతో శోధనలో మీ జాబితా | |
 | `pricing.inc.2` | Visits and requests to book, with reminders | రిమైండర్లతో సందర్శనలు, బుకింగ్ అభ్యర్థనలు | |
 | `pricing.inc.3` | Rent tracking and online payments to your bank | అద్దె ట్రాకింగ్, మీ బ్యాంకుకు ఆన్‌లైన్ చెల్లింపులు | |
 | `pricing.inc.4` | Move-ins with consent, move-outs and deposits | అంగీకారంతో చేరికలు, వెళ్లిపోవడాలు, డిపాజిట్లు | |
@@ -337,7 +337,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `pricing.inc.6` | Help in Telugu and English | తెలుగు, ఇంగ్లీష్‌లో సహాయం | |
 | `pricing.future` | Any future pricing will be published on this page before it applies. | భవిష్యత్తులో ధరలు ఉంటే, అవి అమల్లోకి రాకముందే ఈ పేజీలో ప్రచురిస్తాం. | |
 | `pricing.note` | Note from NivasGo: {note} | NivasGo నుండి గమనిక: {note} | |
-| `app.title` | The NivasGo app for property owners | ఆస్తి యజమానుల కోసం NivasGo యాప్ | |
+| `app.title` | The NivasGo app for property owners | ప్రాపర్టీ యజమానుల కోసం NivasGo యాప్ | |
 | `app.lead` | Your bed map, move-ins, rent and requests on your phone, in Telugu or English, even with a weak signal. | మీ బెడ్ మ్యాప్, చేరికలు, అద్దె, అభ్యర్థనలు మీ ఫోన్‌లో — తెలుగు లేదా ఇంగ్లీష్‌లో, సిగ్నల్ బలహీనంగా ఉన్నా. | |
 | `app.soon` | Coming soon | త్వరలో | |
 | `app.storesSoon` | The app is coming to the App Store and Google Play. Until then, use the owner console on the web. | యాప్ త్వరలో App Store, Google Playలో వస్తుంది. అప్పటి వరకు వెబ్‌లో యజమాని కన్సోల్ వాడండి. | |
@@ -358,10 +358,17 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `legal.downloadPdf` | Download PDF | PDF డౌన్‌లోడ్ | |
 | `legal.pdfHint` | Opens the print window: choose “Save as PDF”. | ప్రింట్ విండో తెరుచుకుంటుంది: “Save as PDF” ఎంచుకోండి. | |
 | `legal.sectionLink` | Link to this section | ఈ విభాగానికి లింక్ | |
+| `footer.copyright` | © {year} NivasGo. Operated by {company}. | © {year} NivasGo. నిర్వహణ: {company}. | |
+| `legal.contact` | Questions about this page: write to {email}. Complaints: see the Grievance officer page. | ఈ పేజీ గురించి ప్రశ్నలుంటే {email}కు రాయండి. ఫిర్యాదుల కోసం ఫిర్యాదుల అధికారి పేజీ చూడండి. | |
+| `legal.company.title` | Who runs NivasGo | NivasGoను ఎవరు నడుపుతున్నారు | |
+| `legal.company.name` | Company | సంస్థ | |
+| `legal.company.cin` | CIN | CIN | |
+| `legal.company.address` | Registered office | నమోదిత కార్యాలయం | |
+| `legal.company.email` | Email | ఇమెయిల్ | |
 | `legal.terms.summary.1` | NivasGo helps you find a place to live and helps owners run theirs; each place is run by its owner. | NivasGo మీకు నివాసం వెతకడంలో, యజమానులకు వారి నివాసాన్ని నడపడంలో సహాయపడుతుంది; ప్రతి నివాసాన్ని దాని యజమానే నడుపుతారు. | |
 | `legal.terms.summary.2` | Sending a request costs nothing. You pay the booking amount only after the owner accepts. | అభ్యర్థన పంపడానికి ఖర్చు లేదు. యజమాని అంగీకరించాకే బుకింగ్ మొత్తం చెల్లిస్తారు. | |
-| `legal.terms.summary.3` | Payments go through a licensed payment gateway to the owner; NivasGo never holds your payment. | చెల్లింపులు లైసెన్స్ ఉన్న పేమెంట్ గేట్‌వే ద్వారా యజమానికి వెళ్తాయి; NivasGo మీ డబ్బును ఉంచుకోదు. | |
-| `legal.terms.summary.4` | Owners must keep listings accurate, run their property lawfully and give a reason when they decline. | యజమానులు లిస్టింగ్‌ను ఖచ్చితంగా ఉంచాలి, ఆస్తిని చట్టబద్ధంగా నడపాలి, తిరస్కరిస్తే కారణం చెప్పాలి. | |
+| `legal.terms.summary.3` | You pay the owner directly, by UPI or in cash, or online where it is switched on. NivasGo never holds your payments. | మీరు యజమానికి నేరుగా చెల్లిస్తారు: UPI ద్వారా, నగదుగా, లేదా ఆన్ చేసిన చోట ఆన్‌లైన్‌లో. మీ డబ్బును NivasGo ఎప్పుడూ తన దగ్గర ఉంచుకోదు. | |
+| `legal.terms.summary.4` | Owners must keep listings accurate, run their property lawfully and give a reason when they decline. | యజమానులు జాబితాను ఖచ్చితంగా ఉంచాలి, ఆస్తిని చట్టబద్ధంగా నడపాలి, తిరస్కరిస్తే కారణం చెప్పాలి. | |
 | `legal.terms.summary.5` | Only people who stayed can review, and every removed review comes with a reason. | ఉన్నవారే సమీక్షించగలరు; తొలగించిన ప్రతి సమీక్షకూ కారణం ఉంటుంది. | |
 | `legal.privacy.summary.1` | We collect only what we need to run NivasGo and keep residents safe. | NivasGo నడపడానికి, నివాసితుల భద్రతకు అవసరమైనంత మాత్రమే సేకరిస్తాం. | |
 | `legal.privacy.summary.2` | Public pages never show an address, an exact location or anyone's personal details. | పబ్లిక్ పేజీలు చిరునామా, ఖచ్చితమైన ప్రదేశం, ఎవరి వ్యక్తిగత వివరాలూ చూపవు. | |
@@ -369,30 +376,98 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `legal.privacy.summary.4` | Police and officials see resident details only through an approved, time-limited request, and we publish the numbers. | పోలీసులు, అధికారులు ఆమోదించిన, పరిమిత కాల అభ్యర్థన ద్వారానే నివాసితుల వివరాలు చూస్తారు; ఆ సంఖ్యలను మేము ప్రచురిస్తాం. | |
 | `legal.privacy.summary.5` | You can download your data or ask us to delete it from your account. | మీ ఖాతా నుండి మీ డేటాను డౌన్‌లోడ్ చేయవచ్చు లేదా తొలగించమని అడగవచ్చు. | |
 | `legal.refunds.summary.1` | The booking amount is paid only after the owner accepts. | యజమాని అంగీకరించాకే బుకింగ్ మొత్తం చెల్లిస్తారు. | |
-| `legal.refunds.summary.2` | If the owner declines or cancels after you paid, you get it back in full. | మీరు చెల్లించాక యజమాని తిరస్కరించినా, రద్దు చేసినా, పూర్తిగా తిరిగి వస్తుంది. | |
-| `legal.refunds.summary.3` | Rent and the deposit are agreed between you and the owner; NivasGo does not hold deposits. | అద్దె, డిపాజిట్ మీకూ యజమానికీ మధ్య ఒప్పందం; NivasGo డిపాజిట్లు ఉంచుకోదు. | |
-| `legal.refunds.summary.4` | At move-out, every deduction from your deposit comes with a reason you can see. | వెళ్లిపోయేటప్పుడు డిపాజిట్ నుండి ప్రతి మినహాయింపుకూ మీకు కనిపించే కారణం ఉంటుంది. | |
-| `legal.grievance.appointing` | Being appointed. Write to us through Contact us meanwhile. | నియామకం జరుగుతోంది. అప్పటి వరకు “మమ్మల్ని సంప్రదించండి” ద్వారా రాయండి. | |
-| `legal.grievance.toConfirm` | To confirm with counsel | న్యాయ సలహాదారుతో నిర్ధారించాల్సి ఉంది | |
+| `legal.refunds.summary.2` | If the owner declines or cancels, or you cancel before moving in, you get the booking amount back in full. | యజమాని తిరస్కరించినా, రద్దు చేసినా, లేదా చేరికకు ముందు మీరు రద్దు చేసినా బుకింగ్ మొత్తం పూర్తిగా తిరిగి వస్తుంది. | |
+| `legal.refunds.summary.3` | Online payments are refunded automatically; a payment made straight to the owner is refunded by the owner and recorded in NivasGo. | ఆన్‌లైన్ చెల్లింపులు స్వయంచాలకంగా వాపసు అవుతాయి; యజమానికి నేరుగా చేసిన చెల్లింపును యజమాని వాపసు చేసి NivasGoలో నమోదు చేస్తారు. | |
+| `legal.refunds.summary.4` | Rent and the deposit are agreed with the owner, and every deduction from your deposit comes with a reason you can see. | అద్దె, డిపాజిట్ యజమానితో కలిసి నిర్ణయించుకుంటారు; మీ డిపాజిట్ నుంచి చేసే ప్రతి కోతకు మీరు చూడగలిగే కారణం ఉంటుంది. | |
+| `legal.terms.intro` | These terms apply to everyone who uses NivasGo: people looking for a bed, residents, and property owners and their teams. | ఈ నిబంధనలు NivasGo వాడే అందరికీ వర్తిస్తాయి: బెడ్ కోసం వెతుకుతున్నవారు, నివాసితులు, ఆస్తి యజమానులు మరియు వారి బృందాలు. | |
+| `legal.privacy.intro` | This policy explains what personal data NivasGo collects, why, who can see it, how long we keep it, and your rights under the Digital Personal Data Protection Act, 2023. | NivasGo ఏ వ్యక్తిగత డేటా సేకరిస్తుంది, ఎందుకు, ఎవరు చూడగలరు, ఎంతకాలం ఉంచుతాము, డిజిటల్ వ్యక్తిగత డేటా రక్షణ చట్టం, 2023 కింద మీ హక్కులు ఏమిటో ఈ విధానం వివరిస్తుంది. | |
+| `legal.refunds.intro` | How booking amounts are refunded for each way of paying, and how rent and deposits are handled. | ప్రతి చెల్లింపు విధానంలో బుకింగ్ మొత్తం ఎలా వాపసు అవుతుంది, అద్దె మరియు డిపాజిట్లను ఎలా చూసుకుంటారు. | |
+| `legal.terms.s1.h` | Who we are | మేము ఎవరం | |
+| `legal.terms.s1.p` | NivasGo is an online platform operated by {company}; our company details are at the end of this page. NivasGo helps people find beds in places to live in Telangana and Andhra Pradesh, and helps owners run them. NivasGo does not own or run any property. Each listing is run by its owner (the operator), who is responsible for the property, its rooms, its rules and its rent. | NivasGo అనేది {company} నిర్వహించే ఆన్‌లైన్ వేదిక; మా సంస్థ వివరాలు ఈ పేజీ చివర ఉన్నాయి. తెలంగాణ మరియు ఆంధ్రప్రదేశ్‌లోని నివాసాలలో బెడ్‌లు కనుగొనడానికి ప్రజలకు, వాటిని నడపడానికి యజమానులకు NivasGo సహాయపడుతుంది. NivasGo ఏ ఆస్తినీ స్వంతం చేసుకోదు, నడపదు. ప్రతి జాబితాను దాని యజమాని (ఆపరేటర్) నడుపుతారు; ఆస్తి, దాని గదులు, నియమాలు మరియు అద్దెకు వారే బాధ్యులు. | |
+| `legal.terms.s2.h` | Your account | మీ ఖాతా | |
+| `legal.terms.s2.p` | You log in with your email and a password. Your mobile number is your contact number, and one mobile number belongs to one account only. Where SMS codes are switched on, you can also log in with your mobile number. You must be 18 or older, give true details and keep your password and any codes to yourself. Tell us at once if you think someone else used your account. You can download your data or ask us to delete your account at any time from Account. | మీరు మీ ఇమెయిల్, పాస్‌వర్డ్‌తో లాగిన్ అవుతారు. మీ మొబైల్ నంబర్ మిమ్మల్ని సంప్రదించే నంబర్; ఒక మొబైల్ నంబర్ ఒక ఖాతాకు మాత్రమే చెందుతుంది. SMS కోడ్‌లు ఆన్ చేసిన చోట, మొబైల్ నంబర్‌తో కూడా లాగిన్ కావచ్చు. మీకు 18 ఏళ్లు నిండి ఉండాలి, నిజమైన వివరాలు ఇవ్వాలి, మీ పాస్‌వర్డ్‌ను, కోడ్‌లను ఎవరికీ చెప్పకూడదు. మీ ఖాతాను వేరొకరు వాడారని అనుమానిస్తే వెంటనే మాకు తెలియజేయండి. ఖాతా పేజీ నుంచి ఎప్పుడైనా మీ డేటాను డౌన్‌లోడ్ చేయవచ్చు లేదా ఖాతాను తొలగించమని అడగవచ్చు. | |
+| `legal.terms.s3.h` | Listings and availability | జాబితాలు మరియు లభ్యత | |
+| `legal.terms.s3.p` | Owners describe their properties and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly. When beds are not confirmed for 7 days, tenants see a warning that availability may be out of date; after 14 days the listing leaves search until the owner confirms again. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the property. | యజమానులు తమ ఆస్తులను వివరిస్తారు, గదులు, అద్దె మరియు ఫోటోలను తాజాగా ఉంచుతారు. అందుబాటులో ఉన్నట్లు చూపే బెడ్‌లు ఎవరు ఎక్కడ ఉంటున్నారనే యజమాని స్వంత రికార్డుల నుంచి వస్తాయి; యజమానులు వాటిని తరచుగా నిర్ధారించాలి. 7 రోజులు బెడ్లను నిర్ధారించకపోతే, ఖాళీల సమాచారం పాతది కావచ్చని అద్దెదారులకు హెచ్చరిక కనిపిస్తుంది; 14 రోజుల తర్వాత యజమాని మళ్లీ నిర్ధారించే వరకు జాబితా శోధనలో కనిపించదు. ధృవీకరించబడింది బ్యాడ్జ్ అంటే బ్యాడ్జ్‌తో చూపిన పత్రాలను మా బృందం కారణంతో సహా పరిశీలించింది; ఇది ఆస్తి గురించి హామీ కాదు. | |
+| `legal.terms.s4.h` | Schedule visit and Request to book | సందర్శన షెడ్యూల్ మరియు బుకింగ్ అభ్యర్థన | |
+| `legal.terms.s4.p` | You can schedule a visit or send a request to book. The owner may accept, decline (with a reason) or propose a new time. When an owner accepts a request to book, the bed is held for you until the time shown, and a booking amount is due. The property's address and phone number are shared with you only after the owner accepts, and your mobile number is shared with the owner only then too. | మీరు సందర్శన షెడ్యూల్ చేయవచ్చు లేదా బుకింగ్ అభ్యర్థన పంపవచ్చు. యజమాని అంగీకరించవచ్చు, కారణంతో తిరస్కరించవచ్చు లేదా కొత్త సమయం సూచించవచ్చు. యజమాని బుకింగ్ అభ్యర్థనను అంగీకరించినప్పుడు, చూపిన సమయం వరకు బెడ్ మీ కోసం ఉంచబడుతుంది, బుకింగ్ మొత్తం చెల్లించాలి. యజమాని అంగీకరించిన తర్వాతే ఆస్తి చిరునామా మరియు ఫోన్ మీకు, మీ మొబైల్ నంబర్ యజమానికి పంచుకోబడతాయి. | |
+| `legal.terms.s5.h` | Payments | చెల్లింపులు | |
+| `legal.terms.s5.p` | Tenants pay the owner directly: by UPI to the owner's UPI ID, or in cash, which the owner records in NivasGo. Where online payment is switched on, you can also pay through a licensed payment gateway (Razorpay), which settles the payment directly to the owner's account. NivasGo never holds tenants' payments. Tenants never pay a convenience fee; the owner pays any gateway fee. The booking amount is adjusted against your first month's rent. A receipt is issued for every payment recorded. Refunds follow the Refunds and cancellations page. | అద్దెదారులు యజమానికి నేరుగా చెల్లిస్తారు: యజమాని UPI IDకి UPI ద్వారా, లేదా నగదుగా; నగదు చెల్లింపును యజమాని NivasGoలో నమోదు చేస్తారు. ఆన్‌లైన్ చెల్లింపు ఆన్ చేసిన చోట, లైసెన్స్ ఉన్న చెల్లింపు గేట్‌వే (Razorpay) ద్వారా కూడా చెల్లించవచ్చు; ఆ డబ్బు నేరుగా యజమాని ఖాతాకు జమ అవుతుంది. అద్దెదారుల డబ్బును NivasGo ఎప్పుడూ తన దగ్గర ఉంచుకోదు. అద్దెదారులు ఎలాంటి సౌకర్య రుసుము చెల్లించరు; గేట్‌వే రుసుము ఏదైనా యజమానే చెల్లిస్తారు. బుకింగ్ మొత్తం మీ మొదటి నెల అద్దెలో సర్దుబాటు అవుతుంది. నమోదైన ప్రతి చెల్లింపుకు రసీదు ఇస్తాము. వాపసులు "వాపసులు మరియు రద్దులు" పేజీ ప్రకారం జరుగుతాయి. | |
+| `legal.terms.s6.h` | Owner plans and billing | యజమానుల ప్లాన్‌లు మరియు బిల్లింగ్ | |
+| `legal.terms.s6.p` | Owners use NivasGo on the no-charge plan or on a paid plan (Basic, Standard or Pro), billed monthly or yearly, plus GST. Prices and what each plan includes are shown on Pricing and in Plan & billing; a launch offer may give a period at no charge, and we remind you 7 days and 1 day before it ends. You keep the price of your current period until renewal, and we tell you 30 days ahead if the renewal price is higher. Moving up starts at once and you pay only for the rest of the period; moving down starts at your next bill. Each plan has limits on properties, beds and team logins: going beyond one asks you to move up, but existing data and daily work are never blocked. If a bill is not paid within 7 days, your account moves to the no-charge plan; your listing stays up and your residents' data stays with you. Every bill comes with a GST invoice. | యజమానులు NivasGoను ఛార్జీ లేని ప్లాన్‌పై లేదా చెల్లింపు ప్లాన్ (Basic, Standard లేదా Pro)పై వాడతారు; బిల్లు నెలకు లేదా సంవత్సరానికి, GST అదనం. ధరలు, ప్రతి ప్లాన్‌లో ఏమేమి ఉన్నాయో ధరల పేజీలో మరియు ప్లాన్ & బిల్లింగ్‌లో చూపిస్తాము; ప్రారంభ ఆఫర్‌లో కొంత కాలం ఛార్జీ ఉండకపోవచ్చు, అది ముగియడానికి 7 రోజులు మరియు 1 రోజు ముందు గుర్తు చేస్తాము. ప్రస్తుత వ్యవధి ధర పునరుద్ధరణ వరకు మారదు; పునరుద్ధరణ ధర ఎక్కువైతే 30 రోజుల ముందే చెబుతాము. పై ప్లాన్‌కు మారితే వెంటనే మొదలవుతుంది, మిగిలిన వ్యవధికి మాత్రమే చెల్లిస్తారు; కింది ప్లాన్‌కు మారితే తదుపరి బిల్లు నుంచి మొదలవుతుంది. ప్రతి ప్లాన్‌కు ఆస్తులు, బెడ్‌లు, బృంద లాగిన్‌లపై పరిమితులు ఉంటాయి: పరిమితి దాటితే పై ప్లాన్‌కు మారమని అడుగుతాము, కానీ ఉన్న డేటా, రోజువారీ పని ఎప్పుడూ ఆగవు. బిల్లు 7 రోజుల్లో చెల్లించకపోతే మీ ఖాతా ఛార్జీ లేని ప్లాన్‌కు మారుతుంది; మీ జాబితా కొనసాగుతుంది, మీ నివాసితుల డేటా మీ దగ్గరే ఉంటుంది. ప్రతి బిల్లుకు GST ఇన్‌వాయిస్ ఇస్తాము. | |
+| `legal.terms.s7.h` | Owners' duties | యజమానుల బాధ్యతలు | |
+| `legal.terms.s7.p` | Owners must run their property lawfully: keep the resident register required by the police, get each resident's consent at move-in, record only a masked ID number, keep their compliance documents valid, state the rent and deposit honestly and give a reason for every deposit deduction. Owners are responsible for their wardens and staff on NivasGo. | యజమానులు తమ ఆస్తిని చట్టబద్ధంగా నడపాలి: పోలీసులు కోరే నివాసితుల రిజిస్టర్ ఉంచాలి, చేరిక సమయంలో ప్రతి నివాసి సమ్మతి పొందాలి, మాస్క్ చేసిన ID నంబర్ మాత్రమే నమోదు చేయాలి, అనుమతి పత్రాలను చెల్లుబాటులో ఉంచాలి, అద్దె మరియు డిపాజిట్‌ను నిజాయితీగా చెప్పాలి, డిపాజిట్ నుంచి ప్రతి కోతకు కారణం ఇవ్వాలి. NivasGoలో తమ వార్డెన్లు మరియు సిబ్బందికి యజమానులే బాధ్యులు. | |
+| `legal.terms.s8.h` | Reviews | సమీక్షలు | |
+| `legal.terms.s8.p` | Only people who actually stayed can review a place. Reviews are checked before they are published; a rejected or removed review always comes with a reason. Owners may reply to and report a review but cannot edit or delete it. Do not include phone numbers, emails or other people's personal details. | నిజంగా ఉన్నవారు మాత్రమే ఆస్తిని సమీక్షించగలరు. ప్రచురణకు ముందు సమీక్షలు పరిశీలించబడతాయి; తిరస్కరించిన లేదా తొలగించిన సమీక్షకు ఎల్లప్పుడూ కారణం ఉంటుంది. యజమానులు జవాబు ఇవ్వవచ్చు, నివేదించవచ్చు కానీ సవరించలేరు లేదా తొలగించలేరు. ఫోన్ నంబర్లు, ఇమెయిల్‌లు లేదా ఇతరుల వ్యక్తిగత వివరాలు చేర్చవద్దు. | |
+| `legal.terms.s9.h` | What is not allowed | అనుమతి లేనివి | |
+| `legal.terms.s9.p` | Do not post false listings or reviews, pretend to be someone else, collect other people's data, harass anyone, try to get around payments, or interfere with NivasGo's security. We may suspend a listing or an account that breaks these terms; we always give the reason, and you can ask the Grievance officer to look at it again. | తప్పుడు జాబితాలు లేదా సమీక్షలు పెట్టవద్దు, వేరొకరిలా నటించవద్దు, ఇతరుల డేటా సేకరించవద్దు, ఎవరినీ వేధించవద్దు, చెల్లింపులను దాటవేయడానికి ప్రయత్నించవద్దు, NivasGo భద్రతకు అంతరాయం కలిగించవద్దు. ఈ నిబంధనలు ఉల్లంఘించే జాబితాను లేదా ఖాతాను మేము నిలిపివేయవచ్చు; ఎల్లప్పుడూ కారణం చెబుతాము, మళ్లీ పరిశీలించమని ఫిర్యాదుల అధికారిని అడగవచ్చు. | |
+| `legal.terms.s10.h` | Our responsibility | మా బాధ్యత | |
+| `legal.terms.s10.p` | We work to keep NivasGo accurate and available, but owners provide the listing details and run the properties. To the extent the law allows, NivasGo is not responsible for an owner's acts, for the condition of a property, or for losses that come from information an owner or another user gave. Nothing here limits your rights under Indian consumer law. | NivasGoను ఖచ్చితంగా, అందుబాటులో ఉంచడానికి మేము కృషి చేస్తాము, కానీ జాబితా వివరాలు యజమానులు ఇస్తారు, ఆస్తులను వారే నడుపుతారు. చట్టం అనుమతించినంత మేరకు, యజమాని చర్యలకు, ఆస్తి పరిస్థితికి, యజమాని లేదా మరొక వినియోగదారు ఇచ్చిన సమాచారం వల్ల కలిగే నష్టాలకు NivasGo బాధ్యత వహించదు. భారత వినియోగదారుల చట్టం కింద మీకున్న హక్కులను ఇందులో ఏదీ తగ్గించదు. | |
+| `legal.terms.s11.h` | Law and changes | చట్టం మరియు మార్పులు | |
+| `legal.terms.s11.p` | These terms are governed by the laws of India, and the courts at Hyderabad have jurisdiction. When we change these terms, we publish the new version and its date on this page. If a change affects you significantly, we tell you in NivasGo or by email before it applies. | ఈ నిబంధనలకు భారత చట్టాలు వర్తిస్తాయి, హైదరాబాద్ న్యాయస్థానాలకు అధికార పరిధి ఉంటుంది. ఈ నిబంధనలు మార్చినప్పుడు కొత్త వెర్షన్‌ను తేదీతో ఈ పేజీలో ప్రచురిస్తాము. మార్పు మిమ్మల్ని గణనీయంగా ప్రభావితం చేస్తే, అది అమలులోకి రాకముందే NivasGoలో లేదా ఇమెయిల్ ద్వారా తెలియజేస్తాము. | |
+| `legal.privacy.s1.h` | Who we are | మేము ఎవరం | |
+| `legal.privacy.s1.p` | NivasGo is operated by {company}. We decide why and how personal data is used on NivasGo, so under the Digital Personal Data Protection Act, 2023 we are the data fiduciary. Our company details are at the end of this page. | NivasGoను {company} నిర్వహిస్తుంది. NivasGoలో వ్యక్తిగత డేటాను ఎందుకు, ఎలా ఉపయోగించాలో మేమే నిర్ణయిస్తాము కాబట్టి, డిజిటల్ వ్యక్తిగత డేటా రక్షణ చట్టం, 2023 ప్రకారం మేము డేటా ఫిడ్యూషియరీ. మా సంస్థ వివరాలు ఈ పేజీ చివర ఉన్నాయి. | |
+| `legal.privacy.s2.h` | What we collect | మేము ఏమి సేకరిస్తాము | |
+| `legal.privacy.s2.p` | Your name, email and password (we store only a secure hash of it, never the password itself), and your mobile number as a contact number; for requests to book, the occupation and employer you choose to share. Owners add their residents' details at move-in: name, mobile number, address, emergency contact and a masked ID number (never a full Aadhaar number), with the resident's consent, given on their invite link, on a signed paper form or, where SMS is switched on, with a code sent to their own phone. We also keep records of payments, requests, reviews and actions taken in NivasGo. | మీ పేరు, ఇమెయిల్, పాస్‌వర్డ్ (పాస్‌వర్డ్‌ను కాకుండా దాని సురక్షిత హాష్‌ను మాత్రమే నిల్వ చేస్తాము), మిమ్మల్ని సంప్రదించే నంబర్‌గా మీ మొబైల్ నంబర్; బుకింగ్ అభ్యర్థనల కోసం మీరు పంచుకోవాలనుకునే వృత్తి మరియు సంస్థ. చేరిక సమయంలో యజమానులు నివాసితుల వివరాలు జోడిస్తారు: పేరు, మొబైల్ నంబర్, చిరునామా, అత్యవసర సంప్రదింపు మరియు మాస్క్ చేసిన ID నంబర్ (పూర్తి ఆధార్ నంబర్ ఎప్పుడూ కాదు), నివాసి సమ్మతితో; ఆ సమ్మతిని వారి ఆహ్వాన లింక్‌లో, సంతకం చేసిన కాగితం ఫారంపై, లేదా SMS ఆన్ చేసిన చోట వారి స్వంత ఫోన్‌కు పంపిన కోడ్‌తో ఇస్తారు. చెల్లింపులు, అభ్యర్థనలు, సమీక్షలు మరియు NivasGoలో తీసుకున్న చర్యల రికార్డులు కూడా ఉంచుతాము. | |
+| `legal.privacy.s3.h` | How you log in | మీరు ఎలా లాగిన్ అవుతారు | |
+| `legal.privacy.s3.p` | You log in with your email and password. Your mobile number is a contact number. Where SMS codes are switched on, you can also log in with your mobile number, and we send one-time codes to it to confirm the number, reset a password or check it's you. We never show, log or share your password or your codes. | మీరు మీ ఇమెయిల్, పాస్‌వర్డ్‌తో లాగిన్ అవుతారు. మీ మొబైల్ నంబర్ సంప్రదింపు నంబర్. SMS కోడ్‌లు ఆన్ చేసిన చోట మొబైల్ నంబర్‌తో కూడా లాగిన్ కావచ్చు; నంబర్‌ను ధృవీకరించడానికి, పాస్‌వర్డ్ రీసెట్ చేయడానికి లేదా అది మీరేనని నిర్ధారించడానికి ఆ నంబర్‌కు ఒకసారి వాడే కోడ్‌లు పంపుతాము. మీ పాస్‌వర్డ్‌ను, కోడ్‌లను మేము ఎప్పుడూ చూపించము, నమోదు చేయము, ఎవరితోనూ పంచుకోము. | |
+| `legal.privacy.s4.h` | Why we use it | ఎందుకు ఉపయోగిస్తాము | |
+| `legal.privacy.s4.p` | To run your account and log you in; to show listings and handle visits, requests to book, payments and receipts; to help owners keep the records the law requires; to send you the messages you need (SMS, WhatsApp, email, app alerts); and to keep NivasGo safe and prevent fraud. We do not sell your data and we do not use it for advertising. | మీ ఖాతాను నడపడానికి, లాగిన్ చేయడానికి; జాబితాలు చూపడానికి, సందర్శనలు, బుకింగ్ అభ్యర్థనలు, చెల్లింపులు మరియు రసీదులు నిర్వహించడానికి; చట్టం కోరే రికార్డులు ఉంచడంలో యజమానులకు సహాయపడటానికి; మీకు అవసరమైన సందేశాలు (SMS, WhatsApp, ఇమెయిల్, యాప్ అలర్ట్‌లు) పంపడానికి; NivasGoను సురక్షితంగా ఉంచి మోసాలను నివారించడానికి. మీ డేటాను మేము అమ్మము, ప్రకటనల కోసం వాడము. | |
+| `legal.privacy.s5.h` | Consent | సమ్మతి | |
+| `legal.privacy.s5.p` | We process your personal data with your consent, which you give when you create an account or when an owner moves you in, and for the legitimate uses the Digital Personal Data Protection Act, 2023 allows (for example, keeping records the law requires). We record which version of this policy you accepted and when. You can withdraw consent at any time; some records must still be kept by law. | మీరు ఖాతా సృష్టించినప్పుడు లేదా యజమాని మిమ్మల్ని చేర్చుకున్నప్పుడు ఇచ్చే మీ సమ్మతితో, మరియు డిజిటల్ వ్యక్తిగత డేటా రక్షణ చట్టం, 2023 అనుమతించే చట్టబద్ధమైన ఉపయోగాల కోసం (ఉదాహరణకు చట్టం కోరే రికార్డులు ఉంచడం) మీ వ్యక్తిగత డేటాను ప్రాసెస్ చేస్తాము. ఈ విధానంలో ఏ వెర్షన్‌ను ఎప్పుడు అంగీకరించారో నమోదు చేస్తాము. మీరు ఎప్పుడైనా సమ్మతిని ఉపసంహరించుకోవచ్చు; కొన్ని రికార్డులను చట్టం ప్రకారం ఉంచాల్సి ఉంటుంది. | |
+| `legal.privacy.s6.h` | Who sees what | ఎవరు ఏమి చూస్తారు | |
+| `legal.privacy.s6.p` | Public pages show only a property's locality, never its address or exact location. An owner sees your name and request, and your mobile number only after they accept. A property's staff see residents' first names only. Our team sees personal data only when their work needs it, and every such view is recorded. Police and government officials can see resident details only through an approved, time-limited request with a legal reference, and we publish a monthly count of these requests. | పబ్లిక్ పేజీలు ఆస్తి ప్రాంతాన్ని మాత్రమే చూపుతాయి, చిరునామా లేదా ఖచ్చితమైన స్థానాన్ని ఎప్పుడూ చూపవు. యజమాని మీ పేరు మరియు అభ్యర్థనను చూస్తారు; అంగీకరించిన తర్వాతే మీ మొబైల్ నంబర్. ఆస్తి సిబ్బంది నివాసితుల మొదటి పేర్లు మాత్రమే చూస్తారు. మా బృందం పనికి అవసరమైనప్పుడు మాత్రమే వ్యక్తిగత డేటా చూస్తుంది, అలా చూసిన ప్రతిసారీ నమోదవుతుంది. పోలీసులు మరియు ప్రభుత్వ అధికారులు చట్టపరమైన సూచనతో ఆమోదించిన, సమయ పరిమితి ఉన్న అభ్యర్థన ద్వారా మాత్రమే నివాసితుల వివరాలు చూడగలరు; ఈ అభ్యర్థనల నెలవారీ సంఖ్యను మేము ప్రచురిస్తాము. | |
+| `legal.privacy.s7.h` | Service providers | సేవా ప్రదాతలు | |
+| `legal.privacy.s7.p` | These providers process data for us, under contract, and only to provide their service: Amazon Web Services in India (hosting, file storage, backups and email); Cloudflare Turnstile (checks that forms are sent by a person, not a bot); Google Firebase (app alerts on your phone); Google Maps (maps and places); SMS and WhatsApp message providers; and Razorpay, where online payments are switched on. | ఈ ప్రదాతలు ఒప్పందం ప్రకారం, తమ సేవ అందించడానికి మాత్రమే మా తరఫున డేటాను ప్రాసెస్ చేస్తారు: భారతదేశంలోని Amazon Web Services (హోస్టింగ్, ఫైల్ నిల్వ, బ్యాకప్‌లు, ఇమెయిల్); Cloudflare Turnstile (ఫారాలను బాట్ కాకుండా మనిషే పంపుతున్నారని తనిఖీ చేస్తుంది); Google Firebase (మీ ఫోన్‌లో యాప్ అలర్ట్‌లు); Google Maps (మ్యాప్‌లు, ప్రదేశాలు); SMS మరియు WhatsApp సందేశ ప్రదాతలు; ఆన్‌లైన్ చెల్లింపులు ఆన్ చేసిన చోట Razorpay. | |
+| `legal.privacy.s8.h` | Your location | మీ లొకేషన్ | |
+| `legal.privacy.s8.p` | If you let NivasGo use your location to find places near you, it is used only on your phone or in your browser to pick the nearest area. Your location itself never leaves your device and is never sent to NivasGo. | మీ దగ్గరలోని నివాసాలు కనుగొనడానికి మీ లొకేషన్ వాడేందుకు అనుమతిస్తే, దగ్గరి ప్రాంతాన్ని ఎంచుకోవడానికి అది మీ ఫోన్‌లో లేదా బ్రౌజర్‌లో మాత్రమే వాడబడుతుంది. మీ లొకేషన్ మీ పరికరం దాటి బయటకు వెళ్లదు, NivasGoకు ఎప్పుడూ పంపబడదు. | |
+| `legal.privacy.s9.h` | Cookies | కుకీలు | |
+| `legal.privacy.s9.p` | We use only the cookies NivasGo needs to work: session cookies that keep you logged in, cookies that remember your language, city and shortlist, and Cloudflare Turnstile's check on public forms. We use no advertising or tracking cookies. | NivasGo పని చేయడానికి అవసరమైన కుకీలను మాత్రమే వాడతాము: మిమ్మల్ని లాగిన్‌లో ఉంచే సెషన్ కుకీలు, మీ భాష, నగరం, షార్ట్‌లిస్ట్‌ను గుర్తుంచుకునే కుకీలు, పబ్లిక్ ఫారాలపై Cloudflare Turnstile తనిఖీ. ప్రకటనల లేదా ట్రాకింగ్ కుకీలు ఏవీ వాడము. | |
+| `legal.privacy.s10.h` | How long we keep it | ఎంతకాలం ఉంచుతాము | |
+| `legal.privacy.s10.p` | Account data is kept while your account is open. ID document images are deleted 90 days after a resident's last move-out (or 90 days after upload, if they never moved in). Resident register details are anonymised 3 years after the last move-out, unless police rules require longer. Messages to our support team are deleted after 1 year. Payment and tax records are kept as the law requires. Database backups: daily copies are kept for 30 days and monthly copies for 12 months, so deleted data can stay in a backup until that copy expires. | ఖాతా తెరిచి ఉన్నంతకాలం ఖాతా డేటా ఉంచబడుతుంది. నివాసి చివరి వెళ్లిపోవడం తర్వాత 90 రోజులకు (ఎప్పుడూ చేరకపోతే అప్‌లోడ్ చేసిన 90 రోజులకు) ID పత్రాల చిత్రాలు తొలగించబడతాయి. పోలీసు నియమాలు ఎక్కువ కాలం కోరితే తప్ప, చివరి వెళ్లిపోవడం తర్వాత 3 సంవత్సరాలకు నివాసితుల రిజిస్టర్ వివరాలు అనామకం చేయబడతాయి. మా సహాయ బృందానికి పంపిన సందేశాలు 1 సంవత్సరం తర్వాత తొలగించబడతాయి. చెల్లింపు మరియు పన్ను రికార్డులు చట్టం కోరినంతకాలం ఉంచబడతాయి. డేటాబేస్ బ్యాకప్‌లు: రోజువారీ కాపీలు 30 రోజులు, నెలవారీ కాపీలు 12 నెలలు ఉంచుతాము; కాబట్టి తొలగించిన డేటా ఆ కాపీ గడువు ముగిసే వరకు బ్యాకప్‌లో ఉండవచ్చు. | |
+| `legal.privacy.s11.h` | Your rights | మీ హక్కులు | |
+| `legal.privacy.s11.p` | You can see and download your data, correct it, ask us to delete it, withdraw consent, and nominate someone to act for you. Use Account in the app or on the website, or write to the Grievance officer. If you are not satisfied with our answer, you can complain to the Data Protection Board of India. | మీ డేటాను చూడవచ్చు, డౌన్‌లోడ్ చేయవచ్చు, సరిచేయవచ్చు, తొలగించమని అడగవచ్చు, సమ్మతి ఉపసంహరించుకోవచ్చు, మీ తరపున పనిచేయడానికి ఒకరిని నామినేట్ చేయవచ్చు. యాప్‌లో లేదా వెబ్‌సైట్‌లో ఖాతా పేజీని వాడండి, లేదా ఫిర్యాదుల అధికారికి రాయండి. మా సమాధానంతో సంతృప్తి చెందకపోతే, భారత డేటా రక్షణ బోర్డుకు ఫిర్యాదు చేయవచ్చు. | |
+| `legal.privacy.s12.h` | Security and breaches | భద్రత మరియు ఉల్లంఘనలు | |
+| `legal.privacy.s12.p` | Data is encrypted in transit and at rest (encrypted disks and file storage), access is limited by role, and actions on personal data are recorded. If a personal data breach happens, we will inform the Data Protection Board and the people affected as the law requires, and tell you what we are doing about it. | డేటా ప్రయాణంలో మరియు నిల్వలో (ఎన్‌క్రిప్ట్ చేసిన డిస్క్‌లు, ఫైల్ నిల్వ) ఎన్‌క్రిప్ట్ చేయబడుతుంది, పాత్ర ఆధారంగా ప్రాప్యత పరిమితం, వ్యక్తిగత డేటాపై చర్యలు నమోదవుతాయి. వ్యక్తిగత డేటా ఉల్లంఘన జరిగితే, చట్టం కోరిన విధంగా డేటా రక్షణ బోర్డుకు మరియు ప్రభావితులైన వారికి తెలియజేసి, దాని గురించి మేము ఏమి చేస్తున్నామో చెబుతాము. | |
+| `legal.privacy.s13.h` | Children | పిల్లలు | |
+| `legal.privacy.s13.p` | NivasGo is for people aged 18 or older. We do not knowingly create accounts for children. | NivasGo 18 ఏళ్లు లేదా అంతకంటే ఎక్కువ వయస్సు వారికి. తెలిసి పిల్లల కోసం ఖాతాలు సృష్టించము. | |
+| `legal.refunds.s1.h` | Booking amount | బుకింగ్ మొత్తం | |
+| `legal.refunds.s1.p` | The booking amount holds a bed after the owner accepts your request to book. You pay it to the owner: by UPI to the owner's UPI ID or, where online payment is switched on, through the payment gateway. It is adjusted against your first month's rent when you move in. | యజమాని మీ బుకింగ్ అభ్యర్థనను అంగీకరించిన తర్వాత బుకింగ్ మొత్తం మీ కోసం బెడ్‌ను హోల్డ్ చేస్తుంది. దాన్ని మీరు యజమానికి చెల్లిస్తారు: యజమాని UPI IDకి UPI ద్వారా, లేదా ఆన్‌లైన్ చెల్లింపు ఆన్ చేసిన చోట చెల్లింపు గేట్‌వే ద్వారా. మీరు చేరినప్పుడు అది మీ మొదటి నెల అద్దెలో సర్దుబాటు అవుతుంది. | |
+| `legal.refunds.s2.h` | When you get it back in full | పూర్తిగా ఎప్పుడు తిరిగి వస్తుంది | |
+| `legal.refunds.s2.p` | If the owner declines or cancels after you paid; if your payment arrives after the hold ended; or if you cancel before you move in. After you move in, the booking amount counts as rent already paid. | మీరు చెల్లించిన తర్వాత యజమాని తిరస్కరిస్తే లేదా రద్దు చేస్తే; హోల్డ్ ముగిసిన తర్వాత మీ చెల్లింపు అందితే; లేదా చేరికకు ముందు మీరు రద్దు చేస్తే. మీరు చేరిన తర్వాత, బుకింగ్ మొత్తం ఇప్పటికే చెల్లించిన అద్దెగా లెక్కకు వస్తుంది. | |
+| `legal.refunds.s3.h` | How each payment is refunded | ప్రతి చెల్లింపు ఎలా వాపసు అవుతుంది | |
+| `legal.refunds.s3.p` | Paid online through the payment gateway: the refund starts automatically and goes back to the same card, UPI or bank account; banks and the gateway usually take {refundDays} to show it. Paid by UPI straight to the owner: the owner sends the amount back to you by UPI and records the refund in NivasGo, and you see it on your booking with its reason. Paid to the owner in cash: the owner returns it to you and records the refund in NivasGo. Until a refund is recorded, NivasGo shows it to the owner as due. | చెల్లింపు గేట్‌వే ద్వారా ఆన్‌లైన్‌లో చెల్లిస్తే: వాపసు స్వయంచాలకంగా మొదలై అదే కార్డు, UPI లేదా బ్యాంక్ ఖాతాకు తిరిగి వెళ్తుంది; అది కనిపించడానికి బ్యాంకులు, గేట్‌వే సాధారణంగా {refundDays} తీసుకుంటాయి. యజమానికి నేరుగా UPI ద్వారా చెల్లిస్తే: యజమాని ఆ డబ్బును UPI ద్వారా మీకు తిరిగి పంపి, వాపసును NivasGoలో నమోదు చేస్తారు; మీ బుకింగ్‌పై అది కారణంతో కనిపిస్తుంది. యజమానికి నగదుగా చెల్లిస్తే: యజమాని దాన్ని మీకు తిరిగి ఇచ్చి, వాపసును NivasGoలో నమోదు చేస్తారు. వాపసు నమోదయ్యే వరకు, అది ఇవ్వాల్సి ఉందని NivasGo యజమానికి చూపిస్తుంది. | |
+| `legal.refunds.s4.h` | Rent and deposit | అద్దె మరియు డిపాజిట్ | |
+| `legal.refunds.s4.p` | Rent and the security deposit are agreed between you and the owner. NivasGo does not hold deposits. At move-out the owner records the refund and every deduction with its reason, and you can see them in NivasGo. | అద్దె మరియు సెక్యూరిటీ డిపాజిట్ మీకు మరియు యజమానికి మధ్య అంగీకరించబడతాయి. NivasGo డిపాజిట్లను ఉంచుకోదు. వెళ్లిపోయేటప్పుడు యజమాని వాపసును మరియు ప్రతి కోతను కారణంతో నమోదు చేస్తారు, మీరు వాటిని NivasGoలో చూడవచ్చు. | |
+| `legal.refunds.s5.h` | If something is wrong | ఏదైనా తప్పు జరిగితే | |
+| `legal.refunds.s5.p` | Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found and what was done. | బుకింగ్‌లు & సందర్శనలులోని బుకింగ్‌పై సమస్యను నివేదించండి ఉపయోగించండి, లేదా ఫిర్యాదుల అధికారికి రాయండి. మేము ఏమి కనుగొన్నామో, ఏమి చేశామో జవాబిస్తాము. | |
+| `legal.grievance.intro` | Under the Information Technology Rules, 2021 and the Digital Personal Data Protection Act, 2023, NivasGo has a Grievance officer for complaints about the platform, your account, content on NivasGo and your personal data. | సమాచార సాంకేతిక నియమాలు, 2021 మరియు డిజిటల్ వ్యక్తిగత డేటా రక్షణ చట్టం, 2023 ప్రకారం, వేదిక, మీ ఖాతా, NivasGoలోని కంటెంట్ మరియు మీ వ్యక్తిగత డేటా గురించిన ఫిర్యాదుల కోసం NivasGoకు ఒక ఫిర్యాదుల అధికారి ఉన్నారు. | |
 | `legal.grievance.cardTitle` | Grievance officer | ఫిర్యాదుల అధికారి | |
-| `legal.grievance.whenTitle` | When to write to the grievance officer | ఫిర్యాదుల అధికారికి ఎప్పుడు రాయాలి | |
+| `legal.grievance.name` | Name | పేరు | |
+| `legal.grievance.designation` | Designation | హోదా | |
+| `legal.grievance.designationValue` | Managing Director (India), {company} | మేనేజింగ్ డైరెక్టర్ (భారతదేశం), {company} | |
+| `legal.grievance.email` | Email | ఇమెయిల్ | |
+| `legal.grievance.address` | Address | చిరునామా | |
+| `legal.grievance.whenTitle` | How to complain | ఎలా ఫిర్యాదు చేయాలి | |
+| `legal.grievance.how` | Write to {email} or use the form below. Give your registered mobile number or email, what happened, and the listing or booking it is about. Do not send your full Aadhaar number or other ID numbers. | {email}కు రాయండి లేదా కింది ఫారం వాడండి. మీ నమోదిత మొబైల్ నంబర్ లేదా ఇమెయిల్, ఏమి జరిగింది, ఏ జాబితా లేదా బుకింగ్ గురించి అనేది తెలియజేయండి. మీ పూర్తి ఆధార్ నంబర్ లేదా ఇతర ID నంబర్లు పంపవద్దు. | |
+| `legal.grievance.timesTitle` | When we answer | ఎప్పుడు జవాబిస్తాము | |
+| `legal.grievance.times` | We acknowledge every complaint within 24 hours and resolve it within 15 days. If you are not satisfied, you can take a personal data complaint to the Data Protection Board of India. | ప్రతి ఫిర్యాదును 24 గంటల్లో అందినట్లు తెలియజేసి, 15 రోజుల్లో పరిష్కరిస్తాము. సంతృప్తి చెందకపోతే, వ్యక్తిగత డేటా ఫిర్యాదును భారత డేటా రక్షణ బోర్డుకు తీసుకెళ్లవచ్చు. | |
 | `tp.month` | Month | నెల | |
 | `tp.kpi.received` | Requests received | వచ్చిన అభ్యర్థనలు | |
 | `tp.kpi.approved` | Approved | ఆమోదించినవి | |
 | `tp.kpi.people` | People whose details were shown | వివరాలు చూపించిన వ్యక్తులు | |
 | `tp.kpi.median` | Median hours to approval | ఆమోదానికి మధ్యస్థ గంటలు | |
 | `tp.noneMonth` | No requests from authorities in {month}. | {month}లో అధికారుల నుండి ఎలాంటి అభ్యర్థనలూ రాలేదు. | |
-| `tp.showAll` | Show all figures | అన్ని సంఖ్యలు చూపించు | |
+| `tp.showAll` | Show all figures | అన్ని సంఖ్యలు చూపించండి | |
 | `tp.rulesTitle` | The rules | నియమాలు | |
 | `tp.allFigures` | All figures for {month} | {month} అన్ని సంఖ్యలు | |
 | `help.a.schedule-a-visit.title` | How do I schedule a visit? | సందర్శన ఎలా షెడ్యూల్ చేయాలి? | |
-| `help.a.schedule-a-visit.summary` | Pick a day and time on the listing and send it. You pay nothing; the owner confirms or suggests another time. | లిస్టింగ్‌లో రోజు, సమయం ఎంచుకుని పంపండి. ఏమీ చెల్లించనక్కర్లేదు; యజమాని నిర్ధారిస్తారు లేదా వేరే సమయం సూచిస్తారు. | |
-| `help.a.request-to-book.title` | How does Request to book work? | Request to book ఎలా పనిచేస్తుంది? | |
+| `help.a.schedule-a-visit.summary` | Pick a day and time on the listing and send it. You pay nothing; the owner confirms or suggests another time. | జాబితాలో రోజు, సమయం ఎంచుకుని పంపండి. ఏమీ చెల్లించనక్కర్లేదు; యజమాని నిర్ధారిస్తారు లేదా వేరే సమయం సూచిస్తారు. | |
+| `help.a.request-to-book.title` | How does Request to book work? | బుక్ చేయడానికి అభ్యర్థన ఎలా పనిచేస్తుంది? | |
 | `help.a.request-to-book.summary` | Choose a room type and move-in date and send a request. You pay nothing until the owner accepts. | గది రకం, చేరిక తేదీ ఎంచుకుని అభ్యర్థన పంపండి. యజమాని అంగీకరించే వరకు ఏమీ చెల్లించనక్కర్లేదు. | |
 | `help.a.cancel-a-request.title` | How do I cancel a visit or booking request? | సందర్శన లేదా బుకింగ్ అభ్యర్థనను ఎలా రద్దు చేయాలి? | |
 | `help.a.cancel-a-request.summary` | Open it in Bookings & visits, choose Cancel request and pick a reason. A booking amount paid online is refunded in full. | బుకింగ్‌లు & సందర్శనలులో దాన్ని తెరిచి, అభ్యర్థన రద్దు చేసి కారణం ఎంచుకోండి. ఆన్‌లైన్‌లో చెల్లించిన బుకింగ్ మొత్తం పూర్తిగా వాపసు వస్తుంది. | |
 | `help.a.booking-amount.title` | What is the booking amount? | బుకింగ్ మొత్తం అంటే ఏమిటి? | |
-| `help.a.booking-amount.summary` | An amount (₹2,000 unless the listing says otherwise) paid after the owner accepts. It counts towards your first month's rent. | యజమాని అంగీకరించిన తర్వాత చెల్లించే మొత్తం (లిస్టింగ్‌లో వేరేగా లేకపోతే ₹2,000). ఇది మొదటి నెల అద్దెలో కలుస్తుంది. | |
+| `help.a.booking-amount.summary` | An amount (₹2,000 unless the listing says otherwise) paid after the owner accepts. It counts towards your first month's rent. | యజమాని అంగీకరించిన తర్వాత చెల్లించే మొత్తం (జాబితాలో వేరేగా లేకపోతే ₹2,000). ఇది మొదటి నెల అద్దెలో కలుస్తుంది. | |
 | `help.a.pay-rent.title` | How do I pay my rent? | అద్దె ఎలా చెల్లించాలి? | |
 | `help.a.pay-rent.summary` | Use the pay link the owner sends by SMS or WhatsApp, or pay the owner directly. Every recorded payment gets a receipt. | యజమాని SMS లేదా WhatsAppలో పంపే చెల్లింపు లింక్ వాడండి, లేదా యజమానికి నేరుగా చెల్లించండి. ప్రతి చెల్లింపుకు రసీదు వస్తుంది. | |
 | `help.a.refunds.title` | How do refunds work? | వాపసులు ఎలా పనిచేస్తాయి? | |
@@ -400,25 +475,25 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `help.a.how-we-verify.title` | What does the Verified badge mean? | ధృవీకరించబడింది బ్యాడ్జ్ అంటే ఏమిటి? | |
 | `help.a.how-we-verify.summary` | Our team checked the place's licences and registrations, plus a recent CCTV check. Every badge shows its reason. | ఆ చోటు లైసెన్సులు, నమోదులు, ఇటీవలి CCTV తనిఖీని మా బృందం పరిశీలించింది. ప్రతి బ్యాడ్జ్ దాని కారణం చూపిస్తుంది. | |
 | `help.a.visit-safely.title` | How do I visit a place safely? | ఒక చోటును సురక్షితంగా ఎలా సందర్శించాలి? | |
-| `help.a.visit-safely.summary` | Visit before you pay, go at a confirmed time, take someone along, and check the place matches the listing. | చెల్లించే ముందు సందర్శించండి, నిర్ధారించిన సమయంలో వెళ్లండి, ఎవరినైనా తోడు తీసుకెళ్లండి, లిస్టింగ్‌లో చెప్పినట్లే ఉందో చూడండి. | |
+| `help.a.visit-safely.summary` | Visit before you pay, go at a confirmed time, take someone along, and check the place matches the listing. | చెల్లించే ముందు సందర్శించండి, నిర్ధారించిన సమయంలో వెళ్లండి, ఎవరినైనా తోడు తీసుకెళ్లండి, జాబితాలో చెప్పినట్లే ఉందో చూడండి. | |
 | `help.a.report-a-problem.title` | How do I report a problem? | సమస్యను ఎలా తెలియజేయాలి? | |
 | `help.a.report-a-problem.summary` | Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found. | బుకింగ్‌లు & సందర్శనలులో ఆ బుకింగ్‌పై సమస్య తెలియజేయండి, లేదా ఫిర్యాదుల అధికారికి రాయండి. మేము ఏమి కనుగొన్నామో చెబుతాం. | |
 | `help.a.log-in.title` | How do I log in? | లాగిన్ ఎలా అవ్వాలి? | |
-| `help.a.log-in.summary` | Enter your mobile number and the 6-digit code we send. With a verified email you can also use email and password. | మీ మొబైల్ నంబర్, మేము పంపే 6 అంకెల కోడ్ ఇవ్వండి. ధృవీకరించిన ఇమెయిల్ ఉంటే ఇమెయిల్, పాస్‌వర్డ్‌తో కూడా లాగిన్ అవ్వచ్చు. | |
+| `help.a.log-in.summary` | Log in with your email and password. Where login by mobile number is switched on, you can use your mobile number too. | మీ ఇమెయిల్, పాస్‌వర్డ్‌తో లాగిన్ అవ్వండి. మొబైల్ నంబర్‌తో లాగిన్ ఆన్ చేసిన చోట, మీ మొబైల్ నంబర్‌ను కూడా వాడవచ్చు. | |
 | `help.a.your-data.title` | What data do you keep, and how do I download or delete it? | మీరు ఏ డేటా ఉంచుకుంటారు, దాన్ని ఎలా డౌన్‌లోడ్ చేయాలి లేదా తొలగించాలి? | |
 | `help.a.your-data.summary` | Download a copy of your data or ask us to delete your account from Account. We do not sell your data. | ఖాతా పేజీ నుండి మీ డేటా కాపీ డౌన్‌లోడ్ చేయండి లేదా ఖాతా తొలగించమని అడగండి. మేము మీ డేటాను అమ్మము. | |
 | `help.a.change-language.title` | How do I change the language? | భాష ఎలా మార్చాలి? | |
-| `help.a.change-language.summary` | Use the Language switch in the site header, or in the menu on a phone. NivasGo works in English and Telugu. | సైట్ పైభాగంలో, ఫోన్‌లో అయితే మెనూలో ఉన్న భాష ఎంపిక వాడండి. NivasGo ఇంగ్లీష్, తెలుగులో పనిచేస్తుంది. | |
+| `help.a.change-language.summary` | Use the Language switch in the site header, or in the menu on a phone. NivasGo works in English, Telugu and Hindi. | సైట్ పైభాగంలో, ఫోన్‌లో అయితే మెనూలో ఉన్న భాష ఎంపిక వాడండి. NivasGo ఇంగ్లీష్, తెలుగు, హిందీలో పనిచేస్తుంది. | |
 | `help.a.list-your-property.title` | How do I list my property on NivasGo? | NivasGoలో నా ప్రాపర్టీని ఎలా జత చేయాలి? | |
-| `help.a.list-your-property.summary` | Sign up with your mobile, add your property, rooms and photos, verify your email, then publish. There are no listing charges. | మొబైల్‌తో సైన్ అప్ చేసి, ప్రాపర్టీ, గదులు, ఫోటోలు జోడించి, ఇమెయిల్ ధృవీకరించి, ప్రచురించండి. లిస్టింగ్ ఛార్జీలు లేవు. | |
+| `help.a.list-your-property.summary` | Sign up with your email, add your property, rooms and photos, verify your email, then publish. There are no listing charges. | మీ ఇమెయిల్‌తో సైన్ అప్ చేసి, ప్రాపర్టీ, గదులు, ఫోటోలు జోడించి, ఇమెయిల్ ధృవీకరించి, ప్రచురించండి. జాబితా చేయడానికి ఎలాంటి ఛార్జీలు లేవు. | |
 | `help.a.get-verified.title` | How do I get the Verified badge? | ధృవీకరించబడింది బ్యాడ్జ్ ఎలా పొందాలి? | |
-| `help.a.get-verified.summary` | Upload your licences and registrations in Compliance and do a CCTV check every week. Our team verifies each document. | నిబంధనల పత్రాలులో మీ లైసెన్సులు, నమోదులు అప్‌లోడ్ చేసి, ప్రతి వారం CCTV తనిఖీ చేయండి. ప్రతి పత్రాన్ని మా బృందం ధృవీకరిస్తుంది. | |
-| `help.a.listing-photos.title` | What photos should I add to my listing? | నా లిస్టింగ్‌కు ఏ ఫోటోలు జోడించాలి? | |
+| `help.a.get-verified.summary` | Upload your licences and registrations in Compliance and do a CCTV check every week. Our team verifies each document. | నిబంధనల పత్రాలలో మీ లైసెన్సులు, నమోదులు అప్‌లోడ్ చేసి, ప్రతి వారం CCTV తనిఖీ చేయండి. ప్రతి పత్రాన్ని మా బృందం ధృవీకరిస్తుంది. | |
+| `help.a.listing-photos.title` | What photos should I add to my listing? | నా జాబితాకు ఏ ఫోటోలు జోడించాలి? | |
 | `help.a.listing-photos.summary` | Add clear photos of every room type, a bathroom and the food. Our team reviews each photo before it appears. | ప్రతి గది రకం, బాత్రూమ్, భోజనం స్పష్టమైన ఫోటోలు జోడించండి. ప్రతి ఫోటో కనిపించే ముందు మా బృందం పరిశీలిస్తుంది. | |
 | `help.a.rooms-and-beds.title` | How do I add rooms and beds? | గదులు, బెడ్లు ఎలా జోడించాలి? | |
 | `help.a.rooms-and-beds.summary` | In Rooms & rent, add each room with its floor, number of beds, rent per bed and deposit. | గదులు & అద్దెలో ప్రతి గదిని దాని అంతస్తు, బెడ్ల సంఖ్య, ఒక బెడ్ అద్దె, డిపాజిట్‌తో జోడించండి. | |
 | `help.a.update-availability.title` | How do I keep my availability up to date? | నా ఖాళీ బెడ్ల సమాచారం ఎలా తాజాగా ఉంచాలి? | |
-| `help.a.update-availability.summary` | Availability comes from your move-ins and move-outs. Confirm your available beds at least every 7 days. After 7 days tenants see a warning; after 14 days the listing leaves search. | ఖాళీలు మీ చేరికలు, వెళ్లిపోవడాల నుండి వస్తాయి. కనీసం 7 రోజులకు ఒకసారి ఖాళీ బెడ్లను నిర్ధారించండి. 7 రోజుల తర్వాత అద్దెదారులకు హెచ్చరిక కనిపిస్తుంది; 14 రోజుల తర్వాత జాబితా సెర్చ్‌లో కనిపించదు. | |
+| `help.a.update-availability.summary` | Availability comes from your move-ins and move-outs. Confirm your available beds at least every 7 days. After 7 days tenants see a warning; after 14 days the listing leaves search. | ఖాళీలు మీ చేరికలు, వెళ్లిపోవడాల నుండి వస్తాయి. కనీసం 7 రోజులకు ఒకసారి ఖాళీ బెడ్లను నిర్ధారించండి. 7 రోజుల తర్వాత అద్దెదారులకు హెచ్చరిక కనిపిస్తుంది; 14 రోజుల తర్వాత జాబితా శోధనలో కనిపించదు. | |
 | `help.a.bed-statuses.title` | What do the bed statuses mean? | బెడ్ స్థితులకు అర్థం ఏమిటి? | |
 | `help.a.bed-statuses.summary` | Each bed is Available, Held for booking, Occupied, On notice or Repair, based on your own records. | ప్రతి బెడ్ మీ రికార్డుల ఆధారంగా ఖాళీ, బుకింగ్ కోసం ఉంచబడింది, నిండింది, నోటీసులో ఉంది లేదా మరమ్మతులో ఉంది అని చూపుతుంది. | |
 | `help.a.move-in-a-resident.title` | How do I move in a resident? | నివాసిని ఎలా చేర్చాలి? | |
@@ -430,9 +505,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `help.a.how-payouts-work.title` | How do payouts work? | చెల్లింపులు నా ఖాతాకు ఎలా వస్తాయి? | |
 | `help.a.how-payouts-work.summary` | Online payments settle through the payment gateway straight to your own bank account. NivasGo never holds them. | ఆన్‌లైన్ చెల్లింపులు పేమెంట్ గేట్‌వే ద్వారా నేరుగా మీ బ్యాంక్ ఖాతాకు వస్తాయి. NivasGo వాటిని ఎప్పుడూ తన వద్ద ఉంచుకోదు. | |
 | `help.a.platform-fee.title` | Does NivasGo charge a platform fee? | NivasGo ప్లాట్‌ఫామ్ ఫీజు వసూలు చేస్తుందా? | |
-| `help.a.platform-fee.summary` | Not now. There is no charge while we launch: no listing charges and no fee taken from your payments. | ఇప్పుడు లేదు. ప్రారంభ సమయంలో NivasGo ఉచితం: లిస్టింగ్ ఛార్జీలు లేవు, మీ చెల్లింపుల నుండి ఫీజు తీసుకోము. | |
+| `help.a.platform-fee.summary` | Not now. There is no charge while we launch: no listing charges and no fee taken from your payments. | ఇప్పుడు లేదు. ప్రారంభ సమయంలో ఎలాంటి ఛార్జీ లేదు: జాబితా ఛార్జీలు లేవు, మీ చెల్లింపుల నుండి ఫీజు తీసుకోము. | |
 | `help.a.payout-timing.title` | When do I receive online payments? | ఆన్‌లైన్ చెల్లింపులు నాకు ఎప్పుడు అందుతాయి? | |
-| `help.a.payout-timing.summary` | The payment gateway settles each payment to your bank account in its usual settlement time. Payments lists every one. | పేమెంట్ గేట్‌వే తన సాధారణ సెటిల్‌మెంట్ సమయంలో ప్రతి చెల్లింపును మీ బ్యాంక్ ఖాతాకు జమ చేస్తుంది. ప్రతిదీ చెల్లింపులులో కనిపిస్తుంది. | |
+| `help.a.payout-timing.summary` | The payment gateway settles each payment to your bank account in its usual settlement time. Payments lists every one. | పేమెంట్ గేట్‌వే తన సాధారణ సెటిల్‌మెంట్ సమయంలో ప్రతి చెల్లింపును మీ బ్యాంక్ ఖాతాకు జమ చేస్తుంది. ప్రతిదీ చెల్లింపుల పేజీలో కనిపిస్తుంది. | |
 | `help.owners.body` | Add your property, rooms and photos from List your property. Our team checks your documents and photos before the listing shows in search. | మీ ప్రాపర్టీని జత చేయండి నుండి మీ ప్రాపర్టీ, గదులు, ఫోటోలను జోడించండి. జాబితా శోధనలో కనిపించే ముందు మా బృందం మీ పత్రాలు, ఫోటోలను పరిశీలిస్తుంది. | |
 | `home.hero.line1` | Your place | మీ నివాసం | |
 | `home.hero.line2` | in a new city. | కొత్త నగరంలో. | |
@@ -504,7 +579,6 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `footer.forOwners` | For owners | యజమానుల కోసం | |
 | `footer.popular` | Popular searches | ప్రముఖ శోధనలు | |
 | `footer.cities` | Cities | నగరాలు | |
-| `footer.copyright` | © {year} NivasGo | © {year} NivasGo | |
 | `footer.girlsPgIn` | Places for women in {place} | {place}లో మహిళల వసతులు | |
 | `footer.pgIn` | Places to live in {place} | {place}లో వసతులు | |
 | `home.titleCity` | Places to live in {city} | {city}లో నివసించడానికి వసతులు | |
@@ -581,7 +655,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `listing.bedsByRoom` | Beds available by room type | గది రకం వారీగా ఖాళీ బెడ్లు | |
 | `filters.title` | Filters | ఫిల్టర్లు | |
 | `filters.clear` | Clear all | అన్నీ తీసివేయండి | |
-| `filters.apply` | Show results | ఫలితాలు చూపించు | |
+| `filters.apply` | Show results | ఫలితాలు చూపించండి | |
 | `filters.count` | Filters · {count} | ఫిల్టర్లు · {count} | |
 | `filters.close` | Close filters | ఫిల్టర్లు మూసివేయండి | |
 | `filters.verifiedOnly` | Verified only | ధృవీకరించినవి మాత్రమే | |
@@ -648,8 +722,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `chip.anyRoom` | Any room | ఏ గది అయినా | |
 | `chip.anyTime` | Any time | ఎప్పుడైనా | |
 | `chip.label` | Filter results | ఫలితాలను ఫిల్టర్ చేయండి | |
-| `search.showMap` | Show map | మ్యాప్ చూపించు | |
-| `search.showList` | Show list | జాబితా చూపించు | |
+| `search.showMap` | Show map | మ్యాప్ చూపించండి | |
+| `search.showList` | Show list | జాబితా చూపించండి | |
 | `distFrom.label` | Distance from | దూరం దేని నుండి | |
 | `distFrom.add` | Add your office or college | మీ ఆఫీసు లేదా కాలేజీ జోడించండి | |
 | `distFrom.placeholder` | Office, college or area | ఆఫీసు, కాలేజీ లేదా ప్రాంతం | |
@@ -713,7 +787,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `shortlist.addNamed` | Add {name} to shortlist | {name}ను షార్ట్‌లిస్ట్‌లో చేర్చండి | |
 | `shortlist.removeNamed` | Remove {name} from shortlist | {name}ను షార్ట్‌లిస్ట్ నుండి తీసివేయండి | |
 | `shortlist.title` | Your shortlist | మీ షార్ట్‌లిస్ట్ | |
-| `shortlist.empty` | Nothing shortlisted yet. Tap the heart on a listing to add it here. | ఇంకా ఏమీ షార్ట్‌లిస్ట్ చేయలేదు. లిస్టింగ్‌పై గుండె గుర్తు నొక్కి ఇక్కడ చేర్చండి. | |
+| `shortlist.empty` | Nothing shortlisted yet. Tap the heart on a listing to add it here. | ఇంకా ఏమీ షార్ట్‌లిస్ట్ చేయలేదు. జాబితాపై గుండె గుర్తు నొక్కి ఇక్కడ చేర్చండి. | |
 | `shortlist.notListed` | No longer listed | ఇప్పుడు లిస్ట్‌లో లేదు | |
 | `shortlist.loginTitle` | Log in to see your shortlist | మీ షార్ట్‌లిస్ట్ చూడటానికి లాగిన్ అవ్వండి | |
 | `listing.viewAllPhotos` | All {count} photos | మొత్తం {count} ఫోటోలు | |
@@ -811,13 +885,13 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `check.checkedOn` | Checked {date} | {date}న తనిఖీ | |
 | `verification.none` | Documents not verified yet. | పత్రాలు ఇంకా ధృవీకరించలేదు. | |
 | `verification.pendingReason` | documents not verified | పత్రాలు ధృవీకరించలేదు | |
-| `location.approx` | Approximate location. Exact address is shared after your visit or booking is confirmed. | సుమారు ప్రాంతం. మీ సందర్శన లేదా బుకింగ్ నిర్ధారించిన తర్వాత పూర్తి చిరునామా పంచుకుంటారు. | |
+| `location.approx` | Approximate location. The exact address is shared after your visit or booking is confirmed. | సుమారు ప్రాంతం. మీ సందర్శన లేదా బుకింగ్ నిర్ధారించిన తర్వాత పూర్తి చిరునామా పంచుకుంటారు. | |
 | `location.nearby` | Nearby | దగ్గరలో | |
 | `location.distance` | {place} · {distance} | {place} · {distance} | |
 | `listing.managedBy` | Managed by {name} | {name} నిర్వహిస్తున్నారు | |
 | `listing.bookCard` | Rent and availability | అద్దె మరియు లభ్యత | |
 | `listing.perBedMonth` | /bed/month | /బెడ్/నెల | |
-| `listing.noBedsNow` | No beds Available now | ఇప్పుడు ఖాళీ పడకలు లేవు | |
+| `listing.noBedsNow` | No beds available now | ఇప్పుడు ఖాళీ బెడ్లు లేవు | |
 | `listing.nextAvailable` | Next bed available from {date} | తర్వాతి బెడ్ {date} నుండి ఖాళీ | |
 | `listing.shortlistHint` | Shortlist places to compare them later. | తర్వాత పోల్చడానికి వసతులను షార్ట్‌లిస్ట్ చేయండి. | |
 | `listing.about` | About this place | ఈ వసతి గురించి | |
@@ -850,15 +924,15 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `kf.deposit` | Deposit & notice | డిపాజిట్ & నోటీసు | |
 | `kf.depositAmount` | Deposit {amount} | డిపాజిట్ {amount} | |
 | `kf.depositVaries` | Deposit varies by room | డిపాజిట్ గదిని బట్టి | |
-| `kf.notice` | {days} days notice | {days} రోజుల నోటీసు | |
-| `kf.notice.one` | 1 day notice | 1 రోజు నోటీసు | |
+| `kf.notice` | {days} days' notice | {days} రోజుల నోటీసు | |
+| `kf.notice.one` | 1 day's notice | 1 రోజు నోటీసు | |
 | `room.choose` | Choose a room | గదిని ఎంచుకోండి | |
 | `room.select` | Select | ఎంచుకోండి | |
 | `room.selected` | Selected | ఎంచుకున్నారు | |
 | `room.fullTag` | Full | నిండింది | |
 | `room.notifyMe` | Notify me | నాకు తెలియజేయండి | |
 | `room.notifyOn` | We'll tell you when a bed is available (up to 3 times). | బెడ్ అందుబాటులోకి వచ్చినప్పుడు మీకు తెలియజేస్తాం (3 సార్లు వరకు). | |
-| `room.perBed` | per bed / month | ఒక్క బెడ్ / నెలకు | |
+| `room.perBed` | per bed / month | ఒక బెడ్‌కు / నెలకు | |
 | `room.bathAttached` | Attached bathroom | అటాచ్డ్ బాత్రూమ్ | |
 | `room.bathShared` | Shared bathroom | షేర్డ్ బాత్రూమ్ | |
 | `elec.included` | Electricity is included in the rent. | విద్యుత్ అద్దెలోనే కలిపి ఉంది. | |
@@ -873,7 +947,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `check.residentsPolice` | Resident police verification | నివాసితుల పోలీసు ధృవీకరణ | |
 | `check.residentsPoliceDone` | Done for every resident | ప్రతి నివాసికీ పూర్తయింది | |
 | `check.residentsPoliceNot` | Not done for every resident yet | ఇంకా అందరు నివాసితులకు పూర్తి కాలేదు | |
-| `check.cctvResult` | {working} of {total} cameras working · {date} | {total}లో {working} కెమెరాలు · {date} | |
+| `check.cctvResult` | {working} of {total} cameras working · {date} | {total}లో {working} కెమెరాలు పనిచేస్తున్నాయి · {date} | |
 | `safety.checkedBy` | Checked by NivasGo, {date} | NivasGo తనిఖీ చేసింది, {date} | |
 | `food.veg` | Veg | వెజ్ | |
 | `food.nonveg` | Non-veg | నాన్-వెజ్ | |
@@ -909,7 +983,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.city_not_found` | We don't cover this city yet. | ఈ నగరంలో ఇంకా సేవ అందుబాటులో లేదు. | |
 | `error.locality_not_found` | We don't know this locality. | ఈ ప్రాంతం మాకు తెలియదు. | |
 | `error.landmark_not_found` | We don't know this landmark. | ఈ గుర్తు మాకు తెలియదు. | |
-| `error.listing_not_found` | This listing is not available. | ఈ లిస్టింగ్ అందుబాటులో లేదు. | |
+| `error.listing_not_found` | This listing is not available. | ఈ జాబితా అందుబాటులో లేదు. | |
 | `error.transit_point_not_found` | This point is no longer one of the nearest to your location. Reload the page. | ఈ పాయింట్ ఇప్పుడు మీ లొకేషన్‌కు దగ్గరలోని వాటిలో లేదు. పేజీని మళ్లీ లోడ్ చేయండి. | |
 | `error.beds_available` | A bed is available in this room now. Select it to request. | ఈ గదిలో ఇప్పుడు బెడ్ అందుబాటులో ఉంది. ఎంచుకుని అభ్యర్థించండి. | |
 | `error.saved_places_full` | You can save up to 5 places. Remove one first. | మీరు 5 ప్రదేశాల వరకు సేవ్ చేయవచ్చు. ముందుగా ఒకటి తీసివేయండి. | |
@@ -920,8 +994,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.network` | Can't reach NivasGo. Check your connection. | NivasGoకి కనెక్ట్ కాలేదు. మీ కనెక్షన్ చూడండి. | |
 | `seo.siteTitle` | NivasGo: verified places to live with real availability | NivasGo: నిజమైన ఖాళీలతో ధృవీకరించిన వసతులు | |
 | `seo.cityDescription` | Compare {count} places to live in {city} with beds available now: rent, food, rules and safety checks. No brokerage. | {city}లో ఇప్పుడు ఖాళీ బెడ్లు ఉన్న {count} వసతులను పోల్చండి: అద్దె, భోజనం, నియమాలు, భద్రతా తనిఖీలు. బ్రోకరేజ్ లేదు. | |
-| `seo.listingDescription` | {name}, {locality}, {city}: {beds} from {price} per bed / month. Rooms, food, rules and verification. No brokerage. | {name}, {locality}, {city}: {price} నుండి {beds}. గదులు, భోజనం, నియమాలు, ధృవీకరణ. బ్రోకరేజ్ లేదు. | |
-| `request.back` | Back to listing | లిస్టింగ్‌కు తిరిగి | |
+| `seo.listingDescription` | {name}, {locality}, {city}: {beds} from {price} per bed / month. Rooms, food, rules and verification. No brokerage. | {name}, {locality}, {city}: {beds}, ఒక బెడ్‌కు నెలకు {price} నుండి. గదులు, భోజనం, నియమాలు, ధృవీకరణ. బ్రోకరేజ్ లేదు. | |
+| `request.back` | Back to listing | జాబితాకు తిరిగి | |
 | `request.type` | Request type | అభ్యర్థన రకం | |
 | `request.loginTitle` | Log in to schedule a visit or request to book | సందర్శన షెడ్యూల్ చేయడానికి లేదా బుక్ చేయడానికి లాగిన్ అవ్వండి | |
 | `request.openLimit` | You can have up to {limit} open requests ({open} open now). | మీకు గరిష్టంగా {limit} ఓపెన్ అభ్యర్థనలు ఉండవచ్చు (ఇప్పుడు {open}). | |
@@ -963,7 +1037,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `request.kind.booking` | Booking | బుకింగ్ | |
 | `bookings.empty` | No visits or bookings yet. Find a place and schedule a visit. | ఇంకా సందర్శనలు లేదా బుకింగ్‌లు లేవు. వసతి వెతికి సందర్శన షెడ్యూల్ చేయండి. | |
 | `bookings.select` | Choose a request to see its details. | వివరాలు చూడటానికి ఒక అభ్యర్థన ఎంచుకోండి. | |
-| `bookings.viewListing` | View listing | లిస్టింగ్ చూడండి | |
+| `bookings.viewListing` | View listing | జాబితా చూడండి | |
 | `ref.label` | Ref {ref} | రిఫరెన్స్ {ref} | |
 | `ref.payment` | Payment ref {ref} | చెల్లింపు రిఫరెన్స్ {ref} | |
 | `ref.refund` | Refund ref {ref} | వాపసు రిఫరెన్స్ {ref} | |
@@ -1055,14 +1129,14 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.nav.dashboard` | Today | ఈరోజు | |
 | `oc.nav.beds` | Bed map | బెడ్ మ్యాప్ | |
 | `oc.nav.residents` | Residents | నివాసితులు | |
-| `oc.nav.listing` | Listing & photos | లిస్టింగ్ & ఫోటోలు | |
+| `oc.nav.listing` | Listing & photos | జాబితా & ఫోటోలు | |
 | `oc.nav.rooms` | Rooms & rent | గదులు & అద్దె | |
 | `oc.nav.compliance` | Compliance | నిబంధనల పత్రాలు | |
 | `oc.nav.team` | Team | బృందం | |
 | `oc.nav.reports` | Reports | నివేదికలు | |
 | `oc.switchProperty` | Switch property | ప్రాపర్టీ మార్చండి | |
 | `today.allProperties` | All properties | అన్ని ప్రాపర్టీలు | |
-| `today.showProperties` | Properties shown on Today | Today లో చూపే ప్రాపర్టీలు | |
+| `today.showProperties` | Properties shown on Today | ఈరోజు పేజీలో చూపే ప్రాపర్టీలు | |
 | `oc.menu` | Owner console menu | యజమాని కన్సోల్ మెనూ | |
 | `oc.openMenu` | Open menu | మెనూ తెరవండి | |
 | `oc.greeting.morning` | Good morning, {name} | శుభోదయం, {name} గారు | |
@@ -1071,9 +1145,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.bedsUpToDate` | Beds are up to date | బెడ్ల సమాచారం సరిగ్గా ఉంది | |
 | `oc.freshness.fresh` | Beds last confirmed on {date}. | బెడ్లను చివరిగా {date}న నిర్ధారించారు. | |
 | `oc.freshness.remind` | Beds last confirmed on {date}. Please check them: from {outOfDate}, people searching see “Availability may be out of date”. | బెడ్లను చివరిగా {date}న నిర్ధారించారు. దయచేసి వాటిని చూడండి: {outOfDate} నుండి వెతుకుతున్నవారికి “ఖాళీల సమాచారం పాతదై ఉండవచ్చు” అని కనిపిస్తుంది. | |
-| `oc.freshness.outOfDate` | Beds last confirmed on {date}, so people searching now see “Availability may be out of date”. Your listing leaves search results on {hides}. | బెడ్లను చివరిగా {date}న నిర్ధారించారు, అందుకే వెతుకుతున్నవారికి ఇప్పుడు “ఖాళీల సమాచారం పాతదై ఉండవచ్చు” అని కనిపిస్తోంది. {hides}న మీ లిస్టింగ్ సెర్చ్ ఫలితాల నుండి తొలగిపోతుంది. | |
-| `oc.freshness.hidden` | Your listing is not in search results because beds were last confirmed on {date}. Check your beds and tap “Beds are up to date” to bring it back. | బెడ్లను చివరిగా {date}న నిర్ధారించినందున మీ లిస్టింగ్ సెర్చ్ ఫలితాల్లో లేదు. బెడ్లను చూసి “బెడ్ల సమాచారం సరిగ్గా ఉంది” నొక్కితే మళ్లీ కనిపిస్తుంది. | |
-| `oc.freshness.never` | Your listing is not in search results because beds have not been confirmed yet. Check your beds and tap “Beds are up to date” to bring it back. | బెడ్లను ఇంకా నిర్ధారించనందున మీ లిస్టింగ్ సెర్చ్ ఫలితాల్లో లేదు. బెడ్లను చూసి “బెడ్ల సమాచారం సరిగ్గా ఉంది” నొక్కితే కనిపిస్తుంది. | |
+| `oc.freshness.outOfDate` | Beds last confirmed on {date}, so people searching now see “Availability may be out of date”. Your listing leaves search results on {hides}. | బెడ్లను చివరిగా {date}న నిర్ధారించారు, అందుకే వెతుకుతున్నవారికి ఇప్పుడు “ఖాళీల సమాచారం పాతదై ఉండవచ్చు” అని కనిపిస్తోంది. {hides}న మీ జాబితా శోధన ఫలితాల నుండి తొలగిపోతుంది. | |
+| `oc.freshness.hidden` | Your listing is not in search results because beds were last confirmed on {date}. Check your beds and tap “Beds are up to date” to bring it back. | బెడ్లను చివరిగా {date}న నిర్ధారించినందున మీ జాబితా శోధన ఫలితాల్లో లేదు. బెడ్లను చూసి “బెడ్ల సమాచారం సరిగ్గా ఉంది” నొక్కితే మళ్లీ కనిపిస్తుంది. | |
+| `oc.freshness.never` | Your listing is not in search results because beds have not been confirmed yet. Check your beds and tap “Beds are up to date” to bring it back. | బెడ్లను ఇంకా నిర్ధారించనందున మీ జాబితా శోధన ఫలితాల్లో లేదు. బెడ్లను చూసి “బెడ్ల సమాచారం సరిగ్గా ఉంది” నొక్కితే కనిపిస్తుంది. | |
 | `oc.waitlist.title` | Waiting for a bed | బెడ్ కోసం ఎదురుచూస్తున్నవారు | |
 | `oc.waitlist.help` | People who tapped “Notify me” on a full room type. You see a count only; you see who they are when they request to book. | నిండిన గది రకంపై “నాకు తెలియజేయండి” నొక్కినవారు. మీకు సంఖ్య మాత్రమే కనిపిస్తుంది; వారు బుక్ చేయమని అభ్యర్థించినప్పుడు వారెవరో తెలుస్తుంది. | |
 | `oc.waitlist.count` | {count} waiting | {count} మంది ఎదురుచూస్తున్నారు | |
@@ -1269,7 +1343,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.set.unbalanced` | Deductions + refund do not add up to the deposit held. Check Payments. | కోతలు + తిరిగి చెల్లింపు ఉన్న డిపాజిట్‌కు సరిపోలడం లేదు. చెల్లింపులు చూడండి. | |
 | `oc.set.download` | Settlement statement (PDF) | సెటిల్‌మెంట్ స్టేట్‌మెంట్ (PDF) | |
 | `oc.set.downloadTe` | Settlement statement in Telugu (PDF) | తెలుగులో సెటిల్‌మెంట్ స్టేట్‌మెంట్ (PDF) | |
-| `oc.le.title` | Listing · {name} | లిస్టింగ్ · {name} | |
+| `oc.le.title` | Listing · {name} | జాబితా · {name} | |
 | `oc.le.live` | Live on NivasGo | NivasGoలో కనిపిస్తోంది | |
 | `oc.le.hidden` | Hidden from search | శోధనలో కనిపించదు | |
 | `oc.le.preview` | Preview | ప్రివ్యూ | |
@@ -1287,12 +1361,12 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.le.noPhotoChosen` | No photo chosen | ఫోటో ఎంచుకోలేదు | |
 | `oc.le.photoLabel` | What the photo shows | ఫోటోలో ఏముంది | |
 | `oc.le.deleteConfirm` | Delete this photo? | ఈ ఫోటోను తొలగించాలా? | |
-| `oc.le.publish` | Publish listing | లిస్టింగ్ ప్రచురించండి | |
+| `oc.le.publish` | Publish listing | జాబితా ప్రచురించండి | |
 | `oc.le.unpublish` | Hide from search | శోధన నుండి దాచండి | |
 | `oc.le.missing.rooms` | Add at least one room first. | ముందు కనీసం ఒక గది జోడించండి. | |
 | `oc.le.missing.photos` | Add a photo and wait for its approval first. | ముందు ఒక ఫోటో జోడించి ఆమోదం కోసం వేచి ఉండండి. | |
 | `oc.le.missing.location` | Set the map pin first. | ముందు మ్యాప్ పిన్ పెట్టండి. | |
-| `oc.le.quality` | Listing quality | లిస్టింగ్ నాణ్యత | |
+| `oc.le.quality` | Listing quality | జాబితా నాణ్యత | |
 | `oc.le.qualityPercent` | {percent}% complete | {percent}% పూర్తి | |
 | `oc.q.photos` | Photos of the rooms | గదుల ఫోటోలు | |
 | `oc.q.bathroom` | A bathroom photo | బాత్‌రూమ్ ఫోటో | |
@@ -1316,7 +1390,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.le.transitShow` | Show again | మళ్లీ చూపించండి | |
 | `oc.le.transit.unreviewed` | Not checked yet | ఇంకా చూడలేదు | |
 | `oc.le.transit.confirmed` | Confirmed | నిర్ధారించారు | |
-| `oc.le.transit.hidden` | Hidden from your listing | మీ లిస్టింగ్ నుండి దాచారు | |
+| `oc.le.transit.hidden` | Hidden from your listing | మీ జాబితా నుండి దాచారు | |
 | `oc.le.mapLabel` | Map of this property's location | ఈ ప్రాపర్టీ స్థానం మ్యాప్ | |
 | `oc.le.pinCurrent` | Current pin | ప్రస్తుత పిన్ | |
 | `oc.le.noPin` | No map pin yet. Search the address to set one. | ఇంకా మ్యాప్ పిన్ లేదు. చిరునామా వెతికి పెట్టండి. | |
@@ -1338,7 +1412,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.le.visitorsFrom` | Visitors from | సందర్శకులు ఎప్పటి నుండి | |
 | `oc.le.warden` | A warden lives on site | వార్డెన్ ఇక్కడే ఉంటారు | |
 | `error.electricity_terms` | Choose how electricity is charged, and give the monthly amount for a fixed charge. | విద్యుత్ ఛార్జీ ఎలా అనేది ఎంచుకోండి; స్థిర మొత్తం అయితే నెలవారీ మొత్తం ఇవ్వండి. | |
-| `error.veg_only_menu_has_non_veg` | A veg-only listing can't have meat, fish or egg dishes on its menu. Change those dishes or turn off Veg only. | శాకాహారం మాత్రమే అని చెప్పిన లిస్టింగ్ మెనూలో మాంసం, చేప లేదా గుడ్డు వంటకాలు ఉండకూడదు. ఆ వంటకాలను మార్చండి లేదా శాకాహారం మాత్రమే ఆఫ్ చేయండి. | |
+| `error.veg_only_menu_has_non_veg` | A veg-only listing can't have meat, fish or egg dishes on its menu. Change those dishes or turn off Veg only. | శాకాహారం మాత్రమే అని చెప్పిన జాబితా మెనూలో మాంసం, చేప లేదా గుడ్డు వంటకాలు ఉండకూడదు. ఆ వంటకాలను మార్చండి లేదా శాకాహారం మాత్రమే ఆఫ్ చేయండి. | |
 | `oc.hours.help` | Tenants pick 30-minute slots within these hours. Leave empty for 10 AM–1 PM and 5–8 PM every day. | అద్దెదారులు ఈ సమయాల్లో 30 నిమిషాల స్లాట్లు ఎంచుకుంటారు. ఖాళీగా వదిలితే ప్రతి రోజు ఉదయం 10–1, సాయంత్రం 5–8. | |
 | `oc.hours.add` | + Add hours | + సమయం జోడించండి | |
 | `oc.hours.from` | From | నుండి | |
@@ -1355,7 +1429,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.rooms.empty` | No rooms yet. Add your first room. | ఇంకా గదులు లేవు. మీ మొదటి గది జోడించండి. | |
 | `oc.rooms.rentNote` | Rent changes apply to new move-ins. Current residents keep their rent. | అద్దె మార్పులు కొత్త చేరికలకు మాత్రమే. ప్రస్తుత నివాసితుల అద్దె మారదు. | |
 | `oc.rooms.newDeposit` | New deposit per bed (₹, empty = no change) | ఒక్కో బెడ్‌కు కొత్త డిపాజిట్ (₹, ఖాళీగా ఉంటే మార్పు లేదు) | |
-| `oc.rooms.beds` | Beds ({count}) | బెడ్‌లు ({count}) | |
+| `oc.rooms.beds` | Beds ({count}) | బెడ్లు ({count}) | |
 | `oc.rooms.summary` | {rent} per bed / month · {sharing} sharing | ఒక్కో బెడ్‌కు నెలకు {rent} · {sharing} షేరింగ్ | |
 | `comp.valid` | Valid | చెల్లుబాటులో ఉంది | |
 | `comp.expiring` | Expiring soon | త్వరలో గడువు ముగుస్తుంది | |
@@ -1422,14 +1496,14 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.rep.movedIn` | Moved in | చేరారు | |
 | `oc.rep.monthly` | Last 6 months | గత 6 నెలలు | |
 | `ob.title` | List your property on NivasGo | మీ ప్రాపర్టీని NivasGoలో లిస్ట్ చేయండి | |
-| `ob.intro` | No listing charges. Tenants find you by real availability and safety checks, and you run beds, residents and rent in one place. | లిస్టింగ్‌కు రుసుము లేదు. నిజమైన లభ్యత, భద్రతా తనిఖీలతో అద్దెదారులు మిమ్మల్ని కనుగొంటారు; బెడ్లు, నివాసితులు, అద్దె అన్నీ ఒకే చోట. | |
+| `ob.intro` | No listing charges. Tenants find you by real availability and safety checks, and you run beds, residents and rent in one place. | జాబితాకు రుసుము లేదు. నిజమైన లభ్యత, భద్రతా తనిఖీలతో అద్దెదారులు మిమ్మల్ని కనుగొంటారు; బెడ్లు, నివాసితులు, అద్దె అన్నీ ఒకే చోట. | |
 | `ob.business` | Business name | వ్యాపారం పేరు | |
 | `ob.yourName` | Your name | మీ పేరు | |
 | `ob.email` | Email (optional, for reports) | ఇమెయిల్ (ఐచ్ఛికం, నివేదికల కోసం) | |
 | `ob.city` | City | నగరం | |
 | `ob.terms` | I agree to the owner terms and will list only real, available beds. | యజమాని నిబంధనలకు అంగీకరిస్తున్నాను, నిజమైన ఖాళీ బెడ్లను మాత్రమే లిస్ట్ చేస్తాను. | |
 | `ob.submit` | Add my property | నా ప్రాపర్టీని జోడించండి | |
-| `ob.loginFirst` | Sign up or log in with your mobile number to list your property. | మీ ప్రాపర్టీని జాబితా చేయడానికి మీ మొబైల్ నంబర్‌తో సైన్ అప్ చేయండి లేదా లాగిన్ అవ్వండి. | |
+| `ob.loginFirst` | Sign up or log in to list your property. | మీ ప్రాపర్టీని జాబితా చేయడానికి సైన్ అప్ చేయండి లేదా లాగిన్ అవ్వండి. | |
 | `ob.alreadyOwner` | You already have a property on NivasGo. | మీకు ఇప్పటికే NivasGoలో ప్రాపర్టీ ఉంది. | |
 | `ob.goConsole` | Go to the owner console | యజమాని కన్సోల్‌కు వెళ్లండి | |
 | `ob.yourPg` | Your first property | మీ మొదటి ప్రాపర్టీ | |
@@ -1471,9 +1545,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `meter.list.saveAll` | Save all | అన్నీ సేవ్ చేయండి | |
 | `meter.list.savedCount` | Saved {count} | {count} సేవ్ అయ్యాయి | |
 | `meter.list.nothing` | Enter at least one reading. | కనీసం ఒక రీడింగ్ ఇవ్వండి. | |
-| `meter.list.empty` | There are no current residents. | ప్రస్తుత నివాసులు లేరు. | |
-| `meter.list.notMetered` | Electricity is not charged by meter at this property. You can change this in the listing settings. | ఈ ప్రాపర్టీలో కరెంటు మీటర్ ప్రకారం వసూలు చేయరు. లిస్టింగ్ సెట్టింగ్స్‌లో మార్చవచ్చు. | |
-| `meter.list.openListing` | Open listing settings | లిస్టింగ్ సెట్టింగ్స్ తెరవండి | |
+| `meter.list.empty` | There are no current residents. | ప్రస్తుత నివాసితులు లేరు. | |
+| `meter.list.notMetered` | Electricity is not charged by meter at this property. You can change this in the listing settings. | ఈ ప్రాపర్టీలో కరెంటు మీటర్ ప్రకారం వసూలు చేయరు. జాబితా సెట్టింగ్స్‌లో మార్చవచ్చు. | |
+| `meter.list.openListing` | Open listing settings | జాబితా సెట్టింగ్స్ తెరవండి | |
 | `meter.list.loadError` | We could not load the meter readings. | మీటర్ రీడింగ్‌లు లోడ్ కాలేదు. | |
 | `meter.list.noAccess` | Only owners and wardens can enter meter readings. | మీటర్ రీడింగ్‌లు యజమానులు, వార్డెన్‌లు మాత్రమే ఇవ్వగలరు. | |
 | `meter.list.last` | Last: {reading} | గత రీడింగ్: {reading} | |
@@ -1483,7 +1557,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `meter.roomShared` | Room {room} meter, shared with {names} | {room} గది మీటర్, {names} తో కలిసి | |
 | `meter.roomAlone` | Room {room} meter | {room} గది మీటర్ | |
 | `meter.own` | Own meter | సొంత మీటర్ | |
-| `meter.split` | Split among the room's residents by days present. | గదిలోని నివాసులకు ఉన్న రోజుల ప్రకారం పంచబడుతుంది. | |
+| `meter.split` | Split among the room's residents by days present. | గదిలోని నివాసితులకు ఉన్న రోజుల ప్రకారం పంచబడుతుంది. | |
 | `meter.unusual` | Much higher than usual (usually about {usual} units). Check the reading before saving. | మామూలు కంటే చాలా ఎక్కువ (సాధారణంగా సుమారు {usual} యూనిట్లు). సేవ్ చేసే ముందు రీడింగ్ చూడండి. | |
 | `meter.sharesTitle` | Who pays what | ఎవరు ఎంత చెల్లించాలి | |
 | `meter.share` | {bed} · {name} · {days} days · {amount} | {bed} · {name} · {days} రోజులు · {amount} | |
@@ -1492,7 +1566,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `meter.giveOwnSave` | Start own meter | సొంత మీటర్ మొదలుపెట్టండి | |
 | `meter.list.room` | Room {room} · {names} | {room} గది · {names} | |
 | `meter.list.own` | Room {room} {bed} · {name} · own meter | {room} గది {bed} · {name} · సొంత మీటర్ | |
-| `meter.list.split` | Split among the room's residents by days present. | గదిలోని నివాసులకు ఉన్న రోజుల ప్రకారం పంచబడుతుంది. | |
+| `meter.list.split` | Split among the room's residents by days present. | గదిలోని నివాసితులకు ఉన్న రోజుల ప్రకారం పంచబడుతుంది. | |
 | `pay.electricityShared` | Electricity for {month}, room meter: {units} units × {rate} = {total}, your {days} of {all} days | {month} కరెంటు, గది మీటర్: {units} యూనిట్లు × {rate} = {total}, మీ {days} / {all} రోజులు | |
 | `oc.pay.inclElectricity` | incl. electricity {amount} | కరెంటు {amount} కలిపి | |
 | `error.stay_open` | This resident has not moved out yet. | ఈ నివాసి ఇంకా వెళ్లిపోలేదు. | |
@@ -1534,7 +1608,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `pay.inProgress` | A payment for this link may be in progress. If you already paid, wait for the SMS receipt. | ఈ లింక్‌కు చెల్లింపు జరుగుతూ ఉండవచ్చు. ఇప్పటికే చెల్లించి ఉంటే, SMS రసీదు కోసం వేచి ఉండండి. | |
 | `pay.secure` | Secure payment by UPI, card or net banking. It goes straight to the owner's bank account; NivasGo never holds it. | UPI, కార్డు లేదా నెట్ బ్యాంకింగ్‌తో సురక్షిత చెల్లింపు. డబ్బు నేరుగా యజమాని బ్యాంక్ ఖాతాకు వెళ్తుంది; NivasGo దాన్ని ఎప్పుడూ ఉంచుకోదు. | |
 | `sim.title` | Test payment | పరీక్ష చెల్లింపు | |
-| `sim.note` | Test mode: this page stands in for the payment gateway. Nothing is charged. | పరీక్ష విధానం: ఈ పేజీ చెల్లింపు గేట్‌వేకు బదులు. నిజమైన డబ్బు కదలదు. | |
+| `sim.note` | Test mode: this page stands in for the payment gateway. Nothing is charged. | పరీక్ష విధానం: ఈ పేజీ చెల్లింపు గేట్‌వేకు బదులు. ఎలాంటి డబ్బు తీసుకోము. | |
 | `sim.pay` | Pay (test) | చెల్లించండి (పరీక్ష) | |
 | `sim.fail` | Fail the payment (test) | చెల్లింపు విఫలం చేయండి (పరీక్ష) | |
 | `sim.done` | This test payment is already complete. | ఈ పరీక్ష చెల్లింపు ఇప్పటికే పూర్తయింది. | |
@@ -1557,8 +1631,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.pay.reverseReason` | Reason (kept with the entry) | కారణం (నమోదుతో ఉంటుంది) | |
 | `oc.pay.reversed` | Reversed. The original entry stays visible, struck through. | రద్దు చేశాం. అసలు నమోదు కొట్టివేసినట్లు కనిపిస్తుంది. | |
 | `oc.pay.billRun` | Add this month's rent | ఈ నెల అద్దె జోడించండి | |
-| `oc.pay.billedMonth` | {month} rent added for {count} residents. Invoices created. | {month} అద్దె {count} మంది నివాసితులకు జోడించాం. ఇన్వాయిస్‌లు తయారయ్యాయి. | |
-| `oc.pay.billedMonthOne` | {month} rent added for 1 resident. Invoice created. | {month} అద్దె 1 నివాసికి జోడించాం. ఇన్వాయిస్ తయారైంది. | |
+| `oc.pay.billedMonth` | {month} rent added for {count} residents. Invoices created. | {month} అద్దె {count} మంది నివాసితులకు జోడించాం. ఇన్‌వాయిస్‌లు తయారయ్యాయి. | |
+| `oc.pay.billedMonthOne` | {month} rent added for 1 resident. Invoice created. | {month} అద్దె 1 నివాసికి జోడించాం. ఇన్‌వాయిస్ తయారైంది. | |
 | `oc.pay.alreadyBilled` | {month} rent already added. | {month} అద్దె ఇప్పటికే జోడించాం. | |
 | `oc.pay.nobodyOwes` | Nobody owes rent right now, so there is no payment to record. | ప్రస్తుతం ఎవరికీ అద్దె బాకీ లేదు, కాబట్టి నమోదు చేయడానికి చెల్లింపు లేదు. | |
 | `oc.pay.owes` | Owes {amount} | బాకీ {amount} | |
@@ -1661,7 +1735,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.remove` | Remove | తీసివేయండి | |
 | `reject.reasonAuthor` | Reason (shown to the author) | కారణం (రచయితకు చూపిస్తాం) | |
 | `error.review_not_allowed` | Only residents who stayed 30 days or more (or moved out in the last 12 months) can review. | 30 రోజులు లేదా అంతకంటే ఎక్కువ ఉన్న (లేదా గత 12 నెలల్లో వెళ్లిపోయిన) నివాసితులు మాత్రమే సమీక్షించగలరు. | |
-| `error.review_contains_contact` | Please remove phone numbers, emails and links. | దయచేసి ఫోన్ నంబర్లు, ఈమెయిల్‌లు, లింక్‌లు తీసివేయండి. | |
+| `error.review_contains_contact` | Please remove phone numbers, emails and links. | దయచేసి ఫోన్ నంబర్లు, ఇమెయిల్‌లు, లింక్‌లు తీసివేయండి. | |
 | `error.review_not_found` | This review no longer exists. | ఈ సమీక్ష ఇప్పుడు లేదు. | |
 | `error.review_not_published` | You can reply once the review is published. | సమీక్ష ప్రచురించిన తర్వాత జవాబు ఇవ్వవచ్చు. | |
 | `error.review_wrong_state` | This review was already handled. | ఈ సమీక్షను ఇప్పటికే పరిశీలించారు. | |
@@ -1764,7 +1838,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.fin.stuck` | Orders stuck over 1 hour | 1 గంట దాటి నిలిచిన ఆర్డర్లు | |
 | `admin.fin.refundsOpen` | Refunds open · attempts to check | తెరిచి ఉన్న వాపసులు · తనిఖీ చేయాల్సినవి | |
 | `admin.fin.refundsFailed` | Refunds failed | విఫలమైన వాపసులు | |
-| `admin.fin.refundsStuckAlert` | {count} refunds still processing 30 days after they were requested. Reconcile no longer checks them: check each one with the gateway. | {count} వాపసులు అడిగి 30 రోజులైనా ఇంకా ప్రాసెస్ అవుతున్నాయి. సరిచూడడం (reconcile) ఇకపై వీటిని తనిఖీ చేయదు: ప్రతి దాన్నీ గేట్‌వేతో తనిఖీ చేయండి. | |
+| `admin.fin.refundsStuckAlert` | {count} refunds still processing 30 days after they were requested. Reconcile no longer checks them: check each one with the gateway. | {count} వాపసులు అడిగి 30 రోజులైనా ఇంకా ప్రాసెస్ అవుతున్నాయి. ఆటోమేటిక్ సరిపోల్చడం ఇకపై వీటిని తనిఖీ చేయదు: ప్రతి దాన్నీ గేట్‌వేతో తనిఖీ చేయండి. | |
 | `admin.fin.accountsActive` | Payout accounts active | చురుకైన చెల్లింపు ఖాతాలు | |
 | `admin.fin.provider` | Payment gateway | చెల్లింపు గేట్‌వే | |
 | `admin.fin.reconcile` | Run reconciliation now | ఇప్పుడే సరిచూడండి | |
@@ -1784,7 +1858,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.fin.acct.pending` | Pending KYC | KYC పెండింగ్ | |
 | `admin.fin.acct.active` | Active | చురుకుగా ఉంది | |
 | `admin.fin.acct.suspended` | Suspended | నిలిపివేశారు | |
-| `admin.fin.feeHelp` | Off by default. When on, it is taken from the operator's share of each new payment (never added to what the tenant pays) and shown on the invoice. | డిఫాల్ట్‌గా ఆఫ్. ఆన్ చేస్తే, కొత్త చెల్లింపుల్లో నిర్వాహకుడి భాగం నుంచి తీసుకుంటారు (అద్దెదారు చెల్లించే మొత్తానికి కలపరు), ఇన్వాయిస్‌లో చూపిస్తారు. | |
+| `admin.fin.feeHelp` | Off by default. When on, it is taken from the operator's share of each new payment (never added to what the tenant pays) and shown on the invoice. | డిఫాల్ట్‌గా ఆఫ్. ఆన్ చేస్తే, కొత్త చెల్లింపుల్లో నిర్వాహకుడి భాగం నుంచి తీసుకుంటారు (అద్దెదారు చెల్లించే మొత్తానికి కలపరు), ఇన్‌వాయిస్‌లో చూపిస్తారు. | |
 | `admin.fin.feeOn` | Charge a platform fee | ప్లాట్‌ఫారమ్ రుసుము వసూలు చేయండి | |
 | `admin.fin.feeBps` | Fee in basis points (100 = 1%, at most 1000) | రుసుము బేసిస్ పాయింట్లలో (100 = 1%, గరిష్ఠం 1000) | |
 | `admin.fin.feeAppliesTo` | Applies to | వర్తించేవి | |
@@ -1838,7 +1912,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.usr.noName` | No name given | పేరు ఇవ్వలేదు | |
 | `admin.usr.blocked` | Blocked | నిరోధించారు | |
 | `admin.usr.erased` | Erased | తొలగించారు | |
-| `admin.usr.counts` | {bookings} bookings · {reviews} reviews · {sessions} signed-in devices | {bookings} బుకింగ్‌లు · {reviews} సమీక్షలు · {sessions} లాగిన్ పరికరాలు | |
+| `admin.usr.counts` | {bookings} bookings · {reviews} reviews · {sessions} logged-in devices | {bookings} బుకింగ్‌లు · {reviews} సమీక్షలు · {sessions} లాగిన్ పరికరాలు | |
 | `admin.usr.lastLogin` | last login {when} | చివరి లాగిన్ {when} | |
 | `admin.bk.paidNeedsFinance` | The booking amount is paid, so cancelling means a refund: finance or an admin does it. | బుకింగ్ మొత్తం చెల్లించబడింది, కాబట్టి రద్దు చేస్తే వాపసు ఇవ్వాలి: ఫైనాన్స్ లేదా అడ్మిన్ చేస్తారు. | |
 | `admin.usr.outside` | Recorded by support (outside the app) | సపోర్ట్ నమోదు చేసింది (యాప్ బయట) | |
@@ -1876,7 +1950,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `dispute.kind.upi_payment` | A payment by UPI | UPI ద్వారా చేసిన చెల్లింపు | |
 | `error.feature_paused` | This is paused for a short while. Please try again later. | ఇది కొద్దిసేపు ఆగింది. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి. | |
 | `error.document_wrong_state` | This document was already verified or rejected. | ఈ పత్రాన్ని ఇప్పటికే ధృవీకరించారు లేదా తిరస్కరించారు. | |
-| `error.listing_suspended` | NivasGo has suspended this listing. See the reason, and contact support to reinstate it. | NivasGo ఈ జాబితాను నిలిపివేసింది. కారణం చూడండి; తిరిగి అనుమతికి సహాయాన్ని సంప్రదించండి. | |
+| `error.listing_suspended` | NivasGo has suspended this listing. See the reason, and contact support to reinstate it. | NivasGo ఈ జాబితాను నిలిపివేసింది. కారణం చూడండి; తిరిగి అనుమతికి సపోర్ట్‌ను సంప్రదించండి. | |
 | `error.dispute_exists` | You already reported a problem with this booking. Support will reply. | ఈ బుకింగ్‌పై మీరు ఇప్పటికే సమస్య చెప్పారు. సహాయ బృందం జవాబిస్తుంది. | |
 | `error.dispute_not_found` | This report was not found or is already resolved. | ఈ నివేదిక కనబడలేదు లేదా ఇప్పటికే పరిష్కరించారు. | |
 | `error.account_change_not_found` | This account change was not found or is already decided. | ఈ ఖాతా మార్పు కనబడలేదు లేదా ఇప్పటికే నిర్ణయమైంది. | |
@@ -1890,7 +1964,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.erasure_blocked` | Erasure must wait until open bookings, visits, payments or roles are closed. | తెరిచి ఉన్న బుకింగ్‌లు, సందర్శనలు, చెల్లింపులు లేదా పాత్రలు ముగిసే వరకు తొలగింపు వేచి ఉండాలి. | |
 | `error.user_not_found` | No account with these details. | ఈ వివరాలతో ఖాతా లేదు. | |
 | `error.flag_not_found` | This feature switch does not exist. | ఈ ఫీచర్ స్విచ్ లేదు. | |
-| `error.test_send_unavailable` | A test cannot be sent on this channel yet (add an email or sign in to the app). | ఈ మార్గంలో ఇంకా పరీక్ష పంపలేము (ఇమెయిల్ జోడించండి లేదా యాప్‌లో లాగిన్ అవ్వండి). | |
+| `error.test_send_unavailable` | A test cannot be sent on this channel yet (add an email or log in to the app). | ఈ మార్గంలో ఇంకా పరీక్ష పంపలేము (ఇమెయిల్ జోడించండి లేదా యాప్‌లో లాగిన్ అవ్వండి). | |
 | `account.title` | Account | ఖాతా | |
 | `account.data` | Your data | మీ డేటా | |
 | `account.dataExplain` | Download a copy of everything NivasGo holds about you, or ask us to delete your account and data. | NivasGo వద్ద మీ గురించి ఉన్న ప్రతిదాని కాపీని డౌన్‌లోడ్ చేయండి, లేదా మీ ఖాతా, డేటాను తొలగించమని కోరండి. | |
@@ -1916,7 +1990,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `dispute.answer` | NivasGo: {answer} | NivasGo: {answer} | |
 | `dispute.waiting` | NivasGo support will reply soon. | NivasGo సహాయ బృందం త్వరలో జవాబిస్తుంది. | |
 | `oc.comp.rejected` | Not accepted: {reason}. Upload a new document. | ఆమోదించలేదు: {reason}. కొత్త పత్రం అప్‌లోడ్ చేయండి. | |
-| `oc.le.suspended` | NivasGo has hidden this listing: {reason}. Contact support to fix it. | NivasGo ఈ జాబితాను దాచింది: {reason}. సరిచేయడానికి సహాయాన్ని సంప్రదించండి. | |
+| `oc.le.suspended` | NivasGo has hidden this listing: {reason}. Contact support to fix it. | NivasGo ఈ జాబితాను దాచింది: {reason}. సరిచేయడానికి సపోర్ట్‌ను సంప్రదించండి. | |
 | `login.ownerTitle` | Log in to manage your property | మీ ప్రాపర్టీని నిర్వహించడానికి లాగిన్ అవ్వండి | |
 | `login.asOwnerForRequest` | Log in as the property owner to answer this request. | ఈ అభ్యర్థనకు జవాబివ్వడానికి ప్రాపర్టీ యజమానిగా లాగిన్ అవ్వండి. | |
 | `login.noAccount` | New to NivasGo? | NivasGoకి కొత్తా? | |
@@ -1998,8 +2072,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `password.change` | Change password | పాస్‌వర్డ్ మార్చండి | |
 | `password.new` | New password | కొత్త పాస్‌వర్డ్ | |
 | `password.current` | Current password | ప్రస్తుత పాస్‌వర్డ్ | |
-| `password.show` | Show | చూపించు | |
-| `password.hide` | Hide | దాచు | |
+| `password.show` | Show | చూపించండి | |
+| `password.hide` | Hide | దాచండి | |
 | `password.rules` | At least 8 characters. Any characters work; a short phrase is easy to remember. | కనీసం 8 అక్షరాలు. ఏ అక్షరాలైనా వాడవచ్చు; చిన్న వాక్యం గుర్తుంచుకోవడం సులభం. | |
 | `password.hintShort` | Too short: use at least 8 characters. | చాలా చిన్నది: కనీసం 8 అక్షరాలు వాడండి. | |
 | `password.hintLonger` | OK. A longer phrase is even stronger. | సరే. ఇంకా పొడవైన వాక్యం మరింత బలంగా ఉంటుంది. | |
@@ -2067,8 +2141,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `auth.need.businessName` | Enter your property name or legal name | మీ ప్రాపర్టీ పేరు లేదా చట్టపరమైన పేరు నమోదు చేయండి | |
 | `verify.title` | Verify your email | మీ ఇమెయిల్‌ను ధృవీకరించండి | |
 | `verify.text` | Open the link we sent to {email}. Until then you can look around, but you can't schedule a visit or request to book. | {email}కి మేము పంపిన లింక్‌ను తెరవండి. అప్పటివరకు చూడవచ్చు, కానీ సందర్శన షెడ్యూల్ చేయలేరు, బుక్ చేయడానికి అభ్యర్థించలేరు. | |
-| `verify.textOwner` | Open the link we sent to {email}. Until then your listing can't go live. | {email}కి మేము పంపిన లింక్‌ను తెరవండి. అప్పటివరకు మీ లిస్టింగ్ ప్రచురించబడదు. | |
-| `verify.bar` | Verify your email to make your listing live | మీ లిస్టింగ్ ప్రచురించడానికి మీ ఇమెయిల్‌ను ధృవీకరించండి | |
+| `verify.textOwner` | Open the link we sent to {email}. Until then your listing can't go live. | {email}కి మేము పంపిన లింక్‌ను తెరవండి. అప్పటివరకు మీ జాబితా ప్రచురించబడదు. | |
+| `verify.bar` | Verify your email to make your listing live | మీ జాబితా ప్రచురించడానికి మీ ఇమెయిల్‌ను ధృవీకరించండి | |
 | `verify.resend` | Resend link | లింక్ మళ్లీ పంపండి | |
 | `verify.resent` | Sent. Check your email. | పంపాము. మీ ఇమెయిల్ చూడండి. | |
 | `guest.checkEmailText` | We've sent a link to {email}. Open it within 24 hours to send your request to the owner. Nothing is sent until you do. | {email}కి లింక్ పంపాము. మీ అభ్యర్థన యజమానికి చేరాలంటే 24 గంటల్లో దాన్ని తెరవండి. అప్పటివరకు ఏదీ పంపబడదు. | |
@@ -2089,7 +2163,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.idempotency_key_reused` | This action was already sent with different details. Please do it again. | ఈ చర్య వేరే వివరాలతో ఇప్పటికే పంపబడింది. దయచేసి మళ్లీ చేయండి. | |
 | `error.queue_too_old` | Saved more than 6 days ago, so it was not sent. Check and do it again. | 6 రోజుల కంటే ముందు సేవ్ అయింది, అందుకే పంపలేదు. సరిచూసి మళ్లీ చేయండి. | |
 | `error.too_many_matches` | More than one person matches this name. Make a new request that adds the mobile or the hostel. | ఈ పేరుకు ఒకరికంటే ఎక్కువ మంది సరిపోతున్నారు. మొబైల్ లేదా హాస్టల్ జోడించి కొత్త అభ్యర్థన చేయండి. | |
-| `error.authority_email_not_government` | The officer needs a verified email on a government domain (gov.in or nic.in). They sign in and add it in their account first. | అధికారికి ప్రభుత్వ డొమైన్‌లో (gov.in లేదా nic.in) ధృవీకరించిన ఇమెయిల్ ఉండాలి. వారు ముందుగా సైన్ ఇన్ చేసి తమ ఖాతాలో దాన్ని జోడించాలి. | |
+| `error.authority_email_not_government` | The officer needs a verified email on a government domain (gov.in or nic.in). They log in and add it in their account first. | అధికారికి ప్రభుత్వ డొమైన్‌లో (gov.in లేదా nic.in) ధృవీకరించిన ఇమెయిల్ ఉండాలి. వారు ముందుగా లాగిన్ అయి తమ ఖాతాలో దాన్ని జోడించాలి. | |
 | `error.authority_verification_note_required` | Say how the officer was verified (5 to 300 characters). | అధికారిని ఎలా ధృవీకరించారో రాయండి (5 నుంచి 300 అక్షరాలు). | |
 | `error.authority_role_conflict` | An authority officer cannot also hold a NivasGo team role. | అధికార సంస్థ అధికారి NivasGo బృందం పాత్రను కూడా కలిగి ఉండలేరు. | |
 | `error.authority_email_required` | Ask a NivasGo admin to change your official email. | మీ అధికారిక ఇమెయిల్ మార్చడానికి NivasGo అడ్మిన్‌ను అడగండి. | |
@@ -2216,7 +2290,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `authp.matchingNow` | Matching now | ఇప్పుడు సరిపోతున్నవారు | |
 | `authp.matchCount` | {matches} people · {hostels} hostels | {matches} మంది · {hostels} హాస్టళ్లు | |
 | `authp.verificationNote` | How the officer was verified (e.g. letter from SHO, ref …) | అధికారిని ఎలా ధృవీకరించారు (ఉదా. SHO లేఖ, సంఖ్య …) | |
-| `authp.officerHelp` | The officer first signs in to NivasGo with this mobile and verifies an official email (gov.in or nic.in). Every other admin is emailed when you add an officer. | అధికారి ముందుగా ఈ మొబైల్‌తో NivasGo లో సైన్ ఇన్ చేసి అధికారిక ఇమెయిల్‌ను (gov.in లేదా nic.in) ధృవీకరించాలి. మీరు అధికారిని చేర్చినప్పుడు మిగతా అడ్మిన్లందరికీ ఇమెయిల్ వెళ్తుంది. | |
+| `authp.officerHelp` | The officer first logs in to NivasGo with this mobile and verifies an official email (gov.in or nic.in). Every other admin is emailed when you add an officer. | అధికారి ముందుగా ఈ మొబైల్‌తో NivasGo లో లాగిన్ అయి అధికారిక ఇమెయిల్‌ను (gov.in లేదా nic.in) ధృవీకరించాలి. మీరు అధికారిని చేర్చినప్పుడు మిగతా అడ్మిన్లందరికీ ఇమెయిల్ వెళ్తుంది. | |
 | `authp.verifiedBy` | Verified: {note} | ధృవీకరణ: {note} | |
 | `app.back` | Back | వెనక్కి | |
 | `app.saved` | Saved. | సేవ్ అయింది. | |
@@ -2236,7 +2310,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `app.owner.requests` | Requests | అభ్యర్థనలు | |
 | `app.owner.more` | More | మరిన్ని | |
 | `app.owner.webConsole` | Open the web console | వెబ్ కన్సోల్ తెరవండి | |
-| `app.owner.webConsoleHelp` | Rooms, listing and photos, documents, team, reports and exports | గదులు, లిస్టింగ్ మరియు ఫోటోలు, పత్రాలు, బృందం, నివేదికలు మరియు ఎగుమతులు | |
+| `app.owner.webConsoleHelp` | Rooms, listing and photos, documents, team, reports and exports | గదులు, జాబితా మరియు ఫోటోలు, పత్రాలు, బృందం, నివేదికలు మరియు ఎగుమతులు | |
 | `app.owner.listingHelp` | Property type, who can stay, electricity, food, visitor hours, transit points. Opens the web console. | ప్రాపర్టీ రకం, ఎవరు ఉండవచ్చు, కరెంట్, భోజనం, సందర్శకుల సమయం, రవాణా పాయింట్లు. వెబ్ కన్సోల్‌లో తెరుచుకుంటుంది. | |
 | `app.cctv.last` | Last check {date}: {working} of {total} cameras working | చివరి తనిఖీ {date}: {total} కెమెరాల్లో {working} పనిచేస్తున్నాయి | |
 | `app.cctv.total` | Cameras installed | అమర్చిన కెమెరాలు | |
@@ -2315,76 +2389,13 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `legal.nav.grievance` | Grievance officer | ఫిర్యాదుల అధికారి | |
 | `legal.draft` | Draft under legal review. The final text may change before NivasGo launches. | ఇది న్యాయ సమీక్షలో ఉన్న ముసాయిదా. NivasGo ప్రారంభానికి ముందు తుది పాఠం మారవచ్చు. | |
 | `legal.version` | Version {version} · Last updated {date} | వెర్షన్ {version} · చివరిగా నవీకరించింది {date} | |
-| `legal.contact` | Questions or complaints: write to our Grievance officer (see the Grievance officer page). | ప్రశ్నలు లేదా ఫిర్యాదులు: మా ఫిర్యాదుల అధికారికి రాయండి (ఫిర్యాదుల అధికారి పేజీ చూడండి). | |
-| `legal.terms.intro` | These terms apply to everyone who uses NivasGo: people looking for a bed, residents, and property owners and their teams. | ఈ నిబంధనలు NivasGo వాడే అందరికీ వర్తిస్తాయి: బెడ్ కోసం వెతుకుతున్నవారు, నివాసితులు, ఆస్తి యజమానులు మరియు వారి బృందాలు. | |
-| `legal.privacy.intro` | This policy explains what personal data NivasGo collects, why, who can see it, how long we keep it, and your rights under the Digital Personal Data Protection Act, 2023. | NivasGo ఏ వ్యక్తిగత డేటా సేకరిస్తుంది, ఎందుకు, ఎవరు చూడగలరు, ఎంతకాలం ఉంచుతాము, డిజిటల్ వ్యక్తిగత డేటా రక్షణ చట్టం, 2023 కింద మీ హక్కులు ఏమిటో ఈ విధానం వివరిస్తుంది. | |
-| `legal.refunds.intro` | How booking amounts are refunded, and how rent and deposits are handled. | బుకింగ్ మొత్తాలు ఎలా వాపసు చేయబడతాయి, అద్దె మరియు డిపాజిట్లు ఎలా నిర్వహించబడతాయి. | |
-| `legal.terms.s1.h` | Who we are | మేము ఎవరం | |
-| `legal.terms.s1.p` | NivasGo is an online platform that helps people find beds in places to live in Telangana and Andhra Pradesh, and helps owners run them. NivasGo does not own or run any property. Each listing is run by its owner (the operator), who is responsible for the property, its rooms, its rules and its rent. | NivasGo అనేది తెలంగాణ మరియు ఆంధ్రప్రదేశ్‌లోని నివాసాలలో బెడ్‌లు కనుగొనడానికి, వాటిని నడిపే యజమానులకు సహాయపడే ఆన్‌లైన్ వేదిక. NivasGo ఏ ఆస్తిని స్వంతం చేసుకోదు లేదా నడపదు. ప్రతి జాబితాను దాని యజమాని (ఆపరేటర్) నడుపుతారు; ఆస్తి, దాని గదులు, నియమాలు మరియు అద్దెకు వారే బాధ్యులు. | |
-| `legal.terms.s2.h` | Your account | మీ ఖాతా | |
-| `legal.terms.s2.p` | One account belongs to one mobile number. You must be 18 or older, give true details and keep your login codes and password to yourself. Tell us at once if you think someone else used your account. You can download your data or ask us to delete your account at any time from Account. | ఒక ఖాతా ఒక మొబైల్ నంబర్‌కు చెందుతుంది. మీకు 18 ఏళ్లు నిండి ఉండాలి, నిజమైన వివరాలు ఇవ్వాలి, మీ లాగిన్ కోడ్‌లు మరియు పాస్‌వర్డ్‌ను ఎవరికీ చెప్పకూడదు. మీ ఖాతాను వేరొకరు వాడారని అనుమానిస్తే వెంటనే మాకు తెలియజేయండి. ఖాతా పేజీ నుంచి ఎప్పుడైనా మీ డేటాను డౌన్‌లోడ్ చేయవచ్చు లేదా ఖాతాను తొలగించమని అడగవచ్చు. | |
-| `legal.terms.s3.h` | Listings and availability | జాబితాలు మరియు లభ్యత | |
-| `legal.terms.s3.p` | Owners describe their properties and keep rooms, rent and photos up to date. Beds shown as Available come from the owner's own records of who lives where; owners must confirm them regularly. When beds are not confirmed for 7 days, tenants see a warning that availability may be out of date; after 14 days the listing leaves search until the owner confirms again. A Verified badge means our team checked the documents listed with the badge and the reason; it is not a guarantee about the property. | యజమానులు తమ ఆస్తులను వివరిస్తారు, గదులు, అద్దె మరియు ఫోటోలను తాజాగా ఉంచుతారు. అందుబాటులో ఉన్నట్లు చూపే బెడ్‌లు ఎవరు ఎక్కడ ఉంటున్నారనే యజమాని స్వంత రికార్డుల నుంచి వస్తాయి; యజమానులు వాటిని తరచుగా నిర్ధారించాలి. 7 రోజులు బెడ్లను నిర్ధారించకపోతే, ఖాళీల సమాచారం పాతది కావచ్చని అద్దెదారులకు హెచ్చరిక కనిపిస్తుంది; 14 రోజుల తర్వాత యజమాని మళ్లీ నిర్ధారించే వరకు జాబితా శోధనలో కనిపించదు. ధృవీకరించబడింది బ్యాడ్జ్ అంటే బ్యాడ్జ్‌తో చూపిన పత్రాలను మా బృందం కారణంతో సహా పరిశీలించింది; ఇది ఆస్తి గురించి హామీ కాదు. | |
-| `legal.terms.s4.h` | Schedule visit and Request to book | సందర్శన షెడ్యూల్ మరియు బుకింగ్ అభ్యర్థన | |
-| `legal.terms.s4.p` | You can schedule a visit or send a request to book. The owner may accept, decline (with a reason) or propose a new time. When an owner accepts a request to book, the bed is held for you until the time shown, and a booking amount is due. The property's address and phone are shared with you only after the owner accepts; your mobile number is shared with the owner only then too. | మీరు సందర్శన షెడ్యూల్ చేయవచ్చు లేదా బుకింగ్ అభ్యర్థన పంపవచ్చు. యజమాని అంగీకరించవచ్చు, కారణంతో తిరస్కరించవచ్చు లేదా కొత్త సమయం సూచించవచ్చు. యజమాని బుకింగ్ అభ్యర్థనను అంగీకరించినప్పుడు, చూపిన సమయం వరకు బెడ్ మీ కోసం ఉంచబడుతుంది, బుకింగ్ మొత్తం చెల్లించాలి. యజమాని అంగీకరించిన తర్వాతే ఆస్తి చిరునామా మరియు ఫోన్ మీకు, మీ మొబైల్ నంబర్ యజమానికి పంచుకోబడతాయి. | |
-| `legal.terms.s5.h` | Payments | చెల్లింపులు | |
-| `legal.terms.s5.p` | Online payments go through a licensed payment gateway and are settled directly to the owner's account. NivasGo never holds tenants' payments in its own account. The booking amount is adjusted against your first month's rent. Receipts are issued for every payment recorded. Refunds follow the Refunds and cancellations page. | ఆన్‌లైన్ చెల్లింపులు లైసెన్స్ ఉన్న చెల్లింపు గేట్‌వే ద్వారా జరిగి నేరుగా యజమాని ఖాతాకు జమ అవుతాయి. అద్దెదారుల చెల్లింపులను NivasGo తన స్వంత ఖాతాలో ఎప్పుడూ ఉంచుకోదు. బుకింగ్ మొత్తం మీ మొదటి నెల అద్దెలో సర్దుబాటు అవుతుంది. నమోదైన ప్రతి చెల్లింపుకు రసీదు ఇవ్వబడుతుంది. వాపసులు వాపసులు మరియు రద్దులు పేజీ ప్రకారం జరుగుతాయి. | |
-| `legal.terms.s6.h` | Owners' duties | యజమానుల బాధ్యతలు | |
-| `legal.terms.s6.p` | Owners must run their property lawfully: keep the resident register required by the police, get each resident's consent at move-in, record only a masked ID number, keep their compliance documents valid, state the rent and deposit honestly and give a reason for every deposit deduction. Owners are responsible for their wardens and staff on NivasGo. | యజమానులు తమ ఆస్తిని చట్టబద్ధంగా నడపాలి: పోలీసులు కోరే నివాసితుల రిజిస్టర్ ఉంచాలి, చేరిక సమయంలో ప్రతి నివాసి సమ్మతి పొందాలి, మాస్క్ చేసిన ID నంబర్ మాత్రమే నమోదు చేయాలి, అనుమతి పత్రాలను చెల్లుబాటులో ఉంచాలి, అద్దె మరియు డిపాజిట్‌ను నిజాయితీగా చెప్పాలి, డిపాజిట్ నుంచి ప్రతి కోతకు కారణం ఇవ్వాలి. NivasGoలో తమ వార్డెన్లు మరియు సిబ్బందికి యజమానులే బాధ్యులు. | |
-| `legal.terms.s7.h` | Reviews | సమీక్షలు | |
-| `legal.terms.s7.p` | Only people who actually stayed can review a place. Reviews are checked before they are published; a rejected or removed review always comes with a reason. Owners may reply and report a review but cannot edit or delete it. Do not include phone numbers, emails or other people's personal details. | నిజంగా ఉన్నవారు మాత్రమే ఆస్తిని సమీక్షించగలరు. ప్రచురణకు ముందు సమీక్షలు పరిశీలించబడతాయి; తిరస్కరించిన లేదా తొలగించిన సమీక్షకు ఎల్లప్పుడూ కారణం ఉంటుంది. యజమానులు జవాబు ఇవ్వవచ్చు, నివేదించవచ్చు కానీ సవరించలేరు లేదా తొలగించలేరు. ఫోన్ నంబర్లు, ఇమెయిల్‌లు లేదా ఇతరుల వ్యక్తిగత వివరాలు చేర్చవద్దు. | |
-| `legal.terms.s8.h` | What is not allowed | అనుమతి లేనివి | |
-| `legal.terms.s8.p` | Do not post false listings or reviews, pretend to be someone else, collect other people's data, harass anyone, try to get around payments, or interfere with NivasGo's security. We may suspend a listing or an account that breaks these terms; we always give the reason, and you can ask the Grievance officer to look at it again. | తప్పుడు జాబితాలు లేదా సమీక్షలు పెట్టవద్దు, వేరొకరిలా నటించవద్దు, ఇతరుల డేటా సేకరించవద్దు, ఎవరినీ వేధించవద్దు, చెల్లింపులను దాటవేయడానికి ప్రయత్నించవద్దు, NivasGo భద్రతకు అంతరాయం కలిగించవద్దు. ఈ నిబంధనలు ఉల్లంఘించే జాబితాను లేదా ఖాతాను మేము నిలిపివేయవచ్చు; ఎల్లప్పుడూ కారణం చెబుతాము, మళ్లీ పరిశీలించమని ఫిర్యాదుల అధికారిని అడగవచ్చు. | |
-| `legal.terms.s9.h` | Our responsibility | మా బాధ్యత | |
-| `legal.terms.s9.p` | We work to keep NivasGo accurate and available, but owners provide the listing details and run the properties. To the extent the law allows, NivasGo is not responsible for an owner's acts, for the condition of a property, or for losses that come from information an owner or another user gave. Nothing here limits rights you have under Indian consumer law. | NivasGoను ఖచ్చితంగా, అందుబాటులో ఉంచడానికి మేము కృషి చేస్తాము, కానీ జాబితా వివరాలు యజమానులు ఇస్తారు, ఆస్తులను వారే నడుపుతారు. చట్టం అనుమతించినంత మేరకు, యజమాని చర్యలకు, ఆస్తి పరిస్థితికి, యజమాని లేదా మరొక వినియోగదారు ఇచ్చిన సమాచారం వల్ల కలిగే నష్టాలకు NivasGo బాధ్యత వహించదు. భారత వినియోగదారుల చట్టం కింద మీకున్న హక్కులను ఇందులో ఏదీ తగ్గించదు. | |
-| `legal.terms.s10.h` | Law and changes | చట్టం మరియు మార్పులు | |
-| `legal.terms.s10.p` | These terms are governed by the laws of India, and the courts at Hyderabad have jurisdiction. When we change these terms we show the new version and its date here and ask you to accept it before you continue. | ఈ నిబంధనలకు భారత చట్టాలు వర్తిస్తాయి, హైదరాబాద్ న్యాయస్థానాలకు అధికార పరిధి ఉంటుంది. ఈ నిబంధనలు మార్చినప్పుడు కొత్త వెర్షన్‌ను తేదీతో ఇక్కడ చూపి, కొనసాగే ముందు మీ అంగీకారం అడుగుతాము. | |
-| `legal.privacy.s1.h` | What we collect | మేము ఏమి సేకరిస్తాము | |
-| `legal.privacy.s1.p` | Your mobile number and name; your email if you add it; for requests to book, the occupation and employer you choose to share. Owners add their residents' details at move-in: name, mobile, address, emergency contact and a masked ID number (never a full Aadhaar number), with the resident's consent, given on their invite link, on a signed paper form or by a code sent to their own phone. We also keep records of payments, requests, reviews and actions taken in NivasGo. | మీ మొబైల్ నంబర్ మరియు పేరు; మీరు జోడిస్తే మీ ఇమెయిల్; బుకింగ్ అభ్యర్థనల కోసం మీరు పంచుకోవాలనుకునే వృత్తి మరియు సంస్థ. చేరిక సమయంలో యజమానులు నివాసితుల వివరాలు జోడిస్తారు: పేరు, మొబైల్, చిరునామా, అత్యవసర సంప్రదింపు మరియు మాస్క్ చేసిన ID నంబర్ (పూర్తి ఆధార్ నంబర్ ఎప్పుడూ కాదు), నివాసి సమ్మతితో, అది వారి ఆహ్వాన లింక్‌లో, సంతకం చేసిన కాగితం ఫారంపై లేదా వారి స్వంత ఫోన్‌కు పంపిన కోడ్‌తో ఇస్తారు. చెల్లింపులు, అభ్యర్థనలు, సమీక్షలు మరియు NivasGoలో తీసుకున్న చర్యల రికార్డులు కూడా ఉంచుతాము. | |
-| `legal.privacy.s2.h` | Why we use it | ఎందుకు ఉపయోగిస్తాము | |
-| `legal.privacy.s2.p` | To run your account and log you in; to show listings and handle visits, requests to book, payments and receipts; to help owners keep the records the law requires; to send you the messages you need (SMS, WhatsApp, email, app alerts); to keep NivasGo safe and prevent fraud. We do not sell your data and we do not use it for advertising. | మీ ఖాతాను నడపడానికి, లాగిన్ చేయడానికి; జాబితాలు చూపడానికి, సందర్శనలు, బుకింగ్ అభ్యర్థనలు, చెల్లింపులు మరియు రసీదులు నిర్వహించడానికి; చట్టం కోరే రికార్డులు ఉంచడంలో యజమానులకు సహాయపడటానికి; మీకు అవసరమైన సందేశాలు (SMS, WhatsApp, ఇమెయిల్, యాప్ అలర్ట్‌లు) పంపడానికి; NivasGoను సురక్షితంగా ఉంచి మోసాలను నివారించడానికి. మీ డేటాను మేము అమ్మము, ప్రకటనల కోసం వాడము. | |
-| `legal.privacy.s3.h` | Consent | సమ్మతి | |
-| `legal.privacy.s3.p` | We process your personal data with your consent, which you give when you create an account or when an owner moves you in, and for the legitimate uses the Digital Personal Data Protection Act, 2023 allows (for example, keeping records the law requires). We record which version of this policy you accepted and when. You can withdraw consent at any time; some records must still be kept by law. | మీరు ఖాతా సృష్టించినప్పుడు లేదా యజమాని మిమ్మల్ని చేర్చుకున్నప్పుడు ఇచ్చే మీ సమ్మతితో, మరియు డిజిటల్ వ్యక్తిగత డేటా రక్షణ చట్టం, 2023 అనుమతించే చట్టబద్ధమైన ఉపయోగాల కోసం (ఉదాహరణకు చట్టం కోరే రికార్డులు ఉంచడం) మీ వ్యక్తిగత డేటాను ప్రాసెస్ చేస్తాము. ఈ విధానంలో ఏ వెర్షన్‌ను ఎప్పుడు అంగీకరించారో నమోదు చేస్తాము. మీరు ఎప్పుడైనా సమ్మతిని ఉపసంహరించుకోవచ్చు; కొన్ని రికార్డులను చట్టం ప్రకారం ఉంచాల్సి ఉంటుంది. | |
-| `legal.privacy.s4.h` | Who sees what | ఎవరు ఏమి చూస్తారు | |
-| `legal.privacy.s4.p` | Public pages show only a property's locality, never its address or exact location. An owner sees your name and request; your mobile number only after they accept. A property's staff see residents' first names only. Our team sees personal data only when their work needs it, and every such view is recorded. Police and government officials can see resident details only through an approved, time-limited request with a legal reference, and we publish a monthly count of these requests. | పబ్లిక్ పేజీలు ఆస్తి ప్రాంతాన్ని మాత్రమే చూపుతాయి, చిరునామా లేదా ఖచ్చితమైన స్థానాన్ని ఎప్పుడూ చూపవు. యజమాని మీ పేరు మరియు అభ్యర్థనను చూస్తారు; అంగీకరించిన తర్వాతే మీ మొబైల్ నంబర్. ఆస్తి సిబ్బంది నివాసితుల మొదటి పేర్లు మాత్రమే చూస్తారు. మా బృందం పనికి అవసరమైనప్పుడు మాత్రమే వ్యక్తిగత డేటా చూస్తుంది, అలా చూసిన ప్రతిసారీ నమోదవుతుంది. పోలీసులు మరియు ప్రభుత్వ అధికారులు చట్టపరమైన సూచనతో ఆమోదించిన, సమయ పరిమితి ఉన్న అభ్యర్థన ద్వారా మాత్రమే నివాసితుల వివరాలు చూడగలరు; ఈ అభ్యర్థనల నెలవారీ సంఖ్యను మేము ప్రచురిస్తాము. | |
-| `legal.privacy.s5.h` | Service providers | సేవా ప్రదాతలు | |
-| `legal.privacy.s5.p` | We use providers who process data on our behalf, under contract: cloud hosting and file storage (Amazon Web Services in India, Cloudflare), SMS, WhatsApp and email delivery, app notifications, maps and payment gateways. They may use the data only to provide their service to us. | ఒప్పందం ప్రకారం మా తరపున డేటాను ప్రాసెస్ చేసే ప్రదాతలను వాడుతాము: క్లౌడ్ హోస్టింగ్ మరియు ఫైల్ నిల్వ (భారతదేశంలో Amazon Web Services, Cloudflare), SMS, WhatsApp మరియు ఇమెయిల్ పంపిణీ, యాప్ నోటిఫికేషన్‌లు, మ్యాప్‌లు మరియు చెల్లింపు గేట్‌వేలు. వారు మాకు సేవ అందించడానికి మాత్రమే డేటాను వాడవచ్చు. | |
-| `legal.privacy.s6.h` | How long we keep it | ఎంతకాలం ఉంచుతాము | |
-| `legal.privacy.s6.p` | Account data is kept while your account is open. ID document images are deleted 90 days after a resident's last move-out. Resident register details are anonymised 3 years after the last move-out, unless police rules require longer. Payment and tax records are kept as the law requires. Backups are kept up to 35 days. | ఖాతా తెరిచి ఉన్నంతకాలం ఖాతా డేటా ఉంచబడుతుంది. నివాసి చివరి వెళ్లిపోవడం తర్వాత 90 రోజులకు ID పత్రాల చిత్రాలు తొలగించబడతాయి. పోలీసు నియమాలు ఎక్కువ కాలం కోరితే తప్ప, చివరి వెళ్లిపోవడం తర్వాత 3 సంవత్సరాలకు నివాసితుల రిజిస్టర్ వివరాలు అనామకం చేయబడతాయి. చెల్లింపు మరియు పన్ను రికార్డులు చట్టం కోరినంతకాలం ఉంచబడతాయి. బ్యాకప్‌లు 35 రోజుల వరకు ఉంచబడతాయి. | |
-| `legal.privacy.s7.h` | Your rights | మీ హక్కులు | |
-| `legal.privacy.s7.p` | You can see and download your data, correct it, ask us to delete it, withdraw consent, and nominate someone to act for you. Use Account in the app or on the website, or write to the Grievance officer. If you are not satisfied with our answer, you can complain to the Data Protection Board of India. | మీ డేటాను చూడవచ్చు, డౌన్‌లోడ్ చేయవచ్చు, సరిచేయవచ్చు, తొలగించమని అడగవచ్చు, సమ్మతి ఉపసంహరించుకోవచ్చు, మీ తరపున పనిచేయడానికి ఒకరిని నామినేట్ చేయవచ్చు. యాప్‌లో లేదా వెబ్‌సైట్‌లో ఖాతా పేజీని వాడండి, లేదా ఫిర్యాదుల అధికారికి రాయండి. మా సమాధానంతో సంతృప్తి చెందకపోతే, భారత డేటా రక్షణ బోర్డుకు ఫిర్యాదు చేయవచ్చు. | |
-| `legal.privacy.s8.h` | Security and breaches | భద్రత మరియు ఉల్లంఘనలు | |
-| `legal.privacy.s8.p` | Data is encrypted in transit and at rest, access is limited by role, and actions on personal data are recorded. If a personal data breach happens, we will inform the Data Protection Board and the people affected as the law requires, and tell you what we are doing about it. | డేటా ప్రయాణంలో మరియు నిల్వలో ఎన్‌క్రిప్ట్ చేయబడుతుంది, పాత్ర ఆధారంగా ప్రాప్యత పరిమితం, వ్యక్తిగత డేటాపై చర్యలు నమోదవుతాయి. వ్యక్తిగత డేటా ఉల్లంఘన జరిగితే, చట్టం కోరిన విధంగా డేటా రక్షణ బోర్డుకు మరియు ప్రభావితులైన వారికి తెలియజేసి, దాని గురించి మేము ఏమి చేస్తున్నామో చెబుతాము. | |
-| `legal.privacy.s9.h` | Children | పిల్లలు | |
-| `legal.privacy.s9.p` | NivasGo is for people aged 18 or older. We do not knowingly create accounts for children. | NivasGo 18 ఏళ్లు లేదా అంతకంటే ఎక్కువ వయస్సు వారికి. తెలిసి పిల్లల కోసం ఖాతాలు సృష్టించము. | |
-| `legal.refunds.s1.h` | Booking amount | బుకింగ్ మొత్తం | |
-| `legal.refunds.s1.p` | The booking amount holds a bed after the owner accepts your request to book. It is paid to the owner through the payment gateway and is adjusted against your first month's rent when you move in. | యజమాని మీ బుకింగ్ అభ్యర్థనను అంగీకరించిన తర్వాత బుకింగ్ మొత్తం బెడ్‌ను ఉంచుతుంది. ఇది చెల్లింపు గేట్‌వే ద్వారా యజమానికి చెల్లించబడుతుంది, మీరు చేరినప్పుడు మీ మొదటి నెల అద్దెలో సర్దుబాటు అవుతుంది. | |
-| `legal.refunds.s2.h` | When you get it back in full | పూర్తిగా ఎప్పుడు తిరిగి వస్తుంది | |
-| `legal.refunds.s2.p` | If the owner declines or cancels after you paid; if your payment arrives after the hold ended; or if you cancel before moving in. Refunds are started automatically and you are told the reason. | మీరు చెల్లించిన తర్వాత యజమాని తిరస్కరిస్తే లేదా రద్దు చేస్తే; హోల్డ్ ముగిసిన తర్వాత మీ చెల్లింపు అందితే; లేదా చేరే ముందు మీరు రద్దు చేస్తే. వాపసులు స్వయంచాలకంగా ప్రారంభమవుతాయి, కారణం మీకు తెలియజేయబడుతుంది. | |
-| `legal.refunds.s3.h` | How long it takes | ఎంత సమయం పడుతుంది | |
-| `legal.refunds.s3.p` | Refunds go back to the same payment method. Banks and the payment gateway usually take {refundDays} to show it in your account. | వాపసులు అదే చెల్లింపు పద్ధతికి తిరిగి వెళ్తాయి. మీ ఖాతాలో కనిపించడానికి బ్యాంకులు మరియు చెల్లింపు గేట్‌వే సాధారణంగా {refundDays} తీసుకుంటాయి. | |
-| `legal.refunds.s4.h` | Rent and deposit | అద్దె మరియు డిపాజిట్ | |
-| `legal.refunds.s4.p` | Rent and the security deposit are agreed between you and the owner. NivasGo does not hold deposits. At move-out the owner records the refund and every deduction with its reason, and you can see them in NivasGo. | అద్దె మరియు సెక్యూరిటీ డిపాజిట్ మీకు మరియు యజమానికి మధ్య అంగీకరించబడతాయి. NivasGo డిపాజిట్లను ఉంచుకోదు. వెళ్లిపోయేటప్పుడు యజమాని వాపసును మరియు ప్రతి కోతను కారణంతో నమోదు చేస్తారు, మీరు వాటిని NivasGoలో చూడవచ్చు. | |
-| `legal.refunds.s5.h` | If something is wrong | ఏదైనా తప్పు జరిగితే | |
-| `legal.refunds.s5.p` | Use Report a problem on the booking in Bookings & visits, or write to the Grievance officer. We reply with what we found and what was done. | బుకింగ్‌లు & సందర్శనలులోని బుకింగ్‌పై సమస్యను నివేదించండి ఉపయోగించండి, లేదా ఫిర్యాదుల అధికారికి రాయండి. మేము ఏమి కనుగొన్నామో, ఏమి చేశామో జవాబిస్తాము. | |
-| `legal.grievance.intro` | Under the Information Technology Rules, 2021 and the Digital Personal Data Protection Act, 2023, NivasGo has a Grievance officer for complaints about the platform, your account, content on NivasGo and your personal data. | సమాచార సాంకేతిక నియమాలు, 2021 మరియు డిజిటల్ వ్యక్తిగత డేటా రక్షణ చట్టం, 2023 ప్రకారం, వేదిక, మీ ఖాతా, NivasGoలోని కంటెంట్ మరియు మీ వ్యక్తిగత డేటా గురించిన ఫిర్యాదుల కోసం NivasGoకు ఒక ఫిర్యాదుల అధికారి ఉన్నారు. | |
-| `legal.grievance.name` | Name | పేరు | |
-| `legal.grievance.email` | Email | ఇమెయిల్ | |
-| `legal.grievance.phone` | Phone | ఫోన్ | |
-| `legal.grievance.address` | Address | చిరునామా | |
-| `legal.grievance.hours` | Working hours | పని వేళలు | |
-| `legal.grievance.notSet` | To be announced before launch. | ప్రారంభానికి ముందు ప్రకటించబడుతుంది. | |
-| `legal.grievance.howTitle` | How to complain | ఎలా ఫిర్యాదు చేయాలి | |
-| `legal.grievance.how` | Write to the email above with your registered mobile number, what happened, and the listing or booking it is about. Do not send your full Aadhaar number or other ID numbers. | మీ నమోదిత మొబైల్ నంబర్, ఏమి జరిగింది, ఏ జాబితా లేదా బుకింగ్ గురించి అనే వివరాలతో పై ఇమెయిల్‌కు రాయండి. మీ పూర్తి ఆధార్ నంబర్ లేదా ఇతర ID నంబర్లు పంపవద్దు. | |
-| `legal.grievance.timesTitle` | When we answer | ఎప్పుడు జవాబిస్తాము | |
-| `legal.grievance.times` | We acknowledge every complaint within 24 hours and resolve it within 15 days. If you are not satisfied, you can escalate a personal data complaint to the Data Protection Board of India. | ప్రతి ఫిర్యాదును 24 గంటల్లో అందినట్లు తెలియజేసి, 15 రోజుల్లో పరిష్కరిస్తాము. సంతృప్తి చెందకపోతే, వ్యక్తిగత డేటా ఫిర్యాదును భారత డేటా రక్షణ బోర్డుకు తీసుకెళ్లవచ్చు. | |
 | `admin.nav.pricing` | Owner pricing | యజమాని ధరలు | |
 | `admin.pr.plans` | Plans | ప్లాన్‌లు | |
 | `admin.pr.categories` | Size categories | పరిమాణ వర్గాలు | |
 | `admin.pr.rules` | Pricing rules | ధర నియమాలు | |
 | `admin.pr.check` | Price check | ధర తనిఖీ | |
 | `admin.pr.viewOnly` | You can view pricing. Only a platform admin can change it. | మీరు ధరలను చూడగలరు. ప్లాట్‌ఫామ్ అడ్మిన్ మాత్రమే మార్చగలరు. | |
-| `admin.pr.plansHelp` | List prices before GST. Annual is usually 10 × monthly. Owners keep their price until renewal; a price rise is told 30 days ahead by email and in the app. | GSTకి ముందు జాబితా ధరలు. సంవత్సర ధర సాధారణంగా నెల ధరకు 10 రెట్లు. రెన్యువల్ వరకు యజమానుల ధర మారదు; ధర పెరిగితే 30 రోజుల ముందే ఈమెయిల్‌లో, యాప్‌లో చెబుతాము. | |
+| `admin.pr.plansHelp` | List prices before GST. Annual is usually 10 × monthly. Owners keep their price until renewal; a price rise is told 30 days ahead by email and in the app. | GSTకి ముందు జాబితా ధరలు. వార్షిక ధర సాధారణంగా నెల ధరకు 10 రెట్లు. రెన్యువల్ వరకు యజమానుల ధర మారదు; ధర పెరిగితే 30 రోజుల ముందే ఇమెయిల్‌లో, యాప్‌లో చెబుతాము. | |
 | `admin.pr.monthly` | Per month (₹) | నెలకు (₹) | |
 | `admin.pr.annual` | Per year (₹) | సంవత్సరానికి (₹) | |
 | `admin.pr.ownersOn` | {n} owners on this plan | ఈ ప్లాన్‌లో {n} యజమానులు | |
@@ -2392,21 +2403,21 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.pr.notOffered` | Not offered | అందుబాటులో లేదు | |
 | `admin.pr.perMonth` | {amount} / month | {amount} / నెల | |
 | `admin.pr.perYear` | {amount} / year | {amount} / సంవత్సరం | |
-| `admin.pr.catHelp` | Owners fall into a category by the beds they rent out (all their properties). You can set one owner's category by hand, with a reason. | యజమానులు అద్దెకు ఇచ్చే పడకల సంఖ్య (అన్ని ప్రాపర్టీలు కలిపి) బట్టి వర్గంలోకి వస్తారు. కారణంతో ఒక యజమాని వర్గాన్ని చేతితో మార్చవచ్చు. | |
+| `admin.pr.catHelp` | Owners fall into a category by the beds they rent out (all their properties). You can set one owner's category by hand, with a reason. | యజమానులు అద్దెకు ఇచ్చే బెడ్ల సంఖ్య (అన్ని ప్రాపర్టీలు కలిపి) బట్టి వర్గంలోకి వస్తారు. కారణంతో ఒక యజమాని వర్గాన్ని చేతితో మార్చవచ్చు. | |
 | `admin.pr.band.small` | Small | చిన్నది | |
 | `admin.pr.band.medium` | Medium | మధ్యస్థం | |
 | `admin.pr.band.large` | Large | పెద్దది | |
-| `admin.pr.bandRange` | {min}–{max} beds | {min}–{max} పడకలు | |
-| `admin.pr.bandOpen` | {min} beds or more | {min} లేదా అంతకంటే ఎక్కువ పడకలు | |
+| `admin.pr.bandRange` | {min}–{max} beds | {min}–{max} బెడ్లు | |
+| `admin.pr.bandOpen` | {min} beds or more | {min} లేదా అంతకంటే ఎక్కువ బెడ్లు | |
 | `admin.pr.ownersIn` | {n} owners | {n} యజమానులు | |
-| `admin.pr.smallMax` | Small: up to (beds) | చిన్నది: గరిష్ఠ పడకలు | |
-| `admin.pr.mediumMax` | Medium: up to (beds) | మధ్యస్థం: గరిష్ఠ పడకలు | |
+| `admin.pr.smallMax` | Small: up to (beds) | చిన్నది: గరిష్ఠ బెడ్లు | |
+| `admin.pr.mediumMax` | Medium: up to (beds) | మధ్యస్థం: గరిష్ఠ బెడ్లు | |
 | `admin.pr.largeAbove` | Large: everything above Medium. | పెద్దది: మధ్యస్థం కంటే ఎక్కువ అన్నీ. | |
 | `admin.pr.ownersTitle` | Owners and their category | యజమానులు, వారి వర్గం | |
 | `admin.pr.findOwner` | Owner's business name | యజమాని వ్యాపార పేరు | |
-| `admin.pr.ownerLine` | {beds} beds · {plan} · joined {date} | {beds} పడకలు · {plan} · చేరింది {date} | |
+| `admin.pr.ownerLine` | {beds} beds · {plan} · joined {date} | {beds} బెడ్లు · {plan} · చేరింది {date} | |
 | `admin.pr.byHand` | Set by hand: {reason} | చేతితో మార్చారు: {reason} | |
-| `admin.pr.byBeds` | By beds | పడకల బట్టి | |
+| `admin.pr.byBeds` | By beds | బెడ్ల బట్టి | |
 | `admin.pr.setCategory` | Set category | వర్గం మార్చండి | |
 | `admin.pr.reason` | Why (kept in the audit log) | ఎందుకు (ఆడిట్ లాగ్‌లో ఉంటుంది) | |
 | `admin.pr.rulesHelp` | The most specific matching rule wins: specific owners, then locality, city, state; then size category, place type, promo code and priority. Rules don't add up unless one is marked stackable. | అత్యంత నిర్దిష్టమైన నియమం గెలుస్తుంది: నిర్దిష్ట యజమానులు, తర్వాత ప్రాంతం, నగరం, రాష్ట్రం; తర్వాత పరిమాణ వర్గం, స్థల రకం, ప్రోమో కోడ్, ప్రాధాన్యత. 'కలిపి వర్తిస్తుంది' అని గుర్తించకపోతే నియమాలు కలవవు. | |
@@ -2426,9 +2437,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.pr.fromDate` | From {from} | {from} నుండి | |
 | `admin.pr.untilDate` | Until {to} | {to} వరకు | |
 | `admin.pr.firstDaysLine` | First {n} days after joining | చేరిన తర్వాత మొదటి {n} రోజులు | |
-| `admin.pr.firstDaysLine.one` | First 1 day after joining | చేరిన తర్వాత మొదటి 1 రోజు | |
+| `admin.pr.firstDaysLine.one` | First day after joining | చేరిన తర్వాత మొదటి 1 రోజు | |
 | `admin.pr.firstMonthsLine` | First {n} months after joining | చేరిన తర్వాత మొదటి {n} నెలలు | |
-| `admin.pr.firstMonthsLine.one` | First 1 month after joining | చేరిన తర్వాత మొదటి 1 నెల | |
+| `admin.pr.firstMonthsLine.one` | First month after joining | చేరిన తర్వాత మొదటి 1 నెల | |
 | `admin.pr.limitLine` | First {n} owners ({used} so far) | మొదటి {n} యజమానులు (ఇప్పటివరకు {used}) | |
 | `admin.pr.promoLine` | Promo code {code} | ప్రోమో కోడ్ {code} | |
 | `admin.pr.stackableTag` | Stackable | కలిపి వర్తిస్తుంది | |
@@ -2482,7 +2493,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.pr.move` | {plan} ({cycle}): {before} → {after} | {plan} ({cycle}): {before} → {after} | |
 | `admin.pr.nobodyChanges` | No owner's price changes today. | ఈరోజు ఏ యజమాని ధరా మారదు. | |
 | `admin.pr.cycle.monthly` | Monthly | నెలవారీ | |
-| `admin.pr.cycle.annual` | Annual | సంవత్సరం | |
+| `admin.pr.cycle.annual` | Annual | వార్షికం | |
 | `admin.pr.checkWith` | Price check with this rule | ఈ నియమంతో ధర తనిఖీ | |
 | `admin.pr.back` | All rules | అన్ని నియమాలు | |
 | `admin.pr.checkHelp` | Pick an owner and a plan to see every active rule, whether it applies and why, and the final price with GST. | యజమాని, ప్లాన్ ఎంచుకోండి: ప్రతి నియమం వర్తిస్తుందా, ఎందుకు, GSTతో చివరి ధర చూడండి. | |
@@ -2492,7 +2503,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.pr.on` | On date | తేదీ | |
 | `admin.pr.run` | Check price | ధర తనిఖీ చేయండి | |
 | `admin.pr.pickOwner` | Find the owner first. | ముందు యజమానిని వెతకండి. | |
-| `admin.pr.facts` | {name}: {beds} beds · {band}{overridden} · joined {date} | {name}: {beds} పడకలు · {band}{overridden} · చేరింది {date} | |
+| `admin.pr.facts` | {name}: {beds} beds · {band}{overridden} · joined {date} | {name}: {beds} బెడ్లు · {band}{overridden} · చేరింది {date} | |
 | `admin.pr.factsByHand` |  (set by hand) |  (చేతితో) | |
 | `admin.pr.factsPlaces` | Places: {places} | ప్రాంతాలు: {places} | |
 | `admin.pr.withDraft` | Includes the draft rule “{name}” as if it were active. | డ్రాఫ్ట్ నియమం “{name}”ను అమలులో ఉన్నట్లు లెక్కించాము. | |
@@ -2521,7 +2532,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.nav.billing` | Plan & billing | ప్లాన్ & బిల్లింగ్ | |
 | `billing.yourPlan` | Your plan | మీ ప్లాన్ | |
 | `billing.cycle.monthly` | Monthly | నెలవారీ | |
-| `billing.cycle.annual` | Annual | సంవత్సరం | |
+| `billing.cycle.annual` | Annual | వార్షికం | |
 | `billing.priceMonth` | {amount} / month + GST | {amount} / నెల + GST | |
 | `billing.priceYear` | {amount} / year + GST | {amount} / సంవత్సరం + GST | |
 | `billing.noCharge` | No charge | ఛార్జీ లేదు | |
@@ -2532,14 +2543,14 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `billing.pending` | Changes to {plan} ({cycle}) on {date}. | {date}న {plan} ({cycle})కి మారుతుంది. | |
 | `billing.keepCurrent` | Keep my current plan | ప్రస్తుత ప్లాన్ ఉంచండి | |
 | `billing.increase` | Your price changes to {amount} from {date}. Until then you pay what you pay now. | {date} నుండి మీ ధర {amount}. అప్పటివరకు ఇప్పటి ధరే. | |
-| `billing.grace` | Payment due. Pay by {date} to keep {plan}. After that you move to the {fallback} plan. Your listing stays up and your residents' data stays with you. | చెల్లింపు బాకీ. {plan} కొనసాగాలంటే {date} లోపు చెల్లించండి. తర్వాత {fallback} ప్లాన్‌కు మారుతారు. మీ లిస్టింగ్ ఉంటుంది, మీ నివాసితుల డేటా మీ దగ్గరే ఉంటుంది. | |
+| `billing.grace` | Payment due. Pay by {date} to keep {plan}. After that you move to the {fallback} plan. Your listing stays up and your residents' data stays with you. | చెల్లింపు బాకీ. {plan} కొనసాగాలంటే {date} లోపు చెల్లించండి. తర్వాత {fallback} ప్లాన్‌కు మారుతారు. మీ జాబితా ఉంటుంది, మీ నివాసితుల డేటా మీ దగ్గరే ఉంటుంది. | |
 | `billing.choose` | Change plan | ప్లాన్ మార్చండి | |
 | `billing.chooseHelp` | Moving up starts now and you pay only for the rest of this period. Moving down starts at your next bill. | పై ప్లాన్‌కు మారితే ఇప్పుడే మొదలవుతుంది, ఈ వ్యవధిలో మిగిలిన రోజులకే చెల్లిస్తారు. కింది ప్లాన్‌కు మారితే తదుపరి బిల్లు నుండి. | |
-| `billing.annualSaves` | Annual: pay for 10 months, get 12. | సంవత్సరం: 10 నెలలకు చెల్లించి 12 నెలలు పొందండి. | |
+| `billing.annualSaves` | Annual: pay for 10 months, get 12. | వార్షికం: 10 నెలలకు చెల్లించి 12 నెలలు పొందండి. | |
 | `billing.withGst` | {amount} with GST | GSTతో {amount} | |
 | `billing.listWas` | List price {amount} | జాబితా ధర {amount} | |
 | `billing.current` | Current plan | ప్రస్తుత ప్లాన్ | |
-| `billing.changeCycle` | Change monthly / annual | నెలవారీ / సంవత్సరం మార్చండి | |
+| `billing.changeCycle` | Change monthly / annual | నెలవారీ / వార్షికం మార్చండి | |
 | `billing.onThisPlan` | You are on this plan. | మీరు ఈ ప్లాన్‌లో ఉన్నారు. | |
 | `billing.chooseThis` | Choose {plan} | {plan} ఎంచుకోండి | |
 | `billing.promo` | Promo code (optional) | ప్రోమో కోడ్ (ఐచ్ఛికం) | |
@@ -2596,10 +2607,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.price_check_place_mismatch` | The city must be in the state, and the locality in the city. | నగరం ఆ రాష్ట్రంలో, ప్రాంతం ఆ నగరంలో ఉండాలి. | |
 | `billing.includes` | Includes | ఇందులో ఉన్నవి | |
 | `billing.plus` | Everything in {plan}, plus: | {plan}లో ఉన్నవన్నీ, అదనంగా: | |
-| `billing.feature.listing` | Your listing, with photos and badges | ఫోటోలు, బ్యాడ్జ్‌లతో మీ లిస్టింగ్ | |
+| `billing.feature.listing` | Your listing, with photos and badges | ఫోటోలు, బ్యాడ్జ్‌లతో మీ జాబితా | |
 | `billing.feature.requests` | Visits and booking requests | సందర్శనలు, బుకింగ్ అభ్యర్థనలు | |
 | `billing.feature.bed_map` | Bed map and residents | బెడ్ మ్యాప్, నివాసితులు | |
-| `billing.feature.rent_reminders` | Pending rent reminders by WhatsApp and SMS | WhatsApp, SMSలో బాకీ అద్దె గుర్తింపులు | |
+| `billing.feature.rent_reminders` | Pending rent reminders by WhatsApp and SMS | WhatsApp, SMSలో బాకీ అద్దె రిమైండర్లు | |
 | `billing.feature.compliance` | Police register and compliance papers | పోలీస్ రిజిస్టర్, నిబంధనల పత్రాలు | |
 | `billing.feature.online_rent` | Rent paid online by UPI | UPIతో ఆన్‌లైన్‌లో అద్దె చెల్లింపు | |
 | `billing.feature.reports` | Reports and exports | నివేదికలు, ఎగుమతులు | |
@@ -2621,8 +2632,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `plan.banner.summary` | Over your {plan} plan's limits | మీ {plan} ప్లాన్ పరిమితులు దాటారు | |
 | `plan.banner.details` | Details | వివరాలు | |
 | `today.short.recordRent` | Record rent | అద్దె నమోదు | |
-| `today.short.addExpense` | Add expense | ఖర్చు జోడించు | |
-| `today.short.addTask` | Add task | పని జోడించు | |
+| `today.short.addExpense` | Add expense | కొత్త ఖర్చు | |
+| `today.short.addTask` | Add task | కొత్త పని | |
 | `prompt.password.bar` | Log in faster: set a password | వేగంగా లాగిన్: పాస్‌వర్డ్ పెట్టుకోండి | |
 | `plan.limit.reached` | {what}: your plan allows {limit}, you have {current}. | {what}: మీ ప్లాన్‌లో {limit} వరకు అనుమతి ఉంది, మీకు {current} ఉన్నాయి. | |
 | `plan.limit.chooseBigger` | To add more, choose a bigger plan. | ఇంకా జోడించాలంటే పెద్ద ప్లాన్ ఎంచుకోండి. | |
@@ -2649,13 +2660,13 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `tasks.add` | Add task | పని జోడించండి | |
 | `tasks.addTitle` | New task | కొత్త పని | |
 | `tasks.field.title` | What needs doing | ఏమి చేయాలి | |
-| `tasks.field.titleHint` | For example: Fix the geyser in room 102 | ఉదాహరణ: రూమ్ 102లో గీజర్ బాగు చేయించండి | |
+| `tasks.field.titleHint` | For example: Fix the geyser in room 102 | ఉదాహరణ: గది 102లో గీజర్ బాగు చేయించండి | |
 | `tasks.field.due` | Due on | చేయవలసిన తేదీ | |
 | `tasks.field.assignee` | Assign to | ఎవరికి అప్పగించాలి | |
-| `tasks.field.repeat` | Repeat | మళ్ళీ | |
+| `tasks.field.repeat` | Repeat | పునరావృతం | |
 | `tasks.field.property` | Property | ప్రాపర్టీ | |
 | `tasks.anyone` | Anyone on the team | బృందంలో ఎవరైనా | |
-| `tasks.repeat.none` | Does not repeat | మళ్ళీ రాదు | |
+| `tasks.repeat.none` | Does not repeat | పునరావృతం కాదు | |
 | `tasks.repeat.daily` | Every day | ప్రతి రోజు | |
 | `tasks.repeat.weekly` | Every week | ప్రతి వారం | |
 | `tasks.repeat.monthly` | Every month | ప్రతి నెల | |
@@ -2682,7 +2693,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `tasks.saved.updated` | Task saved. | పని సేవ్ అయింది. | |
 | `tasks.saved.done` | Task marked done. | పని పూర్తయినట్లు గుర్తించాం. | |
 | `tasks.saved.doneNext` | Task marked done. The next one is due {date}. | పని పూర్తయినట్లు గుర్తించాం. తదుపరిది {date}న. | |
-| `tasks.saved.reopened` | Task opened again. It is back in the list. | పని మళ్ళీ తెరిచాం. ఇది మళ్ళీ జాబితాలో ఉంది. | |
+| `tasks.saved.reopened` | Task opened again. It is back in the list. | పని మళ్లీ తెరిచాం. ఇది మళ్లీ జాబితాలో ఉంది. | |
 | `tasks.reopen` | Undo Mark done | పూర్తయింది రద్దు చేయండి | |
 | `tasks.summary` | {today} due today · {overdue} overdue | ఈరోజు {today} · గడువు దాటినవి {overdue} | |
 | `tasks.title.confirm_beds` | Confirm beds today | ఈరోజు బెడ్లను నిర్ధారించండి | |
@@ -2690,19 +2701,19 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `tasks.title.electricity_bill` | Pay electricity bill | కరెంటు బిల్లు కట్టండి | |
 | `tasks.title.water_tank` | Water tank cleaning | నీళ్ల ట్యాంకు శుభ్రం చేయించండి | |
 | `tasks.title.fire_extinguisher` | Fire extinguisher check | అగ్నిమాపక పరికరాల తనిఖీ | |
-| `tasks.title.police_verification` | Police verification for new residents | కొత్త నివాసుల పోలీసు ధృవీకరణ | |
+| `tasks.title.police_verification` | Police verification for new residents | కొత్త నివాసితుల పోలీసు ధృవీకరణ | |
 | `tasks.title.rent_overdue` | Collect overdue rent | గడువు దాటిన అద్దె వసూలు చేయండి | |
 | `tasks.title.hold_expiring` | Held bed: hold ends soon | ఉంచిన బెడ్: గడువు త్వరలో ముగుస్తుంది | |
 | `tasks.title.licence_expiring` | Renew a licence | లైసెన్స్ పునరుద్ధరించండి | |
 | `tasks.title.on_notice` | Plan a Move-out | వెళ్లిపోవడానికి సిద్ధం చేయండి | |
 | `tasks.title.police_pending` | Finish police verification | పోలీసు ధృవీకరణ పూర్తి చేయండి | |
-| `tasks.reason.rent_overdue` | {count} residents have rent pending for more than 5 days: {amount} in all. | {count} మంది నివాసుల అద్దె 5 రోజులకు పైగా బాకీ ఉంది: మొత్తం {amount}. | |
+| `tasks.reason.rent_overdue` | {count} residents have rent pending for more than 5 days: {amount} in all. | {count} మంది నివాసితుల అద్దె 5 రోజులకు పైగా బాకీ ఉంది: మొత్తం {amount}. | |
 | `tasks.reason.rent_overdueOne` | 1 resident has rent pending for more than 5 days: {amount}. | 1 నివాసి అద్దె 5 రోజులకు పైగా బాకీ ఉంది: {amount}. | |
-| `tasks.reason.hold_expiring` | {booking}: room {room}, bed {bed}. The hold ends {time}. | {booking}: రూమ్ {room}, బెడ్ {bed}. గడువు {time}కి ముగుస్తుంది. | |
+| `tasks.reason.hold_expiring` | {booking}: room {room}, bed {bed}. The hold ends {time}. | {booking}: గది {room}, బెడ్ {bed}. గడువు {time}కి ముగుస్తుంది. | |
 | `tasks.reason.licence_expiring` | {document} expires on {date}. | {document} గడువు {date}న ముగుస్తుంది. | |
 | `tasks.reason.licence_expired` | {document} expired on {date}. | {document} గడువు {date}న ముగిసింది. | |
-| `tasks.reason.on_notice` | {stay}: room {room}, bed {bed}. Move-out on {date}. | {stay}: రూమ్ {room}, బెడ్ {bed}. {date}న వెళ్లిపోవడం. | |
-| `tasks.reason.police_pending` | {count} residents are not police-verified yet. | {count} మంది నివాసుల పోలీసు ధృవీకరణ ఇంకా కాలేదు. | |
+| `tasks.reason.on_notice` | {stay}: room {room}, bed {bed}. Move-out on {date}. | {stay}: గది {room}, బెడ్ {bed}. {date}న వెళ్లిపోవడం. | |
+| `tasks.reason.police_pending` | {count} residents are not police-verified yet. | {count} మంది నివాసితుల పోలీసు ధృవీకరణ ఇంకా కాలేదు. | |
 | `tasks.reason.police_pendingOne` | 1 resident is not police-verified yet. | 1 నివాసి పోలీసు ధృవీకరణ ఇంకా కాలేదు. | |
 | `tasks.due.today` | Today | ఈరోజు | |
 | `tasks.due.tomorrow` | Tomorrow | రేపు | |
@@ -2715,14 +2726,14 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `date.thisWeek` | This week | ఈ వారం | |
 | `date.nextWeek` | Next week | వచ్చే వారం | |
 | `date.thisMonth` | This month | ఈ నెల | |
-| `room.perRoom` | per room / month | ఒక్క గదికి / నెలకు | |
+| `room.perRoom` | per room / month | ఒక గదికి / నెలకు | |
 | `guest.sheetTitle` | Log in or continue as guest | లాగిన్ అవ్వండి లేదా అతిథిగా కొనసాగండి | |
 | `error.task_not_found` | That task wasn't found. | ఆ పని కనబడలేదు. | |
 | `error.task_done` | This task is already done. | ఈ పని ఇప్పటికే పూర్తయింది. | |
 | `error.task_assignee_invalid` | Choose someone on this property's team. | ఈ ప్రాపర్టీ బృందంలో ఒకరిని ఎంచుకోండి. | |
 | `error.task_system_locked` | This task comes from NivasGo: you can change who does it and when, not its title. | ఈ పని NivasGo నుండి వచ్చింది: ఎవరు, ఎప్పుడు చేయాలో మార్చవచ్చు, పేరు కాదు. | |
 | `error.task_not_done` | This task isn't done, so there is nothing to undo. | ఈ పని పూర్తి కాలేదు, రద్దు చేయడానికి ఏమీ లేదు. | |
-| `error.task_not_reopenable` | NivasGo closed this task because its cause went away. If the cause comes back, a new task opens. | కారణం తీరినందున NivasGo ఈ పనిని మూసింది. కారణం మళ్ళీ వస్తే కొత్త పని తెరుచుకుంటుంది. | |
+| `error.task_not_reopenable` | NivasGo closed this task because its cause went away. If the cause comes back, a new task opens. | కారణం తీరినందున NivasGo ఈ పనిని మూసింది. కారణం మళ్లీ వస్తే కొత్త పని తెరుచుకుంటుంది. | |
 | `error.task_reopen_too_late` | Mark done can be undone only within 24 hours. | పూర్తయింది అని గుర్తించిన 24 గంటలలోపే రద్దు చేయవచ్చు. | |
 | `oc.nav.book` | Income & expenses | ఆదాయం & ఖర్చులు | |
 | `book.title` | Income & expenses | ఆదాయం & ఖర్చులు | |
@@ -2748,7 +2759,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `book.todayLine` | Today: received {in} · spent {out} | ఈరోజు: వచ్చింది {in} · ఖర్చు {out} | |
 | `book.from` | From | నుండి | |
 | `book.to` | To | వరకు | |
-| `book.show` | Show | చూపించు | |
+| `book.show` | Show | చూపించండి | |
 | `book.period.today` | Today | ఈరోజు | |
 | `book.period.month` | This month | ఈ నెల | |
 | `book.period.last` | Last month | గత నెల | |
@@ -2764,7 +2775,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `book.billsSee` | See bills to pay | చెల్లించాల్సిన బిల్లులు చూడండి | |
 | `book.entries` | Entries | ఎంట్రీలు | |
 | `book.none` | Nothing in the book for these dates. | ఈ తేదీలకు పుస్తకంలో ఏమీ లేదు. | |
-| `book.more` | Show older entries | పాత ఎంట్రీలు చూపించు | |
+| `book.more` | Show older entries | పాత ఎంట్రీలు చూపించండి | |
 | `book.in` | In | వచ్చింది | |
 | `book.out` | Out | ఖర్చు | |
 | `book.balanceAfter` | {account} after: {amount} | తర్వాత {account}: {amount} | |
@@ -2925,7 +2936,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `error.book_bill_closed` | This bill was already paid or skipped. | ఈ బిల్లు ఇప్పటికే చెల్లించారు లేదా దాటవేశారు. | |
 | `oc.nav.staff` | Staff | సిబ్బంది | |
 | `staff.title` | Staff | సిబ్బంది | |
-| `staff.help` | The people who work at your properties. Salary and advances go into Income & expenses (Salaries). | మీ ప్రాపర్టీలలో పనిచేసే వారు. జీతం, అడ్వాన్సులు ఆదాయం & ఖర్చులులో (జీతాలు) చేరతాయి. | |
+| `staff.help` | The people who work at your properties. Salary and advances go into Income & expenses (Salaries). | మీ ప్రాపర్టీలలో పనిచేసే వారు. జీతం, అడ్వాన్సులు ఆదాయం & ఖర్చులలో (జీతాలు) చేరతాయి. | |
 | `staff.none` | No staff added yet. | ఇంకా సిబ్బందిని జోడించలేదు. | |
 | `staff.add` | Add staff member | సిబ్బందిని జోడించండి | |
 | `staff.name` | Name | పేరు | |
@@ -3009,9 +3020,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `claims.mine.none` | You have not sent any expenses yet. | మీరు ఇంకా ఖర్చులు పంపలేదు. | |
 | `claims.filter.waiting` | Waiting | వేచి ఉన్నవి | |
 | `claims.filter.all` | All | అన్నీ | |
-| `claims.filterLabel` | Show | చూపించు | |
+| `claims.filterLabel` | Show | చూపించండి | |
 | `claims.noneHere` | No expense claims here. | ఇక్కడ ఖర్చు క్లెయిమ్‌లు లేవు. | |
-| `claims.more` | Show more claims | మరిన్ని క్లెయిమ్‌లు చూపించు | |
+| `claims.more` | Show more claims | మరిన్ని క్లెయిమ్‌లు చూపించండి | |
 | `claims.openReceipt` | Open receipt photo | రసీదు ఫోటో తెరవండి | |
 | `claims.receiptPrivate` | Private photo: opening it is logged. | ప్రైవేట్ ఫోటో: తెరిచినట్లు నమోదు అవుతుంది. | |
 | `error.staff_member_not_found` | That staff member wasn't found. | ఆ సిబ్బంది కనిపించలేదు. | |
@@ -3023,7 +3034,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `oc.nav.complaints` | Complaints | ఫిర్యాదులు | |
 | `cp.title` | Complaints | ఫిర్యాదులు | |
 | `cp.mine` | Complaints | ఫిర్యాదులు | |
-| `cp.mineSub` | Something broken or not right at {property}? Tell the owner here and follow what happens. | {property}లో ఏదైనా పాడైందా లేదా సరిగ్గా లేదా? ఇక్కడ యజమానికి చెప్పండి, ఏమి జరుగుతుందో చూడండి. | |
+| `cp.mineSub` | Something broken or not right at {property}? Tell the owner here and follow what happens. | {property}లో ఏదైనా పాడైందా లేదా సరిగ్గా పనిచేయడం లేదా? ఇక్కడ యజమానికి చెప్పండి, ఏమి జరుగుతుందో చూడండి. | |
 | `cp.noStay` | You can raise a complaint while you live at a place booked through NivasGo, with this mobile number. | NivasGo ద్వారా బుక్ చేసిన చోట ఈ మొబైల్ నంబర్‌తో ఉంటున్నప్పుడు ఫిర్యాదు చేయవచ్చు. | |
 | `cp.new` | Raise a complaint | ఫిర్యాదు చేయండి | |
 | `cp.category` | What is it about | దేని గురించి | |
@@ -3037,7 +3048,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `cp.cat.safety` | Safety | భద్రత | |
 | `cp.cat.other` | Other | ఇతర | |
 | `cp.description` | What is wrong | ఏమి సమస్య | |
-| `cp.descriptionHint` | For example: the bathroom tap in room 102 leaks all night. | ఉదాహరణ: రూమ్ 102 బాత్రూమ్ ట్యాప్ రాత్రంతా కారుతోంది. | |
+| `cp.descriptionHint` | For example: the bathroom tap in room 102 leaks all night. | ఉదాహరణ: గది 102 బాత్రూమ్ ట్యాప్ రాత్రంతా కారుతోంది. | |
 | `cp.photo` | Add a photo (optional) | ఫోటో జోడించండి (ఐచ్ఛికం) | |
 | `cp.photoAdded` | Photo added | ఫోటో జోడించాం | |
 | `cp.photoPrivate` | Only the owner, warden and the person fixing it can see the photo. | ఫోటోను యజమాని, వార్డెన్, బాగు చేసే వ్యక్తి మాత్రమే చూడగలరు. | |
@@ -3069,8 +3080,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `cp.openFor` | Open {days} days | {days} రోజులుగా తెరిచి ఉంది | |
 | `cp.openForOne` | Open 1 day | 1 రోజుగా తెరిచి ఉంది | |
 | `cp.openToday` | Raised today | ఈరోజు వచ్చింది | |
-| `cp.where` | Room {room}, bed {bed} | రూమ్ {room}, బెడ్ {bed} | |
-| `cp.whereWho` | Room {room}, bed {bed} · {name} | రూమ్ {room}, బెడ్ {bed} · {name} | |
+| `cp.where` | Room {room}, bed {bed} | గది {room}, బెడ్ {bed} | |
+| `cp.whereWho` | Room {room}, bed {bed} · {name} | గది {room}, బెడ్ {bed} · {name} | |
 | `cp.assignTo` | Assign to | ఎవరికి అప్పగించాలి | |
 | `cp.assign` | Assign | అప్పగించండి | |
 | `cp.notAssigned` | Not assigned yet | ఇంకా ఎవరికీ అప్పగించలేదు | |
@@ -3090,10 +3101,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `cp.update` | Update | అప్‌డేట్ | |
 | `cp.incomplete` | Choose what it is about and write at least 5 characters. | దేని గురించో ఎంచుకుని, కనీసం 5 అక్షరాలు రాయండి. | |
 | `cp.cost.title` | Repair cost | మరమ్మతు ఖర్చు | |
-| `cp.cost.help` | Goes to Income & expenses as a Repairs expense, with this complaint's reference. | ఈ ఫిర్యాదు రిఫరెన్స్‌తో మరమ్మతుల ఖర్చుగా ఆదాయం & ఖర్చులులో చేరుతుంది. | |
+| `cp.cost.help` | Goes to Income & expenses as a Repairs expense, with this complaint's reference. | ఈ ఫిర్యాదు రిఫరెన్స్‌తో మరమ్మతుల ఖర్చుగా ఆదాయం & ఖర్చులలో చేరుతుంది. | |
 | `cp.cost.vendor` | Paid to (optional) | ఎవరికి చెల్లించారు (ఐచ్ఛికం) | |
 | `cp.cost.save` | Record repair cost | మరమ్మతు ఖర్చు నమోదు చేయండి | |
-| `cp.costSaved` | Repair cost recorded in Income & expenses. | మరమ్మతు ఖర్చు ఆదాయం & ఖర్చులులో నమోదైంది. | |
+| `cp.costSaved` | Repair cost recorded in Income & expenses. | మరమ్మతు ఖర్చు ఆదాయం & ఖర్చులలో నమోదైంది. | |
 | `error.complaint_not_found` | That complaint wasn't found. | ఆ ఫిర్యాదు కనబడలేదు. | |
 | `error.complaint_no_stay` | You need a current stay to raise a complaint. | ఫిర్యాదు చేయడానికి మీరు ప్రస్తుతం ఎక్కడైనా ఉంటూ ఉండాలి. | |
 | `error.complaint_closed` | This complaint is already resolved or closed. | ఈ ఫిర్యాదు ఇప్పటికే పరిష్కరించారు లేదా ముగిసింది. | |
@@ -3137,7 +3148,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.group.authority` | Police & officials | పోలీసులు & అధికారులు | |
 | `oc.addProperty` | Add property | ప్రాపర్టీ జోడించండి | |
 | `oc.addProperty.title` | Add a property | కొత్త ప్రాపర్టీ జోడించండి | |
-| `oc.addProperty.intro` | It stays hidden from search until it has rooms and an approved photo. Next you add its rooms and rent. | రూమ్‌లు, ఆమోదించిన ఫోటో వచ్చే వరకు ఇది సెర్చ్‌లో కనిపించదు. తర్వాత దాని రూమ్‌లు, అద్దె జోడిస్తారు. | |
+| `oc.addProperty.intro` | It stays hidden from search until it has rooms and an approved photo. Next you add its rooms and rent. | గదులు, ఆమోదించిన ఫోటో వచ్చే వరకు ఇది శోధనలో కనిపించదు. తర్వాత దాని గదులు, అద్దె జోడిస్తారు. | |
 | `oc.addProperty.submit` | Add property | ప్రాపర్టీ జోడించండి | |
 | `oc.addProperty.limitTitle` | Your plan has no room for another property | మీ ప్లాన్‌లో మరో ప్రాపర్టీకి అవకాశం లేదు | |
 | `uo.what.rent` | rent | అద్దె | |
@@ -3184,11 +3195,11 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.late.confirmed` | Booking {ref} confirmed | బుకింగ్ {ref} నిర్ధారించబడింది | |
 | `uo.recv.title` | Received by UPI | UPI ద్వారా అందినవి | |
 | `uo.recv.sub` | The last 90 days. If you send a payment back, record it here. | గత 90 రోజులు. మీరు ఏదైనా చెల్లింపును తిరిగి పంపితే ఇక్కడ నమోదు చేయండి. | |
-| `uo.recv.paid` | Paid {date} | {date} చెల్లించారు | |
+| `uo.recv.paid` | Paid {date} | {date}న చెల్లించారు | |
 | `uo.recv.refunded` | Refunded · {ref} | వాపసు చేశారు · {ref} | |
 | `uo.recv.empty` | No payments by UPI in the last 90 days. | గత 90 రోజుల్లో UPI చెల్లింపులు లేవు. | |
 | `uo.recv.blocked.booking_still_confirmed` | Cancel the booking first, then record the refund. | ముందుగా బుకింగ్‌ను రద్దు చేసి, తర్వాత వాపసును నమోదు చేయండి. | |
-| `uo.recv.blocked.deposit_settled` | This deposit was settled at move-out. | ఈ డిపాజిట్ వెళ్లిపోయే సమయంలో పరిష్కరించబడింది. | |
+| `uo.recv.blocked.deposit_settled` | This deposit was settled at move-out. | ఈ డిపాజిట్ వెళ్లిపోయే సమయంలో సెటిల్ చేశారు. | |
 | `uo.refund.button` | Record a refund | వాపసు నమోదు | |
 | `uo.refund.title` | Record a refund | వాపసును నమోదు చేయండి | |
 | `uo.refund.help` | Send {amount} back from your UPI app first, then record it here. The full amount is refunded. | ముందుగా మీ UPI యాప్ నుండి {amount} తిరిగి పంపి, ఇక్కడ నమోదు చేయండి. పూర్తి మొత్తం వాపసు అవుతుంది. | |
@@ -3197,8 +3208,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.refund.save` | Record refund | నమోదు చేయండి | |
 | `uo.refund.done` | Refund {ref} recorded | వాపసు {ref} నమోదు చేశాం | |
 | `uo.refund.pick` | Pick a reason or write your own | కారణాన్ని ఎంచుకోండి లేదా మీరే రాయండి | |
-| `uo.refund.why.booking_cancelled` | The booking was cancelled, so the booking amount is sent back to your UPI app | బుకింగ్ రద్దయింది, కాబట్టి బుకింగ్ మొత్తం మీ UPI యాప్‌కు తిరిగి పంపబడింది | |
-| `uo.refund.why.no_bed_held` | No bed was held for this payment, so it is sent back to your UPI app | ఈ చెల్లింపుకు ఏ బెడ్ ఉంచబడలేదు, కాబట్టి అది మీ UPI యాప్‌కు తిరిగి పంపబడింది | |
+| `uo.refund.why.booking_cancelled` | The booking was cancelled, so the booking amount is sent back to you by UPI | బుకింగ్ రద్దయింది, కాబట్టి బుకింగ్ మొత్తం మీకు UPI ద్వారా తిరిగి పంపబడుతుంది | |
+| `uo.refund.why.no_bed_held` | No bed was held for this payment, so it is sent back to you by UPI | ఈ చెల్లింపుకు ఏ బెడ్ ఉంచబడలేదు, కాబట్టి అది మీకు UPI ద్వారా తిరిగి పంపబడుతుంది | |
 | `uo.due.title` | Refund due: {amount} to {name} | వాపసు బాకీ: {name}కు {amount} | |
 | `uo.due.today` | Due from today | ఈరోజు నుండి బాకీ | |
 | `uo.due.oneDay` | Due for 1 day | 1 రోజుగా బాకీ | |
@@ -3247,7 +3258,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `uo.ps.progress` | {moveIns} of 3 move-ins · {days} of 60 days | {moveIns} / 3 చేరికలు · {days} / 60 రోజులు | |
 | `uo.reason.off_by_owner` | Turned off by you | మీరు ఆఫ్ చేశారు | |
 | `uo.reason.upi_not_set_up` | Add a UPI ID first | ముందుగా UPI ID జోడించండి | |
-| `uo.reason.upi_waiting_check` | Waiting for NivasGo to check your UPI ID | మీ UPI ID తనిఖీ కోసం NivasGo కోసం వేచి ఉంది | |
+| `uo.reason.upi_waiting_check` | Waiting for NivasGo to check your UPI ID | NivasGo మీ UPI ID తనిఖీ చేయాల్సి ఉంది | |
 | `uo.reason.upi_new_owner` | Starts after 3 move-ins or 60 days since NivasGo first checked your UPI ID | 3 చేరికలు లేదా NivasGo మీ UPI IDని మొదట తనిఖీ చేసి 60 రోజుల తర్వాత మొదలవుతుంది | |
 | `uo.reason.online_paused` | Paused by NivasGo | NivasGo నిలిపివేసింది | |
 | `uo.reason.online_stopped` | Stopped by NivasGo for this area or account | ఈ ప్రాంతం లేదా ఖాతాకు NivasGo ఆపింది | |
@@ -3332,8 +3343,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `admin.ctl.operator` | Operator | ఆపరేటర్ | |
 | `admin.ctl.default` | Default | డిఫాల్ట్ | |
 | `admin.ctl.add` | Add a rule | నియమాన్ని జోడించండి | |
-| `admin.ctl.allow` | Allow | అనుమతించు | |
-| `admin.ctl.stop` | Stop | ఆపు | |
+| `admin.ctl.allow` | Allow | అనుమతించండి | |
+| `admin.ctl.stop` | Stop | ఆపండి | |
 | `ruleReason.owner_asked` | Owner asked | యజమాని కోరారు | |
 | `ruleReason.gateway_kyc_pending` | Gateway KYC pending | గేట్‌వే KYC పెండింగ్‌లో ఉంది | |
 | `ruleReason.fraud_review` | Under fraud review | మోసం సమీక్షలో ఉంది | |
@@ -3411,7 +3422,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `accept.title` | Accept request to book | బుక్ చేయడానికి అభ్యర్థనను అంగీకరించండి | |
 | `accept.who` | Who | ఎవరు | |
 | `accept.room` | Room and rent | గది, అద్దె | |
-| `accept.rent` | {rent} per bed / month | {rent} ఒక్క బెడ్ / నెలకు | |
+| `accept.rent` | {rent} per bed / month | {rent} ఒక బెడ్‌కు / నెలకు | |
 | `accept.suggested` | Suggested | సూచించినది | |
 | `accept.done` | Bed {bed} held for {name} for {hours} h; asked to pay {amount} | బెడ్ {bed} {name} కోసం {hours} గంటలు ఉంచబడింది; {amount} చెల్లించమని అడిగాము | |
 | `accept.undo` | Undo | వెనక్కి తీసుకోండి | |
@@ -3430,19 +3441,19 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `pe.crop.help` | Drag the photo to choose what shows. Every photo is shown in this shape. | ఫోటోను లాగి, కనిపించాల్సిన భాగాన్ని ఎంచుకోండి. అన్ని ఫోటోలూ ఇదే ఆకారంలో కనిపిస్తాయి. | |
 | `pe.crop.portrait` | This photo is tall, so we picked the best 4:3 part. Move it if you like. | ఈ ఫోటో నిలువుగా ఉంది, అందుకే 4:3లో బాగా కనిపించే భాగాన్ని మేమే ఎంచుకున్నాం. కావాలంటే మార్చండి. | |
 | `pe.crop.frame` | The part of the photo that will show. Use the arrow keys to move it. | ఫోటోలో కనిపించే భాగం. కదిలించడానికి బాణం కీలు వాడండి. | |
-| `pe.preview` | How it looks in search | సెర్చ్‌లో ఇలా కనిపిస్తుంది | |
+| `pe.preview` | How it looks in search | శోధనలో ఇలా కనిపిస్తుంది | |
 | `pe.coverIs` | Cover photo ✓ | కవర్ ఫోటో ✓ | |
 | `pe.zoom` | Zoom | జూమ్ | |
 | `pe.rotate` | Rotate 90° | 90° తిప్పండి | |
 | `pe.straighten` | Straighten | నిటారుగా చేయండి | |
 | `pe.brightness` | Brightness | వెలుగు | |
 | `pe.contrast` | Contrast | కాంట్రాస్ట్ | |
-| `pe.autofix` | Auto-fix | ఆటో సరిచేయి | |
+| `pe.autofix` | Auto-fix | ఆటో సవరణ | |
 | `pe.autofixHelp` | Fixes light and colour in one tap. You can still change it. | ఒక్క ట్యాప్‌తో వెలుగు, రంగులను సరిచేస్తుంది. తర్వాత మీరు మార్చుకోవచ్చు. | |
 | `pe.reset` | Reset | మొదటి స్థితికి | |
 | `pe.adjust` | Adjust | సరిచేయండి | |
 | `pe.warn.small` | This photo is small and may look blurry. A photo taken closer or with more light will look better. | ఈ ఫోటో చిన్నదిగా ఉంది, అస్పష్టంగా కనిపించవచ్చు. దగ్గరగా లేదా ఎక్కువ వెలుతురులో తీసిన ఫోటో బాగా కనిపిస్తుంది. | |
-| `pe.warn.dark` | This photo is dark, so the room may be hard to see. Try Auto-fix or raise Brightness. | ఈ ఫోటో చీకటిగా ఉంది, గది సరిగా కనిపించకపోవచ్చు. ఆటో సరిచేయి వాడండి లేదా వెలుగు పెంచండి. | |
+| `pe.warn.dark` | This photo is dark, so the room may be hard to see. Try Auto-fix or raise Brightness. | ఈ ఫోటో చీకటిగా ఉంది, గది సరిగా కనిపించకపోవచ్చు. ఆటో సవరణ వాడండి లేదా వెలుగు పెంచండి. | |
 | `pe.warn.blurry` | This photo looks blurry. Hold the phone steady, or retake it in good light. | ఈ ఫోటో అస్పష్టంగా ఉంది. ఫోన్‌ను స్థిరంగా పట్టుకొని, మంచి వెలుతురులో మళ్లీ తీయండి. | |
 | `pe.warn.note` | You can still save this photo. | ఈ ఫోటోను అయినా సేవ్ చేయవచ్చు. | |
 | `pe.warn.badge` | Check | చూడండి | |
@@ -3458,7 +3469,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `pe.waiting` | Waiting for review. The current photo stays live until the new one is approved. | సమీక్ష కోసం వేచి ఉంది. కొత్తది ఆమోదించే వరకు ప్రస్తుత ఫోటో అలాగే కనిపిస్తుంది. | |
 | `pe.reEditRejected` | The new version was not approved: {reason}. The current photo stays live. | కొత్త వెర్షన్ ఆమోదించలేదు: {reason}. ప్రస్తుత ఫోటో అలాగే కనిపిస్తుంది. | |
 | `pe.fit.title` | We fitted your photos to the new shape. Check the crops. | మీ ఫోటోలను కొత్త ఆకారానికి సరిచేశాం. కత్తిరింపులు చూడండి. | |
-| `pe.fit.why` | Search now shows every photo in 4:3. We chose the best part of each tall photo. | ఇకపై సెర్చ్‌లో ప్రతి ఫోటో 4:3 ఆకారంలో కనిపిస్తుంది. నిలువు ఫోటోలలో బాగా కనిపించే భాగాన్ని మేమే ఎంచుకున్నాం. | |
+| `pe.fit.why` | Search now shows every photo in 4:3. We chose the best part of each tall photo. | ఇకపై శోధనలో ప్రతి ఫోటో 4:3 ఆకారంలో కనిపిస్తుంది. నిలువు ఫోటోలలో బాగా కనిపించే భాగాన్ని మేమే ఎంచుకున్నాం. | |
 | `pe.fit.cta` | Check crops | కత్తిరింపులు చూడండి | |
 | `pe.check.title` | Check crops | కత్తిరింపులు చూడండి | |
 | `pe.check.help` | {n} photos were cut to 4:3. Tap Looks good, or Adjust to move the crop. | {n} ఫోటోలను 4:3కి కత్తిరించాం. బాగుంటే “బాగుంది” నొక్కండి, లేకపోతే “మార్చండి” నొక్కి సరిచేయండి. | |
@@ -3466,7 +3477,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `pe.check.good` | Looks good | బాగుంది | |
 | `pe.check.adjust` | Adjust | మార్చండి | |
 | `pe.check.done` | Checked | సరిచూశారు | |
-| `pe.check.back` | Back to Listing & photos | లిస్టింగ్ & ఫోటోలకు తిరిగి | |
+| `pe.check.back` | Back to Listing & photos | జాబితా & ఫోటోలకు తిరిగి | |
 | `pe.check.empty` | All your photos are checked. | మీ ఫోటోలన్నీ సరిచూశారు. | |
 | `pe.app.save` | Save | సేవ్ చేయండి | |
 | `pe.app.tab.crop` | Crop | కత్తిరించండి | |
@@ -3476,10 +3487,10 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `pe.app.photos` | Photos | ఫోటోలు | |
 | `pe.app.photosHelp` | Add photos, change how each one is cut and lit, and check the crops. | ఫోటోలు జోడించండి, ప్రతి ఫోటో ఎలా కత్తిరించాలో, వెలుగు ఎలా ఉండాలో మార్చండి, కత్తిరింపులు చూడండి. | |
 | `pe.app.empty` | No photos yet. Tap Add photos to start. | ఇంకా ఫోటోలు లేవు. మొదలుపెట్టడానికి “ఫోటోలు జోడించండి” నొక్కండి. | |
-| `pe.app.full` | This listing has {max} photos, the most it can have. To add another, remove one in Listing & photos on the web console. | ఈ లిస్టింగ్‌లో {max} ఫోటోలు ఉన్నాయి, ఇదే గరిష్ఠం. ఇంకొకటి జోడించడానికి వెబ్ కన్సోల్‌లోని “లిస్టింగ్ & ఫోటోలు”లో ఒకదాన్ని తీసివేయండి. | |
+| `pe.app.full` | This listing has {max} photos, the most it can have. To add another, remove one in Listing & photos on the web console. | ఈ జాబితాలో {max} ఫోటోలు ఉన్నాయి, ఇదే గరిష్ఠం. ఇంకొకటి జోడించడానికి వెబ్ కన్సోల్‌లోని “జాబితా & ఫోటోలు”లో ఒకదాన్ని తీసివేయండి. | |
 | `pe.app.preparing` | Getting your photos ready… | మీ ఫోటోలను సిద్ధం చేస్తున్నాం… | |
 | `error.photo_not_editable` | This photo can't be edited yet. | ఈ ఫోటోను ఇప్పుడే సరిచేయలేం. | |
-| `error.photo_limit_reached` | This listing already has 20 photos, the most it can have. Remove one to add another. | ఈ లిస్టింగ్‌లో ఇప్పటికే 20 ఫోటోలు ఉన్నాయి, ఇదే గరిష్ఠం. మరొకటి జోడించాలంటే ఒకదాన్ని తీసివేయండి. | |
+| `error.photo_limit_reached` | This listing already has 20 photos, the most it can have. Remove one to add another. | ఈ జాబితాలో ఇప్పటికే 20 ఫోటోలు ఉన్నాయి, ఇదే గరిష్ఠం. మరొకటి జోడించాలంటే ఒకదాన్ని తీసివేయండి. | |
 | `error.own_property_booking` | You can't book at your own property. | మీ సొంత ప్రాపర్టీలో మీరు బుక్ చేయలేరు. | |
 | `error.own_property_visit` | You can't schedule a visit at your own property. | మీ సొంత ప్రాపర్టీలో మీరు సందర్శన షెడ్యూల్ చేయలేరు. | |
 | `error.payment_method_required` | Keep at least one way to pay on for each payment type. | ప్రతి చెల్లింపు రకానికి కనీసం ఒక చెల్లింపు విధానం ఆన్‌లో ఉంచండి. | |
@@ -3501,7 +3512,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.title` | Pay {amount} | {amount} చెల్లించండి | |
 | `upay.titleUpi` | Pay {amount} · Pay by UPI | {amount} · UPI తో చెల్లించండి | |
 | `upay.for.booking` | Booking amount for {place} · {ref} | {place} కోసం బుకింగ్ మొత్తం · {ref} | |
-| `upay.for.rent` | Pending rent at {place} | {place} లో పెండింగ్ అద్దె | |
+| `upay.for.rent` | Pending rent at {place} | {place} లో బాకీ అద్దె | |
 | `upay.for.deposit` | Deposit at {place} | {place} లో డిపాజిట్ | |
 | `upay.for` | For | దేనికి | |
 | `upay.amount` | Amount | మొత్తం | |
@@ -3518,16 +3529,16 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.neither.body` | Ask the owner how to pay. Nothing is lost: your request stays as it is. | ఎలా చెల్లించాలో యజమానిని అడగండి. మీ అభ్యర్థన అలాగే ఉంటుంది. | |
 | `upay.reason.off_by_owner` | The owner has turned this way of paying off for now. | యజమాని ప్రస్తుతం ఈ చెల్లింపు పద్ధతిని ఆపివేశారు. | |
 | `upay.reason.upi_not_set_up` | The owner hasn't added a UPI ID yet. | యజమాని ఇంకా UPI IDని జోడించలేదు. | |
-| `upay.reason.upi_waiting_check` | NivasGo is still checking the owner's UPI ID. | యజమాని UPI IDని నివాస్‌గో ఇంకా తనిఖీ చేస్తోంది. | |
+| `upay.reason.upi_waiting_check` | NivasGo is still checking the owner's UPI ID. | యజమాని UPI IDని NivasGo ఇంకా తనిఖీ చేస్తోంది. | |
 | `upay.reason.upi_new_owner` | Booking amounts for this owner go through Pay online for now. | ఈ యజమానికి బుకింగ్ మొత్తాలు ప్రస్తుతం ఆన్‌లైన్‌లో చెల్లించాలి. | |
-| `upay.reason.online_paused` | NivasGo has paused online payments here for now. | ఇక్కడ ఆన్‌లైన్ చెల్లింపులను నివాస్‌గో ప్రస్తుతం ఆపింది. | |
+| `upay.reason.online_paused` | NivasGo has paused online payments here for now. | ఇక్కడ ఆన్‌లైన్ చెల్లింపులను NivasGo ప్రస్తుతం ఆపింది. | |
 | `upay.reason.online_move_in_far` | You can pay the booking amount online from 30 days before your move-in date. | మీ చేరిక తేదీకి 30 రోజుల ముందు నుంచి బుకింగ్ మొత్తాన్ని ఆన్‌లైన్‌లో చెల్లించవచ్చు. | |
 | `upay.reason.online_stopped` | Online payments aren't available for this place to live right now. | ఈ వసతికి ప్రస్తుతం ఆన్‌లైన్ చెల్లింపులు అందుబాటులో లేవు. | |
 | `upay.reason.upi_refund_overdue` | Booking amounts for this owner go through Pay online for now. | ఈ యజమానికి బుకింగ్ మొత్తాలు ప్రస్తుతం ఆన్‌లైన్‌లో చెల్లించాలి. | |
 | `upay.reason.online_not_configured` | Online payments aren't available here yet. | ఇక్కడ ఆన్‌లైన్ చెల్లింపులు ఇంకా అందుబాటులో లేవు. | |
 | `upay.reason.online_account_pending` | The owner's online payment account is still being set up. | యజమాని ఆన్‌లైన్ చెల్లింపు ఖాతా ఇంకా సిద్ధం అవుతోంది. | |
 | `upay.reason.online_no_account` | The owner hasn't linked an online payment account yet. | యజమాని ఇంకా ఆన్‌లైన్ చెల్లింపు ఖాతాను జోడించలేదు. | |
-| `upay.payTo` | Pay to | చెల్లించాల్సినది | |
+| `upay.payTo` | Pay to | ఎవరికి చెల్లించాలి | |
 | `upay.shouldShow` | This should show as {name} in your UPI app. A different name? Don't pay: use Report a problem. | మీ UPI యాప్‌లో ఇది {name} అని కనిపించాలి. వేరే పేరు కనిపిస్తే చెల్లించకండి, సమస్యను తెలియజేయండి. | |
 | `upay.note` | Add this note: {ref} | ఈ నోట్ జోడించండి: {ref} | |
 | `upay.noteWhy` | The note helps {name} find your payment. | ఈ నోట్ వల్ల {name} మీ చెల్లింపును సులభంగా గుర్తిస్తారు. | |
@@ -3562,7 +3573,7 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.wait.n1.other` | You get a receipt once {name} confirms. | {name} నిర్ధారించగానే మీకు రసీదు వస్తుంది. | |
 | `upay.receipt` | Receipt {number} | రసీదు {number} | |
 | `upay.noApp` | No UPI app opened. Use Show QR or Copy UPI ID. | UPI యాప్ తెరుచుకోలేదు. QR చూపించండి లేదా UPI ID కాపీ చేయండి. | |
-| `upay.wait.n2` | You get a message here and on WhatsApp. | మీకు ఇక్కడ, వాట్సాప్‌లో సందేశం వస్తుంది. | |
+| `upay.wait.n2` | You get a message here and on WhatsApp. | మీకు ఇక్కడ, WhatsAppలో సందేశం వస్తుంది. | |
 | `upay.wait.n2.email` | You get a message here and by email. | మీకు ఇక్కడ, ఇమెయిల్‌లో సందేశం వస్తుంది. | |
 | `upay.wait.ref` | UPI reference {ref} | UPI రిఫరెన్స్ {ref} | |
 | `upay.confirmed.booking` | {name} confirmed your payment. Your booking is confirmed. | {name} మీ చెల్లింపును నిర్ధారించారు. మీ బుకింగ్ నిర్ధారణ అయింది. | |
@@ -3579,11 +3590,11 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.refundEscalated` | NivasGo support is following up this refund with the owner. | NivasGo సపోర్ట్ ఈ వాపసును యజమానితో చూస్తోంది. | |
 | `upay.report` | Report a problem | సమస్యను తెలియజేయండి | |
 | `upay.report.what` | What happened? | ఏమైంది? | |
-| `upay.report.help` | At least 20 characters. NivasGo support replies here and by SMS. | కనీసం 20 అక్షరాలు. నివాస్‌గో సపోర్ట్ ఇక్కడ, SMS లో సమాధానం ఇస్తుంది. | |
-| `upay.report.send` | Send to NivasGo | నివాస్‌గోకు పంపండి | |
-| `upay.report.reported` | You reported a problem with {ref} | మీరు {ref} తో సమస్యను తెలియజేశారు | |
-| `upay.report.answer` | NivasGo: {answer} | నివాస్‌గో: {answer} | |
-| `upay.report.waiting` | NivasGo support will reply soon. | నివాస్‌గో సపోర్ట్ త్వరలో సమాధానం ఇస్తుంది. | |
+| `upay.report.help` | At least 20 characters. NivasGo support replies here and by SMS. | కనీసం 20 అక్షరాలు. NivasGo సపోర్ట్ ఇక్కడ, SMS లో సమాధానం ఇస్తుంది. | |
+| `upay.report.send` | Send to NivasGo | NivasGoకు పంపండి | |
+| `upay.report.reported` | You reported a problem with {ref} | {ref}పై మీరు సమస్యను తెలియజేశారు | |
+| `upay.report.answer` | NivasGo: {answer} | NivasGo: {answer} | |
+| `upay.report.waiting` | NivasGo support will reply soon. | NivasGo సపోర్ట్ త్వరలో సమాధానం ఇస్తుంది. | |
 | `upay.paymentsTitle` | Payments by UPI | UPI చెల్లింపులు | |
 | `upay.payButton` | Pay {amount} | {amount} చెల్లించండి | |
 | `upay.loginUpi` | Log in to Pay by UPI | UPI తో చెల్లించడానికి లాగిన్ అవ్వండి | |
@@ -3592,8 +3603,8 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `upay.starting` | One moment… | ఒక్క క్షణం… | |
 | `invite.action` | Invite to app | యాప్‌కు ఆహ్వానించండి | |
 | `invite.title` | Invite {name} to the app | {name}‌ను యాప్‌కు ఆహ్వానించండి | |
-| `invite.help.resident` | {name} opens this link or scans the QR code, then signs up with an email and password. They will see their stay, rent and receipts in the app. | {name} ఈ లింక్‌ను తెరిచి లేదా QR కోడ్‌ను స్కాన్ చేసి, ఈమెయిల్, పాస్‌వర్డ్‌తో సైన్ అప్ చేయాలి. యాప్‌లో వారి నివాసం, అద్దె, రసీదులు కనిపిస్తాయి. | |
-| `invite.help.team` | {name} opens this link or scans the QR code, then signs up with an email and password. They get {role} access to your property. | {name} ఈ లింక్‌ను తెరిచి లేదా QR కోడ్‌ను స్కాన్ చేసి, ఈమెయిల్, పాస్‌వర్డ్‌తో సైన్ అప్ చేయాలి. వారికి మీ ప్రాపర్టీలో {role} అనుమతి వస్తుంది. | |
+| `invite.help.resident` | {name} opens this link or scans the QR code, then signs up with an email and password. They will see their stay, rent and receipts in the app. | {name} ఈ లింక్‌ను తెరిచి లేదా QR కోడ్‌ను స్కాన్ చేసి, ఇమెయిల్, పాస్‌వర్డ్‌తో సైన్ అప్ చేయాలి. యాప్‌లో వారి నివాసం, అద్దె, రసీదులు కనిపిస్తాయి. | |
+| `invite.help.team` | {name} opens this link or scans the QR code, then signs up with an email and password. They get {role} access to your property. | {name} ఈ లింక్‌ను తెరిచి లేదా QR కోడ్‌ను స్కాన్ చేసి, ఇమెయిల్, పాస్‌వర్డ్‌తో సైన్ అప్ చేయాలి. వారికి మీ ప్రాపర్టీలో {role} అనుమతి వస్తుంది. | |
 | `invite.once` | Works once. Copy or share it now: this link is shown only once. | ఒక్కసారే పనిచేస్తుంది. ఇప్పుడే కాపీ చేయండి లేదా పంపండి: ఈ లింక్ ఒక్కసారే కనిపిస్తుంది. | |
 | `invite.validTill` | Valid till {date} | {date} వరకు చెల్లుతుంది | |
 | `invite.qrAlt` | QR code of the invite link | ఆహ్వాన లింక్ QR కోడ్ | |
@@ -3617,12 +3628,12 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `invite.share.team` | Hi {name}, this is {property}. Join NivasGo as {role}: {link} (works once, valid till {date}) | నమస్తే {name}, ఇది {property}. {role}గా NivasGoలో చేరండి: {link} (ఒక్కసారే పనిచేస్తుంది, {date} వరకు చెల్లుతుంది) | |
 | `invite.team.name` | Name | పేరు | |
 | `invite.team.waiting` | Waiting to join | చేరడానికి వేచి ఉన్నారు | |
-| `invite.team.help` | Add a warden or staff member by name and mobile. You get a one-time link to share on your WhatsApp; they set their own email and password from it. | వార్డెన్ లేదా సిబ్బందిని పేరు, మొబైల్‌తో జోడించండి. మీ WhatsAppలో పంపడానికి ఒక్కసారి పనిచేసే లింక్ వస్తుంది; దానితో వారు తమ సొంత ఈమెయిల్, పాస్‌వర్డ్ పెట్టుకుంటారు. | |
+| `invite.team.help` | Add a warden or staff member by name and mobile. You get a one-time link to share on your WhatsApp; they set their own email and password from it. | వార్డెన్ లేదా సిబ్బందిని పేరు, మొబైల్‌తో జోడించండి. మీ WhatsAppలో పంపడానికి ఒక్కసారి పనిచేసే లింక్ వస్తుంది; దానితో వారు తమ సొంత ఇమెయిల్, పాస్‌వర్డ్ పెట్టుకుంటారు. | |
 | `invite.page.title` | You're invited to NivasGo | మిమ్మల్ని NivasGoకు ఆహ్వానించారు | |
 | `invite.page.resident` | {property} invited you to see your stay on NivasGo: rent, receipts and complaints. | {property} మీ నివాసాన్ని NivasGoలో చూడటానికి ఆహ్వానించింది: అద్దె, రసీదులు, ఫిర్యాదులు. | |
 | `invite.page.team` | {property} invited you to join their team on NivasGo as {role}. | {property} మిమ్మల్ని NivasGoలో {role}గా తమ బృందంలో చేరమని ఆహ్వానించింది. | |
 | `invite.page.propertyFallback` | Your property | మీ ప్రాపర్టీ | |
-| `invite.page.how` | Sign up or log in with your email and password, then accept the invite. | మీ ఈమెయిల్, పాస్‌వర్డ్‌తో సైన్ అప్ లేదా లాగిన్ అయి, ఆహ్వానాన్ని అంగీకరించండి. | |
+| `invite.page.how` | Sign up or log in with your email and password, then accept the invite. | మీ ఇమెయిల్, పాస్‌వర్డ్‌తో సైన్ అప్ లేదా లాగిన్ అయి, ఆహ్వానాన్ని అంగీకరించండి. | |
 | `invite.page.accept` | Accept invite | ఆహ్వానాన్ని అంగీకరించండి | |
 | `invite.page.signedInAs` | You're logged in as {name}. | మీరు {name}గా లాగిన్ అయ్యారు. | |
 | `invite.page.goneTitle` | This invite link doesn't work | ఈ ఆహ్వాన లింక్ పనిచేయడం లేదు | |
@@ -3633,11 +3644,11 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `invite.page.openStay` | See my stay | నా నివాసం చూడండి | |
 | `invite.page.openConsole` | Open the console | కన్సోల్ తెరవండి | |
 | `invite.page.noticeTitle` | Before you join: your privacy | చేరే ముందు: మీ గోప్యత | |
-| `invite.page.notice` | {property} added your details to NivasGo when you moved in: your name, mobile, permanent address, emergency contact and a masked ID number (never your full Aadhaar number). The owner and their wardens use them to run your stay and keep the resident register the law requires. We do not sell your data or use it for advertising. You can see, correct or ask us to delete your data from Account. | మీరు చేరినప్పుడు {property} మీ వివరాలను NivasGoలో జోడించింది: మీ పేరు, మొబైల్, శాశ్వత చిరునామా, అత్యవసర సంప్రదింపు మరియు మాస్క్ చేసిన ID నంబర్ (పూర్తి ఆధార్ నంబర్ ఎప్పుడూ కాదు). యజమాని మరియు వారి వార్డెన్లు మీ నివాసాన్ని నడపడానికి, చట్టం కోరే నివాసుల రిజిస్టర్ ఉంచడానికి వాటిని ఉపయోగిస్తారు. మేము మీ డేటాను అమ్మము, ప్రకటనలకు ఉపయోగించము. ఖాతా నుంచి మీ డేటాను చూడవచ్చు, సరిచేయవచ్చు లేదా తొలగించమని అడగవచ్చు. | |
+| `invite.page.notice` | {property} added your details to NivasGo when you moved in: your name, mobile, permanent address, emergency contact and a masked ID number (never your full Aadhaar number). The owner and their wardens use them to run your stay and keep the resident register the law requires. We do not sell your data or use it for advertising. You can see, correct or ask us to delete your data from Account. | మీరు చేరినప్పుడు {property} మీ వివరాలను NivasGoలో జోడించింది: మీ పేరు, మొబైల్, శాశ్వత చిరునామా, అత్యవసర సంప్రదింపు మరియు మాస్క్ చేసిన ID నంబర్ (పూర్తి ఆధార్ నంబర్ ఎప్పుడూ కాదు). యజమాని మరియు వారి వార్డెన్లు మీ నివాసాన్ని నడపడానికి, చట్టం కోరే నివాసితుల రిజిస్టర్ ఉంచడానికి వాటిని ఉపయోగిస్తారు. మేము మీ డేటాను అమ్మము, ప్రకటనలకు ఉపయోగించము. ఖాతా నుంచి మీ డేటాను చూడవచ్చు, సరిచేయవచ్చు లేదా తొలగించమని అడగవచ్చు. | |
 | `invite.page.noticeLink` | Read the full privacy policy | పూర్తి గోప్యతా విధానం చదవండి | |
 | `invite.page.agree` | I agree to NivasGo's privacy notice | NivasGo గోప్యతా నోటీసుకు నేను అంగీకరిస్తున్నాను | |
 | `error.invite_not_found` | This invite link doesn't work: it was used, replaced or has expired. Ask the owner for a new one. | ఈ ఆహ్వాన లింక్ పనిచేయదు: ఇప్పటికే వాడారు, కొత్తది వచ్చింది లేదా గడువు ముగిసింది. యజమానిని కొత్తది అడగండి. | |
-| `error.invite_needs_email_account` | Add an email and a password to your account first, then accept the invite. | ముందు మీ ఖాతాకు ఈమెయిల్, పాస్‌వర్డ్ జోడించి, తర్వాత ఆహ్వానాన్ని అంగీకరించండి. | |
+| `error.invite_needs_email_account` | Add an email and a password to your account first, then accept the invite. | ముందు మీ ఖాతాకు ఇమెయిల్, పాస్‌వర్డ్ జోడించి, తర్వాత ఆహ్వానాన్ని అంగీకరించండి. | |
 | `error.invite_resident_taken` | Another account already holds this resident's details. Ask the owner for help. | ఈ నివాసి వివరాలు ఇప్పటికే మరో ఖాతాలో ఉన్నాయి. యజమాని సహాయం అడగండి. | |
 | `error.invite_already_on_team` | This account already works for this owner. | ఈ ఖాతా ఇప్పటికే ఈ యజమాని వద్ద పని చేస్తోంది. | |
 | `error.resident_on_app` | This resident already joined the app. | ఈ నివాసి ఇప్పటికే యాప్‌లో చేరారు. | |
@@ -3664,9 +3675,9 @@ Already reviewed (from docs/design/README.md): `moveIn` = చేరిక, `move
 | `signup.ownerShort` | Property owner | ప్రాపర్టీ యజమాని | |
 | `signup.ownerShortText` | List and run your property | మీ ప్రాపర్టీని జత చేసి నడపండి | |
 | `signup.emailHint` | We'll send a link to confirm it. | నిర్ధారించడానికి మేము లింక్ పంపుతాము. | |
-| `signup.mobileHint` | Owners use it to call you about visits. Never shown on listings. | సందర్శనల గురించి యజమానులు మీకు కాల్ చేయడానికి వాడతారు. లిస్టింగ్‌లలో ఎప్పుడూ చూపించము. | |
-| `signup.terms` | I agree to the Terms and the Privacy notice, and to NivasGo keeping my details as described there. | నేను నిబంధనలు, గోప్యతా నోటీసు అంగీకరిస్తున్నాను, అక్కడ వివరించినట్లు NivasGo నా వివరాలు ఉంచుకోవడానికి అంగీకరిస్తున్నాను. | |
-| `signup.privacyWord` | Privacy notice | గోప్యతా నోటీసు | |
+| `signup.mobileHint` | Owners use it to call you about visits. Never shown on listings. | సందర్శనల గురించి యజమానులు మీకు కాల్ చేయడానికి వాడతారు. జాబితాలలో ఎప్పుడూ చూపించము. | |
+| `signup.terms` | I agree to the Terms and the Privacy policy, and to NivasGo keeping my details as described there. | నేను నిబంధనలు, గోప్యతా విధానం అంగీకరిస్తున్నాను, అక్కడ వివరించినట్లు NivasGo నా వివరాలు ఉంచుకోవడానికి అంగీకరిస్తున్నాను. | |
+| `signup.privacyWord` | Privacy policy | గోప్యతా విధానం | |
 | `signup.panel.title` | One account for everything | అన్నిటికీ ఒకే ఖాతా | |
 | `signup.panel.tenants` | Tenants | అద్దెదారులు | |
 | `signup.panel.tenantsText` | Shortlist places, schedule visits and pay the booking amount by UPI. | ప్రాపర్టీలను షార్ట్‌లిస్ట్ చేయండి, సందర్శనలు షెడ్యూల్ చేయండి, బుకింగ్ మొత్తాన్ని UPI తో చెల్లించండి. | |
@@ -3755,16 +3766,16 @@ template approved by Meta. Settle the wording here before registering them.
 | `ACCOUNT_EXISTS_TE` | ఈ ఇమెయిల్‌తో ఎవరో NivasGoలో సైన్ అప్ చేయడానికి ప్రయత్నించారు. మీకు ఇప్పటికే ఖాతా ఉంది. లాగిన్ అవ్వండి లేదా మీ పాస్‌వర్డ్ రీసెట్ చేయండి: {link}. అది మీరు కాకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు. | |
 | `PASSWORD_RESET_TE` | మీ NivasGo పాస్‌వర్డ్ రీసెట్ చేయమని మాకు అభ్యర్థన వచ్చింది.\n\nఈ బటన్ 30 నిమిషాల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు; మీ పాస్‌వర్డ్ మారదు.\n\n{link} | |
 | `PASSWORD_CHANGED_TE` | NivasGo: మీ ఖాతా పాస్‌వర్డ్ మార్చబడింది, ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. మీరు చేయకపోతే వెంటనే రీసెట్ చేయండి లేదా NivasGo సహాయాన్ని సంప్రదించండి. | |
-| `LOGIN_COOLDOWN_TE` | మీ NivasGo ఖాతాకు 5 సార్లు తప్పు పాస్‌వర్డ్ వచ్చింది, కాబట్టి ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది. అది మీరు కాకపోతే పాస్‌వర్డ్ రీసెట్ చేయండి: {link} | |
+| `LOGIN_COOLDOWN_TE` | మీ NivasGo ఖాతాకు 5 సార్లు తప్పు పాస్‌వర్డ్ నమోదైంది, కాబట్టి ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది. అది మీరు కాకపోతే పాస్‌వర్డ్ రీసెట్ చేయండి: {link} | |
 | `VERIFY_EMAIL_TE` | ఇది NivasGo కోసం మీ ఇమెయిల్ చిరునామా అని నిర్ధారించండి.\n\nఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు NivasGoలో సైన్ అప్ చేయకపోతే, ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link} | |
 | `EMAIL_CHANGED_TE` | మీ NivasGo ఖాతాలోని ఇమెయిల్ మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
 | `PHONE_CHANGED_TE` | NivasGo: మీ ఖాతాలోని మొబైల్ నంబర్ {last4}తో ముగిసే నంబర్‌కు మార్చబడింది. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
 | `GUEST_VISIT_TE` | {property} సందర్శన అభ్యర్థనను నిర్ధారించండి.\n\nమీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. ఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link} | |
 | `GUEST_BOOKING_TE` | {property}లో బుకింగ్ అభ్యర్థనను నిర్ధారించండి.\n\nమీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. ఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link} | |
-| `PAYOUT_CONFIRM_TE` | మీ ఆన్‌లైన్ చెల్లింపులు జమ అయ్యే బ్యాంక్ ఖాతా మార్పును నిర్ధారించండి (కొత్త ఖాతా చివరి అంకెలు {bank}).\n\nమీరు NivasGoలో లాగిన్ అయిన పరికరంలో ఈ బటన్ తెరవండి. ఇది 30 నిమిషాల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు నిర్ధారించే వరకు ప్రస్తుత ఖాతానే ఉంటుంది. మీరు ఊహించలేదా? దీన్ని తెరవకండి, NivasGo సపోర్ట్‌కు కాల్ చేయండి.\n\n{link} | |
+| `PAYOUT_CONFIRM_TE` | మీ ఆన్‌లైన్ చెల్లింపులు జమ అయ్యే బ్యాంక్ ఖాతా మార్పును నిర్ధారించండి (కొత్త ఖాతా చివరి అంకెలు {bank}).\n\nమీరు NivasGoలో లాగిన్ అయిన పరికరంలో ఈ బటన్ తెరవండి. ఇది 30 నిమిషాల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు నిర్ధారించే వరకు ప్రస్తుత ఖాతానే ఉంటుంది. ఇది మీరు ఊహించలేదా? దీన్ని తెరవకండి, NivasGo సపోర్ట్‌కు కాల్ చేయండి.\n\n{link} | |
 | `WA_OTP_TE` | {code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు. | |
-| `AVAILABILITY_OUT_OF_DATE_TE` | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే వెతుకుతున్నవారికి 'ఖాళీల సమాచారం పాతదై ఉండవచ్చు' అని కనిపిస్తోంది, త్వరలో లిస్టింగ్ సెర్చ్ నుండి తొలగిపోతుంది. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి. | |
-| `AVAILABILITY_HIDDEN_TE` | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్ ఫలితాల్లో కనిపించడం లేదు. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే, మళ్లీ కనిపించేలా 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి. | |
+| `AVAILABILITY_OUT_OF_DATE_TE` | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే వెతుకుతున్నవారికి 'ఖాళీల సమాచారం పాతదై ఉండవచ్చు' అని కనిపిస్తోంది, త్వరలో మీ లిస్టింగ్ సెర్చ్ నుండి తొలగిపోతుంది. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి. | |
+| `AVAILABILITY_HIDDEN_TE` | {property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే మీ లిస్టింగ్ సెర్చ్ ఫలితాల్లో కనిపించడం లేదు. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే, మళ్లీ కనిపించేలా 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి. | |
 | `CONSENT_TE` | NivasGo: {property}లో మీ నివాసం కోసం గోప్యతా నోటీసుకు అంగీకరించడానికి మీ కోడ్ {code}. పోలీసులు కోరే నివాసితుల రిజిస్టర్ కోసం PG మరియు NivasGo మీ పేరు, ఫోన్, మాస్క్ చేసిన ID, చిరునామా, అత్యవసర సంప్రదింపు వివరాలు ఉంచుతాయి. ఈ కోడ్‌ను మీ ముందున్న PG సిబ్బందికి మాత్రమే ఇవ్వండి. | |
 | `RENT_REMINDER_TE` | NivasGo: నమస్తే {name}, {property}లో మీ బాకీ అద్దె {amount}. దయచేసి యజమానికి చెల్లించండి. ఇప్పటికే చెల్లించి ఉంటే దీన్ని పట్టించుకోవద్దు. | |
 | `RENT_DUE_TE` | NivasGo: నమస్తే {name}, {property}లో మీ అద్దె {amount}. చెల్లించాల్సిన తేదీ: {date}. దయచేసి యజమానికి UPI లేదా నగదుతో, లేదా NivasGo యాప్‌లో చెల్లించండి. | |
@@ -3840,26 +3851,26 @@ template approved by Meta. Settle the wording here before registering them.
 | `PUSH_REVIEW_REJECTED_TE` | మీ సమీక్ష ప్రచురించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
 | `PUSH_REVIEW_NEW_TE` | మీకు కొత్త సమీక్ష వచ్చింది. చదవడానికి NivasGo తెరవండి. | |
 | `PUSH_COMPLIANCE_REJECTED_TE` | ఒక పత్రం ఆమోదించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
-| `PUSH_LISTING_SUSPENDED_TE` | ఒక జాబితా శోధనలో దాచబడింది. కారణం చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_LISTING_SUSPENDED_TE` | ఒక లిస్టింగ్ శోధనలో దాచబడింది. కారణం చూడటానికి NivasGo తెరవండి. | |
 | `PUSH_DISPUTE_RESOLVED_TE` | మీరు చెప్పిన సమస్యకు జవాబు వచ్చింది. చదవడానికి NivasGo తెరవండి. | |
 | `PUSH_DATA_REQUEST_CLOSED_TE` | మీ డేటా అభ్యర్థనకు జవాబు వచ్చింది. వివరాల కోసం NivasGo తెరవండి. | |
-| `PUSH_AUTHORITY_ACCESS_NOTICE_TE` | మీకు ఒక ముఖ్యమైన సూచన ఉంది. చదవడానికి NivasGo తెరవండి. | |
+| `PUSH_AUTHORITY_ACCESS_NOTICE_TE` | మీకు ఒక ముఖ్యమైన నోటీసు ఉంది. చదవడానికి NivasGo తెరవండి. | |
 | `PUSH_PAYMENT_REFUND_TE` | ఒక వాపసుపై అప్‌డేట్ ఉంది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_UPI_ADDED_TE` | మీ ఖాతాకు కొత్త UPI ID జోడించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_UPI_REMOVED_TE` | ఒక ప్రాపర్టీ సొంత UPI ID తొలగించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_UPI_CHECKED_TE` | మీ కొత్త UPI ID తనిఖీ పూర్తయింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_UPI_CHECK_FAILED_TE` | మీ కొత్త UPI ID ఆమోదించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
 | `PUSH_UPI_CHANGED_TE` | మీరు చెల్లించే UPI ID మారింది. చెల్లించే ముందు NivasGo తెరవండి. | |
-| `PUSH_UPI_PAYMENT_CLAIMED_TE` | UPI ద్వారా చెల్లించినట్లు ఒకరు చెప్పారు. నిర్ధారించడానికి NivasGo తెరవండి. | |
+| `PUSH_UPI_PAYMENT_CLAIMED_TE` | మీకు UPI ద్వారా చెల్లించినట్లు ఒకరు చెప్పారు. నిర్ధారించడానికి NivasGo తెరవండి. | |
 | `PUSH_UPI_REFUND_DUE_TE` | ఒక వాపసు చేయాలి. నమోదు చేయడానికి NivasGo తెరవండి. | |
 | `PUSH_UPI_REFUND_ESCALATED_TE` | మీ వాపసును NivasGo సపోర్ట్ చూస్తోంది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_UPI_REFUND_ESCALATED_OWNER_TE` | ఒక వాపసు ఆలస్యమైంది. నమోదు చేయడానికి NivasGo తెరవండి. | |
 | `PUSH_PAYMENT_CHARGEBACK_TE` | ఒక చెల్లింపుపై బ్యాంకులో వివాదం వచ్చింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_PAYMENT_CHARGEBACK_LOST_TE` | ఒక చెల్లింపు వివాదంపై నిర్ణయం వచ్చింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_PAYMENT_ACCOUNT_CHANGE_TE` | మీ పేఅవుట్ ఖాతా మార్చమని NivasGoకు అభ్యర్థన వచ్చింది. చూడటానికి NivasGo తెరవండి. | |
-| `PUSH_UPI_NOT_RECEIVED_TE` | మీ ఒక UPI చెల్లింపు అందలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
+| `PUSH_UPI_NOT_RECEIVED_TE` | మీ UPI చెల్లింపు ఒకటి అందలేదు. కారణం చూడటానికి NivasGo తెరవండి. | |
 | `PUSH_UPI_PROBLEM_RESOLVED_TE` | UPI చెల్లింపుపై మీరు చెప్పిన సమస్యకు NivasGo సహాయ బృందం జవాబు ఇచ్చింది. జవాబును మీకు సందేశంగా పంపాము. | |
-| `VISIT_REQUESTED_EMAIL_TE` | {name} {property} చూడాలనుకుంటున్నారు.\n\nసమయం: {when}\n\nNivasGoలో సమయాన్ని నిర్ధారించండి లేదా వేరే సమయం సూచించండి.\n\n{link} | |
+| `VISIT_REQUESTED_EMAIL_TE` | {property}ను {name} చూడాలనుకుంటున్నారు.\n\nసమయం: {when}\n\nNivasGoలో సమయాన్ని నిర్ధారించండి లేదా వేరే సమయం సూచించండి.\n\n{link} | |
 | `VISIT_CONFIRMED_EMAIL_TE` | {property} సందర్శన నిర్ధారించబడింది.\n\nసమయం: {when}\nచిరునామా: {address}\nఫోన్: {phone}\n\n{link} | |
 | `BOOKING_REQUESTED_EMAIL_TE` | {property}లో బుక్ చేయడానికి {name} అభ్యర్థన పంపారు.\n\nగది: {room}\nచేరిక: {move_in}\n\nNivasGoలో అంగీకరించండి లేదా తిరస్కరించండి. | |
 | `BOOKING_ACCEPTED_EMAIL_TE` | {property} మీ బుకింగ్ అభ్యర్థనను అంగీకరించి మీ కోసం బెడ్ ఉంచారు.\n\nబుకింగ్ మొత్తం: {amount}\nచెల్లించాల్సిన గడువు: {pay_by}\n\nమీ బెడ్ నిర్ధారించడానికి ఆ లోపు బుకింగ్ మొత్తం చెల్లించండి.\n\n{link} | |
@@ -3869,7 +3880,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `NEW_DEVICE_SUBJECT_TE` | మీ NivasGo ఖాతాలోకి కొత్త లాగిన్ | |
 | `PUSH_UPLOAD_QUARANTINED_TE` | ఒక ఫైల్ వైరస్ తనిఖీలో విఫలమై తొలగించబడింది. వివరాల కోసం NivasGo తెరవండి. | |
 | `PUSH_NEW_DEVICE_TE` | మీ ఖాతాలోకి కొత్త పరికరం నుండి లాగిన్ అయ్యారు. అది మీరు కాకపోతే NivasGo తెరవండి. | |
-| `MALWARE_ADMIN_TE` | NivasGo అడ్మిన్: వైరస్ తనిఖీ అప్‌లోడ్ {upload} ను ({purpose}, {signature}) క్వారంటైన్ చేసింది. అప్‌లోడ్ చేసినవారికి, యజమానికి తెలియజేశాము. వివరాలు: ఆడిట్ లాగ్, చర్య upload.quarantined. | |
+| `MALWARE_ADMIN_TE` | NivasGo అడ్మిన్: వైరస్ తనిఖీ అప్‌లోడ్ {upload} ({purpose}, {signature})ను క్వారంటైన్ చేసింది. అప్‌లోడ్ చేసినవారికి, యజమానికి తెలియజేశాము. వివరాలు: ఆడిట్ లాగ్, చర్య upload.quarantined. | |
 | `PASSWORD_SET_TE` | NivasGo: మీ ఖాతాకు పాస్‌వర్డ్ సెట్ చేయబడింది, ఇకపై దానితో లాగిన్ అవ్వచ్చు. మీరు చేయకపోతే వెంటనే NivasGo సహాయాన్ని సంప్రదించండి. | |
 | `PUSH_PASSWORD_CHANGED_TE` | మీ పాస్‌వర్డ్ మార్చబడింది. అది మీరు కాకపోతే NivasGo తెరవండి. | |
 | `PUSH_PASSWORD_SET_TE` | మీ ఖాతాకు పాస్‌వర్డ్ సెట్ చేయబడింది. అది మీరు కాకపోతే NivasGo తెరవండి. | |
@@ -3898,7 +3909,7 @@ template approved by Meta. Settle the wording here before registering them.
 | `CLAIM_NO_TE` | {ref}: మీ {amount} ఖర్చును ఆమోదించలేదు. కారణం: {reason}. {link} | |
 | `CLAIM_NO_SUBJECT_TE` | మీ ఖర్చును ఆమోదించలేదు | |
 | `CLAIM_NO_PUSH_TE` | మీ ఖర్చును ఆమోదించలేదు. కారణం చూడటానికి యాప్ తెరవండి. | |
-| `COMPLAINT_RAISED_TE` | {property}లో రూమ్ {room} నుండి కొత్త ఫిర్యాదు {ref}. చూసి ఎవరికైనా అప్పగించండి: {link} | |
+| `COMPLAINT_RAISED_TE` | {property}లో గది {room} నుండి కొత్త ఫిర్యాదు {ref}. చూసి ఎవరికైనా అప్పగించండి: {link} | |
 | `COMPLAINT_RAISED_SUBJECT_TE` | ఒక కొత్త ఫిర్యాదు | |
 | `COMPLAINT_RAISED_PUSH_TE` | ఒక నివాసి ఫిర్యాదు చేశారు. అప్పగించడానికి ఫిర్యాదులు తెరవండి. | |
 | `COMPLAINT_UPDATED_TE` | మీ ఫిర్యాదు {ref} ఇప్పుడు: {status}. ఏమి జరిగిందో చూడండి: {link} | |

@@ -1,8 +1,7 @@
-import { t, type MessageKey } from "@nivasgo/i18n";
+import { GRIEVANCE_OFFICER, t, type MessageKey } from "@nivasgo/i18n";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalShell } from "@/components/LegalShell";
-import { grievanceOfficer } from "@/lib/legal";
 import { getLocale } from "@/lib/locale";
 import { getCity } from "@/lib/site";
 
@@ -20,13 +19,12 @@ const STEPS = [1, 2, 3, 4] as const;
 /**
  * How to delete your account and data, readable without the app or an account (Google Play requires a public
  * URL). What is erased and what is kept follow apps/api/app/privacy.py and retention.py; the way to ask is the
- * same as in the app (Account, Your data). The contact email is the Grievance officer's, from config; unset, only
- * the Contact us page is offered (never a made-up address).
+ * same as in the app (Account, Your data). The contact email is the Grievance officer's (@nivasgo/i18n).
  */
 export default async function DeleteAccountPage() {
   const locale = await getLocale();
   const city = await getCity();
-  const { email } = grievanceOfficer();
+  const { email } = GRIEVANCE_OFFICER;
   const k = (s: string) => t(locale, `deleteAccount.${s}` as MessageKey);
   const section = "flex flex-col gap-2";
   return (
@@ -79,13 +77,14 @@ export default async function DeleteAccountPage() {
           {k("help.h")}
         </h2>
         <p>{k("help.p")}</p>
-        {email && (
-          <p>
-            <a href={`mailto:${email}`} className="font-semibold text-accent-text">
-              {t(locale, "deleteAccount.help.email", { email })}
-            </a>
-          </p>
-        )}
+        <p>
+          <a
+            href={`mailto:${email}`}
+            className="inline-flex min-h-11 items-center font-semibold text-accent-text"
+          >
+            {t(locale, "deleteAccount.help.email", { email })}
+          </a>
+        </p>
         <p>
           <Link
             href="/contact"

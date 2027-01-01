@@ -136,7 +136,7 @@ export function HomeSearch({
             locale={locale}
             value={budget}
             onChange={setBudget}
-            className={`${control} w-full`}
+            className={`${control} h-auto min-h-7 w-full`}
           />
         </SearchSegment>
       </SearchBar>

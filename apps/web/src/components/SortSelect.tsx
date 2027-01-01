@@ -51,7 +51,7 @@ export function SortSelect({
         </span>
       }
       className="filter-chip gap-sp-sm pr-sp-sm font-semibold"
-      wrapperClassName="relative inline-grid max-sm:shrink-0"
+      wrapperClassName="relative inline-grid shrink-0"
     />
   );
 }

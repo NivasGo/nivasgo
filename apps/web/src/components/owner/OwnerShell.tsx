@@ -1,5 +1,5 @@
 import { requestsWaiting } from "@nivasgo/api-client";
-import { t, type Locale } from "@nivasgo/i18n";
+import { COMPANY, indiaYear, t, type Locale } from "@nivasgo/i18n";
 import { WEB_SESSION, sessionClient } from "@nivasgo/web-session";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -129,6 +129,9 @@ export async function OwnerShell({
           {/* Keyed by property: switching property remounts the screen, so no form keeps the previous property's
               values (useState starts from props only once) and a save can never write them to the new one. */}
           <Fragment key={ctx.property?.id ?? "none"}>{children}</Fragment>
+          <p className="mt-auto pt-6 text-small text-ink-muted print:hidden">
+            {t(locale, "footer.copyright", { year: indiaYear(), company: COMPANY.legalName })}
+          </p>
         </main>
       </div>
       <ToastHost />

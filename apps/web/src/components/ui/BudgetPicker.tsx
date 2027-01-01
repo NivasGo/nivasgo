@@ -80,7 +80,9 @@ export function BudgetPicker({
         onClick={() => (open ? close(false) : show())}
         className={`flex min-w-0 cursor-pointer items-center gap-2 text-left ${STRETCH} ${className}`}
       >
-        <span className={`min-w-0 flex-1 truncate ${value ? "" : "text-ink-subtle"}`}>
+        <span
+          className={`min-w-0 flex-1 break-words leading-tight ${value ? "" : "text-ink-subtle"}`}
+        >
           {budgetLabel(locale, value)}
         </span>
         <Chevron open={open} />

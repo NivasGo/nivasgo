@@ -1,5 +1,5 @@
 import { listCities } from "@nivasgo/api-client";
-import { t, type Locale, type MessageKey } from "@nivasgo/i18n";
+import { COMPANY, indiaYear, t, type Locale, type MessageKey } from "@nivasgo/i18n";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { publicClient } from "@/lib/api";
@@ -7,10 +7,14 @@ import { KINDS, KIND_PATH } from "@/lib/kinds";
 
 type Col = { title: string; links: { href: string; label: string }[] };
 
+/** Store badges: empty until the apps are public in the stores (then add { label: "Google Play", href }). */
+const STORE_LINKS: { label: string; href: string }[] = [];
+
 /**
  * Footer (every public page): ink background, links in white at 72%. Brand + four link columns, then
- * "© NivasGo" and Terms · Privacy · Refunds · Transparency. Cities: only those that have places. No language links
- * (the language menu is in the header). On phones the columns are accordions.
+ * "© <year> NivasGo. Operated by <company>." (year in IST) and Terms · Privacy · Refunds · Transparency. Cities:
+ * only those that have live places. App Store / Google Play links stay hidden until the apps are public
+ * (STORE_LINKS). No language links (the language menu is in the header). On phones the columns are accordions.
  */
 export async function SiteFooter({ locale, city }: { locale: Locale; city: string }) {
   const { data: cities } = await listCities({ client: publicClient(3600) });
@@ -50,6 +54,9 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
   ];
   const link =
     "flex min-h-11 min-w-11 items-center text-small text-on-ink-muted no-underline hover:text-surface lg:min-h-8";
+  // Legal links: padding, not a min width, so short words (e.g. Hindi "शर्तें") keep even gaps around the dots.
+  const legalLink =
+    "flex min-h-11 items-center px-1.5 text-small text-on-ink-muted no-underline hover:text-surface lg:min-h-8";
   const badge =
     "flex h-11 items-center rounded-control border border-on-ink-line px-3 text-small font-semibold text-surface no-underline hover:text-surface hover:bg-on-ink-line";
 
@@ -65,15 +72,15 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
             <Logo onDark />
           </Link>
           <p className="max-w-72 text-small text-on-ink-muted">{label("footer.tagline")}</p>
-          <div className="flex flex-wrap gap-2" aria-label={label("footer.apps")} role="group">
-            {/* Placeholder links until the apps are in the stores (help page, owner app section). */}
-            <Link href="/app" className={badge}>
-              App Store
-            </Link>
-            <Link href="/app" className={badge}>
-              Google Play
-            </Link>
-          </div>
+          {STORE_LINKS.length > 0 && (
+            <div className="flex flex-wrap gap-2" aria-label={label("footer.apps")} role="group">
+              {STORE_LINKS.map((s) => (
+                <a key={s.label} href={s.href} className={badge} rel="noopener noreferrer">
+                  {s.label}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
         {cols.map((c) => (
           <div key={c.title}>
@@ -121,21 +128,23 @@ export async function SiteFooter({ locale, city }: { locale: Locale; city: strin
         ))}
       </div>
       <div className="page flex flex-col gap-2 border-t border-on-ink-line py-6 text-small text-on-ink-muted md:flex-row md:items-center md:justify-between">
-        <span>{t(locale, "footer.copyright", { year: new Date().getFullYear() })}</span>
-        <nav aria-label={label("legal.nav.title")} className="flex flex-wrap items-center gap-x-1">
-          <Link href="/legal/terms" className={`${link} justify-center`}>
+        <span>
+          {t(locale, "footer.copyright", { year: indiaYear(), company: COMPANY.legalName })}
+        </span>
+        <nav aria-label={label("legal.nav.title")} className="-mx-1.5 flex flex-wrap items-center">
+          <Link href="/legal/terms" className={legalLink}>
             {label("footer.terms")}
           </Link>
           <span aria-hidden>·</span>
-          <Link href="/legal/privacy" className={`${link} justify-center`}>
+          <Link href="/legal/privacy" className={legalLink}>
             {label("footer.privacy")}
           </Link>
           <span aria-hidden>·</span>
-          <Link href="/legal/refunds" className={`${link} justify-center`}>
+          <Link href="/legal/refunds" className={legalLink}>
             {label("footer.refunds")}
           </Link>
           <span aria-hidden>·</span>
-          <Link href="/transparency" className={`${link} justify-center`}>
+          <Link href="/transparency" className={legalLink}>
             {label("footer.transparency")}
           </Link>
         </nav>

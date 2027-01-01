@@ -44,7 +44,7 @@ PASSWORD_RESET_TE = "మీ NivasGo పాస్‌వర్డ్ రీసె�
 PASSWORD_CHANGED_EN = "NivasGo: The password on your account was changed and other devices were logged out. If you did not do this, reset it or contact NivasGo support at once."
 PASSWORD_CHANGED_TE = "NivasGo: మీ ఖాతా పాస్‌వర్డ్ మార్చబడింది, ఇతర పరికరాల నుండి లాగ్ అవుట్ చేయబడింది. మీరు చేయకపోతే వెంటనే రీసెట్ చేయండి లేదా NivasGo సహాయాన్ని సంప్రదించండి."
 LOGIN_COOLDOWN_EN = "There were 5 wrong passwords for your NivasGo account, so email login is paused for 15 minutes. If it wasn't you, reset your password: {link}"
-LOGIN_COOLDOWN_TE = "మీ NivasGo ఖాతాకు 5 సార్లు తప్పు పాస్‌వర్డ్ వచ్చింది, కాబట్టి ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది. అది మీరు కాకపోతే పాస్‌వర్డ్ రీసెట్ చేయండి: {link}"
+LOGIN_COOLDOWN_TE = "మీ NivasGo ఖాతాకు 5 సార్లు తప్పు పాస్‌వర్డ్ నమోదైంది, కాబట్టి ఇమెయిల్ లాగిన్ 15 నిమిషాలు ఆపబడింది. అది మీరు కాకపోతే పాస్‌వర్డ్ రీసెట్ చేయండి: {link}"
 VERIFY_EMAIL_EN = "Please confirm that this is your email address for NivasGo.\n\nThe button works once, for 24 hours. If you didn't sign up to NivasGo, ignore this email.\n\n{link}"
 VERIFY_EMAIL_TE = "ఇది NivasGo కోసం మీ ఇమెయిల్ చిరునామా అని నిర్ధారించండి.\n\nఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు NivasGoలో సైన్ అప్ చేయకపోతే, ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link}"
 EMAIL_CHANGED_EN = "The email on your NivasGo account was changed. If you did not do this, contact NivasGo support at once."
@@ -58,14 +58,14 @@ GUEST_BOOKING_EN = "Please confirm your request to book at {property}.\n\nThe ow
 GUEST_BOOKING_TE = "{property}లో బుకింగ్ అభ్యర్థనను నిర్ధారించండి.\n\nమీరు నిర్ధారించిన తర్వాతే యజమానికి కనిపిస్తుంది. ఈ బటన్ 24 గంటల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు అడగకపోతే ఈ ఇమెయిల్‌ను పట్టించుకోవద్దు.\n\n{link}"
 # WhatsApp authentication templates have fixed, Meta-supplied wording.
 PAYOUT_CONFIRM_EN = "Please confirm the change of the bank account your online payments are paid to (new account ending {bank}).\n\nOpen the button on a device where you are logged in to NivasGo as yourself. It works once, for 30 minutes. Your current account stays until you confirm. Didn't expect this? Don't open it, and call NivasGo support.\n\n{link}"
-PAYOUT_CONFIRM_TE = "మీ ఆన్‌లైన్ చెల్లింపులు జమ అయ్యే బ్యాంక్ ఖాతా మార్పును నిర్ధారించండి (కొత్త ఖాతా చివరి అంకెలు {bank}).\n\nమీరు NivasGoలో లాగిన్ అయిన పరికరంలో ఈ బటన్ తెరవండి. ఇది 30 నిమిషాల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు నిర్ధారించే వరకు ప్రస్తుత ఖాతానే ఉంటుంది. మీరు ఊహించలేదా? దీన్ని తెరవకండి, NivasGo సపోర్ట్‌కు కాల్ చేయండి.\n\n{link}"
+PAYOUT_CONFIRM_TE = "మీ ఆన్‌లైన్ చెల్లింపులు జమ అయ్యే బ్యాంక్ ఖాతా మార్పును నిర్ధారించండి (కొత్త ఖాతా చివరి అంకెలు {bank}).\n\nమీరు NivasGoలో లాగిన్ అయిన పరికరంలో ఈ బటన్ తెరవండి. ఇది 30 నిమిషాల పాటు, ఒక్కసారి మాత్రమే పనిచేస్తుంది. మీరు నిర్ధారించే వరకు ప్రస్తుత ఖాతానే ఉంటుంది. ఇది మీరు ఊహించలేదా? దీన్ని తెరవకండి, NivasGo సపోర్ట్‌కు కాల్ చేయండి.\n\n{link}"
 
 WA_OTP_EN = "{code} is your verification code. For your security, do not share this code."
 WA_OTP_TE = "{code} మీ ధృవీకరణ కోడ్. మీ భద్రత కోసం, ఈ కోడ్‌ను ఎవరితోనూ పంచుకోవద్దు."
 
 # Availability freshness reminders to owners (jobs/vacancy_ping.py). Telugu as one line each, so REVIEW-te.md lists all of it.
-AVAILABILITY_OUT_OF_DATE_TE = "{property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే వెతుకుతున్నవారికి 'ఖాళీల సమాచారం పాతదై ఉండవచ్చు' అని కనిపిస్తోంది, త్వరలో లిస్టింగ్ సెర్చ్ నుండి తొలగిపోతుంది. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి."
-AVAILABILITY_HIDDEN_TE = "{property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే లిస్టింగ్ సెర్చ్ ఫలితాల్లో కనిపించడం లేదు. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే, మళ్లీ కనిపించేలా 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి."
+AVAILABILITY_OUT_OF_DATE_TE = "{property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే వెతుకుతున్నవారికి 'ఖాళీల సమాచారం పాతదై ఉండవచ్చు' అని కనిపిస్తోంది, త్వరలో మీ లిస్టింగ్ సెర్చ్ నుండి తొలగిపోతుంది. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి."
+AVAILABILITY_HIDDEN_TE = "{property}: బెడ్లు చివరిగా {days} రోజుల క్రితం నిర్ధారించారు, అందుకే మీ లిస్టింగ్ సెర్చ్ ఫలితాల్లో కనిపించడం లేదు. {beds} బెడ్లు ఇంకా ఖాళీగా ఉంటే, మళ్లీ కనిపించేలా 'అవును' అని పంపండి, లేదా NivasGoలో మార్చండి."
 
 CATALOG: list[TemplateDef] = [
     # --- security: OTP login (SMS first, WhatsApp fallback). Urgent; never deferred by quiet hours.
@@ -457,7 +457,7 @@ REQUEST_EVENTS = {
     "compliance.rejected": ("owner_ops", ("property", "reason"), COMPLIANCE_REJECTED_EN, COMPLIANCE_REJECTED_TE,
                             "Document not accepted", "పత్రం ఆమోదించబడలేదు"),
     "listing.suspended": ("owner_ops", ("property", "reason"), LISTING_SUSPENDED_EN, LISTING_SUSPENDED_TE,
-                          "Listing hidden from search", "జాబితా శోధనలో దాచబడింది"),
+                          "Listing hidden from search", "లిస్టింగ్ శోధనలో దాచబడింది"),
     "dispute.resolved": ("bookings", ("property", "resolution"), DISPUTE_RESOLVED_EN, DISPUTE_RESOLVED_TE,
                          "Reply to the problem you reported", "మీరు చెప్పిన సమస్యకు జవాబు"),
     "data_request.closed": ("system", ("outcome",), DATA_REQUEST_CLOSED_EN, DATA_REQUEST_CLOSED_TE,
@@ -543,13 +543,13 @@ PUSH_REVIEW_NEW_TE = "మీకు కొత్త సమీక్ష వచ్�
 PUSH_COMPLIANCE_REJECTED_EN = "A document was not accepted. Open NivasGo to see the reason."
 PUSH_COMPLIANCE_REJECTED_TE = "ఒక పత్రం ఆమోదించబడలేదు. కారణం చూడటానికి NivasGo తెరవండి."
 PUSH_LISTING_SUSPENDED_EN = "A listing was hidden from search. Open NivasGo to see the reason."
-PUSH_LISTING_SUSPENDED_TE = "ఒక జాబితా శోధనలో దాచబడింది. కారణం చూడటానికి NivasGo తెరవండి."
+PUSH_LISTING_SUSPENDED_TE = "ఒక లిస్టింగ్ శోధనలో దాచబడింది. కారణం చూడటానికి NivasGo తెరవండి."
 PUSH_DISPUTE_RESOLVED_EN = "There is a reply to the problem you reported. Open NivasGo to read it."
 PUSH_DISPUTE_RESOLVED_TE = "మీరు చెప్పిన సమస్యకు జవాబు వచ్చింది. చదవడానికి NivasGo తెరవండి."
 PUSH_DATA_REQUEST_CLOSED_EN = "Your data request was answered. Open NivasGo for the details."
 PUSH_DATA_REQUEST_CLOSED_TE = "మీ డేటా అభ్యర్థనకు జవాబు వచ్చింది. వివరాల కోసం NivasGo తెరవండి."
 PUSH_AUTHORITY_ACCESS_NOTICE_EN = "There is an important notice for you. Open NivasGo to read it."
-PUSH_AUTHORITY_ACCESS_NOTICE_TE = "మీకు ఒక ముఖ్యమైన సూచన ఉంది. చదవడానికి NivasGo తెరవండి."
+PUSH_AUTHORITY_ACCESS_NOTICE_TE = "మీకు ఒక ముఖ్యమైన నోటీసు ఉంది. చదవడానికి NivasGo తెరవండి."
 PUSH_PAYMENT_REFUND_EN = "There is an update on a refund. Open NivasGo for the details."
 PUSH_PAYMENT_REFUND_TE = "ఒక వాపసుపై అప్‌డేట్ ఉంది. వివరాల కోసం NivasGo తెరవండి."
 PUSH_UPI_ADDED_EN = "A new UPI ID was added to your account. Open NivasGo for the details."
@@ -563,7 +563,7 @@ PUSH_UPI_CHECK_FAILED_TE = "మీ కొత్త UPI ID ఆమోదించ�
 PUSH_UPI_CHANGED_EN = "The UPI ID you pay to has changed. Open NivasGo before you pay."
 PUSH_UPI_CHANGED_TE = "మీరు చెల్లించే UPI ID మారింది. చెల్లించే ముందు NivasGo తెరవండి."
 PUSH_UPI_PAYMENT_CLAIMED_EN = "Someone says they paid you by UPI. Open NivasGo to confirm."
-PUSH_UPI_PAYMENT_CLAIMED_TE = "UPI ద్వారా చెల్లించినట్లు ఒకరు చెప్పారు. నిర్ధారించడానికి NivasGo తెరవండి."
+PUSH_UPI_PAYMENT_CLAIMED_TE = "మీకు UPI ద్వారా చెల్లించినట్లు ఒకరు చెప్పారు. నిర్ధారించడానికి NivasGo తెరవండి."
 PUSH_UPI_REFUND_DUE_EN = "A refund is due. Open NivasGo to record it."
 PUSH_UPI_REFUND_DUE_TE = "ఒక వాపసు చేయాలి. నమోదు చేయడానికి NivasGo తెరవండి."
 PUSH_UPI_REFUND_ESCALATED_EN = "NivasGo support is following up your refund. Open NivasGo for the details."
@@ -577,7 +577,7 @@ PUSH_PAYMENT_CHARGEBACK_LOST_TE = "ఒక చెల్లింపు వివ�
 PUSH_PAYMENT_ACCOUNT_CHANGE_EN = "NivasGo was asked to change your payout account. Open NivasGo to check it."
 PUSH_PAYMENT_ACCOUNT_CHANGE_TE = "మీ పేఅవుట్ ఖాతా మార్చమని NivasGoకు అభ్యర్థన వచ్చింది. చూడటానికి NivasGo తెరవండి."
 PUSH_UPI_NOT_RECEIVED_EN = "A UPI payment of yours was not received. Open NivasGo to see the reason."
-PUSH_UPI_NOT_RECEIVED_TE = "మీ ఒక UPI చెల్లింపు అందలేదు. కారణం చూడటానికి NivasGo తెరవండి."
+PUSH_UPI_NOT_RECEIVED_TE = "మీ UPI చెల్లింపు ఒకటి అందలేదు. కారణం చూడటానికి NivasGo తెరవండి."
 PUSH_UPI_PROBLEM_RESOLVED_EN = "NivasGo support answered the problem you reported with a UPI payment. We sent you the answer by message."
 PUSH_UPI_PROBLEM_RESOLVED_TE = "UPI చెల్లింపుపై మీరు చెప్పిన సమస్యకు NivasGo సహాయ బృందం జవాబు ఇచ్చింది. జవాబును మీకు సందేశంగా పంపాము."
 PUSH_TEXT = {
@@ -626,7 +626,7 @@ PUSH_TEXT = {
 # Email wording for request events, where the SMS-style text would read badly in an email: short lines, the facts one
 # per line, the link last (it becomes the button, app/notifications/email_layout.py).
 VISIT_REQUESTED_EMAIL_EN = "{name} wants to visit {property}.\n\nWhen: {when}\n\nConfirm the time or suggest another one in NivasGo.\n\n{link}"
-VISIT_REQUESTED_EMAIL_TE = "{name} {property} చూడాలనుకుంటున్నారు.\n\nసమయం: {when}\n\nNivasGoలో సమయాన్ని నిర్ధారించండి లేదా వేరే సమయం సూచించండి.\n\n{link}"
+VISIT_REQUESTED_EMAIL_TE = "{property}ను {name} చూడాలనుకుంటున్నారు.\n\nసమయం: {when}\n\nNivasGoలో సమయాన్ని నిర్ధారించండి లేదా వేరే సమయం సూచించండి.\n\n{link}"
 VISIT_CONFIRMED_EMAIL_EN = "Your visit to {property} is confirmed.\n\nWhen: {when}\nAddress: {address}\nPhone: {phone}\n\n{link}"
 VISIT_CONFIRMED_EMAIL_TE = "{property} సందర్శన నిర్ధారించబడింది.\n\nసమయం: {when}\nచిరునామా: {address}\nఫోన్: {phone}\n\n{link}"
 BOOKING_REQUESTED_EMAIL_EN = "{name} sent a request to book {property}.\n\nRoom: {room}\nMove-in: {move_in}\n\nAccept or decline it in NivasGo."
@@ -686,7 +686,7 @@ AUTH_ORG_CREATED_TE = ("NivasGo అడ్మిన్: {by} అధికార �
 AUTH_OFFICER_ADDED_EN = ("NivasGo admin: {by} gave {officer} access to the authority portal for {org}. If you did "
                          "not expect this, check it in the admin console (Authority organisations) and raise it "
                          "with the team.")
-AUTH_OFFICER_ADDED_TE = ("NivasGo అడ్మిన్: {by} {org} కోసం {officer} కు అధికార పోర్టల్ యాక్సెస్ ఇచ్చారు. మీరు దీన్ని "
+AUTH_OFFICER_ADDED_TE = ("NivasGo అడ్మిన్: {org} కోసం {officer}కు అధికార పోర్టల్ యాక్సెస్‌ను {by} ఇచ్చారు. మీరు దీన్ని "
                          "ఊహించకపోతే, అడ్మిన్ కన్సోల్‌లో (అధికార సంస్థలు) చూసి బృందానికి తెలియజేయండి.")
 for _lang, _org, _off in (("en", AUTH_ORG_CREATED_EN, AUTH_OFFICER_ADDED_EN),
                           ("te", AUTH_ORG_CREATED_TE, AUTH_OFFICER_ADDED_TE)):
@@ -696,7 +696,7 @@ for _lang, _org, _off in (("en", AUTH_ORG_CREATED_EN, AUTH_OFFICER_ADDED_EN),
                     else "NivasGo: అధికార సంస్థ సృష్టించబడింది", priority="urgent"),
         TemplateDef("admin.authority_officer_added", "email_ses", _lang, _off, "security", ("by", "officer", "org"),
                     subject="NivasGo: authority officer added" if _lang == "en"
-                    else "NivasGo: అధికార అధికారి చేర్చబడ్డారు", priority="urgent"),
+                    else "NivasGo: అధికార సంస్థ అధికారి చేర్చబడ్డారు", priority="urgent"),
     ]
 
 # Security notices (docs/adr/0026). No variables: the same text whatever happened, nothing about the file or
@@ -717,7 +717,7 @@ PUSH_UPLOAD_QUARANTINED_TE = "ఒక ఫైల్ వైరస్ తనిఖ�
 PUSH_NEW_DEVICE_EN = "Your account was logged in on a new device. Open NivasGo if this was not you."
 PUSH_NEW_DEVICE_TE = "మీ ఖాతాలోకి కొత్త పరికరం నుండి లాగిన్ అయ్యారు. అది మీరు కాకపోతే NivasGo తెరవండి."
 MALWARE_ADMIN_EN = "NivasGo admin: the virus scan quarantined upload {upload} ({purpose}, {signature}). The uploader and the owner were told. Details: audit log, action upload.quarantined."
-MALWARE_ADMIN_TE = "NivasGo అడ్మిన్: వైరస్ తనిఖీ అప్‌లోడ్ {upload} ను ({purpose}, {signature}) క్వారంటైన్ చేసింది. అప్‌లోడ్ చేసినవారికి, యజమానికి తెలియజేశాము. వివరాలు: ఆడిట్ లాగ్, చర్య upload.quarantined."
+MALWARE_ADMIN_TE = "NivasGo అడ్మిన్: వైరస్ తనిఖీ అప్‌లోడ్ {upload} ({purpose}, {signature})ను క్వారంటైన్ చేసింది. అప్‌లోడ్ చేసినవారికి, యజమానికి తెలియజేశాము. వివరాలు: ఆడిట్ లాగ్, చర్య upload.quarantined."
 for _lang, _upload, _device, _p_upload, _p_device, _admin in (
         ("en", UPLOAD_QUARANTINED_EN, NEW_DEVICE_EN, PUSH_UPLOAD_QUARANTINED_EN, PUSH_NEW_DEVICE_EN, MALWARE_ADMIN_EN),
         ("te", UPLOAD_QUARANTINED_TE, NEW_DEVICE_TE, PUSH_UPLOAD_QUARANTINED_TE, PUSH_NEW_DEVICE_TE, MALWARE_ADMIN_TE)):
@@ -789,8 +789,8 @@ CATALOG += [
 for _lang, _text, _subject in (
         ("en", "More than {count} messages came in through Contact us in the last hour. They are all stored; check "
                "the Support queue for spam.", "NivasGo: many Contact us messages"),
-        ("te", "గత గంటలో Contact us ద్వారా {count} కంటే ఎక్కువ సందేశాలు వచ్చాయి. అన్నీ నిల్వ అయ్యాయి; స్పామ్ కోసం "
-               "Support క్యూ చూడండి.", "NivasGo: చాలా Contact us సందేశాలు")):
+        ("te", "గత గంటలో “మమ్మల్ని సంప్రదించండి” ద్వారా {count} కంటే ఎక్కువ సందేశాలు వచ్చాయి. అన్నీ నిల్వ అయ్యాయి; స్పామ్ కోసం "
+               "సహాయ క్యూ చూడండి.", "NivasGo: “మమ్మల్ని సంప్రదించండి” నుండి చాలా సందేశాలు")):
     CATALOG.append(TemplateDef("admin.support_flood", "email_ses", _lang, _text, "security", ("count",),
                                priority="urgent", subject=_subject))
 
@@ -822,7 +822,7 @@ BILLING = {
     "billing.price_increase": (
         ("plan", "old", "new", "date", "link"),
         "Notice: your NivasGo {plan} plan will cost {new} instead of {old} (before GST) from your bill on {date}. Until then nothing changes. See or change your plan: {link}",
-        "నోటీసు: {date}న మీ బిల్లు నుండి NivasGo {plan} ప్లాన్ ధర {old} బదులు {new} (GST కాకుండా) అవుతుంది. అప్పటివరకు ఏమీ మారదు. మీ ప్లాన్ చూడండి లేదా మార్చండి: {link}",
+        "నోటీసు: {date} నాటి మీ బిల్లు నుండి NivasGo {plan} ప్లాన్ ధర {old} బదులు {new} (GST కాకుండా) అవుతుంది. అప్పటివరకు ఏమీ మారదు. మీ ప్లాన్ చూడండి లేదా మార్చండి: {link}",
         "Your plan price changes on {date}", "{date}న మీ ప్లాన్ ధర మారుతుంది"),
     "billing.invoice_due": (
         ("number", "amount", "date", "link"),
@@ -978,7 +978,7 @@ for _lang, _in, _in_s, _in_p, _ok, _ok_s, _ok_p, _no, _no_s, _no_p in (
 # --- complaints (docs/adr/0032 §4, §7): push + email, never SMS. A new or reopened complaint goes to the owners
 # and wardens; each change goes to the resident. Telugu as one line each (REVIEW-te.md lists the constants).
 COMPLAINT_RAISED_EN = "New complaint {ref} at {property}, room {room}. See it and assign it: {link}"
-COMPLAINT_RAISED_TE = "{property}లో రూమ్ {room} నుండి కొత్త ఫిర్యాదు {ref}. చూసి ఎవరికైనా అప్పగించండి: {link}"
+COMPLAINT_RAISED_TE = "{property}లో గది {room} నుండి కొత్త ఫిర్యాదు {ref}. చూసి ఎవరికైనా అప్పగించండి: {link}"
 COMPLAINT_RAISED_SUBJECT_EN = "A new complaint"
 COMPLAINT_RAISED_SUBJECT_TE = "ఒక కొత్త ఫిర్యాదు"
 COMPLAINT_RAISED_PUSH_EN = "A resident raised a complaint. Open Complaints to assign it."
@@ -1011,15 +1011,19 @@ EMAIL_OPEN_TE = "NivasGoలో తెరవండి"
 EMAIL_FALLBACK_TE = "బటన్ పని చేయకపోతే, ఈ లింక్ తెరవండి:"
 EMAIL_WHY_TE = "మీ NivasGo ఖాతా లేదా NivasGoలో మీరు చేసిన అభ్యర్థన వల్ల ఈ ఇమెయిల్ వచ్చింది. ఈ చిరునామాకు జవాబులు చేరవు."
 EMAIL_HELP_TE = "సహాయం కావాలా? మమ్మల్ని సంప్రదించండి"
+# Who runs NivasGo (the same as packages/i18n/src/company.ts), for the email footer.
+COMPANY_NAME = "DeepTrics Software Solutions Pvt Ltd"
+
 EMAIL_LABELS = {
     "en": {"hi": "Hi,", "hi_name": "Hi {name},", "open": "Open in NivasGo",
            "fallback": "If the button doesn't work, open this link:",
            "why": "You got this email because of your NivasGo account or a request you made on NivasGo. "
                   "Replies to this address are not read.",
-           "help": "Need help? Contact us", "terms": "Terms", "privacy": "Privacy", "grievance": "Grievance officer"},
+           "help": "Need help? Contact us", "terms": "Terms", "privacy": "Privacy", "grievance": "Grievance officer",
+           "copyright": "© {year} NivasGo. Operated by {company}."},
     "te": {"hi": EMAIL_HI_TE, "hi_name": EMAIL_HI_NAME_TE, "open": EMAIL_OPEN_TE, "fallback": EMAIL_FALLBACK_TE,
            "why": EMAIL_WHY_TE, "help": EMAIL_HELP_TE, "terms": "నిబంధనలు", "privacy": "గోప్యత",
-           "grievance": "ఫిర్యాదుల అధికారి"},
+           "grievance": "ఫిర్యాదుల అధికారి", "copyright": "© {year} NivasGo. నిర్వహణ: {company}."},
 }
 BUTTON_VERIFY_EMAIL_TE = "ఇమెయిల్ ధృవీకరించండి"
 BUTTON_RESET_PASSWORD_TE = "పాస్‌వర్డ్ రీసెట్ చేయండి"

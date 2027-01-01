@@ -3,6 +3,7 @@ import { hi } from "./hi";
 import { reviewedTe, te } from "./te";
 
 export { en, te, hi, reviewedTe, type MessageKey };
+export { COMPANY, GRIEVANCE_OFFICER, indiaYear } from "./company";
 
 /** English, Telugu and Hindi are complete (Hindi strings are drafts: REVIEW-hi.md). */
 export const locales = ["en", "te", "hi"] as const;

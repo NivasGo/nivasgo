@@ -32,6 +32,7 @@ export function CityPicker({
       value={current}
       disabled={pending}
       testId="city-picker"
+      oneLine
       onChange={(city) => {
         document.cookie = `nivasgo-city=${city}; path=/; max-age=31536000; samesite=lax`;
         start(() => router.push(`/places/${city}`));
@@ -42,8 +43,8 @@ export function CityPicker({
         disabled: !c.live,
         tag: c.live ? undefined : t(locale, "city.comingSoon"),
       }))}
-      prefix={<Icon name="pin" size={16} className="shrink-0" />}
-      className="h-11 rounded-chip border border-line bg-surface pl-3.5 pr-3 text-body font-medium text-ink hover:bg-surface-subtle"
+      prefix={<Icon name="pin" size={16} className="shrink-0 max-[22.4rem]:hidden" />}
+      className="h-11 rounded-chip border border-line bg-surface pl-2.5 pr-2 sm:pl-3.5 sm:pr-3 text-body font-medium text-ink hover:bg-surface-subtle"
     />
   );
 }

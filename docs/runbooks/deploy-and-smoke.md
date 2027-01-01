@@ -49,18 +49,18 @@ dynamically (`robots.txt` and `sitemap.xml` are `force-dynamic`). Values the bro
 and its browser key) are passed from the server to the page as props. Runtime variables (Terraform injects
 them from SSM, `infra/terraform/modules/app/config.tf`; meanings in `docs/runbooks/go-live-config.md`):
 
-| Variable                                                                           | web | admin | Set by                                |
-| ---------------------------------------------------------------------------------- | --- | ----- | ------------------------------------- |
-| `API_URL`                                                                          | yes | yes   | Terraform (private DNS of the API)    |
-| `SITE_URL`                                                                         | yes | yes   | Terraform (the app's own https URL)   |
-| `APP_ENV` (`production` allows indexing in robots.txt)                             | yes | yes   | Terraform                             |
-| `WEB_BASE_URL` (links to public listings)                                          | yes | yes   | Terraform (used by admin)             |
-| `S3_PUBLIC_ENDPOINT_URL`, `MEDIA_PUBLIC_BASE_URL` (CSP)                            | yes | yes   | Terraform (storage module)            |
-| `MAPS_PROVIDER`, `MAPS_BROWSER_KEY`                                                | yes | no    | `web_settings` in the env's tfvars    |
-| `ANDROID_CERT_SHA256`, `APPLE_TEAM_ID`                                             | yes | no    | `web_settings`                        |
-| `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION`, `LEGAL_REVIEWED`, `GRIEVANCE_OFFICER_*` | yes | no    | `web_settings`                        |
-| `COOKIE_SECURE`                                                                    | yes | yes   | leave unset in staging and production |
-| `OTEL_EXPORTER_OTLP_ENDPOINT`                                                      | yes | yes   | Terraform, when telemetry is on       |
+| Variable                                                    | web | admin | Set by                                |
+| ----------------------------------------------------------- | --- | ----- | ------------------------------------- |
+| `API_URL`                                                   | yes | yes   | Terraform (private DNS of the API)    |
+| `SITE_URL`                                                  | yes | yes   | Terraform (the app's own https URL)   |
+| `APP_ENV` (`production` allows indexing in robots.txt)      | yes | yes   | Terraform                             |
+| `WEB_BASE_URL` (links to public listings)                   | yes | yes   | Terraform (used by admin)             |
+| `S3_PUBLIC_ENDPOINT_URL`, `MEDIA_PUBLIC_BASE_URL` (CSP)     | yes | yes   | Terraform (storage module)            |
+| `MAPS_PROVIDER`, `MAPS_BROWSER_KEY`                         | yes | no    | `web_settings` in the env's tfvars    |
+| `ANDROID_CERT_SHA256`, `APPLE_TEAM_ID`                      | yes | no    | `web_settings`                        |
+| `TERMS_VERSION`, `PRIVACY_NOTICE_VERSION`, `LEGAL_REVIEWED` | yes | no    | `web_settings`                        |
+| `COOKIE_SECURE`                                             | yes | yes   | leave unset in staging and production |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`                               | yes | yes   | Terraform, when telemetry is on       |
 
 Fixed in the image: `NODE_ENV=production`, `HOSTNAME=0.0.0.0`, `PORT` (3100/3101), `NEXT_TELEMETRY_DISABLED=1`.
 No secret is needed by, or present in, the web/admin images.

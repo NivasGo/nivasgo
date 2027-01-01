@@ -16,3 +16,5 @@ d8923c2308e80748683a69ac33f0bed49750b38c:apps/mobile/test/vault.test.ts:generic-
 8c7b662b630b06110937c491fa9000842f17f7c9:apps/mobile/test/links.test.ts:generic-api-key:26
 # made-up invite token in a log-scrubber test (the test now makes one at run time)
 c3c62b1663f4d74f1f50a681a800068e790ebf94:apps/api/tests/test_invites.py:generic-api-key:191
+# legal text (privacy "How you log in": email, password, mobile) read as a generic key; plain English, no secret
+bd7f434962010445a42c25577d00b29966fd750e:packages/i18n/src/en.ts:generic-api-key:489
