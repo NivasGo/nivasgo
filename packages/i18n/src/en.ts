@@ -164,7 +164,7 @@ export const en = {
   "photo.label.building": "Building",
   "photo.label.other": "Other",
   "admin.title": "NivasGo admin console",
-  "admin.signIn": "Sign in",
+  "admin.signIn": "Log in",
   "admin.email": "Work email",
   "admin.password": "Password",
   "admin.loggedNotice": "Every action in this console is logged.",
@@ -210,7 +210,7 @@ export const en = {
   "help.title": "Help",
   "help.intro": "Answers for people looking for a place and for property owners.",
   "help.contact.body":
-    "Questions about a place, a booking or your account: write to our grievance officer. Their email, phone and hours are on the Grievance officer page.",
+    "Questions about a place, a booking or your account: write to our grievance officer. Their email and response times are on the Grievance officer page.",
   "help.safety.body":
     "A Verified badge means our team checked the documents listed with it, and every badge shows its reason. Public pages show only the locality until an owner accepts your visit or booking. Visit before you pay anything, and report a problem from Bookings & visits if a place is not as listed.",
   "help.ownerApp.body":
@@ -590,7 +590,7 @@ export const en = {
     "Download a copy of your data or ask us to delete your account from Account. We do not sell your data.",
   "help.a.change-language.title": "How do I change the language?",
   "help.a.change-language.summary":
-    "Use the Language switch in the site header, or in the menu on a phone. NivasGo works in English and Telugu.",
+    "Use the Language switch in the site header, or in the menu on a phone. NivasGo works in English, Telugu and Hindi.",
   "help.a.list-your-property.title": "How do I list my property on NivasGo?",
   "help.a.list-your-property.summary":
     "Sign up with your mobile, add your property, rooms and photos, verify your email, then publish. There are no listing charges.",
@@ -1018,13 +1018,13 @@ export const en = {
   "verification.none": "Documents not verified yet.",
   "verification.pendingReason": "documents not verified",
   "location.approx":
-    "Approximate location. Exact address is shared after your visit or booking is confirmed.",
+    "Approximate location. The exact address is shared after your visit or booking is confirmed.",
   "location.nearby": "Nearby",
   "location.distance": "{place} · {distance}",
   "listing.managedBy": "Managed by {name}",
   "listing.bookCard": "Rent and availability",
   "listing.perBedMonth": "/bed/month",
-  "listing.noBedsNow": "No beds Available now",
+  "listing.noBedsNow": "No beds available now",
   "listing.nextAvailable": "Next bed available from {date}",
   "listing.shortlistHint": "Shortlist places to compare them later.",
   "listing.about": "About this place",
@@ -1057,8 +1057,8 @@ export const en = {
   "kf.deposit": "Deposit & notice",
   "kf.depositAmount": "Deposit {amount}",
   "kf.depositVaries": "Deposit varies by room",
-  "kf.notice": "{days} days notice",
-  "kf.notice.one": "1 day notice",
+  "kf.notice": "{days} days' notice",
+  "kf.notice.one": "1 day's notice",
   "room.choose": "Choose a room",
   "room.select": "Select",
   "room.selected": "Selected",
@@ -2140,7 +2140,7 @@ export const en = {
   "admin.usr.noName": "No name given",
   "admin.usr.blocked": "Blocked",
   "admin.usr.erased": "Erased",
-  "admin.usr.counts": "{bookings} bookings · {reviews} reviews · {sessions} signed-in devices",
+  "admin.usr.counts": "{bookings} bookings · {reviews} reviews · {sessions} logged-in devices",
   "admin.usr.lastLogin": "last login {when}",
   "admin.bk.paidNeedsFinance":
     "The booking amount is paid, so cancelling means a refund: finance or an admin does it.",
@@ -2199,7 +2199,7 @@ export const en = {
   "error.user_not_found": "No account with these details.",
   "error.flag_not_found": "This feature switch does not exist.",
   "error.test_send_unavailable":
-    "A test cannot be sent on this channel yet (add an email or sign in to the app).",
+    "A test cannot be sent on this channel yet (add an email or log in to the app).",
   "account.title": "Account",
   "account.data": "Your data",
   "account.dataExplain":
@@ -2431,7 +2431,7 @@ export const en = {
   "error.too_many_matches":
     "More than one person matches this name. Make a new request that adds the mobile or the hostel.",
   "error.authority_email_not_government":
-    "The officer needs a verified email on a government domain (gov.in or nic.in). They sign in and add it in their account first.",
+    "The officer needs a verified email on a government domain (gov.in or nic.in). They log in and add it in their account first.",
   "error.authority_verification_note_required":
     "Say how the officer was verified (5 to 300 characters).",
   "error.authority_role_conflict": "An authority officer cannot also hold a NivasGo team role.",
@@ -2567,7 +2567,7 @@ export const en = {
   "authp.matchCount": "{matches} people · {hostels} hostels",
   "authp.verificationNote": "How the officer was verified (e.g. letter from SHO, ref …)",
   "authp.officerHelp":
-    "The officer first signs in to NivasGo with this mobile and verifies an official email (gov.in or nic.in). Every other admin is emailed when you add an officer.",
+    "The officer first logs in to NivasGo with this mobile and verifies an official email (gov.in or nic.in). Every other admin is emailed when you add an officer.",
   "authp.verifiedBy": "Verified: {note}",
   "app.back": "Back",
   "app.saved": "Saved.",
@@ -2727,9 +2727,9 @@ export const en = {
   "admin.pr.fromDate": "From {from}",
   "admin.pr.untilDate": "Until {to}",
   "admin.pr.firstDaysLine": "First {n} days after joining",
-  "admin.pr.firstDaysLine.one": "First 1 day after joining",
+  "admin.pr.firstDaysLine.one": "First day after joining",
   "admin.pr.firstMonthsLine": "First {n} months after joining",
-  "admin.pr.firstMonthsLine.one": "First 1 month after joining",
+  "admin.pr.firstMonthsLine.one": "First month after joining",
   "admin.pr.limitLine": "First {n} owners ({used} so far)",
   "admin.pr.promoLine": "Promo code {code}",
   "admin.pr.stackableTag": "Stackable",
@@ -3561,9 +3561,8 @@ export const en = {
   "uo.refund.done": "Refund {ref} recorded",
   "uo.refund.pick": "Pick a reason or write your own",
   "uo.refund.why.booking_cancelled":
-    "The booking was cancelled, so the booking amount is sent back to your UPI app",
-  "uo.refund.why.no_bed_held":
-    "No bed was held for this payment, so it is sent back to your UPI app",
+    "The booking was cancelled, so the booking amount is sent back to you by UPI",
+  "uo.refund.why.no_bed_held": "No bed was held for this payment, so it is sent back to you by UPI",
   "uo.due.title": "Refund due: {amount} to {name}",
   "uo.due.today": "Due from today",
   "uo.due.oneDay": "Due for 1 day",
