@@ -7,10 +7,12 @@ overrides:
   # GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj, GHSA-2883-xcg3-v3hh and a newer uncontrolled-resource advisory (high,
   # fixed in 4.3.3, released 2026-12-06): via @hey-api/openapi-ts (codegen only).
   "js-yaml@>=4.0.0 <4.3.3": "4.3.3"
-  # ws (high): memory exhaustion via retained buffers and a DoS on malformed frames. Dev/build tooling (Metro, Expo
-  # CLI, React Native dev server). 8.23.2 and 7.5.15 released 2026-12-09.
-  "ws@>=8.0.0 <8.23.2": "8.23.2"
-  "ws@>=7.0.0 <7.5.15": "7.5.15"
+  # ws (high): memory exhaustion via retained buffers, DoS on malformed frames (fixed 8.23.2 / 7.5.15), and
+  # GHSA-8862-65x6-997w / GHSA-25qv-j4h4-x525, DoS via unaborted decompression and event-loop blocking (fixed
+  # 8.23.4 / 7.5.16, released 2026-12-18, taken once two weeks old). Dev/build tooling (Metro, Expo CLI, React
+  # Native dev server).
+  "ws@>=8.0.0 <8.23.4": "8.23.4"
+  "ws@>=7.0.0 <7.5.16": "7.5.16"
   # GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f (high): command and argument injection
   # on Windows. Build-time only (@hey-api/openapi-ts via @hey-api/shared). 7.1.2 released 2026-11-29.
   "cross-spawn@>=7.0.0 <7.1.2": "7.1.2"
@@ -31,9 +33,3 @@ auditConfig:
     # path (react-native-svg > css-select) and same fix (4.1.0) as above; the app never parses RSS/Atom feeds.
     # Srini approved 2026-12-23 (Srini approved the domutils exception above on 2026-12-22). REMOVE with it by 2027-01-21.
     - GHSA-67qx-9g9r-35qr
-    # ws >=8 <8.23.4 and >=7 <7.5.16 (high, 2026-12): DoS via unaborted decompression and event-loop blocking on
-    # frames. Dev/build tooling only (Metro, Expo CLI, React Native dev server). Fixed 8.23.4 / 7.5.16 (2026-12-18),
-    # taken once two weeks old; no exception (Srini, 2026-12-31). REMOVE on 2027-01-01 (after 23:00 IST) with the
-    # ws overrides bumped.
-    - GHSA-8862-65x6-997w
-    - GHSA-25qv-j4h4-x525
